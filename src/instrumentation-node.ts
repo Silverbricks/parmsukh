@@ -1,4 +1,12 @@
 import { checkEmailConfig } from "./lib/email";
+import { ensureReferenceData } from "./lib/reference-data";
+
+// Launch countries and allowed equipment categories (create-only; never overwrites admin changes).
+// Awaited by instrumentation.ts so the first request already sees them.
+export const ready = ensureReferenceData().catch((e) => {
+  const err = e as { name?: string; code?: string };
+  console.error(`[startup] Reference data not created: ${err.name ?? "Error"}${err.code ? ` ${err.code}` : ""}`);
+});
 
 // Report email configuration problems early (never prints secrets).
 if (process.env.NODE_ENV === "production") {

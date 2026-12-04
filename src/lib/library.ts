@@ -1,0 +1,100 @@
+import type { Permission } from "./rbac";
+import { FORBIDDEN_CLAIMS } from "./catalog";
+
+/** Knowledge library rules (SRS v4.1 §7). Pure functions, unit-tested. */
+
+export const LIBRARY_SYSTEMS = {
+  HOMOEOPATHY: "Homoeopathy", AYURVEDA: "Ayurveda", HERBAL: "Herbal & Natural", WELLNESS: "Natural Wellness",
+} as const;
+export type LibrarySystem = keyof typeof LIBRARY_SYSTEMS;
+
+export const EVIDENCE_LABELS = {
+  ESTABLISHED: { title: "Established evidence", text: "Supported by systematic reviews or a regulator's approval for this use." },
+  LIMITED: { title: "Limited evidence", text: "Some studies exist; the benefit is uncertain." },
+  TRADITIONAL: { title: "Traditional use", text: "Described in classical texts or long practice; not shown to be effective in modern trials." },
+  INSUFFICIENT: { title: "Insufficient evidence", text: "Claims exist without reliable support." },
+} as const;
+export type EvidenceLabel = keyof typeof EVIDENCE_LABELS;
+export const EVIDENCE_ORDER: EvidenceLabel[] = ["ESTABLISHED", "LIMITED", "TRADITIONAL", "INSUFFICIENT"];
+
+/** Concern categories used by health guidance and to tag library entries (SRS v4.1 §6). */
+export const CONCERNS = {
+  GENERAL_WELLBEING: "General wellbeing",
+  DIGESTION: "Digestion and digestive comfort",
+  SLEEP_STRESS: "Sleep and stress",
+  SKIN_HAIR: "Skin and hair care",
+  JOINT_MUSCLE: "Joint and muscle discomfort",
+  BACK_NECK: "Back, neck and shoulder discomfort",
+  MOBILITY: "Mobility and balance support",
+  SEASONAL: "Seasonal wellbeing",
+  WOMENS: "Women's wellness",
+  MENS: "Men's wellness",
+  CHILDRENS: "Children's general wellness",
+  ELDERLY_LIVING: "Elderly care and daily living",
+  OTHER: "Something else",
+} as const;
+export type ConcernKey = keyof typeof CONCERNS;
+
+/** A dose or dosing schedule. Library and guidance text must never contain one (SRS v4.1 FR-AI-04). */
+export const DOSING_PATTERN =
+  /\b(\d+(\.\d+)?|one|two|three|four|five|six|half( a)?)\s?(mg|mcg|µg|g|gm|grams?|ml|millilit(re|er)s?|drops?|tablets?|tabs?|capsules?|caps|pills?|globules?|tsp|teaspoons?|tbsp|tablespoons?)\b|\b(once|twice|thrice|\d+\s?(x|times))\s+(a|per|each)\s+(day|daily|week)\b|\bdosage\b|\bdaily dose\b/i;
+
+export type EntryForCheck = {
+  system: string; title: string; summary: string; traditional: string; evidenceLabel: string; safety: string; sources: string; concerns: string;
+};
+
+export function entryProblems(e: EntryForCheck): string[] {
+  const out: string[] = [];
+  if (!(e.system in LIBRARY_SYSTEMS)) out.push("Choose a library.");
+  if (!e.title.trim()) out.push("Title is required.");
+  if (e.summary.trim().length < 40) out.push("Write a summary of at least 40 characters.");
+  if (!(e.evidenceLabel in EVIDENCE_LABELS)) out.push("Choose an evidence label.");
+  // Reliable evidence does not support homoeopathy as a treatment for disease; it may never be labelled as established.
+  if (e.system === "HOMOEOPATHY" && e.evidenceLabel === "ESTABLISHED") out.push("Homoeopathy entries cannot carry the “Established evidence” label.");
+  if (!e.safety.trim()) out.push("Safety information is required (warnings, interactions, who should avoid it).");
+  if (!e.sources.trim()) out.push("List at least one source.");
+  if (!e.concerns.trim()) out.push("Tag at least one concern category.");
+  for (const [field, text] of [["Summary", e.summary], ["Traditional description", e.traditional], ["Safety", e.safety]] as const) {
+    if (DOSING_PATTERN.test(text)) out.push(`${field} contains a dose or dosing schedule. Library content must not give doses.`);
+    if (FORBIDDEN_CLAIMS.test(text)) out.push(`${field} contains a claim that is not allowed (cure, guarantee, "no side effects", miracle).`);
+  }
+  return out;
+}
+
+export type EntryAction = "SUBMIT" | "APPROVE" | "REJECT" | "WITHDRAW" | "REVISE";
+export const ENTRY_ACTIONS: Record<EntryAction, { from: string[]; to: string; perm: Permission; label: string }> = {
+  SUBMIT: { from: ["DRAFT"], to: "IN_REVIEW", perm: "content:edit", label: "Submit for review" },
+  APPROVE: { from: ["IN_REVIEW"], to: "PUBLISHED", perm: "content:review", label: "Approve and publish" },
+  REJECT: { from: ["IN_REVIEW"], to: "DRAFT", perm: "content:review", label: "Send back to author" },
+  WITHDRAW: { from: ["PUBLISHED"], to: "WITHDRAWN", perm: "content:review", label: "Withdraw" },
+  REVISE: { from: ["WITHDRAWN"], to: "DRAFT", perm: "content:edit", label: "Revise as new version" },
+};
+
+export function checkEntryAction(
+  action: EntryAction, e: { status: string; authorId: string }, actor: { id: string; perms: (p: Permission) => boolean }, problems: string[],
+): string | null {
+  const t = ENTRY_ACTIONS[action];
+  if (!t) return "Unknown action.";
+  if (!actor.perms(t.perm)) return "You do not have permission for this action.";
+  if (!t.from.includes(e.status)) return `This entry is ${e.status.toLowerCase().replace("_", " ")}; “${t.label}” is not possible.`;
+  if (action === "APPROVE" && e.authorId === actor.id) return "The author of an entry cannot approve it. Another reviewer must.";
+  if ((action === "SUBMIT" || action === "APPROVE") && problems.length) return problems[0];
+  return null;
+}
+
+/** Review date: 24 months after publication (YYYY-MM-DD). */
+export function reviewDueFrom(date: string) {
+  const d = new Date(date + "T00:00:00Z");
+  d.setUTCMonth(d.getUTCMonth() + 24);
+  return d.toISOString().slice(0, 10);
+}
+
+export const splitList = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);
+
+export function shownInCountry(entryCountries: string, code: string) {
+  const list = splitList(entryCountries.toUpperCase());
+  return list.includes("ALL") || list.includes(code.toUpperCase());
+}
+
+/** Badge colour key (see components/ui Badge) for each entry status. */
+export const ENTRY_STATUS_BADGE: Record<string, string> = { DRAFT: "PENDING", IN_REVIEW: "PROCESSING", PUBLISHED: "CONFIRMED", WITHDRAWN: "CANCELLED" };

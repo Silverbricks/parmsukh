@@ -31,4 +31,7 @@ await db.user.create({ data: { role: "RECEPTIONIST", name: "Front Desk", email: 
 await db.patient.create({ data: { patientCode: "PAR-CLINIC1", firstName: "Clinic", lastName: "Patient", mobile: "9811100002", email: "clinic.patient@example.com" } });
 
 await db.$disconnect();
+
+// Scope v1.2 fixtures: reference data, staff for the approval workflows, demo equipment and library, test products.
+execFileSync(process.execPath, ["node_modules/tsx/dist/cli.mjs", "tests/e2e/seed-scope.ts"], { env: process.env, stdio: "inherit" });
 console.log(`e2e database ready: ${url}`);

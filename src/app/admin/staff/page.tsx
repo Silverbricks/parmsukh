@@ -10,7 +10,7 @@ import { fmtDateTime } from "@/lib/format";
 export default async function Staff() {
   const s = await requirePermission("staff:manage");
   const users = await db.user.findMany({ where: { role: { not: "PATIENT" } }, orderBy: [{ role: "asc" }, { name: "asc" }] });
-  const roles: Role[] = ["DOCTOR_ADMIN", "RECEPTIONIST", "STORE_MANAGER", "ORDER_MANAGER", ...(s.role === "SUPER_ADMIN" ? ["SUPER_ADMIN" as Role] : [])];
+  const roles: Role[] = ["DOCTOR_ADMIN", "RECEPTIONIST", "STORE_MANAGER", "ORDER_MANAGER", "CONTENT_REVIEWER", ...(s.role === "SUPER_ADMIN" ? ["SUPER_ADMIN" as Role] : [])];
   const activity = await db.auditLog.groupBy({ by: ["userId"], _max: { createdAt: true }, _count: true, where: { userId: { in: users.map((u) => u.id) } } });
   return (
     <div className="space-y-6">

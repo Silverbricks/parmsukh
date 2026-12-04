@@ -43,9 +43,11 @@ export async function placeOrder(_: CheckoutState, fd: FormData): Promise<Checko
   const isPatient = s?.role === "PATIENT";
   const patient = isPatient ? await db.patient.findUnique({ where: { userId: s!.uid } }) : null;
 
-  // Special medicine controls (SRS v3 §7.5)
+  // Special medicine controls (SRS v3 §7.5). Since SRS v1.2, priceCart() never returns prescription-only
+  // products, so needsPrescription is always false and prescription fulfilment cannot be reached; the check
+  // below is kept only as a second line of defence.
   if (!isPatient && (q.hasRestricted || q.needsPrescription))
-    return { error: "Your cart contains prescription-only or restricted products. Please log in as a patient with a valid prescription from a PARMSUKH practitioner." };
+    return { error: "Your cart contains products that are available to registered patients only. Please log in to check out." };
   let prescriptionId: string | null = null;
   if (q.needsPrescription && patient) {
     const rxProducts = q.items.filter((i) => i.product.requiresPrescription).map((i) => i.product.id);

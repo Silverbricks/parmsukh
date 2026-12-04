@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { requirePatient } from "@/lib/auth";
 import { Badge, Empty, PageHeader } from "@/components/ui";
 import { fmtDate, fmtDateTime, istNow } from "@/lib/format";
+import { isSellable } from "@/lib/catalog";
 
 export default async function MyPrescriptions() {
   const { patient } = await requirePatient();
@@ -32,7 +33,7 @@ export default async function MyPrescriptions() {
             <tbody>{rx.items.map((i) => (
               <tr key={i.id}>
                 <td>{i.name}{i.notes && <div className="text-xs text-charcoal-500">{i.notes}</div>}</td><td>{i.potency}</td><td>{i.dosage}</td><td>{i.frequency}</td><td>{i.duration}</td>
-                <td>{i.product?.active && <Link href={`/store/${i.product.slug}`} className="text-xs text-forest-700 underline">Buy</Link>}</td>
+                <td>{i.product && isSellable(i.product) && <Link href={`/store/${i.product.slug}`} className="text-xs text-forest-700 underline">Buy</Link>}</td>
               </tr>
             ))}</tbody>
           </table>

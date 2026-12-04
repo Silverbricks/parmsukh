@@ -5,8 +5,8 @@ import { Logo } from "./brand";
 import { CartCount } from "./cart";
 
 const NAV = [
-  ["/", "Home"], ["/about", "About"], ["/doctors", "Our Doctors"], ["/ayurveda", "Ayurveda"],
-  ["/homoeopathy", "Homoeopathy"], ["/store", "Medicines & Products"], ["/contact", "Contact"],
+  ["/", "Home"], ["/guidance", "Health Guidance"], ["/homoeopathy", "Homoeopathy"], ["/ayurveda", "Ayurveda"],
+  ["/library", "Health Library"], ["/doctors", "Practitioners"], ["/store", "Natural Products"], ["/equipment", "Equipment"], ["/contact", "Contact"],
 ];
 
 export async function PublicHeader() {
@@ -19,9 +19,9 @@ export async function PublicHeader() {
       </div>
       <div className="container-p flex items-center justify-between gap-2 py-3 sm:gap-4">
         <Logo />
-        <nav className="hidden items-center gap-1 lg:flex">
+        <nav className="hidden items-center gap-0.5 xl:flex">
           {NAV.map(([href, t]) => (
-            <Link key={href} href={href} className="rounded-md px-3 py-2 text-sm text-charcoal-700 hover:bg-forest-50 hover:text-forest-800">{t}</Link>
+            <Link key={href} href={href} className="rounded-md px-2.5 py-2 text-sm text-charcoal-700 hover:bg-forest-50 hover:text-forest-800">{t}</Link>
           ))}
         </nav>
         <div className="flex items-center gap-2">
@@ -31,7 +31,7 @@ export async function PublicHeader() {
           <Link href="/book-consultation" className="btn-gold px-3 sm:px-4"><span className="sm:hidden">Book</span><span className="hidden sm:inline">Book Consultation</span></Link>
         </div>
       </div>
-      <nav className="container-p flex gap-1 overflow-x-auto pb-2 lg:hidden">
+      <nav className="container-p flex gap-1 overflow-x-auto pb-2 xl:hidden">
         {NAV.map(([href, t]) => (
           <Link key={href} href={href} className="whitespace-nowrap rounded-md px-3 py-1.5 text-xs text-charcoal-700 hover:bg-forest-50">{t}</Link>
         ))}
@@ -53,8 +53,11 @@ export function PublicFooter() {
         <div className="text-sm">
           <div className="mb-2 font-semibold text-gold-300">Services</div>
           <ul className="space-y-1 text-ivory-100/80">
+            <li><Link href="/guidance">Health guidance</Link></li>
+            <li><Link href="/library">Health library</Link></li>
             <li><Link href="/book-consultation">Book a consultation</Link></li>
-            <li><Link href="/store">Medicines & products</Link></li>
+            <li><Link href="/store">Natural products</Link></li>
+            <li><Link href="/equipment">Equipment store</Link></li>
             <li><Link href="/track-order">Track your order</Link></li>
             <li><Link href="/register">Create patient account</Link></li>
           </ul>
@@ -63,13 +66,14 @@ export function PublicFooter() {
           <div className="mb-2 font-semibold text-gold-300">Staff</div>
           <ul className="space-y-1 text-ivory-100/80">
             <li><Link href="/staff-login">Doctor / staff login</Link></li>
+            <li><Link href="/about">About PARMSUKH</Link></li>
             <li><Link href="/privacy">Privacy policy</Link></li>
           </ul>
         </div>
       </div>
       <div className="border-t border-forest-700 py-4">
         <p className="container-p text-xs leading-relaxed text-ivory-100/60">
-          PARMSUKH supports complementary-health consultation and wellness education. It does not independently diagnose or guarantee treatment outcomes.
+          PARMSUKH is a Homoeopathy, Ayurveda, herbal and natural wellness platform. It provides education and practitioner access; it does not diagnose, prescribe or guarantee outcomes, and traditional use is not the same as scientific evidence.
           Complementary therapies must not delay necessary medical treatment. In an emergency call <b>112</b>.
         </p>
       </div>

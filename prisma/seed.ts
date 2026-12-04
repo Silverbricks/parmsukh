@@ -1,5 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { seedDemoV41, seedReferenceData } from "./seed-v41";
 
 const db = new PrismaClient();
 const PASSWORD = "Parmsukh@123";
@@ -39,6 +40,7 @@ async function seedProduction() {
   for (const [key, value] of Object.entries(CLINIC_SETTINGS)) {
     await db.clinicSetting.upsert({ where: { key }, update: {}, create: { key, value } });
   }
+  await seedReferenceData(db);
   console.log(`Production seed complete: super admin ${email}, ${STORE_CATEGORIES.length} store categories, clinic settings. No demo data.`);
 }
 
@@ -51,6 +53,7 @@ async function main() {
     { role: "RECEPTIONIST", name: "Front Desk", email: "reception@parmsukh.com" },
     { role: "STORE_MANAGER", name: "Store Manager", email: "store@parmsukh.com" },
     { role: "ORDER_MANAGER", name: "Order Manager", email: "orders@parmsukh.com" },
+    { role: "CONTENT_REVIEWER", name: "Content Reviewer", email: "reviewer@parmsukh.com" },
   ];
   for (const s of staff) {
     await db.user.upsert({ where: { email: s.email }, update: {}, create: { ...s, passwordHash } });
@@ -136,6 +139,11 @@ async function main() {
       await db.stockMovement.create({ data: { productId: prod.id, batchId: b.id, change: b.quantity, reason: "PURCHASE" } });
     }
   }
+
+  await seedReferenceData(db);
+  const author = await db.user.findUniqueOrThrow({ where: { email: "admin@parmsukh.com" } });
+  const reviewer = await db.user.findUniqueOrThrow({ where: { email: "reviewer@parmsukh.com" } });
+  await seedDemoV41(db, author.id, reviewer.id);
 
   for (const c of [
     { code: "WELCOME10", percentOff: 10, maxOff: 200, appliesTo: "ALL" },

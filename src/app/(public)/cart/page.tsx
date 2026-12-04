@@ -39,7 +39,6 @@ export default function CartPage() {
                 <div className="flex-1">
                   <Link href={`/store/${i.slug}`} className="font-medium hover:text-forest-700">{i.name}</Link>
                   <div className="text-sm"><b>{inr(live?.price ?? i.price)}</b> <span className="text-xs text-charcoal-500 line-through">{inr(live?.mrp ?? i.mrp)}</span></div>
-                  {live?.requiresPrescription && <div className="text-xs text-red-700">Prescription required</div>}
                   {q && !live && <div className="text-xs text-red-700">No longer available – please remove</div>}
                   {live && live.quantity > live.stock && <div className="text-xs text-red-700">Only {live.stock} in stock</div>}
                 </div>
@@ -71,7 +70,7 @@ export default function CartPage() {
             <div className="flex justify-between border-t border-ivory-200 pt-3 text-base font-semibold"><span>Total payable</span><span>{inr(q.total)}</span></div>
             {q.savings > 0 && <div className="rounded bg-forest-50 px-3 py-2 text-forest-800">You save {inr(q.savings)}</div>}
             {(q.needsPrescription || q.hasRestricted) && !q.loggedIn && (
-              <p className="rounded bg-red-50 px-3 py-2 text-xs text-red-800">Prescription-only items need a patient login and a valid PARMSUKH prescription.</p>
+              <p className="rounded bg-red-50 px-3 py-2 text-xs text-red-800">Some items in your cart are available to registered patients only. Please log in to check out.</p>
             )}
           </>
         )}

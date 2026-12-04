@@ -6,21 +6,31 @@ import { Badge, Field, PageHeader, Select } from "@/components/ui";
 import { ProductForm } from "@/components/product-form";
 import { addBatch, adjustStock } from "@/app/actions/admin";
 import { fmtDate, fmtDateTime, istNow, label } from "@/lib/format";
+import { ProductWorkflow } from "@/components/product-workflow";
+import { PRODUCT_ACTIONS, productProblems, type ProductAction } from "@/lib/catalog";
+import { can } from "@/lib/rbac";
 
 export default async function EditProduct({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  await requirePermission("products:manage");
+  const s = await requirePermission("admin:access");
+  const editor = can(s.role, "products:manage"), approver = can(s.role, "products:approve");
+  if (!editor && !approver) notFound();
   const [p, categories] = await Promise.all([
-    db.product.findUnique({ where: { id }, include: { batches: { orderBy: { expiryDate: "asc" } }, stockMovements: { orderBy: { createdAt: "desc" }, take: 30, include: { batch: true } } } }),
+    db.product.findUnique({ where: { id }, include: { category: true, batches: { orderBy: { expiryDate: "asc" } }, stockMovements: { orderBy: { createdAt: "desc" }, take: 30, include: { batch: true } } } }),
     db.category.findMany({ orderBy: { sort: "asc" } }),
   ]);
   if (!p) notFound();
   const today = istNow().date;
+  const problems = productProblems({ ...p, categorySlug: p.category.slug, categoryKind: p.category.kind });
+  const allowed = (Object.keys(PRODUCT_ACTIONS) as ProductAction[]).filter((a) => PRODUCT_ACTIONS[a].from.includes(p.status as never) && can(s.role, PRODUCT_ACTIONS[a].perm) && !(a === "APPROVE" && p.submittedById === s.uid));
+  const people = await db.user.findMany({ where: { id: { in: [p.submittedById, p.reviewedById].filter((x): x is string => !!x) } }, select: { id: true, name: true } });
+  const nameOf = (id: string | null) => people.find((u) => u.id === id)?.name;
   return (
     <div className="space-y-6">
       <PageHeader title={p.name} sub={`${p.sku} · ${p.brand}`} />
-      <div className="card"><ProductForm p={p} categories={categories} /></div>
-      <div className="grid gap-6 lg:grid-cols-2">
+      <ProductWorkflow p={p} problems={problems} allowed={allowed} submitter={nameOf(p.submittedById)} reviewer={nameOf(p.reviewedById)} />
+      {editor && <div className="card"><ProductForm p={p} categories={categories} /></div>}
+      {editor && <div className="grid gap-6 lg:grid-cols-2">
         <div className="card">
           <h2 className="section-title">Batches & expiry</h2>
           <table className="table mt-3">
@@ -50,7 +60,7 @@ export default async function EditProduct({ params }: { params: Promise<{ id: st
             <tbody>{p.stockMovements.map((m) => <tr key={m.id}><td>{fmtDateTime(m.createdAt)}</td><td>{m.batch?.batchNo}</td><td className={m.change < 0 ? "text-red-700" : "text-forest-700"}>{m.change > 0 ? "+" : ""}{m.change}</td><td>{label(m.reason)}</td></tr>)}</tbody>
           </table>
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { db } from "./db";
 import { istNow } from "./format";
+import { SELLABLE_PRODUCT } from "./catalog";
 
 export const FREE_SHIPPING_OVER = 999;
 export const SHIPPING_FEE = 60;
@@ -25,7 +26,8 @@ export function couponDiscount(amount: number, c: { percentOff: number; maxOff: 
 export async function priceCart(lines: CartLine[], couponCode?: string | null) {
   const ids = [...new Set(lines.map((l) => l.productId))];
   const products = await db.product.findMany({
-    where: { id: { in: ids }, active: true },
+    // Only published, non-prescription products can be priced or bought (SRS v1.2). Anything else simply drops out of the cart.
+    where: { id: { in: ids }, ...SELLABLE_PRODUCT },
     include: { batches: { where: { quantity: { gt: 0 }, expiryDate: { gt: istNow().date } }, orderBy: { expiryDate: "asc" } } },
   });
   const items = lines.flatMap((l) => {

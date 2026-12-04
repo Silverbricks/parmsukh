@@ -420,6 +420,7 @@ model Category {
   slug     String    @unique
   name     String
   sort     Int       @default(0)
+  kind     String    @default("NATURAL") // NATURAL | EQUIPMENT – which store the category belongs to
   products Product[]
 }
 
@@ -450,6 +451,33 @@ model Product {
   ownBrand             Boolean  @default(false)
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
+
+  // ── v4.1: catalogue type, approval workflow and compliance (SRS v4.1 §8) ──
+  kind                 String   @default("NATURAL") // NATURAL | EQUIPMENT
+  // DRAFT | SUBMITTED | UNDER_REVIEW | APPROVED | PUBLISHED | PAUSED | REJECTED | RECALLED.
+  // The column default keeps products that existed before v4.1 on sale; new products are always created as DRAFT.
+  status               String   @default("PUBLISHED")
+  permittedClaims      String   @default("") // the only claims the product page may make, as approved
+  ageSuitability       String   @default("ALL") // ALL | ADULTS | 12_PLUS
+  countryOfOrigin      String   @default("")
+  submittedById        String?
+  submittedAt          DateTime?
+  reviewedById         String?
+  reviewedAt           DateTime?
+  reviewNote           String   @default("")
+  // Equipment specifications (null for natural products)
+  heightMinCm          Int?
+  heightMaxCm          Int?
+  weightCapacityKg     Int?
+  productWeightKg      Float?
+  dimensions           String   @default("")
+  material             String   @default("")
+  foldable             Boolean  @default(false)
+  handleType           String   @default("") // e.g. T_HANDLE | DERBY | ERGONOMIC | OFFSET | NONE
+  supportLevel         String   @default("") // LIGHT | PARTIAL | FULL – how much support the aid gives
+  intendedUse          String   @default("")
+  warranty             String   @default("")
+  assembly             String   @default("")
 
   batches           ProductBatch[]
   stockMovements    StockMovement[]
@@ -620,4 +648,76 @@ model ClinicSetting {
 model Counter {
   name  String @id
   value Int    @default(0)
+}
+
+// ───────────── v4.1: countries, knowledge library, health guidance ─────────────
+
+// Every country can be switched on or off by a super admin (SRS v4.1 §4). Emergency numbers are shown for
+// every country, enabled or not: urgent safety information is never gated.
+model Country {
+  code            String   @id // ISO 3166-1 alpha-2
+  name            String
+  enabled         Boolean  @default(false)
+  emergencyNumber String
+  urgentNumber    String   @default("")
+  currency        String
+  regulator       String   @default("")
+  privacyLaw      String   @default("")
+  guidanceEnabled Boolean  @default(false)
+  storeEnabled    Boolean  @default(false)
+  equipmentEnabled Boolean @default(false)
+  bookingEnabled  Boolean  @default(false)
+  updatedAt       DateTime @updatedAt
+}
+
+// Homoeopathy, Ayurveda and Herbal & Natural education entries (SRS v4.1 §7).
+// Draft → In review → Published (approved by someone other than the author) → Withdrawn.
+model LibraryEntry {
+  id            String    @id @default(cuid())
+  slug          String    @unique
+  system        String // HOMOEOPATHY | AYURVEDA | HERBAL | WELLNESS
+  title         String
+  altNames      String    @default("") // alternative, scientific or Sanskrit names
+  summary       String // plain-language overview; never a dose
+  traditional   String    @default("") // traditional / historical description, kept apart from evidence
+  evidenceLabel String // ESTABLISHED | LIMITED | TRADITIONAL | INSUFFICIENT
+  evidenceNote  String    @default("")
+  safety        String    @default("") // warnings, contraindications, interactions, quality cautions
+  forms         String    @default("") // available forms
+  sources       String    @default("") // one source per line
+  concerns      String    @default("") // comma-separated guidance concern keys
+  countries     String    @default("ALL") // ALL or comma-separated ISO codes where it may be shown
+  minAge        Int       @default(18) // youngest age the entry may be shown to in guidance
+  status        String    @default("DRAFT") // DRAFT | IN_REVIEW | PUBLISHED | WITHDRAWN
+  version       Int       @default(1)
+  authorId      String
+  reviewerId    String?
+  reviewNote    String    @default("")
+  submittedAt   DateTime?
+  publishedAt   DateTime?
+  reviewDue     String? // YYYY-MM-DD, at most 24 months after publication
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([status, system])
+}
+
+// One completed health-guidance run. Only coded answers are stored – never names, free text, conditions,
+// allergies or medicines. Guest sessions (no userId) are deleted after 24 hours.
+model GuidanceSession {
+  id          String   @id @default(cuid())
+  userId      String?
+  forWhom     String // SELF | SOMEONE_ELSE | CHILD | ELDERLY | DEPENDANT
+  ageBand     String // INFANT | CHILD | ADOLESCENT | ADULT | OLDER_ADULT
+  countryCode String
+  concern     String
+  duration    String
+  severity    String
+  preference  String
+  outcome     String // EMERGENCY | URGENT | SEE_PRACTITIONER | INFORMATION
+  ruleIds     String   @default("[]") // safety rules that fired
+  entryIds    String   @default("[]") // library entries shown
+  createdAt   DateTime @default(now())
+
+  @@index([userId, createdAt])
 }

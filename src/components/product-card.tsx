@@ -2,7 +2,7 @@ import Link from "next/link";
 import { inr } from "@/lib/format";
 import { ProductArt } from "./brand";
 
-export function ProductCard({ p, inStock }: { p: { slug: string; name: string; brand: string; system: string; mrp: number; price: number; packSize: string; requiresPrescription: boolean }; inStock: boolean }) {
+export function ProductCard({ p, inStock }: { p: { slug: string; name: string; brand: string; system: string; mrp: number; price: number; packSize: string }; inStock: boolean }) {
   const off = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
   return (
     <Link href={`/store/${p.slug}`} className="card group flex flex-col p-3 transition hover:shadow-md">
@@ -17,7 +17,6 @@ export function ProductCard({ p, inStock }: { p: { slug: string; name: string; b
         {off > 0 && <><span className="text-xs text-charcoal-500 line-through">{inr(p.mrp)}</span><span className="text-xs font-medium text-gold-700">{off}% off</span></>}
       </div>
       <div className="mt-1 flex flex-wrap gap-1 text-[11px]">
-        {p.requiresPrescription && <span className="badge bg-red-50 text-red-700">Prescription required</span>}
         {!inStock && <span className="badge bg-stone-200 text-stone-700">Out of stock</span>}
       </div>
     </Link>

@@ -1,0 +1,79 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { db } from "@/lib/db";
+import { requirePermission } from "@/lib/auth";
+import { audit } from "@/lib/audit";
+import { can } from "@/lib/rbac";
+import { istNow, str } from "@/lib/format";
+import { CONCERNS, ENTRY_ACTIONS, EVIDENCE_LABELS, LIBRARY_SYSTEMS, checkEntryAction, entryProblems, reviewDueFrom, splitList, type EntryAction } from "@/lib/library";
+import type { FormState } from "./auth";
+
+const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 60);
+
+function entryData(fd: FormData) {
+  const concerns = fd.getAll("concerns").map(String).filter((c) => c in CONCERNS);
+  const countries = str(fd, "countries").toUpperCase();
+  const minAge = Math.max(0, Math.min(120, Math.round(Number(str(fd, "minAge")) || 18)));
+  return {
+    system: str(fd, "system"), title: str(fd, "title").slice(0, 160), altNames: str(fd, "altNames").slice(0, 300),
+    summary: str(fd, "summary").slice(0, 2000), traditional: str(fd, "traditional").slice(0, 4000),
+    evidenceLabel: str(fd, "evidenceLabel"), evidenceNote: str(fd, "evidenceNote").slice(0, 1000),
+    safety: str(fd, "safety").slice(0, 3000), forms: str(fd, "forms").slice(0, 300), sources: str(fd, "sources").slice(0, 3000),
+    concerns: concerns.join(","),
+    countries: countries === "" || countries === "ALL" ? "ALL" : splitList(countries).filter((c) => /^[A-Z]{2}$/.test(c)).join(",") || "ALL",
+    minAge,
+  };
+}
+
+/** Create or edit an entry. Only drafts can be edited, so published text never changes without review. */
+export async function saveEntry(_: FormState, fd: FormData): Promise<FormState> {
+  const s = await requirePermission("content:edit");
+  const id = str(fd, "id");
+  const data = entryData(fd);
+  if (!(data.system in LIBRARY_SYSTEMS)) return { error: "Choose a library." };
+  if (!(data.evidenceLabel in EVIDENCE_LABELS)) return { error: "Choose an evidence label." };
+  if (!data.title || !data.summary) return { error: "Title and summary are required." };
+  if (id) {
+    const e = await db.libraryEntry.findUnique({ where: { id } });
+    if (!e) return { error: "Entry not found." };
+    if (e.status !== "DRAFT") return { error: "Only drafts can be edited. Withdraw the entry and revise it to make changes." };
+    await db.libraryEntry.update({ where: { id }, data });
+    await audit(s, "LIBRARY_ENTRY_UPDATED", "LibraryEntry", id);
+    revalidatePath(`/admin/library/${id}`);
+    const problems = entryProblems(data);
+    return { message: problems.length ? `Draft saved. Before it can be submitted: ${problems[0]}` : "Draft saved." };
+  }
+  let slug = slugify(data.title) || "entry";
+  if (await db.libraryEntry.findUnique({ where: { slug } })) slug = `${slug}-${Math.random().toString(36).slice(2, 6)}`;
+  const e = await db.libraryEntry.create({ data: { ...data, slug, authorId: s.uid } });
+  await audit(s, "LIBRARY_ENTRY_CREATED", "LibraryEntry", e.id);
+  redirect(`/admin/library/${e.id}`);
+}
+
+export async function entryTransition(_: FormState, fd: FormData): Promise<FormState> {
+  const s = await requirePermission("admin:access");
+  const id = str(fd, "id"), action = str(fd, "action") as EntryAction, note = str(fd, "note").slice(0, 1000);
+  if (!(action in ENTRY_ACTIONS)) return { error: "Unknown action." };
+  const e = await db.libraryEntry.findUnique({ where: { id } });
+  if (!e) return { error: "Entry not found." };
+  if ((action === "REJECT" || action === "WITHDRAW") && !note) return { error: "Give a reason." };
+  const err = checkEntryAction(action, e, { id: s.uid, perms: (p) => can(s.role, p) }, entryProblems(e));
+  if (err) return { error: err };
+  const today = istNow().date, t = ENTRY_ACTIONS[action];
+  const res = await db.libraryEntry.updateMany({
+    where: { id, status: e.status },
+    data: {
+      status: t.to,
+      ...(action === "SUBMIT" ? { submittedAt: new Date(), reviewNote: "" } : {}),
+      ...(action === "APPROVE" ? { reviewerId: s.uid, publishedAt: new Date(), reviewDue: reviewDueFrom(today), reviewNote: note } : {}),
+      ...(action === "REJECT" || action === "WITHDRAW" ? { reviewerId: s.uid, reviewNote: note } : {}),
+      ...(action === "REVISE" ? { version: { increment: 1 }, reviewerId: null, publishedAt: null, reviewDue: null } : {}),
+    },
+  });
+  if (res.count === 0) return { error: "The entry was changed by someone else. Reload and try again." };
+  await audit(s, `LIBRARY_ENTRY_${action}`, "LibraryEntry", id, { from: e.status, to: t.to });
+  revalidatePath(`/admin/library/${id}`);
+  revalidatePath("/library");
+  return { message: `${t.label}: done.` };
+}

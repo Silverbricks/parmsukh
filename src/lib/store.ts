@@ -1,16 +1,30 @@
 import { db } from "./db";
 import { istNow } from "./format";
+import { SELLABLE_PRODUCT } from "./catalog";
 
 /** Sellable stock = non-expired batches only, so expired products automatically become unavailable. */
 export const sellableBatchWhere = () => ({ quantity: { gt: 0 }, expiryDate: { gt: istNow().date } });
 
-export async function listProducts(opts: { category?: string; q?: string; system?: string } = {}) {
+export type EquipmentFilters = { heightCm?: number; weightKg?: number; foldable?: boolean; support?: string; handle?: string };
+
+/**
+ * Products the public can see: published, active and never prescription-only (SRS v1.2).
+ * `kind` separates the natural products store from the equipment store.
+ */
+export async function listProducts(opts: { category?: string; q?: string; system?: string; kind?: "NATURAL" | "EQUIPMENT"; equipment?: EquipmentFilters } = {}) {
+  const e = opts.equipment ?? {};
   const products = await db.product.findMany({
     where: {
-      active: true,
+      ...SELLABLE_PRODUCT,
+      kind: opts.kind ?? "NATURAL",
       ...(opts.category ? { category: { slug: opts.category } } : {}),
       ...(opts.system ? { system: opts.system } : {}),
       ...(opts.q ? { OR: [{ name: { contains: opts.q } }, { brand: { contains: opts.q } }, { ingredients: { contains: opts.q } }, { description: { contains: opts.q } }] } : {}),
+      ...(e.heightCm ? { heightMinCm: { lte: e.heightCm }, heightMaxCm: { gte: e.heightCm } } : {}),
+      ...(e.weightKg ? { weightCapacityKg: { gte: e.weightKg } } : {}),
+      ...(e.foldable ? { foldable: true } : {}),
+      ...(e.support ? { supportLevel: e.support } : {}),
+      ...(e.handle ? { handleType: e.handle } : {}),
     },
     include: { batches: { where: sellableBatchWhere() }, category: true },
     orderBy: [{ ownBrand: "desc" }, { name: "asc" }],

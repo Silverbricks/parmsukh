@@ -12,6 +12,8 @@ import { availableSlots, slotKey } from "@/lib/slots";
 import { cancelOrderAndRestock } from "@/lib/orders";
 import { notify } from "@/lib/notify";
 import { ORDER_STATUSES, SERVICES, SYSTEMS, MODES } from "@/lib/constants";
+import { AGE_SUITABILITY, HANDLE_TYPES, PRODUCT_ACTIONS, REVIEWED_FIELDS, SUPPORT_LEVELS, checkProductAction, productProblems, type ProductAction } from "@/lib/catalog";
+import { can } from "@/lib/rbac";
 import { fmtDate, num, optStr, str } from "@/lib/format";
 import type { Role } from "@/lib/session";
 import type { FormState } from "./auth";
@@ -103,7 +105,7 @@ export async function removeLeave(fd: FormData) {
 
 // ───────────── Staff ─────────────
 
-const STAFF_ROLES: Role[] = ["DOCTOR_ADMIN", "RECEPTIONIST", "STORE_MANAGER", "ORDER_MANAGER", "SUPER_ADMIN"];
+const STAFF_ROLES: Role[] = ["DOCTOR_ADMIN", "RECEPTIONIST", "STORE_MANAGER", "ORDER_MANAGER", "CONTENT_REVIEWER", "SUPER_ADMIN"];
 
 export async function createStaff(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("staff:manage");
@@ -179,14 +181,30 @@ export async function toggleCoupon(fd: FormData) {
 
 // ───────────── Products & inventory ─────────────
 
+const intOrNull = (fd: FormData, k: string) => { const v = num(fd, k); return v === null || v <= 0 ? null : Math.round(v); };
+
 function productData(fd: FormData) {
+  const kind = str(fd, "kind") === "EQUIPMENT" ? "EQUIPMENT" : "NATURAL";
+  const equipment = kind === "EQUIPMENT";
   return {
-    name: str(fd, "name"), brand: str(fd, "brand"), manufacturer: str(fd, "manufacturer"), categoryId: str(fd, "categoryId"), system: str(fd, "system"),
+    kind,
+    name: str(fd, "name"), brand: str(fd, "brand"), manufacturer: str(fd, "manufacturer"), categoryId: str(fd, "categoryId"),
+    system: equipment ? "OTHER" : str(fd, "system"),
     description: str(fd, "description"), ingredients: str(fd, "ingredients"), packSize: str(fd, "packSize"),
     mrp: num(fd, "mrp") ?? 0, price: num(fd, "price") ?? 0, gstPercent: num(fd, "gstPercent") ?? 12,
     usage: str(fd, "usage"), warnings: str(fd, "warnings"), regulatoryInfo: str(fd, "regulatoryInfo"),
+    permittedClaims: str(fd, "permittedClaims"), countryOfOrigin: str(fd, "countryOfOrigin"),
+    ageSuitability: str(fd, "ageSuitability") in AGE_SUITABILITY ? str(fd, "ageSuitability") : "ALL",
     requiresPrescription: fd.get("requiresPrescription") === "on", restricted: fd.get("restricted") === "on",
     returnEligible: fd.get("returnEligible") === "on", active: fd.get("active") === "on", ownBrand: fd.get("ownBrand") === "on",
+    heightMinCm: equipment ? intOrNull(fd, "heightMinCm") : null, heightMaxCm: equipment ? intOrNull(fd, "heightMaxCm") : null,
+    weightCapacityKg: equipment ? intOrNull(fd, "weightCapacityKg") : null,
+    productWeightKg: equipment ? (num(fd, "productWeightKg") || null) : null,
+    dimensions: equipment ? str(fd, "dimensions") : "", material: equipment ? str(fd, "material") : "",
+    foldable: equipment && fd.get("foldable") === "on",
+    handleType: equipment && str(fd, "handleType") in HANDLE_TYPES ? str(fd, "handleType") : "",
+    supportLevel: equipment && str(fd, "supportLevel") in SUPPORT_LEVELS ? str(fd, "supportLevel") : "",
+    intendedUse: equipment ? str(fd, "intendedUse") : "", warranty: equipment ? str(fd, "warranty") : "", assembly: equipment ? str(fd, "assembly") : "",
   };
 }
 
@@ -196,20 +214,79 @@ export async function saveProduct(_: FormState, fd: FormData): Promise<FormState
   const data = productData(fd);
   if (!data.name || !data.categoryId || !data.packSize || !data.mrp || !data.price) return { error: "Name, category, pack size, MRP and price are required." };
   if (data.price > data.mrp) return { error: "Selling price cannot exceed MRP." };
-  if (data.requiresPrescription) data.restricted = true; // prescription items are never sold to guests
+  if (data.heightMinCm && data.heightMaxCm && data.heightMinCm > data.heightMaxCm) return { error: "Minimum height cannot be more than maximum height." };
+  const category = await db.category.findUnique({ where: { id: data.categoryId } });
+  if (!category) return { error: "Choose a category." };
+  if (category.kind !== data.kind) return { error: `“${category.name}” is not a category of the ${data.kind === "EQUIPMENT" ? "equipment" : "natural products"} store.` };
+  if (data.requiresPrescription) data.restricted = true; // kept for old records; such products can never be published
   try {
     if (id) {
-      await db.product.update({ where: { id }, data });
-      await audit(s, "PRODUCT_UPDATED", "Product", id);
+      const before = await db.product.findUnique({ where: { id } });
+      if (!before) return { error: "Product not found." };
+      // Changing anything that was reviewed sends the product back to the review queue and takes it off sale.
+      const reviewed = ["SUBMITTED", "UNDER_REVIEW", "APPROVED", "PUBLISHED", "PAUSED"].includes(before.status);
+      const changed = REVIEWED_FIELDS.filter((f) => String(before[f] ?? "") !== String(data[f] ?? ""));
+      const resubmit = reviewed && changed.length > 0;
+      await db.product.update({ where: { id }, data: { ...data, ...(resubmit ? { status: "SUBMITTED", submittedById: s.uid, submittedAt: new Date(), reviewedById: null, reviewedAt: null } : {}) } });
+      await audit(s, "PRODUCT_UPDATED", "Product", id, resubmit ? { resubmitted: true, fields: changed } : undefined);
       revalidatePath(`/admin/products/${id}`);
-      return { message: "Product saved." };
+      return { message: resubmit ? "Saved. The changes need review, so the product is off sale until it is approved again." : "Product saved." };
     }
-    const p = await db.product.create({ data: { ...data, sku: str(fd, "sku") || `PS-${Date.now().toString(36).toUpperCase()}`, slug: `${slugify(data.name)}-${Math.random().toString(36).slice(2, 6)}` } });
+    const p = await db.product.create({ data: { ...data, status: "DRAFT", sku: str(fd, "sku") || `PS-${Date.now().toString(36).toUpperCase()}`, slug: `${slugify(data.name)}-${Math.random().toString(36).slice(2, 6)}` } });
     await audit(s, "PRODUCT_CREATED", "Product", p.id);
     redirect(`/admin/products/${p.id}`);
   } catch (e) {
     if (isUnique(e)) return { error: "SKU already exists." };
     throw e;
+  }
+}
+
+/** Moves a product through the approval workflow (SRS v4.1 §8). Every step is audited. */
+export async function productTransition(_: FormState, fd: FormData): Promise<FormState> {
+  const s = await requirePermission("admin:access");
+  const id = str(fd, "id"), action = str(fd, "action") as ProductAction, note = str(fd, "note").slice(0, 1000);
+  if (!(action in PRODUCT_ACTIONS)) return { error: "Unknown action." };
+  const p = await db.product.findUnique({ where: { id }, include: { category: true } });
+  if (!p) return { error: "Product not found." };
+  if ((action === "REJECT" || action === "RECALL" || action === "PAUSE") && !note) return { error: "Give a reason." };
+  if (action === "APPROVE" && fd.get("checked") !== "on") return { error: "Confirm that you checked the classification, registration and claims for India." };
+  const problems = productProblems({ ...p, categorySlug: p.category.slug, categoryKind: p.category.kind });
+  const err = checkProductAction(action, p, { id: s.uid, perms: (perm) => can(s.role, perm) }, problems);
+  if (err) return { error: err };
+  const t = PRODUCT_ACTIONS[action];
+  // Guard against a concurrent change: only move the product if its status is still the one we checked.
+  const res = await db.product.updateMany({
+    where: { id, status: p.status },
+    data: {
+      status: t.to,
+      ...(action === "SUBMIT" ? { submittedById: s.uid, submittedAt: new Date(), reviewNote: "" } : {}),
+      ...(["APPROVE", "REJECT"].includes(action) ? { reviewedById: s.uid, reviewedAt: new Date(), reviewNote: note } : {}),
+      ...(["PAUSE", "RECALL"].includes(action) ? { reviewNote: note } : {}),
+    },
+  });
+  if (res.count === 0) return { error: "The product was changed by someone else. Reload and try again." };
+  await audit(s, `PRODUCT_${action}`, "Product", id, { from: p.status, to: t.to });
+  if (action === "RECALL") await notifyRecall(p.id, p.name);
+  revalidatePath(`/admin/products/${id}`);
+  revalidatePath("/admin/approvals");
+  return { message: `${t.label}: done. Status is now ${t.to.toLowerCase().replace("_", " ")}.` };
+}
+
+/** Emails everyone who bought a recalled product. The message names the product only – no health details. */
+async function notifyRecall(productId: string, name: string) {
+  const orders = await db.order.findMany({
+    where: { items: { some: { productId } }, status: { notIn: ["CANCELLED"] } },
+    select: { userId: true, email: true, user: { select: { email: true } } },
+  });
+  const seen = new Set<string>();
+  for (const o of orders) {
+    const email = o.user?.email ?? o.email;
+    if (!email || seen.has(email)) continue;
+    seen.add(email);
+    await notify({
+      userId: o.userId ?? undefined, email, channel: "EMAIL", subject: "Product recall notice",
+      message: `${name}, which you bought from PARMSUKH, has been recalled. Please stop using it and contact us for a refund or return. You can see your orders by signing in.`,
+    });
   }
 }
 

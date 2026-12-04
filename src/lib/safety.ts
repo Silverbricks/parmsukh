@@ -29,6 +29,10 @@ export const SAFETY_RULES: SafetyRule[] = [
   { id: "GENITAL_LUMP", title: "New genital lump or sore", urgency: "PROMPT", action: "Prompt medical assessment." },
   { id: "SEVERE_SKIN_REACTION", title: "Severe skin reaction", urgency: "URGENT", action: "Urgent medical assessment." },
   { id: "UNILATERAL_NASAL_BLEEDING", title: "One-sided nasal bleeding", urgency: "PROMPT", action: "Prompt ENT assessment." },
+  // v4.1 health guidance emergency screen (SRS v4.1 §6)
+  { id: "UNCONSCIOUS", title: "Unconscious or unresponsive", urgency: "EMERGENCY", action: "Call emergency services (112) immediately.", keywords: /unconscious|unresponsive|passed out and (won'?t|not) wak|not breathing|collapsed/i },
+  { id: "POISONING", title: "Poisoning or overdose", urgency: "EMERGENCY", action: "Call emergency services (112) immediately.", keywords: /poison|overdose|swallowed (bleach|chemicals?|too many)/i },
+  { id: "SEVERE_BLEEDING", title: "Severe bleeding", urgency: "EMERGENCY", action: "Call emergency services (112) immediately.", keywords: /(heavy|severe|uncontrolled) bleeding|bleeding (heavily|won'?t stop|will not stop)/i },
   { id: "ORBITAL_SYMPTOMS", title: "Eye swelling / vision change with sinus symptoms", urgency: "URGENT", action: "Urgent ENT / eye assessment." },
 ];
 

@@ -4,21 +4,21 @@ import { listProducts } from "@/lib/store";
 import { ProductCard } from "@/components/product-card";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Medicines & Products" };
+export const metadata = { title: "Natural Products" };
 
 export default async function Store({ searchParams }: { searchParams: Promise<{ category?: string; q?: string; system?: string }> }) {
   const sp = await searchParams;
   const [categories, products] = await Promise.all([
-    db.category.findMany({ orderBy: { sort: "asc" } }),
-    listProducts({ category: sp.category, q: sp.q?.slice(0, 80), system: sp.system }),
+    db.category.findMany({ where: { kind: "NATURAL" }, orderBy: { sort: "asc" } }),
+    listProducts({ kind: "NATURAL", category: sp.category, q: sp.q?.slice(0, 80), system: sp.system }),
   ]);
   const active = categories.find((c) => c.slug === sp.category);
   return (
     <div className="container-p py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-4xl font-semibold">{active?.name ?? "Medicines & Products"}</h1>
-          <p className="mt-1 text-sm text-charcoal-500">Ayurvedic, Homoeopathic, herbal and wellness products. Guests welcome.</p>
+          <h1 className="text-4xl font-semibold">{active?.name ?? "Natural Products"}</h1>
+          <p className="mt-1 text-sm text-charcoal-500">Homoeopathic, Ayurvedic, herbal and natural wellness products. Guests welcome. Looking for walking aids or support products? <Link href="/equipment" className="underline">Visit the equipment store</Link>.</p>
         </div>
         <form className="flex gap-2" action="/store">
           {sp.category && <input type="hidden" name="category" value={sp.category} />}
@@ -39,7 +39,7 @@ export default async function Store({ searchParams }: { searchParams: Promise<{ 
               {products.map((p) => <ProductCard key={p.id} p={p} inStock={p.stock > 0} />)}
             </div>
           )}
-          <p className="mt-8 text-xs text-charcoal-500">Product information is provided for general reference and is not a substitute for advice from a qualified practitioner. Prescription-only products can be purchased only against a valid PARMSUKH prescription.</p>
+          <p className="mt-8 text-xs text-charcoal-500">Product information is provided for general reference and is not a substitute for advice from a qualified practitioner. Every product is reviewed before it goes on sale. Natural does not always mean safe: check ingredients against your allergies and medicines.</p>
         </div>
       </div>
     </div>

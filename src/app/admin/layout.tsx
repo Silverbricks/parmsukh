@@ -10,12 +10,15 @@ const NAV: (NavItem & { perm: Permission })[] = [
   { href: "/admin/patients", label: "Patient registry", perm: "patients:read" },
   { href: "/admin/doctors", label: "Doctors", perm: "doctors:manage" },
   { href: "/admin/staff", label: "Staff & permissions", perm: "staff:manage" },
-  { href: "/admin/products", label: "Products & medicines", perm: "products:manage" },
+  { href: "/admin/approvals", label: "Review queue", perm: "products:approve" },
+  { href: "/admin/library", label: "Knowledge library", perm: "content:edit" },
+  { href: "/admin/products", label: "Products & equipment", perm: "products:manage" },
   { href: "/admin/inventory", label: "Inventory & expiry", perm: "products:manage" },
   { href: "/admin/coupons", label: "Coupons", perm: "products:manage" },
   { href: "/admin/orders", label: "Orders & payments", perm: "orders:manage" },
   { href: "/admin/reports", label: "Reports & analytics", perm: "reports:view" },
   { href: "/admin/audit", label: "Audit logs", perm: "audit:view" },
+  { href: "/admin/countries", label: "Countries", perm: "countries:manage" },
   { href: "/admin/settings", label: "Clinic settings", perm: "clinic:manage" },
 ];
 

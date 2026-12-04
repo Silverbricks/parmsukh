@@ -76,7 +76,6 @@ export function CheckoutForm({ profile, coupon }: { profile: Profile; coupon: st
           </>
         )}
         {blocked && <p className="rounded bg-red-50 px-3 py-2 text-xs text-red-800">Your cart has prescription-only items. <Link href="/login?next=/checkout" className="underline">Log in</Link> to continue, or remove them.</p>}
-        {q?.needsPrescription && q.loggedIn && <p className="rounded bg-amber-50 px-3 py-2 text-xs text-amber-900">Prescription-only items will be checked against your approved PARMSUKH prescriptions.</p>}
         <FormMessage state={state && "error" in state ? state : null} />
         <Submit className="btn-primary w-full" pendingText="Placing order…">Place order</Submit>
       </aside>
