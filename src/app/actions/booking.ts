@@ -3,7 +3,7 @@ import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { availableSlots, slotKey } from "@/lib/slots";
-import { normaliseMobile, verifyOtp } from "@/lib/otp";
+import { normaliseEmail, normaliseMobile, verifyOtp } from "@/lib/otp";
 import { bookingRef } from "@/lib/ids";
 import { evaluateSafety } from "@/lib/safety";
 import { couponDiscount, findCoupon } from "@/lib/pricing";
@@ -44,20 +44,22 @@ export async function bookConsultation(_: BookingState, fd: FormData): Promise<B
 
   // Identify the person booking
   let patientId: string | null = null, guestName: string | null = null, guestMobile: string | null = null, guestEmail: string | null = null;
-  let mobileVerified = false;
-  let notifyMobile: string;
+  let mobileVerified = false, emailVerified = false;
+  let notifyMobile: string, notifyEmail: string | null;
   if (s?.role === "PATIENT") {
     const p = await db.patient.findUnique({ where: { userId: s.uid } });
     if (!p) return { error: "Patient profile not found." };
-    patientId = p.id; mobileVerified = true; notifyMobile = p.mobile;
+    patientId = p.id; mobileVerified = true; notifyMobile = p.mobile; notifyEmail = normaliseEmail(p.email);
   } else {
     const mobile = normaliseMobile(str(fd, "mobile"));
+    const email = normaliseEmail(str(fd, "email"));
     guestName = str(fd, "name");
     if (!guestName) return { error: "Please enter your name." };
     if (!mobile) return { error: "Please enter a valid mobile number." };
-    const v = await verifyOtp(mobile, "GUEST_BOOKING", str(fd, "otp"));
+    if (!email) return { error: "Please enter a valid email address." };
+    const v = await verifyOtp(email, "GUEST_BOOKING", str(fd, "otp"));
     if (!v.ok) return { error: v.error };
-    guestMobile = mobile; guestEmail = str(fd, "email") || null; mobileVerified = true; notifyMobile = mobile;
+    guestMobile = mobile; guestEmail = email; emailVerified = true; notifyMobile = mobile; notifyEmail = email;
   }
 
   const fee = service === "FOLLOW_UP" && doctor.followUpFee ? doctor.followUpFee : doctor.fee;
@@ -69,7 +71,7 @@ export async function bookConsultation(_: BookingState, fd: FormData): Promise<B
   try {
     appt = await db.appointment.create({
       data: {
-        ref: bookingRef(), doctorId, patientId, guestName, guestMobile, guestEmail, mobileVerified,
+        ref: bookingRef(), doctorId, patientId, guestName, guestMobile, guestEmail, mobileVerified, emailVerified,
         system, service, mode, date, time, slotKey: slotKey(doctorId, date, time),
         status: "CONFIRMED", concern, fee, discount, couponCode: coupon?.code ?? null,
         paymentMethod, paymentStatus: paymentMethod === "ONLINE_MOCK" ? "PAID" : "PENDING",
@@ -83,7 +85,7 @@ export async function bookConsultation(_: BookingState, fd: FormData): Promise<B
   if (paymentMethod === "ONLINE_MOCK") {
     await db.payment.create({ data: { kind: "APPOINTMENT", refId: appt.id, amount: fee - discount, method: "ONLINE_MOCK", status: "PAID", gatewayRef: `MOCK-${appt.ref}` } });
   }
-  await notify({ mobile: notifyMobile, channel: "SMS", subject: "Booking confirmed", message: `PARMSUKH: your consultation ${appt.ref} is confirmed for ${fmtDate(date)} at ${time}.` });
+  await notify({ mobile: notifyMobile, email: notifyEmail ?? undefined, channel: "SMS", subject: "Booking confirmed", message: `PARMSUKH: your consultation ${appt.ref} is confirmed for ${fmtDate(date)} at ${time}.`, template: "BOOKING_CONFIRMED", vars: { ref: appt.ref, date: fmtDate(date), time } });
   await audit(s, "APPOINTMENT_BOOKED", "Appointment", appt.id, { guest: !patientId });
 
   return {

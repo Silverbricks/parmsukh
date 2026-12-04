@@ -16,7 +16,7 @@ export default async function StaffLogin({ searchParams }: { searchParams: Promi
           <b>Development demo accounts</b> (password <code>Parmsukh@123</code>):<br />
           dr.darshan@parmsukh.com – Doctor<br />admin@parmsukh.com – Doctor Admin<br />superadmin@parmsukh.com – Super Admin<br />
           reception@parmsukh.com · store@parmsukh.com · orders@parmsukh.com<br />
-          Patient: mobile 9876543210 via /login (OTP shown on screen)
+          Patient: aman.singh@example.com via /login (code shown on screen)
         </div>
       )}
     </div>

@@ -43,9 +43,9 @@ export function CheckoutForm({ profile, coupon }: { profile: Profile; coupon: st
           <h2 className="section-title">Contact</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Full name" name="name" required defaultValue={profile?.name} autoComplete="name" />
-            <Field label="Email (optional)" name="email" type="email" defaultValue={profile?.email} autoComplete="email" />
+            <Field label="Mobile" name="mobile" defaultValue={profile?.mobile} required inputMode="numeric" maxLength={10} autoComplete="tel-national" />
           </div>
-          {profile ? <Field label="Mobile" name="mobile" defaultValue={profile.mobile} required inputMode="numeric" maxLength={10} /> : <OtpField purpose="GUEST_ORDER" />}
+          {profile ? <Field label="Email (optional)" name="email" type="email" defaultValue={profile.email} autoComplete="email" /> : <OtpField purpose="GUEST_ORDER" />}
         </section>
         <section className="card space-y-4">
           <h2 className="section-title">Delivery address</h2>

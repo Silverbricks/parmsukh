@@ -17,7 +17,7 @@ export function RegisterForm() {
         <Field label="First name" name="firstName" required autoComplete="given-name" />
         <Field label="Last name" name="lastName" autoComplete="family-name" />
         <Field label="Date of birth" name="dob" type="date" required />
-        <Field label="Email (optional)" name="email" type="email" autoComplete="email" />
+        <Field label="Mobile number" name="mobile" required inputMode="numeric" maxLength={10} autoComplete="tel-national" placeholder="10-digit mobile" />
       </div>
       <OtpField purpose="REGISTER" />
       <fieldset className="space-y-2 rounded-lg border border-ivory-200 bg-ivory-50 p-4">

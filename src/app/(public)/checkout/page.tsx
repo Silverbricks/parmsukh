@@ -20,7 +20,7 @@ export default async function Checkout({ searchParams }: { searchParams: Promise
   return (
     <div className="container-p max-w-5xl py-10">
       <h1 className="text-4xl font-semibold">Checkout</h1>
-      <p className="mt-1 text-sm text-charcoal-500">{profile ? "Signed in – this order will appear in your dashboard." : "Checking out as guest. Your mobile number will be verified by OTP."}</p>
+      <p className="mt-1 text-sm text-charcoal-500">{profile ? "Signed in – this order will appear in your dashboard." : "Checking out as guest. Your email address will be verified with a one-time code."}</p>
       <div className="mt-6"><CheckoutForm profile={profile} coupon={coupon ?? ""} /></div>
     </div>
   );

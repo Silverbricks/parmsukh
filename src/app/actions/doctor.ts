@@ -56,11 +56,22 @@ export async function startConsultation(fd: FormData) {
     if (!a) redirect("/doctor/appointments");
     if (a.consultation) redirect(`/doctor/consultations/${a.consultation.id}`);
     if (!a.patientId) {
-      // Guest booking: attach to the (single) patient record for this verified mobile.
+      // Guest booking: attach to the (single) patient record for this mobile – but only re-use an existing
+      // record when the guest proved it is theirs (matching verified email, or a verified mobile).
       const name = (a.guestName ?? "Guest").split(" ");
-      const p = await findOrCreatePatientByMobile(a.guestMobile!, { firstName: name[0], lastName: name.slice(1).join(" "), email: a.guestEmail }, session.uid);
-      await db.appointment.update({ where: { id: a.id }, data: { patientId: p.id } });
-      patientId = p.id;
+      // The practitioner may confirm in person that the guest is the patient already on file for this mobile.
+      const staffConfirmed = fd.get("confirmIdentity") === "1";
+      const found = await findOrCreatePatientByMobile(
+        a.guestMobile!, { verifiedEmail: a.emailVerified ? a.guestEmail?.toLowerCase() : null, mobileVerified: a.mobileVerified || staffConfirmed },
+        { firstName: name[0], lastName: name.slice(1).join(" "), email: a.guestEmail }, session.uid,
+      );
+      if (found.conflict) {
+        await audit(session, "GUEST_BOOKING_PATIENT_CONFLICT", "Appointment", a.id, { patientCode: found.conflict.patientCode });
+        redirect(`/doctor/appointments?conflict=${encodeURIComponent(a.ref)}&patient=${encodeURIComponent(found.conflict.patientCode)}`);
+      }
+      if (staffConfirmed) await audit(session, "GUEST_BOOKING_IDENTITY_CONFIRMED", "Appointment", a.id, { patientCode: found.patient.patientCode });
+      await db.appointment.update({ where: { id: a.id }, data: { patientId: found.patient.id } });
+      patientId = found.patient.id;
     } else patientId = a.patientId;
     system = a.system; mode = a.mode; type = a.service === "FOLLOW_UP" ? "FOLLOW_UP" : a.service;
     mainComplaint = a.concern ?? "";
@@ -176,7 +187,7 @@ export async function completeConsultation(_: FormState, fd: FormData): Promise<
   // Close any earlier follow-ups now that the patient has been seen.
   await db.followUp.updateMany({ where: { patientId: c.patientId, status: "DUE", consultationId: { not: c.id } }, data: { status: "DONE" } });
   const patient = await db.patient.findUnique({ where: { id: c.patientId } });
-  if (approve && patient) await notify({ mobile: patient.mobile, channel: "SMS", subject: "Report available", message: "PARMSUKH: your consultation summary is now available in your patient dashboard." });
+  if (approve && patient) await notify({ mobile: patient.mobile, email: patient.email ?? undefined, channel: "SMS", subject: "Report available", message: "PARMSUKH: your consultation summary is now available in your patient dashboard.", template: "REPORT_AVAILABLE" });
   await audit(session, "CONSULTATION_COMPLETED", "Consultation", c.id, { summaryApproved: approve });
   revalidatePath(`/doctor/consultations/${c.id}`);
   return { message: approve ? "Consultation completed and summary released to the patient." : "Consultation completed. Summary not yet released to the patient." };

@@ -79,12 +79,12 @@ async function main() {
     }
   }
 
-  // Demo patient with OTP login (mobile 9876543210)
-  const pUser = await db.user.upsert({ where: { mobile: "9876543210" }, update: {}, create: { role: "PATIENT", name: "Aman Singh", mobile: "9876543210" } });
+  // Demo patient with email-code login (aman.singh@example.com)
+  const pUser = await db.user.upsert({ where: { mobile: "9876543210" }, update: { email: "aman.singh@example.com" }, create: { role: "PATIENT", name: "Aman Singh", mobile: "9876543210", email: "aman.singh@example.com" } });
   await db.counter.upsert({ where: { name: "patient" }, update: {}, create: { name: "patient", value: 1 } });
   const patient = await db.patient.upsert({
     where: { mobile: "9876543210" }, update: {},
-    create: { patientCode: "PAR-000001", userId: pUser.id, firstName: "Aman", lastName: "Singh", dob: "1990-04-12", sex: "Male", mobile: "9876543210", city: "Bathinda", state: "Punjab", createdById: drUser.id },
+    create: { patientCode: "PAR-000001", userId: pUser.id, firstName: "Aman", lastName: "Singh", dob: "1990-04-12", sex: "Male", mobile: "9876543210", email: "aman.singh@example.com", city: "Bathinda", state: "Punjab", createdById: drUser.id },
   });
   await db.medicalHistory.upsert({
     where: { patientId: patient.id }, update: {},

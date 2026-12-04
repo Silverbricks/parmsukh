@@ -2,7 +2,7 @@
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { priceCart, type CartLine } from "@/lib/pricing";
-import { normaliseMobile, sendOtp, verifyOtp } from "@/lib/otp";
+import { normaliseEmail, normaliseMobile, sendOtp, verifyOtp } from "@/lib/otp";
 import { nextOrderNo } from "@/lib/ids";
 import { notify } from "@/lib/notify";
 import { audit } from "@/lib/audit";
@@ -64,12 +64,15 @@ export async function placeOrder(_: CheckoutState, fd: FormData): Promise<Checko
   const name = str(fd, "name"), line1 = str(fd, "line1"), city = str(fd, "city"), state = str(fd, "state"), pinCode = str(fd, "pinCode");
   if (!name || !line1 || !city || !state || !/^\d{6}$/.test(pinCode)) return { error: "Please complete the delivery address (6-digit PIN code)." };
   let mobile: string | null;
+  const email = normaliseEmail(str(fd, "email"));
   if (isPatient) {
     mobile = normaliseMobile(str(fd, "mobile")) ?? patient!.mobile;
+    if (str(fd, "email") && !email) return { error: "Enter a valid email address." };
   } else {
     mobile = normaliseMobile(str(fd, "mobile"));
     if (!mobile) return { error: "Enter a valid mobile number." };
-    const v = await verifyOtp(mobile, "GUEST_ORDER", str(fd, "otp"));
+    if (!email) return { error: "Enter a valid email address." };
+    const v = await verifyOtp(email, "GUEST_ORDER", str(fd, "otp"));
     if (!v.ok) return { error: v.error };
   }
   const paymentMethod = str(fd, "paymentMethod") === "ONLINE_MOCK" ? "ONLINE_MOCK" : "COD";
@@ -80,7 +83,7 @@ export async function placeOrder(_: CheckoutState, fd: FormData): Promise<Checko
       const o = await tx.order.create({
         data: {
           number, userId: isPatient ? s!.uid : null, patientId: patient?.id ?? null, isGuest: !isPatient,
-          name, mobile: mobile!, email: str(fd, "email") || null, line1, line2: str(fd, "line2") || null, city, state, pinCode,
+          name, mobile: mobile!, email, emailVerified: !isPatient, line1, line2: str(fd, "line2") || null, city, state, pinCode,
           subtotal: q.subtotal, discount: q.discount, shipping: q.shipping, tax: q.tax, total: q.total, couponCode: q.coupon,
           prescriptionId, paymentMethod, paymentStatus: paymentMethod === "ONLINE_MOCK" ? "PAID" : "PENDING", status: "CONFIRMED",
           events: { create: [{ status: "CONFIRMED", note: "Order placed" }] },
@@ -104,7 +107,7 @@ export async function placeOrder(_: CheckoutState, fd: FormData): Promise<Checko
       if (paymentMethod === "ONLINE_MOCK") await tx.payment.create({ data: { kind: "ORDER", refId: o.id, amount: q.total, method: "ONLINE_MOCK", status: "PAID", gatewayRef: `MOCK-${number}` } });
       return o;
     });
-    await notify({ mobile: mobile!, channel: "SMS", subject: "Order placed", message: `PARMSUKH: order ${number} confirmed. Track at parmsukh.com/track-order` });
+    await notify({ mobile: mobile!, email: email ?? undefined, channel: "SMS", subject: "Order placed", message: `PARMSUKH: order ${number} confirmed. Track at parmsukh.com/track-order`, template: "ORDER_PLACED", vars: { number } });
     await audit(s, "ORDER_PLACED", "Order", order.id, { guest: !isPatient });
     return { ok: true, number, total: q.total, guest: !isPatient };
   } catch (e) {
@@ -113,23 +116,24 @@ export async function placeOrder(_: CheckoutState, fd: FormData): Promise<Checko
   }
 }
 
-// Order tracking for guests: order number + OTP to the mobile on the order.
-export async function requestTrackOtp(number: string, mobileRaw: string) {
-  const mobile = normaliseMobile(mobileRaw);
-  const o = mobile ? await db.order.findUnique({ where: { number: number.trim().toUpperCase() } }) : null;
+// Order tracking for guests: order number + a code sent to the email on the order.
+export async function requestTrackOtp(number: string, emailRaw: string) {
+  const email = normaliseEmail(emailRaw);
+  if (!email) return { ok: false, error: "Enter a valid email address." };
+  const o = await db.order.findUnique({ where: { number: number.trim().toUpperCase() } });
   // Same response whether or not the order exists, to avoid leaking order data.
-  if (!o || o.mobile !== mobile) return { ok: true, devOtp: undefined };
-  const r = await sendOtp(mobile!, "TRACK_ORDER");
+  if (!o || o.email?.toLowerCase() !== email) return { ok: true, devOtp: undefined };
+  const r = await sendOtp(email, "TRACK_ORDER");
   return r.ok ? { ok: true, devOtp: r.devOtp } : { ok: false, error: r.error };
 }
 
-export async function trackOrder(number: string, mobileRaw: string, code: string) {
-  const mobile = normaliseMobile(mobileRaw);
-  if (!mobile) return { error: "Invalid mobile number." };
-  const v = await verifyOtp(mobile, "TRACK_ORDER", code);
+export async function trackOrder(number: string, emailRaw: string, code: string) {
+  const email = normaliseEmail(emailRaw);
+  if (!email) return { error: "Invalid email address." };
+  const v = await verifyOtp(email, "TRACK_ORDER", code);
   if (!v.ok) return { error: v.error };
   const o = await db.order.findUnique({ where: { number: number.trim().toUpperCase() }, include: { items: true, events: { orderBy: { createdAt: "asc" } } } });
-  if (!o || o.mobile !== mobile) return { error: "Order not found for this mobile number." };
+  if (!o || o.email?.toLowerCase() !== email) return { error: "Order not found for this email address." };
   return {
     order: {
       number: o.number, status: o.status, paymentStatus: o.paymentStatus, total: o.total, courier: o.courier, trackingNo: o.trackingNo,

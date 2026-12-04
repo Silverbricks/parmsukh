@@ -14,7 +14,7 @@ export default async function Book({ searchParams }: { searchParams: Promise<{ d
     <div className="container-p max-w-4xl py-10">
       <h1 className="text-4xl font-semibold">Book a consultation</h1>
       <p className="mt-1 text-sm text-charcoal-500">
-        {patient ? <>Booking as <b>{patient.firstName} {patient.lastName}</b> ({patient.patientCode}).</> : "No account needed – verify your mobile number by OTP to confirm."}
+        {patient ? <>Booking as <b>{patient.firstName} {patient.lastName}</b> ({patient.patientCode}).</> : "No account needed – verify your email address with a one-time code to confirm."}
       </p>
       <div className="mt-6">
         <BookingWizard

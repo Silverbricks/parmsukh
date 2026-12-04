@@ -12,7 +12,7 @@ import { availableSlots, slotKey } from "@/lib/slots";
 import { cancelOrderAndRestock } from "@/lib/orders";
 import { notify } from "@/lib/notify";
 import { ORDER_STATUSES, SERVICES, SYSTEMS, MODES } from "@/lib/constants";
-import { num, optStr, str } from "@/lib/format";
+import { fmtDate, num, optStr, str } from "@/lib/format";
 import type { Role } from "@/lib/session";
 import type { FormState } from "./auth";
 
@@ -273,7 +273,7 @@ export async function updateOrder(_: FormState, fd: FormData): Promise<FormState
       await db.order.update({ where: { id: o.id }, data: { paymentStatus: o.paymentStatus === "PAID" ? "REFUND_REQUESTED" : o.paymentStatus } });
     }
     if (status !== o.status && ["DISPATCHED", "DELIVERED"].includes(status))
-      await notify({ mobile: o.mobile, channel: "SMS", subject: `Order ${status.toLowerCase()}`, message: `PARMSUKH: order ${o.number} is ${status.toLowerCase()}.` });
+      await notify({ mobile: o.mobile, email: o.email ?? undefined, channel: "SMS", subject: `Order ${status.toLowerCase()}`, message: `PARMSUKH: order ${o.number} is ${status.toLowerCase()}.`, template: "ORDER_STATUS", vars: { number: o.number, status: status.toLowerCase() } });
   }
   await audit(s, "ORDER_UPDATED", "Order", o.id, { status });
   revalidatePath(`/admin/orders/${o.id}`);
@@ -306,8 +306,9 @@ export async function adminAppointment(fd: FormData) {
   if (op === "confirm") await db.appointment.update({ where: { id: a.id }, data: { status: "CONFIRMED" } });
   if (op === "no_show") await db.appointment.update({ where: { id: a.id }, data: { status: "NO_SHOW" } });
   if (op === "cancel") {
-    const mobile = a.guestMobile ?? (a.patientId ? (await db.patient.findUnique({ where: { id: a.patientId } }))?.mobile : null);
-    if (mobile) await notify({ mobile, channel: "SMS", subject: "Booking cancelled", message: `PARMSUKH: booking ${a.ref} has been cancelled by the clinic. Please call us to rebook.` });
+    const p = a.patientId ? await db.patient.findUnique({ where: { id: a.patientId } }) : null;
+    const mobile = a.guestMobile ?? p?.mobile ?? undefined, email = a.guestEmail ?? p?.email ?? undefined;
+    if (mobile || email) await notify({ mobile, email, channel: "SMS", subject: "Booking cancelled", message: `PARMSUKH: booking ${a.ref} has been cancelled by the clinic. Please call us to rebook.`, template: "BOOKING_CANCELLED", vars: { ref: a.ref } });
   }
   await audit(s, `APPOINTMENT_${op.toUpperCase()}`, "Appointment", a.id);
   revalidatePath("/admin/appointments");
@@ -346,7 +347,7 @@ export async function receptionBook(_: FormState, fd: FormData): Promise<FormSta
         status: "CONFIRMED", concern: optStr(fd, "concern"), fee: service === "FOLLOW_UP" && doctor.followUpFee ? doctor.followUpFee : doctor.fee,
       },
     });
-    await notify({ mobile, channel: "SMS", subject: "Booking confirmed", message: `PARMSUKH: consultation ${a.ref} confirmed for ${date} at ${time}.` });
+    await notify({ mobile, email: patient.email ?? undefined, channel: "SMS", subject: "Booking confirmed", message: `PARMSUKH: consultation ${a.ref} confirmed for ${fmtDate(date)} at ${time}.`, template: "BOOKING_CONFIRMED", vars: { ref: a.ref, date: fmtDate(date), time } });
     await audit(s, "APPOINTMENT_BOOKED_RECEPTION", "Appointment", a.id);
     revalidatePath("/admin/appointments");
     return { message: `Booked ${a.ref} for ${patient.firstName} (${patient.patientCode}).` };

@@ -15,6 +15,20 @@ services:
       # Creates this super admin on start (no demo data). Remove the password after first login.
       - SEED_SUPERADMIN_EMAIL=${SEED_SUPERADMIN_EMAIL}
       - SEED_SUPERADMIN_PASSWORD=${SEED_SUPERADMIN_PASSWORD}
+      # Email (SMTP) – required: verification codes for patient login, registration, guest booking/checkout
+      # and order tracking, plus booking/order confirmations. See README "Email (SMTP)".
+      - SMTP_HOST=${SMTP_HOST}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER}
+      - SMTP_PASS=${SMTP_PASS}
+      - SMTP_FROM=${SMTP_FROM}
+      # Optional MSG91 text messages for booking/order updates (DLT-approved templates).
+      - MSG91_AUTHKEY=${MSG91_AUTHKEY:-}
+      - MSG91_TEMPLATE_BOOKING_CONFIRMED=${MSG91_TEMPLATE_BOOKING_CONFIRMED:-}
+      - MSG91_TEMPLATE_BOOKING_CANCELLED=${MSG91_TEMPLATE_BOOKING_CANCELLED:-}
+      - MSG91_TEMPLATE_ORDER_PLACED=${MSG91_TEMPLATE_ORDER_PLACED:-}
+      - MSG91_TEMPLATE_ORDER_STATUS=${MSG91_TEMPLATE_ORDER_STATUS:-}
+      - MSG91_TEMPLATE_REPORT_AVAILABLE=${MSG91_TEMPLATE_REPORT_AVAILABLE:-}
     volumes:
       - parmsukh-data:/data
     healthcheck:

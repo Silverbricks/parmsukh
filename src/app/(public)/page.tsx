@@ -28,7 +28,7 @@ export default async function Home() {
               <Link href="/book-consultation" className="btn-gold px-6 py-3 text-base">Book a consultation</Link>
               <Link href="/store" className="btn border border-ivory-100/40 px-6 py-3 text-base text-ivory-50 hover:bg-forest-600">Shop medicines & products</Link>
             </div>
-            <p className="mt-4 text-xs text-ivory-100/70">No account needed – book or shop as a guest with mobile OTP verification.</p>
+            <p className="mt-4 text-xs text-ivory-100/70">No account needed – book or shop as a guest with email verification.</p>
           </div>
           <div className="hidden justify-center md:flex"><LotusMark className="h-72 w-72 opacity-90" /></div>
         </div>
@@ -37,7 +37,7 @@ export default async function Home() {
       <section className="container-p -mt-8 grid gap-4 md:grid-cols-3">
         {[
           ["Create patient account", "Keep your case history, consultations, prescriptions and orders in one secure place.", "/register", "Register"],
-          ["Existing patient", "Log in with your mobile number and OTP to see your dashboard.", "/login", "Login"],
+          ["Existing patient", "Log in with your email and a one-time code to see your dashboard.", "/login", "Login"],
           ["Continue as guest", "Book a consultation or buy products without registering.", "/book-consultation", "Book as guest"],
         ].map(([t, d, h, c]) => (
           <div key={t} className="card relative z-10">

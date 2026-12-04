@@ -6,7 +6,7 @@ import { startConsultation, updateAppointment } from "@/app/actions/doctor";
 import { addDays, fmtDate, inr, istNow } from "@/lib/format";
 import { MODES, SERVICES, SYSTEMS } from "@/lib/constants";
 
-export default async function DoctorAppointments({ searchParams }: { searchParams: Promise<{ date?: string; view?: string; status?: string }> }) {
+export default async function DoctorAppointments({ searchParams }: { searchParams: Promise<{ date?: string; view?: string; status?: string; conflict?: string; patient?: string }> }) {
   const sp = await searchParams;
   const { doctor } = await requireDoctor();
   const today = istNow().date;
@@ -17,6 +17,7 @@ export default async function DoctorAppointments({ searchParams }: { searchParam
     where: { doctorId: doctor.id, ...(sp.status ? { status: sp.status } : { date: { gte: date, lte: end } }) },
     include: { patient: true, consultation: true }, orderBy: [{ date: "asc" }, { time: "asc" }],
   });
+  const conflict = sp.conflict ? appts.find((a) => a.ref === sp.conflict) ?? await db.appointment.findFirst({ where: { ref: sp.conflict, doctorId: doctor.id, patientId: null } }) : null;
   const link = (d: string, v = view) => `/doctor/appointments?date=${d}&view=${v}`;
   const step = view === "day" ? 1 : view === "week" ? 7 : 30;
   return (
@@ -28,6 +29,17 @@ export default async function DoctorAppointments({ searchParams }: { searchParam
           <Link href={link(addDays(date, step))} className="btn-ghost">Next →</Link>
           {(["day", "week", "month"] as const).map((v) => <Link key={v} href={link(date, v)} className={view === v ? "btn-primary" : "btn-outline"}>{v[0].toUpperCase() + v.slice(1)}</Link>)}
         </>} />
+      {conflict && !conflict.patientId && (
+        <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+          <p className="font-medium">Booking {conflict.ref}: the mobile number belongs to patient {sp.patient ?? "on file"}, but the email does not match.</p>
+          <p className="mt-1">The guest ({conflict.guestName ?? "Guest"}, {conflict.guestEmail ?? "no email"}) may be a different person. Check their name and date of birth before linking this booking to that patient&apos;s record.</p>
+          <form action={startConsultation} className="mt-3">
+            <input type="hidden" name="appointmentId" value={conflict.id} />
+            <input type="hidden" name="confirmIdentity" value="1" />
+            <button className="btn-primary btn-sm">I have confirmed it is the same person – start consultation</button>
+          </form>
+        </div>
+      )}
       <div className="card overflow-x-auto">
         {appts.length ? (
           <table className="table">

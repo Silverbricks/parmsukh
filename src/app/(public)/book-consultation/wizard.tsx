@@ -159,7 +159,7 @@ export function BookingWizard({ doctors, loggedIn, initial }: { doctors: Doc[]; 
           {!loggedIn && (
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block"><span className="label">Full name <span className="text-red-600">*</span></span><input className="input" name="name" required autoComplete="name" /></label>
-              <label className="block"><span className="label">Email (optional)</span><input className="input" name="email" type="email" autoComplete="email" /></label>
+              <label className="block"><span className="label">Mobile number <span className="text-red-600">*</span></span><input className="input" name="mobile" required inputMode="numeric" maxLength={10} autoComplete="tel-national" placeholder="10-digit mobile" /></label>
               <div className="sm:col-span-2"><OtpField purpose="GUEST_BOOKING" /></div>
             </div>
           )}

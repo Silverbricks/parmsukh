@@ -34,7 +34,8 @@ model User {
 
 model OtpVerification {
   id         String    @id @default(cuid())
-  mobile     String
+  mobile     String? // legacy (codes were sent by SMS)
+  email      String? // codes are sent to this address
   purpose    String // LOGIN | REGISTER | GUEST_BOOKING | GUEST_ORDER | TRACK_ORDER
   codeHash   String
   attempts   Int       @default(0)
@@ -45,6 +46,7 @@ model OtpVerification {
   createdAt  DateTime  @default(now())
 
   @@index([mobile, purpose])
+  @@index([email, purpose])
 }
 
 // ───────────────────────── Doctors ─────────────────────────
@@ -194,7 +196,8 @@ model Appointment {
   guestName     String?
   guestMobile   String?
   guestEmail    String?
-  mobileVerified Boolean @default(false)
+  mobileVerified Boolean @default(false) // legacy SMS verification, or confirmed by clinic staff
+  emailVerified Boolean @default(false) // guestEmail verified by a one-time code
   system        String // HOMOEOPATHY | AYURVEDA | GENERAL
   service       String // INITIAL | FOLLOW_UP | REPORT_REVIEW | WELLNESS
   mode          String // IN_PERSON | ONLINE | PHONE
@@ -496,6 +499,7 @@ model Order {
   name           String
   mobile         String
   email          String?
+  emailVerified  Boolean       @default(false) // guest email verified by a one-time code
   line1          String
   line2          String?
   city           String

@@ -9,12 +9,14 @@ export default async function PatientHome({ searchParams }: { searchParams: Prom
   const { welcome } = await searchParams;
   const { session, patient } = await requirePatient();
   const today = istNow().date;
+  // Messages are matched on the account's verified email (mobile numbers are not verified).
+  const me = await db.user.findUnique({ where: { id: session.uid }, select: { email: true } });
   const [upcoming, latest, followUps, orders, notifications, pendingPay] = await Promise.all([
     db.appointment.findMany({ where: { patientId: patient.id, date: { gte: today }, status: { in: ["CONFIRMED", "REQUESTED"] } }, include: { doctor: { include: { user: true } } }, orderBy: [{ date: "asc" }, { time: "asc" }], take: 3 }),
     db.consultation.findFirst({ where: { patientId: patient.id, status: "COMPLETED", summaryApproved: true }, include: { doctor: { include: { user: true } } }, orderBy: { completedAt: "desc" } }),
     db.followUp.findMany({ where: { patientId: patient.id, status: "DUE" }, orderBy: { dueDate: "asc" }, take: 3 }),
     db.order.findMany({ where: { userId: session.uid }, orderBy: { createdAt: "desc" }, take: 3 }),
-    db.notification.findMany({ where: { mobile: patient.mobile, channel: "SMS", subject: { not: "OTP" } }, orderBy: { createdAt: "desc" }, take: 5 }),
+    me?.email ? db.notification.findMany({ where: { email: me.email, channel: "EMAIL" }, orderBy: { createdAt: "desc" }, take: 5 }) : Promise.resolve([]),
     db.appointment.count({ where: { patientId: patient.id, paymentStatus: "PENDING", status: { in: ["CONFIRMED", "COMPLETED"] } } }),
   ]);
   const next = upcoming[0];

@@ -125,7 +125,7 @@ export async function cancelMyAppointment(fd: FormData) {
     where: { id }, data: { status: "CANCELLED", slotKey: null, cancelReason: "Cancelled by patient", paymentStatus: a.paymentStatus === "PAID" ? "REFUND_REQUESTED" : a.paymentStatus },
   });
   await audit(session, "APPOINTMENT_CANCELLED", "Appointment", id);
-  await notify({ mobile: patient.mobile, channel: "SMS", subject: "Booking cancelled", message: `PARMSUKH: booking ${a.ref} has been cancelled.` });
+  await notify({ mobile: patient.mobile, email: patient.email ?? undefined, channel: "SMS", subject: "Booking cancelled", message: `PARMSUKH: booking ${a.ref} has been cancelled.`, template: "BOOKING_CANCELLED", vars: { ref: a.ref } });
   revalidatePath("/dashboard/consultations");
 }
 
