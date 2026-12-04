@@ -33,11 +33,21 @@ npm run dev             # http://localhost:3000
 | store@parmsukh.com | Pharmacy / Store Manager |
 | orders@parmsukh.com | Order Manager |
 
-Demo patient: **aman.singh@example.com** at `/login`. With `DEV_SHOW_OTP=true` the verification code is shown on screen and in the server log, so no email service is needed in development.
+Demo patient: **aman.singh@example.com** at `/login` (same demo password). With `DEV_SHOW_OTP=true` verification links and guest codes are shown on screen, so no email service is needed in development.
+
+## Tests
+
+```bash
+npm test            # library tests: links, Resend delivery/retries, guest codes, record matching (fake Resend API)
+npm run test:e2e    # browser tests on the production build (needs Microsoft Edge); runs next build first
+```
+
+Both use throwaway databases and a local fake Resend API – no real email is sent and dev/production data is never touched.
 
 ## What's implemented
 
-- **Roles & security:** RBAC per role (`src/lib/rbac.ts`). The Doctor Admin has no clinical access. A doctor can open a patient's clinical record only if they have an appointment or consultation with that patient. Sensitive categories need explicit consent. Every login, clinical-record view, change and order is audit-logged. Sessions are httpOnly JWT cookies with role-based timeouts, and verification codes are rate-limited. Uploads are type-checked by file content and stored outside the web root, with authorised download only.
+- **Roles & security:** RBAC per role (`src/lib/rbac.ts`). The Doctor Admin has no clinical access. A doctor can open a patient's clinical record only if they have an appointment or consultation with that patient. Sensitive categories need explicit consent. Every login, clinical-record view, change and order is audit-logged. Sessions are httpOnly JWT cookies with role-based timeouts, re-checked against the database on every request (deactivated accounts, unverified patients and signed-out-everywhere sessions are refused), and verification codes and links are rate-limited. Uploads are type-checked by file content and stored outside the web root, with authorised download only.
+- **Patient accounts:** email + password. The email must be confirmed through a single-use link (30 minutes) before login; resend is rate limited and answers never reveal whether an email is registered. Forgot password, change password and change email (link to the new address, notice to the old one) all use single-use 30-minute links; only SHA-256 hashes of link tokens are stored. Links open a page with a Confirm button so email scanners cannot use them up. A password reset signs out every device; failed logins are throttled.
 - **Guest flows:** booking and checkout with an email verified by one-time code, and order tracking by order number plus a code sent to the order's email. When a guest registers with the same email, their earlier bookings and orders link to the account, with no duplicate patient records.
 - **Booking:** real-time slots from doctor hours, leave and clinic holidays. Double-booking is blocked by a database unique key. Includes coupons, a test payment option, cancel and reschedule, and a video-link field.
 - **Patient portal:** dashboard, profile and addresses, case history (medical history, category questionnaires, timeline), consultations, approved summaries (printable), prescriptions, report uploads, follow-up progress, orders and payments, consent management, data export and correction requests.
@@ -48,8 +58,8 @@ Demo patient: **aman.singh@example.com** at `/login`. With `DEV_SHOW_OTP=true` t
 
 ## Not yet connected / before go-live
 
-- **Payment gateway** (Razorpay/PayU): currently a test option. **SMS/WhatsApp/email:** messages queue in the `Notification` table. **Video consultations:** the doctor pastes a meeting link.
-- **2FA for doctors and admins** is required by SRS §12 and is **not yet implemented**. Patient passwords are not offered either; patients log in by email code only.
+- **Payment gateway** (Razorpay/PayU): currently a test option. **SMS/WhatsApp:** messages queue in the `Notification` table (email is sent through Resend). **Video consultations:** the doctor pastes a meeting link.
+- **2FA for doctors and admins** is required by SRS §12 and is **not yet implemented**. Patients log in with email + password (no 2FA).
 - PDFs come from the browser's print-to-PDF on branded print layouts; there's no server-side PDF generation.
 - Production setup: switch the Prisma provider to `postgresql`, set a strong `AUTH_SECRET`, set `DEV_SHOW_OTP=false`, put encrypted storage behind `STORAGE_DIR` (or a private bucket), and configure HTTPS and backups.
 - Legal and compliance review (DPDP Act 2023, AYUSH and drug advertising rules, pharmacy licensing). The privacy policy is a draft. Verify the clinic's PIN code and the doctor's registration before they appear on official documents.
@@ -60,29 +70,32 @@ The production server runs Coolify. In Coolify go to **+ New → Private Reposit
 
 1. **Build Pack:** Docker Compose, with compose file `/docker-compose.prod.yml`.
 2. **Domain:** on the `parmsukh` service, set e.g. `https://www.parmsukh.com,https://parmsukh.com`.
-3. **Environment variables:** add `SEED_SUPERADMIN_EMAIL` and `SEED_SUPERADMIN_PASSWORD` (14+ characters). Coolify generates `AUTH_SECRET` automatically.
+3. **Environment variables:** add `SEED_SUPERADMIN_EMAIL` and `SEED_SUPERADMIN_PASSWORD` (14+ characters), `APP_URL` (e.g. `https://parmsukh.com`), `RESEND_API_KEY` (mark it as a secret) and `RESEND_FROM_EMAIL` (`Parmsukh <noreply@parmsukh.com>`). Coolify generates `AUTH_SECRET` automatically.
 4. **Deploy,** then sign in at `/staff-login`. After that, delete `SEED_SUPERADMIN_PASSWORD` from Coolify.
+5. **Check email:** the start-up log prints `[config] Email configuration OK` or lists what is missing. In **Admin › Clinic settings › Email delivery**, click *Check connection & send test email* – a delivered test email confirms the key and that `parmsukh.com` is verified in Resend.
 
 What runs in production:
 
 - **Data:** the database (SQLite) and uploaded reports live in the `parmsukh-data` volume. Back it up through Coolify or the Hostinger VPS backups.
 - **Production mode:** it seeds no demo accounts and never shows verification codes on screen.
-- **⚠️ Patient login** needs an SMS provider, which isn't connected yet. Until it is, only staff can sign in.
+- **Patient login** needs email (Resend) – without it patients cannot register, confirm their email or reset passwords.
+- **Existing patient accounts** (from before email verification) have no password: they use *Forgot password* to set one, which also confirms their email. Patients with no email on file get access through **Admin › Patients › Patient account access** (staff check identity, the patient receives a set-password link).
 
-## Email (SMTP)
+## Email (Resend)
 
-Patients verify their **email address** with a one-time code to log in, register, book or check out as a guest, and track an order. Booking and order confirmations are also emailed. Mobile numbers are collected for contact and delivery only and are never treated as proof of identity, so bookings and orders are linked to an account only through a verified email.
+All email goes through the [Resend](https://resend.com) API: registration confirmation, resend, password reset, email-change confirmation, security notices, welcome email, guest codes and booking/order confirmations.
 
-Set these in Coolify (any SMTP service works: Google Workspace/Gmail app password, Zoho Mail, Brevo, Resend, Amazon SES):
-
-| Variable | Example |
+| Variable | Value |
 |---|---|
-| `SMTP_HOST` | `smtp.gmail.com`, `smtp.zoho.in`, `smtp-relay.brevo.com`, `smtp.resend.com` |
-| `SMTP_PORT` | `587` (STARTTLS) or `465` (TLS) |
-| `SMTP_USER` / `SMTP_PASS` | The SMTP login (for Gmail, an app password) |
-| `SMTP_FROM` | `PARMSUKH <no-reply@parmsukh.com>` (set up SPF/DKIM for the domain with the provider) |
+| `RESEND_API_KEY` | A Resend API key with **sending access only**. Store it as a secret in Coolify; never commit it. |
+| `RESEND_FROM_EMAIL` | `Parmsukh <noreply@parmsukh.com>` – the domain must be verified in Resend (SPF/DKIM DNS records). |
+| `APP_URL` | `https://parmsukh.com` – used to build links in emails. |
 
-Without `SMTP_HOST` and `SMTP_FROM` (and with `DEV_SHOW_OTP=false`) patients see "We can't send verification codes right now". Each email is recorded in the notification outbox as `SENT` or `FAILED`.
+- **Validation:** at start-up the server checks these values and asks Resend whether the key is accepted (without sending anything); problems are logged as `[config] Email is NOT ready…`. The admin email check sends a real test email.
+- **Reliability:** rate limits (429), server errors and network failures are retried up to 3 times with backoff. Every email carries an idempotency key, so a retry can never deliver it twice. Permanent errors (invalid key, unverified domain) are not retried.
+- **Logs and outbox:** each email logs its status and Resend message id with a masked address. The `Notification` outbox stores status and `providerMessageId`, never links or tokens. API keys, tokens and passwords are never logged.
+- **Failures:** if the confirmation email cannot be sent, registration is rolled back (no unconfirmed account is left behind); an undelivered link is revoked. A failed booking/order email never blocks the booking or order.
+- **Content:** emails contain no medical information.
 
 If a guest's mobile number matches an existing patient whose email is different, nothing is merged automatically: registration asks them to contact the clinic, and the doctor sees a warning with an "I have confirmed it is the same person" button (recorded in the audit log).
 

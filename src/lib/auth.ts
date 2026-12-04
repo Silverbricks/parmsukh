@@ -1,18 +1,29 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "./db";
 import { SESSION_COOKIE, SESSION_HOURS, signSession, verifySession, type Role, type SessionPayload } from "./session";
 import { can, type Permission } from "./rbac";
 
-export async function getSession(): Promise<SessionPayload | null> {
+/**
+ * The signed cookie is only trusted together with the database: the account must still exist and be
+ * active, must not have been signed out everywhere (password reset/change), and a patient must have a
+ * verified email. Every page, server action and API route goes through this. Cached per request.
+ */
+export const getSession = cache(async (): Promise<SessionPayload | null> => {
   const c = await cookies();
-  return verifySession(c.get(SESSION_COOKIE)?.value);
-}
+  const s = await verifySession(c.get(SESSION_COOKIE)?.value);
+  if (!s) return null;
+  const u = await db.user.findUnique({ where: { id: s.uid }, select: { active: true, role: true, sessionVersion: true, emailVerifiedAt: true } });
+  if (!u || !u.active || u.role !== s.role || u.sessionVersion !== (s.sv ?? 0)) return null;
+  if (u.role === "PATIENT" && !u.emailVerifiedAt) return null;
+  return s;
+});
 
-export async function startSession(user: { id: string; role: string; name: string }) {
+export async function startSession(user: { id: string; role: string; name: string; sessionVersion?: number }) {
   const role = user.role as Role;
-  const token = await signSession({ uid: user.id, role, name: user.name });
+  const token = await signSession({ uid: user.id, role, name: user.name, sv: user.sessionVersion ?? 0 });
   const c = await cookies();
   c.set(SESSION_COOKIE, token, {
     httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production",

@@ -15,13 +15,12 @@ services:
       # Creates this super admin on start (no demo data). Remove the password after first login.
       - SEED_SUPERADMIN_EMAIL=${SEED_SUPERADMIN_EMAIL}
       - SEED_SUPERADMIN_PASSWORD=${SEED_SUPERADMIN_PASSWORD}
-      # Email (SMTP) – required: verification codes for patient login, registration, guest booking/checkout
-      # and order tracking, plus booking/order confirmations. See README "Email (SMTP)".
-      - SMTP_HOST=${SMTP_HOST}
-      - SMTP_PORT=${SMTP_PORT:-587}
-      - SMTP_USER=${SMTP_USER}
-      - SMTP_PASS=${SMTP_PASS}
-      - SMTP_FROM=${SMTP_FROM}
+      # Public https address used in email links (never taken from request headers), e.g. https://parmsukh.com
+      - APP_URL=${APP_URL}
+      # Email through Resend – required for patient registration, email confirmation, password reset and
+      # guest codes. Store RESEND_API_KEY as a secret in Coolify (sending access only). See README "Email (Resend)".
+      - RESEND_API_KEY=${RESEND_API_KEY}
+      - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-Parmsukh <noreply@parmsukh.com>}
       # Optional MSG91 text messages for booking/order updates (DLT-approved templates).
       - MSG91_AUTHKEY=${MSG91_AUTHKEY:-}
       - MSG91_TEMPLATE_BOOKING_CONFIRMED=${MSG91_TEMPLATE_BOOKING_CONFIRMED:-}

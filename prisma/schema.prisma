@@ -21,6 +21,10 @@ model User {
   mobile       String?  @unique
   passwordHash String?
   active       Boolean  @default(true)
+  // Patients must verify their email before they can sign in. Staff accounts are created by admins.
+  emailVerifiedAt DateTime?
+  // Incremented to sign the user out everywhere (password reset / change).
+  sessionVersion  Int      @default(0)
   lastLoginAt  DateTime?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
@@ -30,6 +34,24 @@ model User {
   orders    Order[]
   auditLogs AuditLog[]
   addresses Address[]
+  authTokens AuthToken[]
+}
+
+// Single-use email links (verify email, reset password, change email). Only a SHA-256 hash of the
+// token is stored; links expire after 30 minutes and are consumed atomically.
+model AuthToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose   String // VERIFY_EMAIL | RESET_PASSWORD | CHANGE_EMAIL
+  tokenHash String    @unique
+  email     String // address the link was sent to (the new address for CHANGE_EMAIL)
+  data      String? // JSON: pending registration details for VERIFY_EMAIL
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, purpose])
 }
 
 model OtpVerification {
@@ -584,7 +606,8 @@ model Notification {
   channel   String // SMS | EMAIL | WHATSAPP | IN_APP
   subject   String
   message   String // must never contain clinical details
-  status    String   @default("QUEUED")
+  status    String   @default("QUEUED") // QUEUED | SENT | FAILED
+  providerMessageId String? // Resend email id, for delivery tracing
   readAt    DateTime?
   createdAt DateTime @default(now())
 }

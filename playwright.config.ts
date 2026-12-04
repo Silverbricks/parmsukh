@@ -1,0 +1,38 @@
+import { defineConfig } from "@playwright/test";
+import path from "node:path";
+
+// Browser tests run the production build against an isolated database and a local fake Resend API.
+// Prepare with `node tests/e2e/prepare.mjs` (the `test:e2e` script does this) after `next build`.
+const PORT = 3100, RESEND_PORT = 2632;
+const root = path.resolve("tmp-e2e");
+const dbUrl = `file:${path.join(root, "e2e.db").split(path.sep).join("/")}`;
+
+export default defineConfig({
+  testDir: "tests/e2e",
+  workers: 1,
+  fullyParallel: false,
+  timeout: 60_000,
+  reporter: [["list"]],
+  use: { baseURL: `http://localhost:${PORT}`, channel: "msedge", headless: true, trace: "retain-on-failure" },
+  webServer: [
+    { command: `node tests/helpers/fake-resend.mjs ${RESEND_PORT} tmp-e2e/mail`, port: RESEND_PORT, reuseExistingServer: false },
+    {
+      command: `node node_modules/next/dist/bin/next start -p ${PORT}`,
+      url: `http://localhost:${PORT}`,
+      reuseExistingServer: false,
+      timeout: 120_000,
+      stdout: "pipe",
+      stderr: "pipe",
+      env: {
+        NODE_ENV: "production",
+        DATABASE_URL: dbUrl,
+        AUTH_SECRET: "e2e-secret-0123456789abcdef0123456789abcdef",
+        APP_URL: `http://localhost:${PORT}`,
+        RESEND_API_KEY: "re_test_0123456789abcdef", RESEND_FROM_EMAIL: "Parmsukh <noreply@parmsukh.com>",
+        RESEND_API_BASE: `http://127.0.0.1:${RESEND_PORT}`,
+        DEV_SHOW_OTP: "false",
+        STORAGE_DIR: path.join(root, "storage"),
+      },
+    },
+  ],
+});

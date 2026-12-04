@@ -13,6 +13,8 @@ export async function audit(
       },
     });
   } catch (e) {
-    console.error("audit log failed", e);
+    // Log only the error type/code: Prisma messages can echo the data being written.
+    const err = e as { name?: string; code?: string };
+    console.error(`audit log failed: ${err.name ?? "Error"}${err.code ? ` ${err.code}` : ""} (${action})`);
   }
 }

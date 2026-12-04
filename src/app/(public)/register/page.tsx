@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { RegisterForm } from "./form";
+import { RegisterForm } from "@/components/account-forms";
 
 export const metadata = { title: "Create Patient Account" };
 

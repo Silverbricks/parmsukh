@@ -358,3 +358,60 @@ export async function adminSlots(doctorId: string, date: string) {
   await requirePermission("appointments:manage");
   return availableSlots(doctorId, date);
 }
+
+/** Email setup check: validates configuration, checks the Resend API key and sends a test message to the signed-in admin. */
+export async function sendTestEmail(_: FormState, __: FormData): Promise<FormState> {
+  const s = await requirePermission("clinic:manage");
+  const { checkEmailConfig, sendEmail } = await import("@/lib/email");
+  const { notification } = await import("@/lib/email-templates");
+  const problems = await checkEmailConfig({ connect: true });
+  if (problems.length) return { error: `Email is not ready: ${problems.join("; ")}.` };
+  const me = await db.user.findUnique({ where: { id: s.uid }, select: { email: true } });
+  if (!me?.email) return { error: "Your account has no email address to send the test to." };
+  const r = await sendEmail(me.email, notification("Test email", "This is a test email from PARMSUKH. Email delivery through Resend is working."), { tag: "test" });
+  await audit(s, "EMAIL_TEST", "User", s.uid, { ok: r.ok });
+  return r.ok ? { message: `Configuration OK. Test email sent to ${me.email} (Resend id ${r.id}) – check that it arrived and not in spam.` } : { error: `Sending failed: ${r.error}. If Resend says the domain is not verified, finish the DNS setup for the sender domain in Resend.` };
+}
+
+/**
+ * Account access for patients from before email verification (or registered at reception) who have no usable
+ * email: after checking the patient's identity, staff set the email on the record. If the patient has a portal
+ * account, a single-use "set your password" link is sent to that address – opening it proves the patient
+ * controls the email (and confirms it). Staff never see or set the password.
+ */
+export async function sendPatientAccessLink(_: FormState, fd: FormData): Promise<FormState> {
+  const s = await requirePermission("patients:create");
+  const { normaliseEmail } = await import("@/lib/otp");
+  const { issueToken, linkRateLimited, TOKEN_TTL_MIN } = await import("@/lib/tokens");
+  const { emailConfigured, sendLinkEmail } = await import("@/lib/email");
+  const code = str(fd, "patientCode").toUpperCase();
+  const email = normaliseEmail(str(fd, "email"));
+  if (fd.get("identityChecked") !== "on") return { error: "Confirm that you have checked the patient's identity." };
+  if (!email) return { error: "Enter a valid email address." };
+  const p = await db.patient.findUnique({ where: { patientCode: code }, include: { user: true } });
+  if (!p) return { error: "No patient with that Patient ID." };
+  const owner = await db.user.findUnique({ where: { email }, select: { id: true } });
+  if (owner && owner.id !== p.userId) return { error: "That email address is already used by another account." };
+  if (!p.user) {
+    await db.patient.update({ where: { id: p.id }, data: { email } });
+    await audit(s, "PATIENT_EMAIL_SET_BY_STAFF", "Patient", p.id);
+    return { message: `Email saved. Ask the patient to register online with ${email}; their existing record (${p.patientCode}) will be linked once they confirm the address.` };
+  }
+  if (p.user.role !== "PATIENT" || !p.user.active) return { error: "This portal account is not active." };
+  if (!emailConfigured()) return { error: "Email is not configured – see Clinic settings › Email delivery." };
+  if (await linkRateLimited(p.user.id, "RESET_PASSWORD")) return { error: "A link was sent very recently. Please wait a minute (max 3 links every 15 minutes)." };
+  await db.$transaction([
+    // The address is unconfirmed until the patient opens the link.
+    db.user.update({ where: { id: p.user.id }, data: { email, ...(p.user.email !== email ? { emailVerifiedAt: null } : {}) } }),
+    db.patient.update({ where: { id: p.id }, data: { email } }),
+  ]);
+  const { token, id } = await issueToken(p.user.id, "RESET_PASSWORD", email);
+  const r = await sendLinkEmail(email, "RESET_PASSWORD", token, TOKEN_TTL_MIN, { idempotencyKey: `link-${id}` });
+  if (!r.ok) {
+    await db.authToken.update({ where: { id }, data: { usedAt: new Date() } });
+    return { error: `The email could not be sent: ${r.error}` };
+  }
+  await db.notification.create({ data: { userId: p.user.id, email, channel: "EMAIL", subject: "RESET_PASSWORD", message: "Account access link sent by staff (link not stored).", status: "SENT", providerMessageId: r.id } });
+  await audit(s, "PATIENT_ACCESS_LINK_SENT", "Patient", p.id);
+  return { message: `A link to set a password was emailed to ${email}. It works once and expires in ${TOKEN_TTL_MIN} minutes.` };
+}

@@ -1,11 +1,11 @@
 import "server-only";
 import { createHash, randomBytes, randomInt } from "crypto";
 import { db } from "./db";
-import { emailConfigured, maskEmail, sendOtpEmail } from "./email";
+import { emailConfigured, sendOtpEmail } from "./email";
 
 /**
- * One-time verification codes, delivered by email. A verified email is what proves identity
- * (login, linking guest bookings/orders to an account). Mobile numbers are contact details only.
+ * 6-digit email codes for guests (booking, checkout, order tracking) – people without an account.
+ * Patient accounts use single-use email links instead (see tokens.ts). Mobile numbers are contact details only.
  */
 
 const TTL_MIN = 10;
@@ -28,9 +28,9 @@ export async function sendOtp(email: string, purpose: string) {
   // Rate limit: max 5 codes per email per 15 minutes.
   const recent = await db.otpVerification.count({ where: { email, createdAt: { gt: new Date(Date.now() - 15 * 60_000) } } });
   if (recent >= 5) return { ok: false as const, error: "Too many code requests. Please wait a few minutes." };
-  const devMode = process.env.DEV_SHOW_OTP === "true";
+  const devMode = process.env.DEV_SHOW_OTP === "true" && process.env.NODE_ENV !== "production";
   if (!devMode && !emailConfigured()) {
-    console.error("[OTP] Email is not configured: set SMTP_HOST and SMTP_FROM (and SMTP_USER / SMTP_PASS).");
+    console.error("[OTP] Email is not configured: set RESEND_API_KEY and RESEND_FROM_EMAIL.");
     return { ok: false as const, error: "We can't send verification codes right now. Please call the clinic." };
   }
   const code = String(randomInt(100000, 1000000));
@@ -38,18 +38,16 @@ export async function sendOtp(email: string, purpose: string) {
     data: { email, purpose, codeHash: hash(email, code), expiresAt: new Date(Date.now() + TTL_MIN * 60_000) },
   });
   if (emailConfigured()) {
-    const r = await sendOtpEmail(email, code, TTL_MIN);
+    const r = await sendOtpEmail(email, code, TTL_MIN, `otp-${otp.id}`);
     if (!r.ok) {
-      console.error(`[OTP] email to ${maskEmail(email)} failed: ${r.error}`);
       if (!devMode) {
         await db.otpVerification.delete({ where: { id: otp.id } });
         return { ok: false as const, error: "We couldn't send the code. Please check the email address and try again." };
       }
     }
   }
-  const devOtp = devMode ? code : undefined;
-  if (devOtp) console.log(`[DEV OTP] ${email} (${purpose}): ${code}`);
-  return { ok: true as const, devOtp };
+  // Development only: the code is returned to the page (never logged). Never enabled in production.
+  return { ok: true as const, devOtp: devMode ? code : undefined };
 }
 
 /** Verifies the latest code and returns a one-time token proving the email was verified. */

@@ -1,0 +1,55 @@
+// Local stand-in for the Resend API used by the tests – no email ever leaves the machine.
+// Mirrors the parts PARMSUKH relies on: POST /emails (Bearer auth, Idempotency-Key de-duplication, error bodies)
+// and GET /domains (401 restricted_api_key for a sending-only key).
+// Failure modes for tests: POST /__mode {"mode": "...", "times": n}
+//   ok | fail500 | fail429 | reject403 | drop   (drop = accept the email but cut the connection before replying)
+// Usage as a script: node tests/helpers/fake-resend.mjs <port> <outDir>   (one JSON file per accepted email)
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import { randomUUID } from "node:crypto";
+import { pathToFileURL } from "node:url";
+
+export const FAKE_KEY = "re_test_0123456789abcdef";
+
+export function startFakeResend(port, onMail) {
+  const byKey = new Map();
+  const state = { mode: "ok", times: 0, requests: 0 };
+  const json = (res, status, body, headers = {}) => { res.writeHead(status, { "content-type": "application/json", ...headers }); res.end(JSON.stringify(body)); };
+  const server = http.createServer((req, res) => {
+    let raw = "";
+    req.on("data", (d) => (raw += d));
+    req.on("end", () => {
+      if (req.method === "POST" && req.url === "/__mode") { Object.assign(state, JSON.parse(raw), { requests: 0 }); return json(res, 200, state); }
+      if (req.method === "GET" && req.url === "/__state") return json(res, 200, { ...state, accepted: byKey.size });
+      if (req.headers.authorization !== `Bearer ${FAKE_KEY}`) return json(res, 401, { statusCode: 401, name: "validation_error", message: "API key is invalid" });
+      if (req.method === "GET" && req.url === "/domains") return json(res, 401, { statusCode: 401, name: "restricted_api_key", message: "This API key is restricted to only send emails" });
+      if (req.method !== "POST" || req.url !== "/emails") return json(res, 404, { name: "not_found" });
+      state.requests++;
+      const failing = state.mode !== "ok" && state.times !== 0;
+      if (failing && state.times > 0) state.times--;
+      if (failing && state.mode === "fail500") return json(res, 500, { statusCode: 500, name: "internal_server_error", message: "Unexpected error" });
+      if (failing && state.mode === "fail429") return json(res, 429, { statusCode: 429, name: "rate_limit_exceeded", message: "Too many requests" }, { "retry-after": "1" });
+      if (failing && state.mode === "reject403") return json(res, 403, { statusCode: 403, name: "validation_error", message: "The parmsukh.com domain is not verified." });
+      const body = JSON.parse(raw);
+      const key = req.headers["idempotency-key"];
+      let id = key && byKey.get(key);
+      if (!id) {
+        id = randomUUID();
+        if (key) byKey.set(key, id);
+        onMail({ id, idempotencyKey: key, to: body.to, from: body.from, subject: body.subject, text: body.text, html: body.html });
+      }
+      if (failing && state.mode === "drop") return req.socket.destroy(); // accepted, but the reply is lost
+      json(res, 200, { id });
+    });
+  });
+  return new Promise((resolve) => server.listen(port, "127.0.0.1", () => resolve(server)));
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  const [port, dir] = [Number(process.argv[2] ?? 2632), process.argv[3] ?? "tmp-mail"];
+  fs.mkdirSync(dir, { recursive: true });
+  let n = 0;
+  await startFakeResend(port, (m) => fs.writeFileSync(path.join(dir, `${Date.now()}-${String(++n).padStart(4, "0")}.json`), JSON.stringify(m)));
+  console.log(`fake Resend API listening on ${port}, writing to ${dir}`);
+}

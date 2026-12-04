@@ -6,7 +6,7 @@ export type Role =
   | "SUPER_ADMIN" | "DOCTOR_ADMIN" | "DOCTOR" | "RECEPTIONIST"
   | "STORE_MANAGER" | "ORDER_MANAGER" | "PATIENT";
 
-export type SessionPayload = { uid: string; role: Role; name: string };
+export type SessionPayload = { uid: string; role: Role; name: string; sv?: number };
 
 export const ADMIN_PORTAL_ROLES: Role[] = ["SUPER_ADMIN", "DOCTOR_ADMIN", "RECEPTIONIST", "STORE_MANAGER", "ORDER_MANAGER"];
 
@@ -34,7 +34,7 @@ export async function verifySession(token?: string): Promise<SessionPayload | nu
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, key());
-    return { uid: String(payload.uid), role: payload.role as Role, name: String(payload.name ?? "") };
+    return { uid: String(payload.uid), role: payload.role as Role, name: String(payload.name ?? ""), sv: Number(payload.sv ?? 0) };
   } catch {
     return null;
   }

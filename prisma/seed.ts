@@ -79,8 +79,8 @@ async function main() {
     }
   }
 
-  // Demo patient with email-code login (aman.singh@example.com)
-  const pUser = await db.user.upsert({ where: { mobile: "9876543210" }, update: { email: "aman.singh@example.com" }, create: { role: "PATIENT", name: "Aman Singh", mobile: "9876543210", email: "aman.singh@example.com" } });
+  // Demo patient (aman.singh@example.com, demo password, email already confirmed)
+  const pUser = await db.user.upsert({ where: { mobile: "9876543210" }, update: { email: "aman.singh@example.com", passwordHash, emailVerifiedAt: new Date() }, create: { role: "PATIENT", name: "Aman Singh", mobile: "9876543210", email: "aman.singh@example.com", passwordHash, emailVerifiedAt: new Date() } });
   await db.counter.upsert({ where: { name: "patient" }, update: {}, create: { name: "patient", value: 1 } });
   const patient = await db.patient.upsert({
     where: { mobile: "9876543210" }, update: {},

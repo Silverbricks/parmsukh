@@ -7,3 +7,7 @@ storage/*
 !storage/.gitkeep
 next-env.d.ts
 *.tsbuildinfo
+tmp-e2e/
+test-results/
+playwright-report/
+tmp-*.log

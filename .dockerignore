@@ -7,3 +7,8 @@ prisma/*.db-journal
 storage
 *.log
 *.tsbuildinfo
+tests
+tmp-e2e
+test-results
+playwright-report
+playwright.config.ts
