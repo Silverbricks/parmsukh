@@ -4,9 +4,13 @@ import { db } from "@/lib/db";
 import { LibraryEntryView } from "@/components/library-entry";
 import { fmtDate } from "@/lib/format";
 
+import { DEFAULT_COUNTRY, featureLive } from "@/lib/countries";
+import { FeatureOff } from "@/components/feature-off";
+
 export const dynamic = "force-dynamic";
 
 export default async function EntryPage({ params }: { params: Promise<{ slug: string }> }) {
+  if (!(await featureLive(DEFAULT_COUNTRY, "libraryEnabled"))) return <FeatureOff title="Health Library" what="The health library" />;
   const { slug } = await params;
   const e = await db.libraryEntry.findUnique({ where: { slug } });
   if (!e || e.status !== "PUBLISHED") notFound();
@@ -16,7 +20,7 @@ export default async function EntryPage({ params }: { params: Promise<{ slug: st
       <LibraryEntryView e={e} />
       <div className="mt-8 flex flex-wrap gap-3">
         <Link href="/guidance" className="btn-outline">Get health guidance</Link>
-        <Link href="/doctors" className="btn-primary">Find a practitioner</Link>
+        <Link href="/practitioners" className="btn-primary">Find a practitioner</Link>
       </div>
       <p className="mt-6 text-xs text-charcoal-500">Reviewed {e.publishedAt ? fmtDate(e.publishedAt) : ""} · version {e.version}{e.reviewDue ? ` · next review by ${fmtDate(e.reviewDue)}` : ""}. Educational information only – not a diagnosis or prescription.</p>
     </div>

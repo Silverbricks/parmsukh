@@ -1,4 +1,5 @@
 import { db } from "./db";
+import { DEFAULT_COUNTRY, liveProductKinds } from "./countries";
 import { istNow } from "./format";
 import { SELLABLE_PRODUCT } from "./catalog";
 
@@ -27,7 +28,8 @@ export async function priceCart(lines: CartLine[], couponCode?: string | null) {
   const ids = [...new Set(lines.map((l) => l.productId))];
   const products = await db.product.findMany({
     // Only published, non-prescription products can be priced or bought (SRS v1.2). Anything else simply drops out of the cart.
-    where: { id: { in: ids }, ...SELLABLE_PRODUCT },
+    // The country's store switches apply too: a product kind that is switched off cannot be priced or sold.
+    where: { id: { in: ids }, ...SELLABLE_PRODUCT, kind: { in: await liveProductKinds(DEFAULT_COUNTRY) } },
     include: { batches: { where: { quantity: { gt: 0 }, expiryDate: { gt: istNow().date } }, orderBy: { expiryDate: "asc" } } },
   });
   const items = lines.flatMap((l) => {
@@ -51,7 +53,6 @@ export async function priceCart(lines: CartLine[], couponCode?: string | null) {
   return {
     items, subtotal, mrpTotal, savings: mrpTotal - subtotal + discount, discount,
     coupon: coupon?.code ?? null, shipping, tax, total: afterDiscount + shipping,
-    needsPrescription: items.some((i) => i.product.requiresPrescription),
     hasRestricted: items.some((i) => i.product.restricted),
   };
 }

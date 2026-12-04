@@ -21,9 +21,9 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
       </div>
       <div className="card bg-ivory-100">
         <h2 className="text-2xl font-semibold">Continue as guest</h2>
-        <p className="mt-1 text-sm text-charcoal-700">You don't need an account to book a consultation or buy products. You can create an account later with the same email address and your bookings and orders will be linked automatically.</p>
+        <p className="mt-1 text-sm text-charcoal-700">You don't need an account to book an appointment or buy products. You can create an account later with the same email address and your bookings and orders will be linked automatically.</p>
         <div className="mt-5 flex flex-wrap gap-2">
-          <Link href="/book-consultation" className="btn-primary">Book consultation</Link>
+          <Link href="/book" className="btn-primary">Book an appointment</Link>
           <Link href="/store" className="btn-outline">Shop as guest</Link>
           <Link href="/track-order" className="btn-ghost">Track an order</Link>
         </div>

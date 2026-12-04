@@ -15,3 +15,16 @@ if (process.env.NODE_ENV === "production") {
     else console.log("[config] Email configuration OK (Resend API key accepted).");
   }, (e) => console.error(`[config] Email check failed: ${(e as Error).message}`));
 }
+
+// Appointment reminders (SRS v1.3): every 15 minutes, email patients whose confirmed booking is about 24 hours away.
+// Each reminder is claimed in the database first, so several server instances never send the same one twice.
+// REMINDER_INTERVAL_MINUTES=0 turns it off (the browser tests do this). Only counts are logged, never patient details.
+const minutes = Number(process.env.REMINDER_INTERVAL_MINUTES ?? 15);
+if (Number.isFinite(minutes) && minutes > 0) {
+  const run = () => import("./lib/appointments").then((m) => m.sendDueReminders()).then(
+    (r) => { if (r.sent) console.log(`[reminders] Sent ${r.sent} appointment reminder(s).`); },
+    (e) => console.error(`[reminders] Run failed: ${(e as Error).name}`),
+  );
+  setTimeout(run, 60_000).unref?.();
+  setInterval(run, minutes * 60_000).unref?.();
+}

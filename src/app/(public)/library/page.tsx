@@ -3,6 +3,9 @@ import { db } from "@/lib/db";
 import { LIBRARY_SYSTEMS, type LibrarySystem } from "@/lib/library";
 import { EvidenceBadge } from "@/components/library-entry";
 
+import { DEFAULT_COUNTRY, featureLive } from "@/lib/countries";
+import { FeatureOff } from "@/components/feature-off";
+
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Health Library" };
 
@@ -10,10 +13,12 @@ const INTRO: Record<LibrarySystem, string> = {
   HOMOEOPATHY: "Remedy references with their historical descriptions. Reliable scientific evidence does not show homoeopathy to be an effective treatment for disease; it is not a substitute for medical care.",
   AYURVEDA: "Ayurvedic principles, practices, herbs and preparations, with their traditional use and safety information.",
   HERBAL: "Herbal ingredients and natural products: what they are, how they have been used, and what to watch out for.",
-  WELLNESS: "General natural wellness, lifestyle and wellbeing education.",
+  WELLNESS: "Natural wellness practices and lifestyle, with their traditional use and safety information.",
+  EDUCATION: "General wellness education: sleep, activity, diet and everyday wellbeing. Information only, not personal advice.",
 };
 
 export default async function Library({ searchParams }: { searchParams: Promise<{ system?: string; q?: string }> }) {
+  if (!(await featureLive(DEFAULT_COUNTRY, "libraryEnabled"))) return <FeatureOff title="Health Library" what="The health library" />;
   const sp = await searchParams;
   const system = sp.system && sp.system in LIBRARY_SYSTEMS ? (sp.system as LibrarySystem) : undefined;
   const q = sp.q?.slice(0, 80);

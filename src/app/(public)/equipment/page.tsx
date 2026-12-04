@@ -4,12 +4,16 @@ import { listProducts } from "@/lib/store";
 import { EQUIPMENT_CATEGORIES, HANDLE_TYPES, SUPPORT_LEVELS } from "@/lib/catalog";
 import { ProductCard } from "@/components/product-card";
 
+import { DEFAULT_COUNTRY, featureLive } from "@/lib/countries";
+import { FeatureOff } from "@/components/feature-off";
+
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Equipment Store" };
 
 const int = (v?: string) => { const n = Number(v); return Number.isFinite(n) && n > 0 && n < 1000 ? Math.round(n) : undefined; };
 
 export default async function EquipmentStore({ searchParams }: { searchParams: Promise<{ category?: string; height?: string; weight?: string; foldable?: string; support?: string; handle?: string }> }) {
+  if (!(await featureLive(DEFAULT_COUNTRY, "equipmentEnabled"))) return <FeatureOff title="Equipment Store" what="The equipment store" />;
   const sp = await searchParams;
   const filters = {
     heightCm: int(sp.height), weightKg: int(sp.weight), foldable: sp.foldable === "1",
@@ -60,7 +64,7 @@ export default async function EquipmentStore({ searchParams }: { searchParams: P
             </div>
           )}
           <p className="mt-8 text-xs text-charcoal-500">
-            Not sure what you need? <Link href="/guidance" className="underline">Health guidance</Link> can point you to the right kind of support, or <Link href="/doctors" className="underline">book a practitioner</Link>.
+            Not sure what you need? <Link href="/guidance" className="underline">Health guidance</Link> can point you to the right kind of support, or <Link href="/practitioners" className="underline">book a practitioner</Link>.
             Wheelchairs, hospital equipment and anything that needs a prescription are not sold here.
           </p>
         </div>

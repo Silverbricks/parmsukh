@@ -14,7 +14,10 @@ execFileSync(process.execPath, ["node_modules/prisma/build/index.js", "db", "pus
 const { PrismaClient } = await import("@prisma/client");
 const db = new PrismaClient({ datasources: { db: { url } } });
 const docUser = await db.user.create({ data: { role: "DOCTOR", name: "Dr Test", email: "dr.test@example.com" } });
-const doctor = await db.doctor.create({ data: { userId: docUser.id, code: "DOC-E2E", slug: "dr-test", qualifications: "BHMS", specialisations: "General", systems: "GENERAL,HOMOEOPATHY", fee: 500, verified: true } });
+const doctor = await db.doctor.create({ data: { userId: docUser.id, code: "DOC-E2E", slug: "dr-test", qualifications: "BHMS", specialisations: "Homoeopathy", systems: "HOMOEOPATHY", fee: 500, verified: true, status: "APPROVED", registrationNo: "HOM-E2E-1", registrationBody: "Test Board of Homoeopathy" } });
+await db.practitionerLocation.create({ data: { doctorId: doctor.id, name: "Test Clinic", address: "1 Test Road", city: "Ahmedabad", pinCode: "380001" } });
+// Open every day so the booking tests find slots whatever day they run.
+await db.doctorAvailability.createMany({ data: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ doctorId: doctor.id, weekday, startTime: "09:00", endTime: "17:00" })) });
 
 // An account from before email verification: no password, email never confirmed, with clinical data.
 const legacy = await db.user.create({ data: { role: "PATIENT", name: "Legacy Patient", email: "legacy@example.com", mobile: "9811100001" } });
@@ -32,6 +35,6 @@ await db.patient.create({ data: { patientCode: "PAR-CLINIC1", firstName: "Clinic
 
 await db.$disconnect();
 
-// Scope v1.2 fixtures: reference data, staff for the approval workflows, demo equipment and library, test products.
+// Scope v1.2 and v1.3 fixtures: reference data, staff for the approval workflows, demo equipment and library, test products.
 execFileSync(process.execPath, ["node_modules/tsx/dist/cli.mjs", "tests/e2e/seed-scope.ts"], { env: process.env, stdio: "inherit" });
 console.log(`e2e database ready: ${url}`);

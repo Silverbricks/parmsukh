@@ -1,4 +1,4 @@
-// Seeds the scope v1.2 fixtures for the browser tests (run by prepare.mjs through tsx). Isolated e2e database only.
+// Seeds the scope v1.2 and v1.3 fixtures for the browser tests (run by prepare.mjs through tsx). Isolated e2e database only.
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { seedDemoV41, seedReferenceData } from "../../prisma/seed-v41";
@@ -31,6 +31,25 @@ await withStock({ ...base, sku: "E2E-PUB", slug: "published-herbal", name: "Publ
 await withStock({ ...base, sku: "E2E-RX", slug: "prescription-only-tablets", name: "Prescription Only Tablets", status: "PUBLISHED", requiresPrescription: true, restricted: true });
 await withStock({ ...base, sku: "E2E-DRAFT", slug: "draft-herbal", name: "Draft Herbal Capsules", status: "DRAFT" });
 await withStock({ ...base, sku: "E2E-FLOW", slug: "approval-flow-herbal", name: "Approval Flow Herbal Tea", status: "DRAFT", packSize: "100 g" });
+
+// SRS v1.3: a verified physiotherapist who accepts or declines each request, a practitioner still waiting for
+// verification (never listed or bookable), and a verified patient with a family member.
+const practitioner = async (o: { email: string; name: string; code: string; slug: string; practiceType: string; systems: string; status: string; verified: boolean; bookingMode: string }) => {
+  const u = await db.user.create({ data: { role: "DOCTOR", name: o.name, email: o.email, emailVerifiedAt: new Date(), passwordHash: await bcrypt.hash("doctor test passphrase", 10) } });
+  const d = await db.doctor.create({ data: {
+    userId: u.id, code: o.code, slug: o.slug, practiceType: o.practiceType, systems: o.systems, status: o.status, verified: o.verified, bookingMode: o.bookingMode,
+    qualifications: o.practiceType === "PHYSIOTHERAPY" ? "BPT" : "BAMS", specialisations: "Back care", registrationNo: `REG-${o.code}`, registrationBody: "Test Council", fee: 600,
+  } });
+  await db.practitionerLocation.create({ data: { doctorId: d.id, name: `${o.name} Clinic`, address: "2 Test Road", city: "Ahmedabad", pinCode: "380002" } });
+  await db.doctorAvailability.createMany({ data: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ doctorId: d.id, weekday, startTime: "09:00", endTime: "17:00" })) });
+  return d;
+};
+await practitioner({ email: "physio@example.com", name: "Physio Tester", code: "DOC-PHY", slug: "physio-tester", practiceType: "PHYSIOTHERAPY", systems: "PHYSIOTHERAPY", status: "APPROVED", verified: true, bookingMode: "REQUEST" });
+await practitioner({ email: "pending@example.com", name: "Pending Practitioner", code: "DOC-PEN", slug: "pending-practitioner", practiceType: "NATURAL", systems: "AYURVEDA", status: "SUBMITTED", verified: false, bookingMode: "INSTANT" });
+
+const pu = await db.user.create({ data: { role: "PATIENT", name: "Booking Patient", email: "booker@example.com", mobile: "9833300001", emailVerifiedAt: new Date(), passwordHash: await bcrypt.hash("booking patient passphrase", 10) } });
+const patient = await db.patient.create({ data: { patientCode: "PAR-BOOK01", userId: pu.id, firstName: "Booking", lastName: "Patient", mobile: "9833300001", email: "booker@example.com", dob: "1985-01-01" } });
+await db.familyMember.create({ data: { patientId: patient.id, firstName: "Kiran", lastName: "Patient", dob: "2015-06-01", relationship: "CHILD" } });
 }
 
 main().finally(() => db.$disconnect()).catch((e) => { console.error(e); process.exit(1); });

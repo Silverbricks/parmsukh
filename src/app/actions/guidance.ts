@@ -44,7 +44,7 @@ export async function runGuidance(_: GuidanceState, fd: FormData): Promise<Guida
     return { result: build(quick, input, country, [], false) };
   }
   const live = country.enabled && country.guidanceEnabled;
-  const entries = a!.showLibrary && live
+  const entries = a!.showLibrary && live && country.libraryEnabled
     ? selectEntries(await db.libraryEntry.findMany({ where: { status: "PUBLISHED" } }), input, a!.age)
     : [];
   const s = await getSession();

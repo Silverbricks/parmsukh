@@ -51,6 +51,10 @@ export const PRODUCT_ACTIONS: Record<ProductAction, { from: ProductStatus[]; to:
   REVISE: { from: ["PAUSED", "RECALLED", "REJECTED"], to: "DRAFT", perm: "products:manage", label: "Move back to draft" },
 };
 
+/** A dose or dosing schedule. Library, guidance and product text must never contain one (SRS v1.3: no dosage recommendations). */
+export const DOSING_PATTERN =
+  /\b(\d+(\.\d+)?|one|two|three|four|five|six|half( a)?)\s?(mg|mcg|µg|g|gm|grams?|ml|millilit(re|er)s?|drops?|tablets?|tabs?|capsules?|caps|pills?|globules?|tsp|teaspoons?|tbsp|tablespoons?)\b|\b(once|twice|thrice|\d+\s?(x|times))\s+(a|per|each)\s+(day|daily|week)\b|\bdosage\b|\bdaily dose\b/i;
+
 export type ProductForCheck = {
   kind: string; requiresPrescription: boolean; name: string; manufacturer: string; description: string;
   ingredients: string; warnings: string; usage: string; permittedClaims: string; regulatoryInfo: string;
@@ -68,6 +72,9 @@ export function productProblems(p: ProductForCheck): string[] {
   for (const [field, text] of [["Description", p.description], ["Usage", p.usage], ["Permitted claims", p.permittedClaims], ["Name", p.name]] as const)
     if (FORBIDDEN_CLAIMS.test(text)) out.push(`${field} contains a claim that is not allowed (cure, guarantee, "no side effects", miracle).`);
   if (p.kind === "NATURAL" && !p.ingredients.trim()) out.push("Ingredients are required for natural products.");
+  // SRS v1.3: no dosage recommendations. Product pages say "follow the directions on the pack" instead of a dose.
+  if (p.kind === "NATURAL") for (const [field, text] of [["Description", p.description], ["Usage", p.usage], ["Permitted claims", p.permittedClaims]] as const)
+    if (DOSING_PATTERN.test(text)) out.push(`${field} contains a dose or dosing schedule. Say "follow the directions on the pack" instead.`);
   if (p.kind === "EQUIPMENT") {
     if (!EQUIPMENT_SLUGS.includes(p.categorySlug)) out.push("Equipment must be in one of the allowed equipment categories.");
     if (!p.intendedUse.trim()) out.push("Intended use is required for equipment.");

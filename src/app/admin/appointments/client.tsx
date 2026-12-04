@@ -33,15 +33,15 @@ export function ReceptionBooking({ doctors }: { doctors: { id: string; name: str
         <label className="block"><span className="label">First name *</span><input className="input" name="firstName" required /></label>
         <label className="block"><span className="label">Last name</span><input className="input" name="lastName" /></label>
         <label className="block"><span className="label">Mobile *</span><input className="input" name="mobile" required maxLength={10} /></label>
-        <label className="block"><span className="label">Doctor</span>
+        <label className="block"><span className="label">Practitioner</span>
           <select className="input" name="doctorId" value={doctorId} onChange={(e) => setDoctorId(e.target.value)}>{doctors.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select>
         </label>
-        <label className="block"><span className="label">Therapy</span><select className="input" name="system">{Object.entries(SYSTEMS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-        <label className="block"><span className="label">Service</span><select className="input" name="service">{Object.entries(SERVICES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+        <label className="block"><span className="label">Service</span><select className="input" name="system">{Object.entries(SYSTEMS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+        <label className="block"><span className="label">Appointment</span><select className="input" name="service">{Object.entries(SERVICES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
         <label className="block"><span className="label">Mode</span><select className="input" name="mode">{Object.entries(MODES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
         <div />
         <SlotPicker key={doctorId} doctorId={doctorId} />
-        <label className="block md:col-span-2"><span className="label">Reason for visit (administrative)</span><input className="input" name="concern" /></label>
+        <label className="block md:col-span-2"><span className="label">Booking note (administrative, no health details)</span><input className="input" name="concern" /></label>
         <div className="md:col-span-4 space-y-2"><FormMessage state={state} /><Submit pendingText="Booking…">Book appointment</Submit></div>
       </form>
     </details>

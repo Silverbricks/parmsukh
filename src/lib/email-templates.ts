@@ -35,8 +35,16 @@ This is an automated message from PARMSUKH. Please do not reply to this email. F
 const text = (lines: (string | undefined | false)[]) => `${lines.filter(Boolean).join("\n\n")}\n\n—\nPARMSUKH · This is an automated message. For medical emergencies call 112.`;
 const ignore = "If you did not request this, you can safely ignore this email.";
 
-export function verifyEmail(link: string, ttlMin: number, firstName?: string): EmailContent {
+export function verifyEmail(link: string, ttlMin: number, firstName?: string, account: "patient" | "practitioner" = "patient"): EmailContent {
   const hi = firstName ? `Hello ${esc(firstName)},` : "Hello,";
+  if (account === "practitioner") {
+    const intro = "Thank you for registering as a practitioner with PARMSUKH. Please confirm your email address. You can then sign in, complete your profile and submit it for verification.";
+    return {
+      subject: "Verify your email for PARMSUKH",
+      html: layout({ preheader: "Confirm your email address to continue your practitioner registration.", heading: "Verify your email", paragraphs: [hi, intro], button: { label: "Verify email address", url: link }, note: `This link can be used once and expires in ${ttlMin} minutes. ${ignore}` }),
+      text: text([firstName ? `Hello ${firstName},` : "Hello,", intro, `Verify email address: ${link}`, `This link can be used once and expires in ${ttlMin} minutes. ${ignore}`]),
+    };
+  }
   return {
     subject: "Verify your email for PARMSUKH",
     html: layout({ preheader: "Confirm your email address to activate your patient account.", heading: "Verify your email", paragraphs: [hi, "Thank you for registering with PARMSUKH. Please confirm your email address to activate your patient account."], button: { label: "Verify email address", url: link }, note: `This link can be used once and expires in ${ttlMin} minutes. ${ignore}` }),

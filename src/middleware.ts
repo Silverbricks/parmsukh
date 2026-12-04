@@ -1,13 +1,27 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, verifySession, ADMIN_PORTAL_ROLES } from "@/lib/session";
 
+// SRS v1.3: old addresses of renamed pages. Removed clinical pages (consultations, prescriptions, case history,
+// follow-ups, the doctor portal's patient records) are not redirected: they no longer exist.
+const MOVED: [RegExp, (m: RegExpMatchArray) => string][] = [
+  [/^\/doctor(\/appointments)?\/?$/, (m) => `/practitioner${m[1] ?? ""}`],
+  [/^\/book-consultation\/?$/, () => "/book"],
+  [/^\/doctors\/?$/, () => "/practitioners"],
+  [/^\/doctors\/([\w-]+)\/?$/, (m) => `/practitioners/${m[1]}`],
+  [/^\/dashboard\/consultations\/?$/, () => "/dashboard/appointments"],
+];
+
 // Portal gatekeeping. Fine-grained permission checks happen again on every page and action.
-// Subdomains (doctor.parmsukh.com / admin.parmsukh.com) are rewritten onto /doctor and /admin.
+// Subdomains (practitioner./doctor. and admin.parmsukh.com) are rewritten onto /practitioner and /admin.
 export async function middleware(req: NextRequest) {
   const url = req.nextUrl.clone();
   const host = req.headers.get("host") ?? "";
-  if (host.startsWith("doctor.") && !/^\/doctor(\/|$)/.test(url.pathname) && !url.pathname.startsWith("/_next")) {
-    url.pathname = url.pathname === "/" ? "/doctor" : `/doctor${url.pathname}`;
+  for (const [re, to] of MOVED) {
+    const m = url.pathname.match(re);
+    if (m) { url.pathname = to(m); return NextResponse.redirect(url, 308); }
+  }
+  if ((host.startsWith("doctor.") || host.startsWith("practitioner.")) && !/^\/practitioner(\/|$)/.test(url.pathname) && !url.pathname.startsWith("/_next")) {
+    url.pathname = url.pathname === "/" ? "/practitioner" : `/practitioner${url.pathname}`;
     return NextResponse.rewrite(url);
   }
   if (host.startsWith("admin.") && !url.pathname.startsWith("/admin") && !url.pathname.startsWith("/_next")) {
@@ -20,7 +34,7 @@ export async function middleware(req: NextRequest) {
   const deny = (to: string) => { url.pathname = to; url.search = `?next=${encodeURIComponent(p)}`; return NextResponse.redirect(url); };
 
   const under = (root: string) => p === root || p.startsWith(root + "/");
-  if (under("/doctor") && s?.role !== "DOCTOR") return deny("/staff-login");
+  if (under("/practitioner") && s?.role !== "DOCTOR") return deny("/staff-login");
   if (under("/admin") && !(s && ADMIN_PORTAL_ROLES.includes(s.role))) return deny("/staff-login");
   if (under("/dashboard") && s?.role !== "PATIENT") return deny("/login");
   return NextResponse.next();

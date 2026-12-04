@@ -8,11 +8,11 @@ export default function Ayurveda() {
     <SystemPage
       system="AYURVEDA"
       title="Ayurveda"
-      intro="Ayurveda consultations at PARMSUKH look at your constitution (Prakriti), current imbalance (Vikriti), digestion (Agni), sleep, diet and daily routine. Your practitioner records an individual plan of dietary, lifestyle and – where appropriate – herbal recommendations."
+      intro="Ayurveda is a traditional system of medicine from India that looks at constitution (Prakriti), digestion (Agni), sleep, diet and daily routine. Some Ayurvedic herbs have been studied in small trials; many uses are traditional only. Ayurvedic products can interact with medicines, and some herbo-mineral preparations need medical supervision, which is why PARMSUKH never sells prescription-only products."
       points={[
-        "Prakriti & Vikriti assessment and dosha observations",
-        "Digestive, sleep, bowel and energy history",
-        "Dietary and lifestyle guidance with precautions and interaction checks",
+        "Book an appointment with a verified Ayurvedic practitioner",
+        "Read balanced information with evidence labels in our library",
+        "Buy approved, non-prescription Ayurvedic products",
       ]}
     />
   );

@@ -6,12 +6,12 @@ import { CartCount } from "./cart";
 
 const NAV = [
   ["/", "Home"], ["/guidance", "Health Guidance"], ["/homoeopathy", "Homoeopathy"], ["/ayurveda", "Ayurveda"],
-  ["/library", "Health Library"], ["/doctors", "Practitioners"], ["/store", "Natural Products"], ["/equipment", "Equipment"], ["/contact", "Contact"],
+  ["/library", "Health Library"], ["/practitioners", "Practitioners"], ["/physiotherapy", "Physiotherapy"], ["/store", "Natural Products"], ["/equipment", "Equipment"], ["/contact", "Contact"],
 ];
 
 export async function PublicHeader() {
   const s = await getSession();
-  const portal = !s ? null : s.role === "PATIENT" ? ["/dashboard", "My Dashboard"] : s.role === "DOCTOR" ? ["/doctor", "Doctor Panel"] : ["/admin", "Admin Panel"];
+  const portal = !s ? null : s.role === "PATIENT" ? ["/dashboard", "My Dashboard"] : s.role === "DOCTOR" ? ["/practitioner", "Practitioner Portal"] : ["/admin", "Admin Panel"];
   return (
     <header className="sticky top-0 z-30 border-b border-ivory-200 bg-ivory-50/95 backdrop-blur">
       <div className="hidden bg-forest-800 py-1.5 text-center text-xs tracking-wide text-gold-300 sm:block">
@@ -28,7 +28,7 @@ export async function PublicHeader() {
           <Link href="/cart" className="btn-ghost px-2 sm:px-4" aria-label="Cart">Cart<CartCount /></Link>
           {portal ? <Link href={portal[0]} className="btn-outline hidden sm:inline-flex">{portal[1]}</Link>
             : <Link href="/login" className="btn-outline hidden sm:inline-flex">Patient Login</Link>}
-          <Link href="/book-consultation" className="btn-gold px-3 sm:px-4"><span className="sm:hidden">Book</span><span className="hidden sm:inline">Book Consultation</span></Link>
+          <Link href="/book" className="btn-gold px-3 sm:px-4"><span className="sm:hidden">Book</span><span className="hidden sm:inline">Book Appointment</span></Link>
         </div>
       </div>
       <nav className="container-p flex gap-1 overflow-x-auto pb-2 xl:hidden">
@@ -48,24 +48,27 @@ export function PublicFooter() {
         <div className="md:col-span-2">
           <Logo light />
           <p className="mt-4 max-w-md text-sm text-ivory-100/80">{CLINIC.tagline}</p>
-          <p className="mt-2 text-sm text-ivory-100/80">{CLINIC.name}<br />{CLINIC.address}<br />Practitioner: {CLINIC.practitioner}</p>
+          <p className="mt-2 text-sm text-ivory-100/80">{CLINIC.name}<br />{CLINIC.address}</p>
         </div>
         <div className="text-sm">
           <div className="mb-2 font-semibold text-gold-300">Services</div>
           <ul className="space-y-1 text-ivory-100/80">
             <li><Link href="/guidance">Health guidance</Link></li>
             <li><Link href="/library">Health library</Link></li>
-            <li><Link href="/book-consultation">Book a consultation</Link></li>
+            <li><Link href="/practitioners">Find a practitioner</Link></li>
+            <li><Link href="/physiotherapy">Physiotherapy appointments</Link></li>
+            <li><Link href="/book">Book an appointment</Link></li>
             <li><Link href="/store">Natural products</Link></li>
             <li><Link href="/equipment">Equipment store</Link></li>
             <li><Link href="/track-order">Track your order</Link></li>
-            <li><Link href="/register">Create patient account</Link></li>
+            <li><Link href="/register">Create an account</Link></li>
           </ul>
         </div>
         <div className="text-sm">
-          <div className="mb-2 font-semibold text-gold-300">Staff</div>
+          <div className="mb-2 font-semibold text-gold-300">Practitioners & staff</div>
           <ul className="space-y-1 text-ivory-100/80">
-            <li><Link href="/staff-login">Doctor / staff login</Link></li>
+            <li><Link href="/practitioner-signup">Join as a practitioner</Link></li>
+            <li><Link href="/staff-login">Practitioner / staff login</Link></li>
             <li><Link href="/about">About PARMSUKH</Link></li>
             <li><Link href="/privacy">Privacy policy</Link></li>
           </ul>
@@ -73,7 +76,7 @@ export function PublicFooter() {
       </div>
       <div className="border-t border-forest-700 py-4">
         <p className="container-p text-xs leading-relaxed text-ivory-100/60">
-          PARMSUKH is a Homoeopathy, Ayurveda, herbal and natural wellness platform. It provides education and practitioner access; it does not diagnose, prescribe or guarantee outcomes, and traditional use is not the same as scientific evidence.
+          PARMSUKH is a natural healthcare and wellness platform for Homoeopathy, Ayurveda, herbal and natural wellness, with non-prescription equipment and physiotherapy appointment booking. It is not a modern medicine or prescription service: it does not diagnose, prescribe or guarantee outcomes, and traditional use is not the same as scientific evidence.
           Complementary therapies must not delay necessary medical treatment. In an emergency call <b>112</b>.
         </p>
       </div>

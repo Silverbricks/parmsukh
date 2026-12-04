@@ -31,6 +31,7 @@ export default defineConfig({
         RESEND_API_KEY: "re_test_0123456789abcdef", RESEND_FROM_EMAIL: "Parmsukh <noreply@parmsukh.com>",
         RESEND_API_BASE: `http://127.0.0.1:${RESEND_PORT}`,
         DEV_SHOW_OTP: "false",
+        REMINDER_INTERVAL_MINUTES: "0",
         STORAGE_DIR: path.join(root, "storage"),
       },
     },

@@ -35,7 +35,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
             <tbody>{orders.map((o) => (
               <tr key={o.id}>
                 <td className="font-mono text-xs">{o.number}</td><td>{fmtDateTime(o.createdAt)}</td>
-                <td>{o.name}<div className="text-xs text-charcoal-500">{o.mobile} · {o.isGuest ? "Guest" : "Patient"}{o.prescriptionId ? " · ℞" : ""}</div></td>
+                <td>{o.name}<div className="text-xs text-charcoal-500">{o.mobile} · {o.isGuest ? "Guest" : "Patient"}</div></td>
                 <td>{o._count.items}</td><td>{inr(o.total)}</td>
                 <td className="text-xs">{label(o.paymentMethod)}<br /><Badge s={o.paymentStatus} /></td>
                 <td><Badge s={o.status} /></td>

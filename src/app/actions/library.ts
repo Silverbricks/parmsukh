@@ -6,7 +6,7 @@ import { requirePermission } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { can } from "@/lib/rbac";
 import { istNow, str } from "@/lib/format";
-import { CONCERNS, ENTRY_ACTIONS, EVIDENCE_LABELS, LIBRARY_SYSTEMS, checkEntryAction, entryProblems, reviewDueFrom, splitList, type EntryAction } from "@/lib/library";
+import { CONCERNS, ENTRY_ACTIONS, ENTRY_NOTE_REQUIRED, EVIDENCE_LABELS, LIBRARY_SYSTEMS, checkEntryAction, entryProblems, reviewDueFrom, splitList, type EntryAction } from "@/lib/library";
 import type { FormState } from "./auth";
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 60);
@@ -57,7 +57,7 @@ export async function entryTransition(_: FormState, fd: FormData): Promise<FormS
   if (!(action in ENTRY_ACTIONS)) return { error: "Unknown action." };
   const e = await db.libraryEntry.findUnique({ where: { id } });
   if (!e) return { error: "Entry not found." };
-  if ((action === "REJECT" || action === "WITHDRAW") && !note) return { error: "Give a reason." };
+  if (ENTRY_NOTE_REQUIRED.includes(action) && !note) return { error: "Give a reason." };
   const err = checkEntryAction(action, e, { id: s.uid, perms: (p) => can(s.role, p) }, entryProblems(e));
   if (err) return { error: err };
   const today = istNow().date, t = ENTRY_ACTIONS[action];
@@ -67,7 +67,7 @@ export async function entryTransition(_: FormState, fd: FormData): Promise<FormS
       status: t.to,
       ...(action === "SUBMIT" ? { submittedAt: new Date(), reviewNote: "" } : {}),
       ...(action === "APPROVE" ? { reviewerId: s.uid, publishedAt: new Date(), reviewDue: reviewDueFrom(today), reviewNote: note } : {}),
-      ...(action === "REJECT" || action === "WITHDRAW" ? { reviewerId: s.uid, reviewNote: note } : {}),
+      ...(ENTRY_NOTE_REQUIRED.includes(action) || action === "RESUME" ? { reviewerId: s.uid, reviewNote: note } : {}),
       ...(action === "REVISE" ? { version: { increment: 1 }, reviewerId: null, publishedAt: null, reviewDue: null } : {}),
     },
   });

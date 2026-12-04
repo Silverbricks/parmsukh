@@ -127,7 +127,7 @@ function Result({ r, onRestart }: { r: GuidanceResult; onRestart: () => void }) 
       {r.practitionerSystems.length > 0 && (
         <section className="card flex flex-wrap items-center justify-between gap-3">
           <div><h3 className="section-title">Talk to a practitioner</h3><p className="text-sm text-charcoal-600">A verified {r.practitionerSystems.map((x) => x.charAt(0) + x.slice(1).toLowerCase()).join(" or ")} practitioner can assess this with you.</p></div>
-          <Link href="/doctors" className="btn-primary">Find a practitioner</Link>
+          <Link href="/practitioners" className="btn-primary">Find a practitioner</Link>
         </section>
       )}
       {r.equipment.length > 0 && (

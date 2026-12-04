@@ -8,11 +8,11 @@ export default function Homoeopathy() {
     <SystemPage
       system="HOMOEOPATHY"
       title="Homoeopathy"
-      intro="A homoeopathic consultation takes a detailed case history – your main complaint, physical symptoms, modalities (what makes things better or worse), sleep, appetite, thirst, thermal preferences and emotional history. Remedy selection is made and recorded by your practitioner."
+      intro="Homoeopathy is a traditional system of medicine developed in the 18th century. Practitioners take a detailed history before choosing a remedy. Reliable scientific evidence does not show homoeopathic remedies work better than placebo for any health condition, so they must never replace medical assessment or prescribed treatment."
       points={[
-        "Detailed individual case taking",
-        "Practitioner-recorded remedy, potency and follow-up review",
-        "Progress tracked over time through follow-up consultations",
+        "Book an appointment with a verified homoeopathic practitioner",
+        "Read balanced information with evidence labels in our library",
+        "Buy approved, non-prescription homoeopathic products",
       ]}
     />
   );

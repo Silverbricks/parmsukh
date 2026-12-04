@@ -4,7 +4,7 @@ import { CartProvider } from "@/components/cart";
 
 export const metadata: Metadata = {
   title: { default: "PARMSUKH – Ayurveda & Homoeopathy Centre", template: "%s · PARMSUKH" },
-  description: "Traditional Wisdom. Holistic Wellbeing. Ayurveda & Homoeopathy consultations and wellness store – Bathinda, Punjab.",
+  description: "Traditional Wisdom. Holistic Wellbeing. Homoeopathy, Ayurveda, herbal and natural wellness: practitioner and physiotherapy booking, natural products and everyday equipment.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

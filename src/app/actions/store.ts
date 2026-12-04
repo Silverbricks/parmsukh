@@ -25,7 +25,7 @@ export async function quoteCart(lines: CartLine[], coupon?: string) {
       price: i.product.price, mrp: i.product.mrp, requiresPrescription: i.product.requiresPrescription, restricted: i.product.restricted,
     })),
     subtotal: q.subtotal, mrpTotal: q.mrpTotal, savings: q.savings, discount: q.discount, coupon: q.coupon,
-    shipping: q.shipping, tax: q.tax, total: q.total, needsPrescription: q.needsPrescription, hasRestricted: q.hasRestricted,
+    shipping: q.shipping, tax: q.tax, total: q.total, hasRestricted: q.hasRestricted,
     loggedIn: s?.role === "PATIENT",
   };
 }
@@ -43,25 +43,10 @@ export async function placeOrder(_: CheckoutState, fd: FormData): Promise<Checko
   const isPatient = s?.role === "PATIENT";
   const patient = isPatient ? await db.patient.findUnique({ where: { userId: s!.uid } }) : null;
 
-  // Special medicine controls (SRS v3 §7.5). Since SRS v1.2, priceCart() never returns prescription-only
-  // products, so needsPrescription is always false and prescription fulfilment cannot be reached; the check
-  // below is kept only as a second line of defence.
-  if (!isPatient && (q.hasRestricted || q.needsPrescription))
-    return { error: "Your cart contains products that are available to registered patients only. Please log in to check out." };
-  let prescriptionId: string | null = null;
-  if (q.needsPrescription && patient) {
-    const rxProducts = q.items.filter((i) => i.product.requiresPrescription).map((i) => i.product.id);
-    const rx = await db.prescription.findFirst({
-      where: {
-        patientId: patient.id, approved: true, kind: "CLINICAL_PRESCRIPTION",
-        OR: [{ validUntil: null }, { validUntil: { gte: istNow().date } }],
-        AND: rxProducts.map((pid) => ({ items: { some: { productId: pid } } })),
-      },
-      orderBy: { createdAt: "desc" },
-    });
-    if (!rx) return { error: "A valid, practitioner-approved prescription covering the prescription-only items is required." };
-    prescriptionId = rx.id;
-  }
+  // Prescription products can never be sold (SRS v1.3): priceCart() never returns them. "Registered customers
+  // only" products still need an account.
+  if (!isPatient && q.hasRestricted)
+    return { error: "Your cart contains products that are available to registered customers only. Please log in to check out." };
 
   const name = str(fd, "name"), line1 = str(fd, "line1"), city = str(fd, "city"), state = str(fd, "state"), pinCode = str(fd, "pinCode");
   if (!name || !line1 || !city || !state || !/^\d{6}$/.test(pinCode)) return { error: "Please complete the delivery address (6-digit PIN code)." };
@@ -77,7 +62,8 @@ export async function placeOrder(_: CheckoutState, fd: FormData): Promise<Checko
     const v = await verifyOtp(email, "GUEST_ORDER", str(fd, "otp"));
     if (!v.ok) return { error: v.error };
   }
-  const paymentMethod = str(fd, "paymentMethod") === "ONLINE_MOCK" ? "ONLINE_MOCK" : "COD";
+  // No online payment provider is active until one has been tested end to end (SRS v1.3 §11): cash on delivery only.
+  const paymentMethod = "COD";
   const number = await nextOrderNo();
 
   try {
@@ -87,7 +73,7 @@ export async function placeOrder(_: CheckoutState, fd: FormData): Promise<Checko
           number, userId: isPatient ? s!.uid : null, patientId: patient?.id ?? null, isGuest: !isPatient,
           name, mobile: mobile!, email, emailVerified: !isPatient, line1, line2: str(fd, "line2") || null, city, state, pinCode,
           subtotal: q.subtotal, discount: q.discount, shipping: q.shipping, tax: q.tax, total: q.total, couponCode: q.coupon,
-          prescriptionId, paymentMethod, paymentStatus: paymentMethod === "ONLINE_MOCK" ? "PAID" : "PENDING", status: "CONFIRMED",
+          paymentMethod, paymentStatus: "PENDING", status: "CONFIRMED",
           events: { create: [{ status: "CONFIRMED", note: "Order placed" }] },
         },
       });
@@ -106,7 +92,6 @@ export async function placeOrder(_: CheckoutState, fd: FormData): Promise<Checko
         }
         if (need > 0) throw new Error("STOCK");
       }
-      if (paymentMethod === "ONLINE_MOCK") await tx.payment.create({ data: { kind: "ORDER", refId: o.id, amount: q.total, method: "ONLINE_MOCK", status: "PAID", gatewayRef: `MOCK-${number}` } });
       return o;
     });
     await notify({ mobile: mobile!, email: email ?? undefined, channel: "SMS", subject: "Order placed", message: `PARMSUKH: order ${number} confirmed. Track at parmsukh.com/track-order`, template: "ORDER_PLACED", vars: { number } });

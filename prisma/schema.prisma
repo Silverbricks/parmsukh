@@ -14,26 +14,26 @@ datasource db {
 // ───────────────────────── Authentication & roles ─────────────────────────
 
 model User {
-  id           String   @id @default(cuid())
-  role         String // SUPER_ADMIN | DOCTOR_ADMIN | DOCTOR | RECEPTIONIST | STORE_MANAGER | ORDER_MANAGER | PATIENT
-  name         String
-  email        String?  @unique
-  mobile       String?  @unique
-  passwordHash String?
-  active       Boolean  @default(true)
+  id              String    @id @default(cuid())
+  role            String // SUPER_ADMIN | DOCTOR_ADMIN | DOCTOR | RECEPTIONIST | STORE_MANAGER | ORDER_MANAGER | PATIENT
+  name            String
+  email           String?   @unique
+  mobile          String?   @unique
+  passwordHash    String?
+  active          Boolean   @default(true)
   // Patients must verify their email before they can sign in. Staff accounts are created by admins.
   emailVerifiedAt DateTime?
   // Incremented to sign the user out everywhere (password reset / change).
-  sessionVersion  Int      @default(0)
-  lastLoginAt  DateTime?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  sessionVersion  Int       @default(0)
+  lastLoginAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
-  doctor    Doctor?
-  patient   Patient?
-  orders    Order[]
-  auditLogs AuditLog[]
-  addresses Address[]
+  doctor     Doctor?
+  patient    Patient?
+  orders     Order[]
+  auditLogs  AuditLog[]
+  addresses  Address[]
   authTokens AuthToken[]
 }
 
@@ -74,37 +74,78 @@ model OtpVerification {
 // ───────────────────────── Doctors ─────────────────────────
 
 model Doctor {
-  id               String   @id @default(cuid())
-  userId           String   @unique
-  user             User     @relation(fields: [userId], references: [id])
-  code             String   @unique // DOC-001
-  slug             String   @unique
-  title            String   @default("Dr")
-  qualifications   String
-  registrationNo   String?
-  registrationBody String?
-  specialisations  String // comma separated
-  systems          String // HOMOEOPATHY,AYURVEDA,GENERAL
-  experienceYears  Int      @default(0)
-  languages        String   @default("English, Hindi, Punjabi")
-  fee              Int // INR
-  followUpFee      Int      @default(0)
-  slotMinutes      Int      @default(20)
-  onlineAvailable  Boolean  @default(true)
-  inPersonAvailable Boolean @default(true)
-  phoneAvailable   Boolean  @default(true)
-  clinicLocation   String   @default("PARMSUKH, Bhatti Road, Bathinda")
-  bio              String   @default("")
-  photoUrl         String?
-  verified         Boolean  @default(false)
-  active           Boolean  @default(true)
-  createdAt        DateTime @default(now())
+  id                String    @id @default(cuid())
+  userId            String    @unique
+  user              User      @relation(fields: [userId], references: [id])
+  code              String    @unique // DOC-001
+  slug              String    @unique
+  title             String    @default("Dr")
+  qualifications    String
+  registrationNo    String?
+  registrationBody  String?
+  specialisations   String // comma separated
+  systems           String // HOMOEOPATHY,AYURVEDA,GENERAL
+  experienceYears   Int       @default(0)
+  languages         String    @default("English, Hindi, Punjabi")
+  fee               Int // INR
+  followUpFee       Int       @default(0)
+  slotMinutes       Int       @default(20)
+  onlineAvailable   Boolean   @default(true)
+  inPersonAvailable Boolean   @default(true)
+  phoneAvailable    Boolean   @default(true)
+  clinicLocation    String    @default("PARMSUKH, Bhatti Road, Bathinda")
+  bio               String    @default("")
+  photoUrl          String?
+  verified          Boolean   @default(false)
+  active            Boolean   @default(true)
+  createdAt         DateTime  @default(now())
+  // SRS v1.3: two practitioner categories. Only APPROVED, verified and active practitioners can be booked.
+  practiceType      String    @default("NATURAL") // NATURAL | PHYSIOTHERAPY
+  status            String    @default("APPROVED") // DRAFT | SUBMITTED | APPROVED | REJECTED | SUSPENDED (admin-created practitioners stay as before)
+  selfRegistered    Boolean   @default(false)
+  statusNote        String    @default("")
+  submittedAt       DateTime?
+  reviewedById      String?
+  reviewedAt        DateTime?
+  bookingMode       String    @default("INSTANT") // INSTANT: confirmed at once | REQUEST: practitioner accepts or declines
+  countryCode       String    @default("IN")
 
   availability  DoctorAvailability[]
+  locations     PractitionerLocation[]
+  documents     PractitionerDocument[]
   leaves        DoctorLeave[]
   appointments  Appointment[]
   consultations Consultation[]
   prescriptions Prescription[]
+}
+
+// Clinic or service locations where a practitioner sees patients.
+model PractitionerLocation {
+  id        String   @id @default(cuid())
+  doctorId  String
+  doctor    Doctor   @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  name      String
+  address   String
+  city      String
+  pinCode   String   @default("")
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  appointments Appointment[]
+}
+
+// Qualification and registration documents a practitioner submits for verification. Files live outside the web root.
+model PractitionerDocument {
+  id         String   @id @default(cuid())
+  doctorId   String
+  doctor     Doctor   @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  kind       String // QUALIFICATION | REGISTRATION | IDENTITY | OTHER
+  title      String
+  fileName   String
+  storedName String
+  mimeType   String
+  sizeBytes  Int
+  createdAt  DateTime @default(now())
 }
 
 model DoctorAvailability {
@@ -117,9 +158,9 @@ model DoctorAvailability {
 }
 
 model DoctorLeave {
-  id       String @id @default(cuid())
+  id       String  @id @default(cuid())
   doctorId String
-  doctor   Doctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  doctor   Doctor  @relation(fields: [doctorId], references: [id], onDelete: Cascade)
   date     String // YYYY-MM-DD
   reason   String?
 }
@@ -161,28 +202,48 @@ model Patient {
   documents      PatientDocument[]
   consents       Consent[]
   orders         Order[]
+  family         FamilyMember[]
+}
+
+// People a patient account holder manages and books for (children, parents, other dependants).
+// Booking-only details: no health information is kept here.
+model FamilyMember {
+  id           String   @id @default(cuid())
+  patientId    String
+  patient      Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  firstName    String
+  lastName     String   @default("")
+  dob          String // YYYY-MM-DD
+  relationship String // CHILD | PARENT | SPOUSE | SIBLING | GRANDPARENT | OTHER
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  appointments Appointment[]
+
+  @@index([patientId])
 }
 
 model MedicalHistory {
-  id             String   @id @default(cuid())
-  patientId      String   @unique
-  patient        Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
-  heightCm       Float?
-  weightKg       Float?
-  conditions     String?
-  allergies      String?
-  medications    String?
-  surgeries      String?
-  familyHistory  String?
-  sleep          String?
-  appetite       String?
-  digestion      String?
-  waterIntake    String?
-  exercise       String?
-  stressLevel    Int?
-  smoking        String?
-  alcohol        String?
-  updatedAt      DateTime @updatedAt
+  id            String   @id @default(cuid())
+  patientId     String   @unique
+  patient       Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  heightCm      Float?
+  weightKg      Float?
+  conditions    String?
+  allergies     String?
+  medications   String?
+  surgeries     String?
+  familyHistory String?
+  sleep         String?
+  appetite      String?
+  digestion     String?
+  waterIntake   String?
+  exercise      String?
+  stressLevel   Int?
+  smoking       String?
+  alcohol       String?
+  updatedAt     DateTime @updatedAt
 }
 
 model HealthComplaint {
@@ -208,71 +269,79 @@ model HealthComplaint {
 // ───────────────────────── Appointments & consultations ─────────────────────────
 
 model Appointment {
-  id            String   @id @default(cuid())
-  ref           String   @unique // APT-7K3Q9
-  doctorId      String
-  doctor        Doctor   @relation(fields: [doctorId], references: [id])
-  patientId     String?
-  patient       Patient? @relation(fields: [patientId], references: [id])
+  id              String                @id @default(cuid())
+  ref             String                @unique // APT-7K3Q9
+  doctorId        String
+  doctor          Doctor                @relation(fields: [doctorId], references: [id])
+  patientId       String?
+  patient         Patient?              @relation(fields: [patientId], references: [id])
   // Guest booking details – kept on the booking, linked to a Patient only after verification.
-  guestName     String?
-  guestMobile   String?
-  guestEmail    String?
-  mobileVerified Boolean @default(false) // legacy SMS verification, or confirmed by clinic staff
-  emailVerified Boolean @default(false) // guestEmail verified by a one-time code
-  system        String // HOMOEOPATHY | AYURVEDA | GENERAL
-  service       String // INITIAL | FOLLOW_UP | REPORT_REVIEW | WELLNESS
-  mode          String // IN_PERSON | ONLINE | PHONE
-  date          String // YYYY-MM-DD
-  time          String // HH:mm
+  guestName       String?
+  guestMobile     String?
+  guestEmail      String?
+  mobileVerified  Boolean               @default(false) // legacy SMS verification, or confirmed by clinic staff
+  emailVerified   Boolean               @default(false) // guestEmail verified by a one-time code
+  system          String // HOMOEOPATHY | AYURVEDA | HERBAL | WELLNESS | PHYSIOTHERAPY (GENERAL only on historical bookings)
+  service         String // INITIAL | FOLLOW_UP | REPORT_REVIEW | WELLNESS
+  mode            String // IN_PERSON | ONLINE | PHONE
+  date            String // YYYY-MM-DD
+  time            String // HH:mm
   // Unique while the booking holds the slot; cleared on cancellation so the slot frees up.
-  slotKey       String?  @unique
-  status        String   @default("CONFIRMED") // REQUESTED | CONFIRMED | COMPLETED | CANCELLED | NO_SHOW
-  concern       String?
-  fee           Int
-  discount      Int      @default(0)
-  couponCode    String?
-  paymentMethod String   @default("PAY_AT_CLINIC")
-  paymentStatus String   @default("PENDING") // PENDING | PAID | REFUNDED | REFUND_REQUESTED
-  videoLink     String?
-  cancelReason  String?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  slotKey         String?               @unique
+  status          String                @default("CONFIRMED") // REQUESTED | CONFIRMED | COMPLETED | CANCELLED | NO_SHOW
+  concern         String?
+  fee             Int
+  discount        Int                   @default(0)
+  couponCode      String?
+  paymentMethod   String                @default("PAY_AT_CLINIC")
+  paymentStatus   String                @default("PENDING") // PENDING | PAID | REFUNDED | REFUND_REQUESTED
+  videoLink       String?
+  cancelReason    String?
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+  // SRS v1.3 booking fields
+  locationId      String?
+  location        PractitionerLocation? @relation(fields: [locationId], references: [id])
+  familyMemberId  String?
+  familyMember    FamilyMember?         @relation(fields: [familyMemberId], references: [id])
+  declineReason   String?
+  rescheduleCount Int                   @default(0)
+  reminderSentAt  DateTime?
 
   consultation Consultation?
 }
 
 model Consultation {
-  id                String    @id @default(cuid())
-  number            String    @unique // CON-000001
-  appointmentId     String?   @unique
-  appointment       Appointment? @relation(fields: [appointmentId], references: [id])
-  patientId         String
-  patient           Patient   @relation(fields: [patientId], references: [id])
-  doctorId          String
-  doctor            Doctor    @relation(fields: [doctorId], references: [id])
-  system            String // HOMOEOPATHY | AYURVEDA | GENERAL
-  type              String // INITIAL | FOLLOW_UP | WELLNESS | REPORT_REVIEW
-  mode              String // IN_PERSON | ONLINE | PHONE
-  status            String    @default("IN_PROGRESS") // IN_PROGRESS | COMPLETED
-  mainComplaint     String    @default("")
+  id              String       @id @default(cuid())
+  number          String       @unique // CON-000001
+  appointmentId   String?      @unique
+  appointment     Appointment? @relation(fields: [appointmentId], references: [id])
+  patientId       String
+  patient         Patient      @relation(fields: [patientId], references: [id])
+  doctorId        String
+  doctor          Doctor       @relation(fields: [doctorId], references: [id])
+  system          String // HOMOEOPATHY | AYURVEDA | GENERAL
+  type            String // INITIAL | FOLLOW_UP | WELLNESS | REPORT_REVIEW
+  mode            String // IN_PERSON | ONLINE | PHONE
+  status          String       @default("IN_PROGRESS") // IN_PROGRESS | COMPLETED
+  mainComplaint   String       @default("")
   // SOAP
-  subjective        String    @default("")
-  objective         String    @default("")
-  assessment        String    @default("")
-  plan              String    @default("")
-  privateNotes      String    @default("") // never shown to patient
-  safetyFlags       String    @default("[]") // JSON array of safety rule ids
-  safetyScreened    Boolean   @default(false)
-  referral          String?
-  referralOutcome   String?
+  subjective      String       @default("")
+  objective       String       @default("")
+  assessment      String       @default("")
+  plan            String       @default("")
+  privateNotes    String       @default("") // never shown to patient
+  safetyFlags     String       @default("[]") // JSON array of safety rule ids
+  safetyScreened  Boolean      @default(false)
+  referral        String?
+  referralOutcome String?
   // Patient-facing, released only when approved by the practitioner
-  patientSummary    String    @default("")
-  summaryApproved   Boolean   @default(false)
-  followUpDate      String?
-  progressStatus    String? // IMPROVED | NO_CHANGE | WORSENED | RESOLVED | REFERRED | FOLLOW_UP_REQUIRED
-  createdAt         DateTime  @default(now())
-  completedAt       DateTime?
+  patientSummary  String       @default("")
+  summaryApproved Boolean      @default(false)
+  followUpDate    String?
+  progressStatus  String? // IMPROVED | NO_CHANGE | WORSENED | RESOLVED | REFERRED | FOLLOW_UP_REQUIRED
+  createdAt       DateTime     @default(now())
+  completedAt     DateTime?
 
   homeopathy    HomeopathyRecord?
   ayurveda      AyurvedaRecord?
@@ -282,56 +351,56 @@ model Consultation {
 }
 
 model HomeopathyRecord {
-  id                   String       @id @default(cuid())
-  consultationId       String       @unique
-  consultation         Consultation @relation(fields: [consultationId], references: [id], onDelete: Cascade)
-  mainComplaint        String       @default("")
-  physicalSymptoms     String       @default("")
-  mentalEmotional      String       @default("")
-  modalities           String       @default("")
-  location             String       @default("")
-  sensations           String       @default("")
-  aggravations         String       @default("")
-  ameliorations        String       @default("")
-  pastHistory          String       @default("")
-  familyHistory        String       @default("")
-  sleep                String       @default("")
-  appetite             String       @default("")
-  thirst               String       @default("")
-  thermals             String       @default("")
-  patientObservations  String       @default("")
-  practitionerAssessment String     @default("")
-  remedyConsideration  String       @default("")
-  remedyName           String       @default("")
-  potency              String       @default("")
-  dosage               String       @default("")
-  frequency            String       @default("")
-  duration             String       @default("")
-  precautions          String       @default("")
-  followUpObservations String       @default("")
+  id                     String       @id @default(cuid())
+  consultationId         String       @unique
+  consultation           Consultation @relation(fields: [consultationId], references: [id], onDelete: Cascade)
+  mainComplaint          String       @default("")
+  physicalSymptoms       String       @default("")
+  mentalEmotional        String       @default("")
+  modalities             String       @default("")
+  location               String       @default("")
+  sensations             String       @default("")
+  aggravations           String       @default("")
+  ameliorations          String       @default("")
+  pastHistory            String       @default("")
+  familyHistory          String       @default("")
+  sleep                  String       @default("")
+  appetite               String       @default("")
+  thirst                 String       @default("")
+  thermals               String       @default("")
+  patientObservations    String       @default("")
+  practitionerAssessment String       @default("")
+  remedyConsideration    String       @default("")
+  remedyName             String       @default("")
+  potency                String       @default("")
+  dosage                 String       @default("")
+  frequency              String       @default("")
+  duration               String       @default("")
+  precautions            String       @default("")
+  followUpObservations   String       @default("")
 }
 
 model AyurvedaRecord {
-  id                    String       @id @default(cuid())
-  consultationId        String       @unique
-  consultation          Consultation @relation(fields: [consultationId], references: [id], onDelete: Cascade)
-  prakriti              String       @default("")
-  vikriti               String       @default("")
-  doshaObservations     String       @default("")
-  agni                  String       @default("")
-  digestiveHistory      String       @default("")
-  sleepPatterns         String       @default("")
-  dietaryHabits         String       @default("")
-  lifestyle             String       @default("")
-  bowelHabits           String       @default("")
-  energyLevels          String       @default("")
-  practitionerObservations String    @default("")
-  dietaryRecommendations String      @default("")
-  lifestyleRecommendations String    @default("")
-  herbalRecommendations String       @default("")
-  precautionsInteractions String     @default("")
-  pregnancyPrecautions  String       @default("")
-  followUpAssessment    String       @default("")
+  id                       String       @id @default(cuid())
+  consultationId           String       @unique
+  consultation             Consultation @relation(fields: [consultationId], references: [id], onDelete: Cascade)
+  prakriti                 String       @default("")
+  vikriti                  String       @default("")
+  doshaObservations        String       @default("")
+  agni                     String       @default("")
+  digestiveHistory         String       @default("")
+  sleepPatterns            String       @default("")
+  dietaryHabits            String       @default("")
+  lifestyle                String       @default("")
+  bowelHabits              String       @default("")
+  energyLevels             String       @default("")
+  practitionerObservations String       @default("")
+  dietaryRecommendations   String       @default("")
+  lifestyleRecommendations String       @default("")
+  herbalRecommendations    String       @default("")
+  precautionsInteractions  String       @default("")
+  pregnancyPrecautions     String       @default("")
+  followUpAssessment       String       @default("")
 }
 
 model Prescription {
@@ -453,31 +522,31 @@ model Product {
   updatedAt            DateTime @updatedAt
 
   // ── v4.1: catalogue type, approval workflow and compliance (SRS v4.1 §8) ──
-  kind                 String   @default("NATURAL") // NATURAL | EQUIPMENT
+  kind             String    @default("NATURAL") // NATURAL | EQUIPMENT
   // DRAFT | SUBMITTED | UNDER_REVIEW | APPROVED | PUBLISHED | PAUSED | REJECTED | RECALLED.
   // The column default keeps products that existed before v4.1 on sale; new products are always created as DRAFT.
-  status               String   @default("PUBLISHED")
-  permittedClaims      String   @default("") // the only claims the product page may make, as approved
-  ageSuitability       String   @default("ALL") // ALL | ADULTS | 12_PLUS
-  countryOfOrigin      String   @default("")
-  submittedById        String?
-  submittedAt          DateTime?
-  reviewedById         String?
-  reviewedAt           DateTime?
-  reviewNote           String   @default("")
+  status           String    @default("PUBLISHED")
+  permittedClaims  String    @default("") // the only claims the product page may make, as approved
+  ageSuitability   String    @default("ALL") // ALL | ADULTS | 12_PLUS
+  countryOfOrigin  String    @default("")
+  submittedById    String?
+  submittedAt      DateTime?
+  reviewedById     String?
+  reviewedAt       DateTime?
+  reviewNote       String    @default("")
   // Equipment specifications (null for natural products)
-  heightMinCm          Int?
-  heightMaxCm          Int?
-  weightCapacityKg     Int?
-  productWeightKg      Float?
-  dimensions           String   @default("")
-  material             String   @default("")
-  foldable             Boolean  @default(false)
-  handleType           String   @default("") // e.g. T_HANDLE | DERBY | ERGONOMIC | OFFSET | NONE
-  supportLevel         String   @default("") // LIGHT | PARTIAL | FULL – how much support the aid gives
-  intendedUse          String   @default("")
-  warranty             String   @default("")
-  assembly             String   @default("")
+  heightMinCm      Int?
+  heightMaxCm      Int?
+  weightCapacityKg Int?
+  productWeightKg  Float?
+  dimensions       String    @default("")
+  material         String    @default("")
+  foldable         Boolean   @default(false)
+  handleType       String    @default("") // e.g. T_HANDLE | DERBY | ERGONOMIC | OFFSET | NONE
+  supportLevel     String    @default("") // LIGHT | PARTIAL | FULL – how much support the aid gives
+  intendedUse      String    @default("")
+  warranty         String    @default("")
+  assembly         String    @default("")
 
   batches           ProductBatch[]
   stockMovements    StockMovement[]
@@ -496,6 +565,7 @@ model ProductBatch {
   createdAt  DateTime @default(now())
 
   movements StockMovement[]
+
   @@unique([productId, batchNo])
 }
 
@@ -524,17 +594,17 @@ model Coupon {
 }
 
 model Address {
-  id       String  @id @default(cuid())
-  userId   String
-  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  label    String  @default("Home")
-  name     String
-  mobile   String
-  line1    String
-  line2    String?
-  city     String
-  state    String
-  pinCode  String
+  id        String  @id @default(cuid())
+  userId    String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label     String  @default("Home")
+  name      String
+  mobile    String
+  line1     String
+  line2     String?
+  city      String
+  state     String
+  pinCode   String
   isDefault Boolean @default(false)
 }
 
@@ -600,14 +670,14 @@ model OrderEvent {
 }
 
 model Payment {
-  id        String   @id @default(cuid())
-  kind      String // ORDER | APPOINTMENT
-  refId     String
-  amount    Int
-  method    String
-  status    String // PAID | REFUNDED | FAILED
+  id         String   @id @default(cuid())
+  kind       String // ORDER | APPOINTMENT
+  refId      String
+  amount     Int
+  method     String
+  status     String // PAID | REFUNDED | FAILED
   gatewayRef String?
-  createdAt DateTime @default(now())
+  createdAt  DateTime @default(now())
 }
 
 // ───────────────────────── Platform ─────────────────────────
@@ -627,17 +697,17 @@ model AuditLog {
 }
 
 model Notification {
-  id        String   @id @default(cuid())
-  userId    String?
-  mobile    String?
-  email     String?
-  channel   String // SMS | EMAIL | WHATSAPP | IN_APP
-  subject   String
-  message   String // must never contain clinical details
-  status    String   @default("QUEUED") // QUEUED | SENT | FAILED
+  id                String    @id @default(cuid())
+  userId            String?
+  mobile            String?
+  email             String?
+  channel           String // SMS | EMAIL | WHATSAPP | IN_APP
+  subject           String
+  message           String // must never contain clinical details
+  status            String    @default("QUEUED") // QUEUED | SENT | FAILED
   providerMessageId String? // Resend email id, for delivery tracing
-  readAt    DateTime?
-  createdAt DateTime @default(now())
+  readAt            DateTime?
+  createdAt         DateTime  @default(now())
 }
 
 model ClinicSetting {
@@ -655,19 +725,23 @@ model Counter {
 // Every country can be switched on or off by a super admin (SRS v4.1 §4). Emergency numbers are shown for
 // every country, enabled or not: urgent safety information is never gated.
 model Country {
-  code            String   @id // ISO 3166-1 alpha-2
-  name            String
-  enabled         Boolean  @default(false)
-  emergencyNumber String
-  urgentNumber    String   @default("")
-  currency        String
-  regulator       String   @default("")
-  privacyLaw      String   @default("")
-  guidanceEnabled Boolean  @default(false)
-  storeEnabled    Boolean  @default(false)
-  equipmentEnabled Boolean @default(false)
-  bookingEnabled  Boolean  @default(false)
-  updatedAt       DateTime @updatedAt
+  code             String   @id // ISO 3166-1 alpha-2
+  name             String
+  enabled          Boolean  @default(false)
+  emergencyNumber  String
+  urgentNumber     String   @default("")
+  currency         String
+  regulator        String   @default("")
+  privacyLaw       String   @default("")
+  guidanceEnabled  Boolean  @default(false)
+  storeEnabled     Boolean  @default(false)
+  equipmentEnabled Boolean  @default(false)
+  bookingEnabled   Boolean  @default(false)
+  // New switches default to on; the country's own "enabled" switch still gates every feature.
+  physioEnabled    Boolean  @default(true)
+  libraryEnabled   Boolean  @default(true)
+  paymentProvider  String   @default("") // empty until a provider is configured and tested for this country
+  updatedAt        DateTime @updatedAt
 }
 
 // Homoeopathy, Ayurveda and Herbal & Natural education entries (SRS v4.1 §7).
@@ -688,7 +762,7 @@ model LibraryEntry {
   concerns      String    @default("") // comma-separated guidance concern keys
   countries     String    @default("ALL") // ALL or comma-separated ISO codes where it may be shown
   minAge        Int       @default(18) // youngest age the entry may be shown to in guidance
-  status        String    @default("DRAFT") // DRAFT | IN_REVIEW | PUBLISHED | WITHDRAWN
+  status        String    @default("DRAFT") // DRAFT | IN_REVIEW | PUBLISHED | PAUSED | WITHDRAWN (shown as Archived)
   version       Int       @default(1)
   authorId      String
   reviewerId    String?

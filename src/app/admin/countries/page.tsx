@@ -1,7 +1,7 @@
 import { requirePermission } from "@/lib/auth";
-import { listCountries, COUNTRY_FEATURES, FEATURE_LABELS } from "@/lib/countries";
+import { listCountries, COUNTRY_FEATURES, FEATURE_LABELS, PAYMENT_PROVIDERS } from "@/lib/countries";
 import { ActionForm } from "@/components/action-form";
-import { Field, Notice, PageHeader } from "@/components/ui";
+import { Field, Notice, PageHeader, Select } from "@/components/ui";
 import { addCountry, saveCountry } from "@/app/actions/countries";
 
 export default async function Countries() {
@@ -10,7 +10,7 @@ export default async function Countries() {
   return (
     <div className="space-y-6">
       <PageHeader title="Countries" sub="Switch countries and their features on or off. A feature is live only when both the country and the feature are on. Emergency numbers are always shown, even for countries that are off." />
-      <Notice tone="warn">Before switching a country on: complete its legal review, privacy notice, product classification and payment set-up (SRS v4.1 §4). The store currently checks out in INR with Indian PIN codes only.</Notice>
+      <Notice tone="warn">Before switching a country on: complete its legal review, privacy notice, product classification and payment set-up (SRS v4.1 §4). No online payment provider is active yet: one is switched on only after its merchant account, webhooks, refunds and payment verification are tested. The store currently checks out in INR with Indian PIN codes only.</Notice>
       <div className="grid gap-4 lg:grid-cols-2">
         {countries.map((c) => (
           <div key={c.code} className="card" data-testid={`country-${c.code}`}>
@@ -22,6 +22,8 @@ export default async function Countries() {
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label="Emergency number" name="emergencyNumber" required defaultValue={c.emergencyNumber} />
                 <Field label="Urgent advice number" name="urgentNumber" defaultValue={c.urgentNumber} />
+                <Field label="Currency" name="currency" required maxLength={3} defaultValue={c.currency} />
+                <Select label="Payment provider" required name="paymentProvider" options={Object.entries(PAYMENT_PROVIDERS) as [string, string][]} defaultValue={c.paymentProvider} />
               </div>
               <div className="flex flex-wrap gap-4 text-sm">
                 <label className="flex items-center gap-2 font-medium"><input type="checkbox" name="enabled" defaultChecked={c.enabled} /> Country on</label>

@@ -1,16 +1,17 @@
 import { db } from "./db";
 import { istNow, weekday } from "./format";
+import { isBookable } from "./practitioners";
 
 const toMin = (t: string) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
 const toTime = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 
 export const slotKey = (doctorId: string, date: string, time: string) => `${doctorId}|${date}|${time}`;
 
-/** Real-time available slots for a doctor on a date (IST). */
+/** Real-time available slots for a practitioner on a date (IST). Unverified, suspended or inactive practitioners have none. */
 export async function availableSlots(doctorId: string, date: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return [];
   const doctor = await db.doctor.findUnique({ where: { id: doctorId }, include: { availability: true, leaves: { where: { date } } } });
-  if (!doctor || !doctor.active || doctor.leaves.length) return [];
+  if (!doctor || !isBookable(doctor) || doctor.leaves.length) return [];
   const holiday = await db.clinicSetting.findUnique({ where: { key: "holidays" } });
   if (holiday?.value.split(",").map((s) => s.trim()).includes(date)) return [];
 

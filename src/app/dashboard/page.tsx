@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { requirePatient } from "@/lib/auth";
 import { Badge, Empty, Notice, PageHeader, Stat } from "@/components/ui";
 import { fmtDate, fmtDateTime, inr, istNow } from "@/lib/format";
-import { MODES } from "@/lib/constants";
+import { MODES, SYSTEM_LABELS } from "@/lib/constants";
 
 export default async function PatientHome({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
   const { welcome } = await searchParams;
@@ -11,56 +11,37 @@ export default async function PatientHome({ searchParams }: { searchParams: Prom
   const today = istNow().date;
   // Messages are matched on the account's verified email (mobile numbers are not verified).
   const me = await db.user.findUnique({ where: { id: session.uid }, select: { email: true } });
-  const [upcoming, latest, followUps, orders, notifications, pendingPay] = await Promise.all([
-    db.appointment.findMany({ where: { patientId: patient.id, date: { gte: today }, status: { in: ["CONFIRMED", "REQUESTED"] } }, include: { doctor: { include: { user: true } } }, orderBy: [{ date: "asc" }, { time: "asc" }], take: 3 }),
-    db.consultation.findFirst({ where: { patientId: patient.id, status: "COMPLETED", summaryApproved: true }, include: { doctor: { include: { user: true } } }, orderBy: { completedAt: "desc" } }),
-    db.followUp.findMany({ where: { patientId: patient.id, status: "DUE" }, orderBy: { dueDate: "asc" }, take: 3 }),
+  const [upcoming, family, orders, notifications] = await Promise.all([
+    db.appointment.findMany({ where: { patientId: patient.id, date: { gte: today }, status: { in: ["CONFIRMED", "REQUESTED"] } }, include: { doctor: { include: { user: true } }, location: true, familyMember: true }, orderBy: [{ date: "asc" }, { time: "asc" }], take: 3 }),
+    db.familyMember.count({ where: { patientId: patient.id, active: true } }),
     db.order.findMany({ where: { userId: session.uid }, orderBy: { createdAt: "desc" }, take: 3 }),
     me?.email ? db.notification.findMany({ where: { email: me.email, channel: "EMAIL" }, orderBy: { createdAt: "desc" }, take: 5 }) : Promise.resolve([]),
-    db.appointment.count({ where: { patientId: patient.id, paymentStatus: "PENDING", status: { in: ["CONFIRMED", "COMPLETED"] } } }),
   ]);
   const next = upcoming[0];
   return (
     <div className="space-y-6">
-      <PageHeader title={`Welcome, ${patient.firstName}`} sub={`Patient ID ${patient.patientCode}`}
-        actions={<><Link href="/book-consultation" className="btn-primary">Book consultation</Link><Link href="/dashboard/case-history/new" className="btn-outline">Add health concern</Link><Link href="/store" className="btn-ghost">Shop</Link></>} />
-      {welcome && <Notice tone="ok">Your account is ready. Start by completing <Link href="/dashboard/case-history" className="underline">your case history</Link> – it helps your practitioner prepare for your consultation.</Notice>}
+      <PageHeader title={`Welcome, ${patient.firstName}`} sub={`Customer ID ${patient.patientCode}`}
+        actions={<><Link href="/book" className="btn-primary">Book an appointment</Link><Link href="/guidance" className="btn-outline">Health guidance</Link><Link href="/store" className="btn-ghost">Shop</Link></>} />
+      {welcome && <Notice tone="ok">Your account is ready. You can book appointments, add family members you book for, and track your orders here.</Notice>}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Upcoming consultations" value={upcoming.length} href="/dashboard/consultations" />
-        <Stat label="Follow-ups due" value={followUps.length} href="/dashboard/follow-ups" tone="gold" />
-        <Stat label="Pending payments" value={pendingPay} href="/dashboard/consultations" tone={pendingPay ? "red" : "forest"} />
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Stat label="Upcoming appointments" value={upcoming.length} href="/dashboard/appointments" />
+        <Stat label="Family members" value={family} href="/dashboard/family" tone="gold" />
         <Stat label="Recent orders" value={orders.length} href="/dashboard/orders" />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="card">
-          <h2 className="section-title">Upcoming consultation</h2>
+          <h2 className="section-title">Next appointment</h2>
           {next ? (
             <div className="mt-3 text-sm">
               <div className="font-serif text-2xl text-forest-800">{fmtDate(next.date)} · {next.time}</div>
-              <div>{next.doctor.user.name} · {MODES[next.mode as keyof typeof MODES]}</div>
-              <div className="mt-1 text-xs text-charcoal-500">Ref {next.ref}</div>
-              {next.mode === "ONLINE" && <div className="mt-2 text-xs">{next.videoLink ? <a className="underline" href={next.videoLink} target="_blank" rel="noreferrer">Join video consultation</a> : "Your video link will appear here before the consultation."}</div>}
+              <div>{SYSTEM_LABELS[next.system] ?? next.system} with {next.doctor.user.name}{next.familyMember ? ` · for ${next.familyMember.firstName}` : ""}</div>
+              <div>{next.location ? `${next.location.name}, ${next.location.city}` : MODES[next.mode as keyof typeof MODES]}</div>
+              <div className="mt-1 flex items-center gap-2 text-xs text-charcoal-500">Ref {next.ref} <Badge s={next.status} /></div>
+              {next.mode === "ONLINE" && <div className="mt-2 text-xs">{next.videoLink ? <a className="underline" href={next.videoLink} target="_blank" rel="noreferrer">Join video appointment</a> : "Your video link will appear here before the appointment."}</div>}
             </div>
-          ) : <div className="mt-3"><Empty>No upcoming consultations. <Link className="underline" href="/book-consultation">Book one</Link></Empty></div>}
-        </section>
-        <section className="card">
-          <h2 className="section-title">Latest consultation</h2>
-          {latest ? (
-            <div className="mt-3 text-sm">
-              <div>{fmtDateTime(latest.completedAt)} · {latest.doctor.user.name}</div>
-              <p className="mt-2 line-clamp-3 text-charcoal-700">{latest.patientSummary}</p>
-              <Link href={`/dashboard/consultations/${latest.id}`} className="mt-2 inline-block text-forest-700 underline">View summary</Link>
-            </div>
-          ) : <div className="mt-3"><Empty>No consultation summaries yet.</Empty></div>}
-        </section>
-        <section className="card">
-          <h2 className="section-title">Follow-up reminders</h2>
-          <ul className="mt-3 space-y-2 text-sm">
-            {followUps.map((f) => <li key={f.id} className="flex justify-between"><span>Due {fmtDate(f.dueDate)}</span><Link href="/dashboard/follow-ups" className="text-forest-700 underline">Update progress</Link></li>)}
-            {!followUps.length && <li className="text-charcoal-500">Nothing due.</li>}
-          </ul>
+          ) : <div className="mt-3"><Empty>No upcoming appointments. <Link className="underline" href="/book">Book one</Link></Empty></div>}
         </section>
         <section className="card">
           <h2 className="section-title">Recent orders</h2>

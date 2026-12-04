@@ -65,7 +65,9 @@ export function ProductForm({ p, categories, kind }: { p?: P; categories: { id: 
         <label className="flex items-center gap-1"><input type="checkbox" name="restricted" defaultChecked={p?.restricted} /> Registered customers only (no guest checkout)</label>
         <label className="flex items-center gap-1"><input type="checkbox" name="returnEligible" defaultChecked={p?.returnEligible ?? true} /> Return eligible</label>
         <label className="flex items-center gap-1"><input type="checkbox" name="ownBrand" defaultChecked={p?.ownBrand} /> PARMSUKH own brand</label>
-        <label className="flex items-center gap-1 text-red-800"><input type="checkbox" name="requiresPrescription" defaultChecked={p?.requiresPrescription} /> Prescription-only (cannot be sold on PARMSUKH)</label>
+        {p?.requiresPrescription
+          ? <><input type="hidden" name="requiresPrescription" value="on" /><span className="font-medium text-red-800">Prescription-only: permanently blocked from sale (kept for records)</span></>
+          : <label className="flex items-center gap-1 text-red-800"><input type="checkbox" name="requiresPrescription" /> This product needs a prescription (it then cannot be listed or sold)</label>}
       </div>
       <p className="text-xs text-charcoal-500">Claims and advertising must comply with the Drugs & Magic Remedies (Objectionable Advertisements) Act and AYUSH rules. Cure, guarantee and “no side effects” wording is blocked automatically.</p>
     </ActionForm>

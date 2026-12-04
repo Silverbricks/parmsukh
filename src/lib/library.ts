@@ -1,10 +1,14 @@
 import type { Permission } from "./rbac";
-import { FORBIDDEN_CLAIMS } from "./catalog";
+import { DOSING_PATTERN, FORBIDDEN_CLAIMS } from "./catalog";
+
+/** A dose or dosing schedule. Library and guidance text must never contain one (SRS v4.1 FR-AI-04). Defined in catalog.ts. */
+export { DOSING_PATTERN };
 
 /** Knowledge library rules (SRS v4.1 §7). Pure functions, unit-tested. */
 
 export const LIBRARY_SYSTEMS = {
-  HOMOEOPATHY: "Homoeopathy", AYURVEDA: "Ayurveda", HERBAL: "Herbal & Natural", WELLNESS: "Natural Wellness",
+  HOMOEOPATHY: "Homoeopathy", AYURVEDA: "Ayurveda", HERBAL: "Herbal Medicine", WELLNESS: "Natural Wellness",
+  EDUCATION: "General Wellness Education",
 } as const;
 export type LibrarySystem = keyof typeof LIBRARY_SYSTEMS;
 
@@ -35,9 +39,6 @@ export const CONCERNS = {
 } as const;
 export type ConcernKey = keyof typeof CONCERNS;
 
-/** A dose or dosing schedule. Library and guidance text must never contain one (SRS v4.1 FR-AI-04). */
-export const DOSING_PATTERN =
-  /\b(\d+(\.\d+)?|one|two|three|four|five|six|half( a)?)\s?(mg|mcg|µg|g|gm|grams?|ml|millilit(re|er)s?|drops?|tablets?|tabs?|capsules?|caps|pills?|globules?|tsp|teaspoons?|tbsp|tablespoons?)\b|\b(once|twice|thrice|\d+\s?(x|times))\s+(a|per|each)\s+(day|daily|week)\b|\bdosage\b|\bdaily dose\b/i;
 
 export type EntryForCheck = {
   system: string; title: string; summary: string; traditional: string; evidenceLabel: string; safety: string; sources: string; concerns: string;
@@ -61,12 +62,15 @@ export function entryProblems(e: EntryForCheck): string[] {
   return out;
 }
 
-export type EntryAction = "SUBMIT" | "APPROVE" | "REJECT" | "WITHDRAW" | "REVISE";
+/** SRS v1.3: admins can publish (two-person approval), pause, resume, reject and archive. WITHDRAW is shown as "Archive". */
+export type EntryAction = "SUBMIT" | "APPROVE" | "REJECT" | "PAUSE" | "RESUME" | "WITHDRAW" | "REVISE";
 export const ENTRY_ACTIONS: Record<EntryAction, { from: string[]; to: string; perm: Permission; label: string }> = {
   SUBMIT: { from: ["DRAFT"], to: "IN_REVIEW", perm: "content:edit", label: "Submit for review" },
   APPROVE: { from: ["IN_REVIEW"], to: "PUBLISHED", perm: "content:review", label: "Approve and publish" },
   REJECT: { from: ["IN_REVIEW"], to: "DRAFT", perm: "content:review", label: "Send back to author" },
-  WITHDRAW: { from: ["PUBLISHED"], to: "WITHDRAWN", perm: "content:review", label: "Withdraw" },
+  PAUSE: { from: ["PUBLISHED"], to: "PAUSED", perm: "content:review", label: "Pause (hide from the public)" },
+  RESUME: { from: ["PAUSED"], to: "PUBLISHED", perm: "content:review", label: "Resume publication" },
+  WITHDRAW: { from: ["PUBLISHED", "PAUSED"], to: "WITHDRAWN", perm: "content:review", label: "Archive" },
   REVISE: { from: ["WITHDRAWN"], to: "DRAFT", perm: "content:edit", label: "Revise as new version" },
 };
 
@@ -78,9 +82,12 @@ export function checkEntryAction(
   if (!actor.perms(t.perm)) return "You do not have permission for this action.";
   if (!t.from.includes(e.status)) return `This entry is ${e.status.toLowerCase().replace("_", " ")}; “${t.label}” is not possible.`;
   if (action === "APPROVE" && e.authorId === actor.id) return "The author of an entry cannot approve it. Another reviewer must.";
-  if ((action === "SUBMIT" || action === "APPROVE") && problems.length) return problems[0];
+  if ((action === "SUBMIT" || action === "APPROVE" || action === "RESUME") && problems.length) return problems[0];
   return null;
 }
+
+/** Actions that need a written reason. */
+export const ENTRY_NOTE_REQUIRED: EntryAction[] = ["REJECT", "PAUSE", "WITHDRAW"];
 
 /** Review date: 24 months after publication (YYYY-MM-DD). */
 export function reviewDueFrom(date: string) {
@@ -97,4 +104,7 @@ export function shownInCountry(entryCountries: string, code: string) {
 }
 
 /** Badge colour key (see components/ui Badge) for each entry status. */
-export const ENTRY_STATUS_BADGE: Record<string, string> = { DRAFT: "PENDING", IN_REVIEW: "PROCESSING", PUBLISHED: "CONFIRMED", WITHDRAWN: "CANCELLED" };
+export const ENTRY_STATUS_BADGE: Record<string, string> = { DRAFT: "PENDING", IN_REVIEW: "PROCESSING", PUBLISHED: "CONFIRMED", PAUSED: "PENDING", WITHDRAWN: "CANCELLED" };
+
+/** Shown instead of the raw status. */
+export const ENTRY_STATUS_LABELS: Record<string, string> = { DRAFT: "Draft", IN_REVIEW: "In review", PUBLISHED: "Published", PAUSED: "Paused", WITHDRAWN: "Archived" };

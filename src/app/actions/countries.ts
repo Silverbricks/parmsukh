@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { audit } from "@/lib/audit";
-import { COUNTRY_FEATURES } from "@/lib/countries";
+import { COUNTRY_FEATURES, PAYMENT_PROVIDERS } from "@/lib/countries";
 import { str } from "@/lib/format";
 import type { FormState } from "./auth";
 
@@ -15,8 +15,11 @@ export async function saveCountry(_: FormState, fd: FormData): Promise<FormState
   if (!c) return { error: "Country not found." };
   const emergencyNumber = str(fd, "emergencyNumber");
   if (!/^[0-9]{2,4}$/.test(emergencyNumber)) return { error: "Enter the emergency number (2–4 digits)." };
+  const currency = str(fd, "currency").toUpperCase(), paymentProvider = str(fd, "paymentProvider");
+  if (!/^[A-Z]{3}$/.test(currency)) return { error: "Use the three-letter currency code." };
+  if (!(paymentProvider in PAYMENT_PROVIDERS)) return { error: "Choose a payment provider." };
   const data = {
-    enabled: fd.get("enabled") === "on", emergencyNumber, urgentNumber: str(fd, "urgentNumber").slice(0, 20),
+    enabled: fd.get("enabled") === "on", emergencyNumber, urgentNumber: str(fd, "urgentNumber").slice(0, 20), currency, paymentProvider,
     ...Object.fromEntries(COUNTRY_FEATURES.map((f) => [f, fd.get(f) === "on"])),
   };
   await db.country.update({ where: { code }, data });

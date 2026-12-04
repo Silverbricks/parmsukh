@@ -59,7 +59,7 @@ async function main() {
     await db.user.upsert({ where: { email: s.email }, update: {}, create: { ...s, passwordHash } });
   }
 
-  // Practitioner – Dr Darshan Bhogal. Registration details left blank until verified (SRS §20).
+  // DEMO practitioner. Registration details are placeholders: a real practitioner must be verified by an admin.
   const drUser = await db.user.upsert({
     where: { email: "dr.darshan@parmsukh.com" }, update: {},
     create: { role: "DOCTOR", name: "Dr Darshan Bhogal", email: "dr.darshan@parmsukh.com", passwordHash },
@@ -69,10 +69,11 @@ async function main() {
     where: { userId: drUser.id }, update: {},
     create: {
       userId: drUser.id, code: "DOC-001", slug: "dr-darshan-bhogal",
-      qualifications: "To be verified", specialisations: "Homoeopathy,Ayurveda,Digestive wellness,Skin,Lifestyle",
-      systems: "HOMOEOPATHY,AYURVEDA,GENERAL", experienceYears: 0, fee: 500, followUpFee: 300, slotMinutes: 20,
-      bio: "Founder practitioner at PARMSUKH Ayurveda & Homoeopathy Centre, Bathinda. Offers individualised, practitioner-supervised Ayurveda and Homoeopathy consultations alongside conventional medical care.",
-      verified: false,
+      qualifications: "BHMS, BAMS (demo)", specialisations: "Digestive wellness,Skin,Lifestyle", registrationNo: "DEMO-0001", registrationBody: "Demo board (not a real registration)",
+      systems: "HOMOEOPATHY,AYURVEDA", experienceYears: 0, fee: 500, followUpFee: 300, slotMinutes: 20,
+      bio: "Founder practitioner at PARMSUKH, Bathinda. Offers Ayurveda and Homoeopathy appointments alongside – not instead of – conventional medical care.",
+      verified: true, status: "APPROVED", practiceType: "NATURAL",
+      locations: { create: [{ name: "PARMSUKH Centre", address: "Bhatti Road", city: "Bathinda", pinCode: "" }] },
     },
   });
   if ((await db.doctorAvailability.count({ where: { doctorId: doctor.id } })) === 0) {
@@ -82,6 +83,26 @@ async function main() {
     }
   }
 
+  // DEMO physiotherapist: confirms each booking request (booking only – no treatment records).
+  const physioUser = await db.user.upsert({
+    where: { email: "physio@parmsukh.com" }, update: {},
+    create: { role: "DOCTOR", name: "Neha Sharma (Physiotherapist)", email: "physio@parmsukh.com", passwordHash, emailVerifiedAt: new Date() },
+  });
+  const physio = await db.doctor.upsert({
+    where: { userId: physioUser.id }, update: {},
+    create: {
+      userId: physioUser.id, code: "DOC-002", slug: "neha-sharma-physiotherapist", title: "", practiceType: "PHYSIOTHERAPY", systems: "PHYSIOTHERAPY",
+      qualifications: "BPT (demo)", registrationNo: "DEMO-PT-0001", registrationBody: "Demo council (not a real registration)", specialisations: "Back and neck,Sports injuries,Older adults",
+      experienceYears: 5, fee: 600, followUpFee: 500, slotMinutes: 45, onlineAvailable: false, phoneAvailable: false, inPersonAvailable: true,
+      bookingMode: "REQUEST", verified: true, status: "APPROVED", clinicLocation: "",
+      bio: "Physiotherapist offering in-person appointments. Book through PARMSUKH; assessment and treatment are agreed at the appointment.",
+      locations: { create: [{ name: "PARMSUKH Centre", address: "Bhatti Road", city: "Bathinda", pinCode: "" }] },
+      availability: { create: [1, 2, 3, 4, 5].map((weekday) => ({ weekday, startTime: "09:00", endTime: "12:00" })) },
+    },
+  });
+  // Keep the code counter ahead of the demo codes so new practitioners get DOC-003 onwards.
+  if (physio.code === "DOC-002") await db.counter.updateMany({ where: { name: "doctor", value: { lt: 2 } }, data: { value: 2 } });
+
   // Demo patient (aman.singh@example.com, demo password, email already confirmed)
   const pUser = await db.user.upsert({ where: { mobile: "9876543210" }, update: { email: "aman.singh@example.com", passwordHash, emailVerifiedAt: new Date() }, create: { role: "PATIENT", name: "Aman Singh", mobile: "9876543210", email: "aman.singh@example.com", passwordHash, emailVerifiedAt: new Date() } });
   await db.counter.upsert({ where: { name: "patient" }, update: {}, create: { name: "patient", value: 1 } });
@@ -89,15 +110,8 @@ async function main() {
     where: { mobile: "9876543210" }, update: {},
     create: { patientCode: "PAR-000001", userId: pUser.id, firstName: "Aman", lastName: "Singh", dob: "1990-04-12", sex: "Male", mobile: "9876543210", email: "aman.singh@example.com", city: "Bathinda", state: "Punjab", createdById: drUser.id },
   });
-  await db.medicalHistory.upsert({
-    where: { patientId: patient.id }, update: {},
-    create: { patientId: patient.id, heightCm: 175, weightKg: 78, allergies: "None known", medications: "None", sleep: "6 hours, disturbed", appetite: "Variable", digestion: "Acidity after spicy food", stressLevel: 6 },
-  });
-  if ((await db.healthComplaint.count({ where: { patientId: patient.id } })) === 0) {
-    await db.healthComplaint.create({
-      data: { patientId: patient.id, category: "GASTRIC", title: "Acidity", symptoms: "Burning sensation after meals, bloating in the evening", duration: "6 months", severity: 6, answers: JSON.stringify({ food_trigger: "Spicy and fried food", blood_stool: "no", weight_loss: "no" }) },
-    });
-  }
+  if ((await db.familyMember.count({ where: { patientId: patient.id } })) === 0)
+    await db.familyMember.create({ data: { patientId: patient.id, firstName: "Simran", lastName: "Singh", dob: "2015-06-01", relationship: "CHILD" } });
   for (const type of ["PRIVACY_POLICY", "HEALTH_DATA", "TELECONSULTATION"]) {
     if (!(await db.consent.findFirst({ where: { patientId: patient.id, type } })))
       await db.consent.create({ data: { patientId: patient.id, type, granted: true } });
@@ -112,10 +126,10 @@ async function main() {
   }
 
   const products = [
-    { sku: "PS-AY-001", slug: "triphala-churna-100g", name: "Triphala Churna", brand: "PARMSUKH", ownBrand: true, manufacturer: "PARMSUKH Herbals", cat: "ayurvedic-medicines", system: "AYURVEDA", packSize: "100 g", mrp: 220, price: 189, ingredients: "Amalaki, Bibhitaki, Haritaki", description: "Classical Ayurvedic formulation traditionally used to support digestion and regular bowel movement.", usage: "As directed by your practitioner. Typically 3–5 g with warm water at bedtime.", warnings: "Not recommended during pregnancy without practitioner advice. Discontinue if diarrhoea occurs." },
-    { sku: "PS-AY-002", slug: "ashwagandha-capsules-60", name: "Ashwagandha Capsules", brand: "PARMSUKH", ownBrand: true, manufacturer: "PARMSUKH Herbals", cat: "ayurvedic-medicines", system: "AYURVEDA", packSize: "60 capsules", mrp: 450, price: 399, ingredients: "Withania somnifera root extract 500 mg", description: "Traditionally used in Ayurveda as a rasayana to support vitality and stress resilience.", usage: "1 capsule twice daily after meals, or as directed.", warnings: "Avoid in pregnancy. Consult your doctor if you have thyroid disease or take sedatives or immunosuppressants." },
-    { sku: "PS-AY-003", slug: "chyawanprash-500g", name: "Chyawanprash", brand: "Vedic Grove", manufacturer: "Vedic Grove Ayurveda Pvt Ltd", cat: "natural-wellness", system: "AYURVEDA", packSize: "500 g", mrp: 320, price: 285, ingredients: "Amla, ghee, honey, 40+ herbs", description: "Traditional herbal jam used as a seasonal wellness tonic.", usage: "1–2 teaspoons daily with warm milk or water.", warnings: "Contains sugar – diabetics should consult their doctor." },
-    { sku: "PS-AY-004", slug: "avipattikar-churna", name: "Avipattikar Churna", brand: "PARMSUKH", ownBrand: true, manufacturer: "PARMSUKH Herbals", cat: "digestive-wellness", system: "AYURVEDA", packSize: "100 g", mrp: 180, price: 159, ingredients: "Trikatu, Triphala, Musta, Vidanga, Ela, Patra, Lavanga, Trivrit, Sharkara", description: "Classical formulation traditionally used for acidity and digestive comfort.", usage: "3 g with water before meals, or as directed.", warnings: "Seek medical advice for persistent heartburn, difficulty swallowing or weight loss." },
+    { sku: "PS-AY-001", slug: "triphala-churna-100g", name: "Triphala Churna", brand: "PARMSUKH", ownBrand: true, manufacturer: "PARMSUKH Herbals", cat: "ayurvedic-medicines", system: "AYURVEDA", packSize: "100 g", mrp: 220, price: 189, ingredients: "Amalaki, Bibhitaki, Haritaki", description: "Classical Ayurvedic formulation traditionally used to support digestion and regular bowel movement.", usage: "Follow the directions on the pack.", warnings: "Not recommended during pregnancy without practitioner advice. Discontinue if diarrhoea occurs." },
+    { sku: "PS-AY-002", slug: "ashwagandha-capsules-60", name: "Ashwagandha Capsules", brand: "PARMSUKH", ownBrand: true, manufacturer: "PARMSUKH Herbals", cat: "ayurvedic-medicines", system: "AYURVEDA", packSize: "60 capsules", mrp: 450, price: 399, ingredients: "Withania somnifera root extract 500 mg", description: "Traditionally used in Ayurveda as a rasayana to support vitality and stress resilience.", usage: "Follow the directions on the pack.", warnings: "Avoid in pregnancy. Consult your doctor if you have thyroid disease or take sedatives or immunosuppressants." },
+    { sku: "PS-AY-003", slug: "chyawanprash-500g", name: "Chyawanprash", brand: "Vedic Grove", manufacturer: "Vedic Grove Ayurveda Pvt Ltd", cat: "natural-wellness", system: "AYURVEDA", packSize: "500 g", mrp: 320, price: 285, ingredients: "Amla, ghee, honey, 40+ herbs", description: "Traditional herbal jam used as a seasonal wellness tonic.", usage: "Follow the directions on the pack.", warnings: "Contains sugar – diabetics should consult their doctor." },
+    { sku: "PS-AY-004", slug: "avipattikar-churna", name: "Avipattikar Churna", brand: "PARMSUKH", ownBrand: true, manufacturer: "PARMSUKH Herbals", cat: "digestive-wellness", system: "AYURVEDA", packSize: "100 g", mrp: 180, price: 159, ingredients: "Trikatu, Triphala, Musta, Vidanga, Ela, Patra, Lavanga, Trivrit, Sharkara", description: "Classical formulation traditionally used for acidity and digestive comfort.", usage: "Follow the directions on the pack.", warnings: "Seek medical advice for persistent heartburn, difficulty swallowing or weight loss." },
     { sku: "PS-AY-005", slug: "rasa-aushadhi-practitioner", name: "Rasa Aushadhi (Practitioner supply)", brand: "PARMSUKH", ownBrand: true, manufacturer: "PARMSUKH Herbals", cat: "ayurvedic-medicines", system: "AYURVEDA", packSize: "30 tablets", mrp: 600, price: 560, ingredients: "Contains processed minerals – see label", description: "Herbo-mineral Ayurvedic formulation supplied only against a practitioner prescription.", usage: "Only as prescribed by your practitioner.", warnings: "Prescription required. Contains processed minerals – must be taken only under medical supervision.", requiresPrescription: true, restricted: true, regulatoryInfo: "Schedule E(1) – to be taken under medical supervision" },
     { sku: "PS-HO-001", slug: "arnica-montana-30c", name: "Arnica Montana 30C", brand: "Homoeo Remedies Co.", manufacturer: "Homoeo Remedies Co.", cat: "homoeopathic-medicines", system: "HOMOEOPATHY", packSize: "30 ml dilution", mrp: 110, price: 99, ingredients: "Arnica montana 30C in alcohol base", description: "Homoeopathic dilution.", usage: "As directed by your homoeopathic practitioner.", warnings: "Contains alcohol. Seek medical care for injuries, severe pain or swelling." },
     { sku: "PS-HO-002", slug: "nux-vomica-30c", name: "Nux Vomica 30C", brand: "Homoeo Remedies Co.", manufacturer: "Homoeo Remedies Co.", cat: "homoeopathic-medicines", system: "HOMOEOPATHY", packSize: "30 ml dilution", mrp: 110, price: 99, ingredients: "Nux vomica 30C in alcohol base", description: "Homoeopathic dilution.", usage: "As directed by your homoeopathic practitioner.", warnings: "Contains alcohol." },

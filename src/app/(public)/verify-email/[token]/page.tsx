@@ -15,7 +15,7 @@ export default async function Page({ params }: { params: Promise<{ token: string
         <h1 className="text-3xl font-semibold">Confirm your email</h1>
         {c.ok ? (
           <>
-            <p className="text-sm text-charcoal-700">Confirm this email address to activate your PARMSUKH patient account.</p>
+            <p className="text-sm text-charcoal-700">Confirm this email address to activate your PARMSUKH account.</p>
             <ConfirmLinkForm token={token} kind="verify" />
           </>
         ) : (

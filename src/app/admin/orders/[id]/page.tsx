@@ -11,7 +11,7 @@ import { fmtDateTime, inr, label } from "@/lib/format";
 export default async function AdminOrder({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   await requirePermission("orders:manage");
-  const o = await db.order.findUnique({ where: { id }, include: { items: true, events: { orderBy: { createdAt: "asc" } }, prescription: true } });
+  const o = await db.order.findUnique({ where: { id }, include: { items: true, events: { orderBy: { createdAt: "asc" } } } });
   if (!o) notFound();
   const gstin = (await db.clinicSetting.findUnique({ where: { key: "gstin" } }))?.value;
   return (
@@ -25,7 +25,6 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
             <div className="mt-2 text-sm font-semibold">Tax invoice – {o.number}</div>
           </div>
           <div className="text-sm"><b>{o.name}</b> · {o.mobile}{o.email ? ` · ${o.email}` : ""}<br />{o.line1}{o.line2 ? `, ${o.line2}` : ""}, {o.city}, {o.state} {o.pinCode}</div>
-          {o.prescription && <p className="mt-2 text-xs text-forest-700">Supplied against prescription {o.prescription.number}</p>}
           <table className="table mt-4">
             <thead><tr><th>Item</th><th>Batch</th><th>Qty</th><th>MRP</th><th>Price</th><th className="text-right">Amount</th></tr></thead>
             <tbody>

@@ -36,7 +36,7 @@ export default async function MyOrders() {
         </div>
       ))}
       <section className="card">
-        <h2 className="section-title">Consultation payments</h2>
+        <h2 className="section-title">Appointment payments</h2>
         <table className="table mt-3">
           <thead><tr><th>Booking</th><th>Date</th><th>Amount</th><th>Method</th><th>Status</th></tr></thead>
           <tbody>{payments.map((a) => <tr key={a.id}><td>{a.ref}</td><td>{fmtDate(a.date)}</td><td>{inr(a.fee - a.discount)}</td><td>{label(a.paymentMethod)}</td><td><Badge s={a.paymentStatus} /></td></tr>)}</tbody>

@@ -81,11 +81,11 @@ export type LinkPurpose = keyof typeof LINK_PATHS;
 /** Builds the link for a token (also shown on screen in development mode only). */
 export const linkFor = (purpose: LinkPurpose, token: string) => `${appUrl()}${LINK_PATHS[purpose]}${token}`;
 
-export function sendLinkEmail(to: string, purpose: LinkPurpose, token: string, ttlMin: number, o: { idempotencyKey: string; firstName?: string; expiredResend?: boolean }) {
+export function sendLinkEmail(to: string, purpose: LinkPurpose, token: string, ttlMin: number, o: { idempotencyKey: string; firstName?: string; expiredResend?: boolean; practitioner?: boolean }) {
   const link = linkFor(purpose, token);
   const content = purpose === "RESET_PASSWORD" ? T.passwordReset(link, ttlMin)
     : purpose === "CHANGE_EMAIL" ? T.emailChange(link, ttlMin)
-    : o.expiredResend ? T.verificationExpired(link, ttlMin) : T.verifyEmail(link, ttlMin, o.firstName);
+    : o.expiredResend ? T.verificationExpired(link, ttlMin) : T.verifyEmail(link, ttlMin, o.firstName, o.practitioner ? "practitioner" : "patient");
   return sendEmail(to, content, { idempotencyKey: o.idempotencyKey, tag: purpose.toLowerCase() });
 }
 

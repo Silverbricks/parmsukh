@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { sellableBatchWhere } from "@/lib/store";
+import { DEFAULT_COUNTRY, liveProductKinds } from "@/lib/countries";
 import { fmtDate, inr } from "@/lib/format";
 import { AGE_SUITABILITY, HANDLE_TYPES, SUPPORT_LEVELS, isSellable } from "@/lib/catalog";
 import { ProductArt } from "@/components/brand";
@@ -16,6 +17,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const p = await db.product.findUnique({ where: { slug }, include: { category: true, batches: { where: sellableBatchWhere(), orderBy: { expiryDate: "asc" } } } });
   // Unpublished, paused, recalled and prescription-only products are not available at all (SRS v1.2).
   if (!p || !isSellable(p)) notFound();
+  if (!(await liveProductKinds(DEFAULT_COUNTRY)).includes(p.kind)) notFound();
   const equipment = p.kind === "EQUIPMENT";
   const store = equipment ? { href: "/equipment", name: "Equipment" } : { href: "/store", name: "Natural products" };
   const stock = p.batches.reduce((s, b) => s + b.quantity, 0);

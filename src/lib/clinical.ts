@@ -3,19 +3,6 @@ import type { Patient } from "@prisma/client";
 import { db } from "./db";
 
 /**
- * Doctor-specific patient access (SRS v3 §12): a practitioner may open a patient's clinical record
- * only if they have an appointment or consultation with that patient, or registered the patient themselves.
- */
-export async function doctorCanAccessPatient(doctorId: string, doctorUserId: string, patientId: string) {
-  const [appt, consult, patient] = await Promise.all([
-    db.appointment.findFirst({ where: { doctorId, patientId }, select: { id: true } }),
-    db.consultation.findFirst({ where: { doctorId, patientId }, select: { id: true } }),
-    db.patient.findUnique({ where: { id: patientId }, select: { createdById: true } }),
-  ]);
-  return !!appt || !!consult || patient?.createdById === doctorUserId;
-}
-
-/**
  * Find the patient record for a mobile number, or create one (one patient per mobile – no duplicates).
  * Mobile numbers are not verified, so an existing record is only re-used when the caller has proven the
  * same person: the record's email matches the verified email, or the mobile itself was verified

@@ -68,9 +68,9 @@ async function sendLink(userId: string, purpose: TokenPurpose, to: string, data?
   const { token, id } = await issueToken(userId, purpose, to, data);
   let sent = false, providerMessageId: string | undefined;
   if (emailConfigured()) {
-    const firstName = (data as { firstName?: string } | undefined)?.firstName;
+    const { firstName, practitioner } = (data as { firstName?: string; practitioner?: boolean } | undefined) ?? {};
     // One idempotency key per link: retries can never deliver the same email twice.
-    const r = await sendLinkEmail(to, purpose, token, TOKEN_TTL_MIN, { idempotencyKey: `link-${id}`, firstName, expiredResend: opts.expiredResend });
+    const r = await sendLinkEmail(to, purpose, token, TOKEN_TTL_MIN, { idempotencyKey: `link-${id}`, firstName, expiredResend: opts.expiredResend, practitioner });
     sent = r.ok;
     if (r.ok) providerMessageId = r.id;
   }
@@ -158,6 +158,7 @@ export async function confirmEmailVerification(_: AuthState, fd: FormData): Prom
   const c = await checkToken(raw, "VERIFY_EMAIL");
   if (!c.ok) return { error: TOKEN_ERRORS[c.reason] };
   const u = c.token.user;
+  if (u.role === "DOCTOR" && u.email === c.token.email) return confirmPractitionerEmail(raw, u.id);
   if (u.role !== "PATIENT" || u.email !== c.token.email) return { error: TOKEN_ERRORS.invalid };
   if (u.emailVerifiedAt) { await consumeToken(raw, "VERIFY_EMAIL"); redirect("/login?verified=1"); }
 
@@ -338,4 +339,70 @@ export async function confirmEmailChange(_: AuthState, fd: FormData): Promise<Au
   if (emailConfigured() && oldEmail) await sendSecurityNotice(oldEmail, "email address changed", `The email address of your PARMSUKH patient account was changed to ${maskEmail(newEmail)}.`);
   const s = await getSession();
   redirect(s?.uid === u.id ? "/dashboard/profile?email=changed" : "/login?emailChanged=1");
+}
+
+// ───────────────────────── Practitioner self-registration (SRS v1.3 §8) ─────────────────────────
+
+const PRACTITIONER_FIELDS = ["practiceType", "name", "email", "mobile"];
+export async function registerPractitioner(s: AuthState, fd: FormData): Promise<AuthState> {
+  return withFields(await registerPractitionerInner(s, fd), fd, PRACTITIONER_FIELDS);
+}
+
+/**
+ * Creates a practitioner account in DRAFT. The practitioner confirms their email, signs in, completes their profile,
+ * uploads documents and submits for verification. Nobody can book them until an administrator approves them.
+ */
+async function registerPractitionerInner(_: AuthState, fd: FormData): Promise<AuthState> {
+  const practiceType = str(fd, "practiceType");
+  const name = str(fd, "name").slice(0, 120);
+  const email = normaliseEmail(str(fd, "email"));
+  const mobile = normaliseMobile(str(fd, "mobile"));
+  const password = String(fd.get("password") ?? ""), confirm = String(fd.get("confirmPassword") ?? "");
+  if (practiceType !== "NATURAL" && practiceType !== "PHYSIOTHERAPY") return { error: "Choose whether you are a natural healthcare practitioner or a physiotherapist." };
+  if (!name) return { error: "Enter your name as it should appear to patients." };
+  if (!email) return { error: "Enter a valid email address." };
+  if (!mobile) return { error: "Enter a valid 10-digit mobile number." };
+  const pwErr = passwordProblem(password, email);
+  if (pwErr) return { error: pwErr };
+  if (password !== confirm) return { error: "The two passwords do not match." };
+  if (fd.get("declaration") !== "on") return { error: "Please confirm the declaration." };
+  if (fd.get("consent_PRIVACY_POLICY") !== "on") return { error: "Please accept the privacy policy." };
+  if (!emailReady() && !devMode()) return { error: NOT_READY };
+
+  for (const existing of [await db.user.findUnique({ where: { email } }), await db.user.findUnique({ where: { mobile } })]) {
+    if (!existing) continue;
+    const pending = existing.role === "DOCTOR" && !existing.emailVerifiedAt && (await db.doctor.findUnique({ where: { userId: existing.id } }))?.selfRegistered;
+    if (!pending || !isStale(existing)) return { error: "An account already exists for this email or mobile number. Please sign in, or contact PARMSUKH." };
+    // An expired, never-confirmed practitioner registration holds no bookings: remove it.
+    await db.doctor.deleteMany({ where: { userId: existing.id } });
+    await db.user.delete({ where: { id: existing.id } });
+  }
+
+  const { nextDoctorCode } = await import("@/lib/ids");
+  const slug = `${name.toLowerCase().replace(/^dr\.?\s+/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "practitioner"}-${Math.random().toString(36).slice(2, 6)}`;
+  const user = await db.user.create({ data: { role: "DOCTOR", name, email, mobile, passwordHash: await bcrypt.hash(password, BCRYPT_COST) } });
+  const doctor = await db.doctor.create({
+    data: {
+      userId: user.id, code: await nextDoctorCode(), slug, title: "", qualifications: "", specialisations: "", fee: 0, followUpFee: 0, slotMinutes: 30,
+      systems: practiceType === "PHYSIOTHERAPY" ? "PHYSIOTHERAPY" : "", practiceType, status: "DRAFT", verified: false, selfRegistered: true,
+      bookingMode: practiceType === "PHYSIOTHERAPY" ? "REQUEST" : "INSTANT", languages: "English, Hindi", clinicLocation: "",
+      onlineAvailable: false, phoneAvailable: false, inPersonAvailable: true,
+    },
+  });
+  const r = await sendLink(user.id, "VERIFY_EMAIL", email, { firstName: name, practitioner: true });
+  if (!r.sent && !devMode()) {
+    await db.doctor.delete({ where: { id: doctor.id } });
+    await db.user.delete({ where: { id: user.id } });
+    return { error: "We couldn't send the confirmation email. Please check the address and try again." };
+  }
+  await audit(null, "PRACTITIONER_REGISTERED", "Doctor", doctor.id, { practiceType });
+  return { message: `We've sent a confirmation link to ${email}. Open it within ${TOKEN_TTL_MIN} minutes, then sign in to complete your profile (check your spam folder too).`, devLink: r.devLink };
+}
+
+async function confirmPractitionerEmail(raw: string, userId: string): Promise<AuthState> {
+  const used = await consumeToken(raw, "VERIFY_EMAIL");
+  if (!used.ok) return { error: TOKEN_ERRORS[used.reason] };
+  await db.user.update({ where: { id: userId }, data: { emailVerifiedAt: new Date() } });
+  await audit({ uid: userId, role: "DOCTOR" }, "EMAIL_VERIFIED", "User", userId);
+  redirect("/staff-login?verified=1");
 }

@@ -3,7 +3,8 @@ import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 
-// Patient data export (SRS v3 §12). Excludes practitioner private notes, which remain under clinical control.
+// Patient data export (SRS v3 §12, v1.3). Includes records from before v1.3 (case history, consultation summaries,
+// prescriptions), which the app no longer shows, so patients keep access to them. Practitioner private notes are excluded.
 export async function GET() {
   const s = await getSession();
   if (!s || s.role !== "PATIENT") return new NextResponse("Unauthorised", { status: 401 });
@@ -11,6 +12,7 @@ export async function GET() {
     where: { userId: s.uid },
     include: {
       medicalHistory: true, complaints: true, consents: true, followUps: true,
+      family: { select: { firstName: true, lastName: true, dob: true, relationship: true, active: true } },
       documents: { select: { title: true, kind: true, fileName: true, createdAt: true } },
       consultations: {
         where: { status: "COMPLETED", summaryApproved: true },

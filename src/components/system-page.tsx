@@ -12,11 +12,12 @@ export async function SystemPage({ system, title, intro, points }: { system: "AY
         {points.map((p) => <div key={p} className="card text-sm text-charcoal-700">{p}</div>)}
       </div>
       <div className="mt-8 flex gap-3">
-        <Link href={`/book-consultation?system=${system}`} className="btn-primary">Book a {title} consultation</Link>
+        <Link href={`/book?system=${system}`} className="btn-primary">Book a {title} appointment</Link>
+        <Link href={`/library?system=${system}`} className="btn-outline">{title} library</Link>
         <Link href={`/store?system=${system}`} className="btn-outline">Browse {title} products</Link>
       </div>
       <p className="mt-6 max-w-3xl text-xs text-charcoal-500">
-        Complementary therapies are offered alongside – not instead of – conventional medical care. Outcomes vary between individuals and are not guaranteed.
+        Complementary therapies are offered alongside – not instead of – conventional medical care. PARMSUKH does not diagnose or prescribe, outcomes vary between individuals and are not guaranteed, and traditional use is not the same as proven effectiveness.
       </p>
       {products.length > 0 && (
         <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">

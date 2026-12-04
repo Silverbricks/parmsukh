@@ -101,7 +101,11 @@ describe("product approval and sale eligibility", () => {
 
     const q = await priceCart([live, draft, rx, paused, stick].map((p) => ({ productId: p.id, quantity: 1 })));
     assert.deepEqual(q.items.map((i) => i.product.sku).sort(), ["live", "stick"]);
-    assert.equal(q.needsPrescription, false);
+    // SRS v1.3: a store switched off for the country cannot list or price anything.
+    await db.country.update({ where: { code: "IN" }, data: { equipmentEnabled: false } });
+    assert.deepEqual(await listProducts({ kind: "EQUIPMENT" }), []);
+    assert.deepEqual((await priceCart([live, stick].map((p) => ({ productId: p.id, quantity: 1 })))).items.map((i) => i.product.sku), ["live"]);
+    await db.country.update({ where: { code: "IN" }, data: { equipmentEnabled: true } });
   });
 
   test("reference data is create-only and keeps admin changes", async () => {

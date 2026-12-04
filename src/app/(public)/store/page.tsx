@@ -3,10 +3,14 @@ import { db } from "@/lib/db";
 import { listProducts } from "@/lib/store";
 import { ProductCard } from "@/components/product-card";
 
+import { DEFAULT_COUNTRY, featureLive } from "@/lib/countries";
+import { FeatureOff } from "@/components/feature-off";
+
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Natural Products" };
 
 export default async function Store({ searchParams }: { searchParams: Promise<{ category?: string; q?: string; system?: string }> }) {
+  if (!(await featureLive(DEFAULT_COUNTRY, "storeEnabled"))) return <FeatureOff title="Natural Products" what="The natural products store" />;
   const sp = await searchParams;
   const [categories, products] = await Promise.all([
     db.category.findMany({ where: { kind: "NATURAL" }, orderBy: { sort: "asc" } }),

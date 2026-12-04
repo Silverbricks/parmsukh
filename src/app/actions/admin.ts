@@ -6,11 +6,13 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { audit } from "@/lib/audit";
-import { nextDoctorCode, nextPatientCode, bookingRef } from "@/lib/ids";
+import { nextPatientCode, bookingRef } from "@/lib/ids";
 import { normaliseMobile } from "@/lib/otp";
 import { availableSlots, slotKey } from "@/lib/slots";
 import { cancelOrderAndRestock } from "@/lib/orders";
 import { notify } from "@/lib/notify";
+import { APPT_INCLUDE, bookingLive, describe, emailAboutAppointment } from "@/lib/appointments";
+import { isBookable } from "@/lib/practitioners";
 import { ORDER_STATUSES, SERVICES, SYSTEMS, MODES } from "@/lib/constants";
 import { AGE_SUITABILITY, HANDLE_TYPES, PRODUCT_ACTIONS, REVIEWED_FIELDS, SUPPORT_LEVELS, checkProductAction, productProblems, type ProductAction } from "@/lib/catalog";
 import { can } from "@/lib/rbac";
@@ -21,87 +23,7 @@ import type { FormState } from "./auth";
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 const isUnique = (e: unknown) => e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002";
 
-// ───────────── Doctors ─────────────
-
-export async function createDoctor(_: FormState, fd: FormData): Promise<FormState> {
-  const s = await requirePermission("doctors:manage");
-  const name = str(fd, "name"), email = str(fd, "email").toLowerCase(), password = str(fd, "password");
-  if (!name || !email) return { error: "Name and email are required." };
-  if (password.length < 10) return { error: "Initial password must be at least 10 characters." };
-  const mobile = optStr(fd, "mobile") ? normaliseMobile(str(fd, "mobile")) : null;
-  let doctorId: string;
-  try {
-    const user = await db.user.create({ data: { role: "DOCTOR", name, email, mobile, passwordHash: await bcrypt.hash(password, 10) } });
-    const d = await db.doctor.create({
-      data: {
-        userId: user.id, code: await nextDoctorCode(), slug: `${slugify(name)}-${Math.random().toString(36).slice(2, 6)}`,
-        qualifications: str(fd, "qualifications") || "To be verified", specialisations: str(fd, "specialisations"),
-        systems: fd.getAll("systems").map(String).filter((x) => x in SYSTEMS).join(",") || "GENERAL",
-        fee: num(fd, "fee") ?? 500, followUpFee: num(fd, "followUpFee") ?? 0, slotMinutes: num(fd, "slotMinutes") ?? 20,
-        experienceYears: num(fd, "experienceYears") ?? 0, languages: str(fd, "languages") || "English, Hindi, Punjabi", bio: str(fd, "bio"),
-        availability: { create: [1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, startTime: "10:00", endTime: "13:00" })) },
-      },
-    });
-    doctorId = d.id;
-  } catch (e) {
-    if (isUnique(e)) return { error: "Email or mobile already in use." };
-    throw e;
-  }
-  await audit(s, "DOCTOR_CREATED", "Doctor", doctorId);
-  redirect(`/admin/doctors/${doctorId}`);
-}
-
-export async function updateDoctor(_: FormState, fd: FormData): Promise<FormState> {
-  const s = await requirePermission("doctors:manage");
-  const id = str(fd, "id");
-  const d = await db.doctor.findUnique({ where: { id } });
-  if (!d) return { error: "Doctor not found." };
-  await db.doctor.update({
-    where: { id },
-    data: {
-      qualifications: str(fd, "qualifications"), registrationNo: optStr(fd, "registrationNo"), registrationBody: optStr(fd, "registrationBody"),
-      specialisations: str(fd, "specialisations"), systems: fd.getAll("systems").map(String).filter((x) => x in SYSTEMS).join(",") || "GENERAL",
-      experienceYears: num(fd, "experienceYears") ?? 0, languages: str(fd, "languages"), fee: num(fd, "fee") ?? d.fee, followUpFee: num(fd, "followUpFee") ?? 0,
-      slotMinutes: Math.max(10, Math.min(120, num(fd, "slotMinutes") ?? 20)), clinicLocation: str(fd, "clinicLocation"), bio: str(fd, "bio"),
-      onlineAvailable: fd.get("onlineAvailable") === "on", inPersonAvailable: fd.get("inPersonAvailable") === "on", phoneAvailable: fd.get("phoneAvailable") === "on",
-      verified: fd.get("verified") === "on", active: fd.get("active") === "on",
-    },
-  });
-  await db.user.update({ where: { id: d.userId }, data: { active: fd.get("active") === "on", name: str(fd, "name") || undefined } });
-  await audit(s, "DOCTOR_UPDATED", "Doctor", id);
-  revalidatePath(`/admin/doctors/${id}`);
-  return { message: "Doctor profile saved." };
-}
-
-export async function saveAvailability(_: FormState, fd: FormData): Promise<FormState> {
-  const s = await requirePermission("doctors:manage");
-  const doctorId = str(fd, "doctorId");
-  const blocks: { weekday: number; startTime: string; endTime: string }[] = [];
-  for (let wd = 0; wd < 7; wd++) {
-    for (const b of [0, 1]) {
-      const st = str(fd, `s_${wd}_${b}`), en = str(fd, `e_${wd}_${b}`);
-      if (/^\d{2}:\d{2}$/.test(st) && /^\d{2}:\d{2}$/.test(en) && st < en) blocks.push({ weekday: wd, startTime: st, endTime: en });
-    }
-  }
-  await db.$transaction([db.doctorAvailability.deleteMany({ where: { doctorId } }), db.doctorAvailability.createMany({ data: blocks.map((b) => ({ ...b, doctorId })) })]);
-  await audit(s, "DOCTOR_AVAILABILITY_UPDATED", "Doctor", doctorId);
-  revalidatePath(`/admin/doctors/${doctorId}`);
-  return { message: "Working hours saved." };
-}
-
-export async function addLeave(fd: FormData) {
-  const s = await requirePermission("doctors:manage");
-  const doctorId = str(fd, "doctorId"), date = str(fd, "date");
-  if (/^\d{4}-\d{2}-\d{2}$/.test(date)) await db.doctorLeave.create({ data: { doctorId, date, reason: optStr(fd, "reason") } });
-  await audit(s, "DOCTOR_LEAVE_ADDED", "Doctor", doctorId, { date });
-  revalidatePath(`/admin/doctors/${doctorId}`);
-}
-
-export async function removeLeave(fd: FormData) {
-  await requirePermission("doctors:manage");
-  const l = await db.doctorLeave.delete({ where: { id: str(fd, "id") } });
-  revalidatePath(`/admin/doctors/${l.doctorId}`);
-}
+// Practitioner management lives in ./admin-practitioners.ts (SRS v1.3).
 
 // ───────────── Staff ─────────────
 
@@ -218,11 +140,15 @@ export async function saveProduct(_: FormState, fd: FormData): Promise<FormState
   const category = await db.category.findUnique({ where: { id: data.categoryId } });
   if (!category) return { error: "Choose a category." };
   if (category.kind !== data.kind) return { error: `“${category.name}” is not a category of the ${data.kind === "EQUIPMENT" ? "equipment" : "natural products"} store.` };
-  if (data.requiresPrescription) data.restricted = true; // kept for old records; such products can never be published
+  // SRS v1.3: prescription products are permanently blocked. They cannot be created, and once a product is marked
+  // prescription-only the mark can never be removed through this form (old records keep their data but never sell).
+  if (!id && data.requiresPrescription) return { error: "Prescription-only products cannot be listed on PARMSUKH." };
   try {
     if (id) {
       const before = await db.product.findUnique({ where: { id } });
       if (!before) return { error: "Product not found." };
+      data.requiresPrescription = before.requiresPrescription || data.requiresPrescription;
+      if (data.requiresPrescription) { data.restricted = true; data.active = false; }
       // Changing anything that was reviewed sends the product back to the review queue and takes it off sale.
       const reviewed = ["SUBMITTED", "UNDER_REVIEW", "APPROVED", "PUBLISHED", "PAUSED"].includes(before.status);
       const changed = REVIEWED_FIELDS.filter((f) => String(before[f] ?? "") !== String(data[f] ?? ""));
@@ -374,7 +300,8 @@ export async function adminAppointment(fd: FormData) {
   const a = await db.appointment.findUnique({ where: { id: str(fd, "id") } });
   if (!a) return;
   const op = str(fd, "op");
-  if (op === "cancel") await db.appointment.update({ where: { id: a.id }, data: { status: "CANCELLED", slotKey: null, cancelReason: "Cancelled by clinic", paymentStatus: a.paymentStatus === "PAID" ? "REFUND_REQUESTED" : a.paymentStatus } });
+  const reason = str(fd, "reason").slice(0, 200);
+  if (op === "cancel") await db.appointment.update({ where: { id: a.id }, data: { status: "CANCELLED", slotKey: null, cancelReason: `Cancelled by PARMSUKH${reason ? `: ${reason}` : ""}`, paymentStatus: a.paymentStatus === "PAID" ? "REFUND_REQUESTED" : a.paymentStatus } });
   if (op === "paid") {
     await db.appointment.update({ where: { id: a.id }, data: { paymentStatus: "PAID" } });
     await db.payment.create({ data: { kind: "APPOINTMENT", refId: a.id, amount: a.fee - a.discount, method: "CLINIC_COUNTER", status: "PAID" } });
@@ -382,10 +309,10 @@ export async function adminAppointment(fd: FormData) {
   if (op === "refunded" && a.paymentStatus === "REFUND_REQUESTED") await db.appointment.update({ where: { id: a.id }, data: { paymentStatus: "REFUNDED" } });
   if (op === "confirm") await db.appointment.update({ where: { id: a.id }, data: { status: "CONFIRMED" } });
   if (op === "no_show") await db.appointment.update({ where: { id: a.id }, data: { status: "NO_SHOW" } });
-  if (op === "cancel") {
-    const p = a.patientId ? await db.patient.findUnique({ where: { id: a.patientId } }) : null;
-    const mobile = a.guestMobile ?? p?.mobile ?? undefined, email = a.guestEmail ?? p?.email ?? undefined;
-    if (mobile || email) await notify({ mobile, email, channel: "SMS", subject: "Booking cancelled", message: `PARMSUKH: booking ${a.ref} has been cancelled by the clinic. Please call us to rebook.`, template: "BOOKING_CANCELLED", vars: { ref: a.ref } });
+  if (op === "cancel" || op === "confirm") {
+    const full = await db.appointment.findUniqueOrThrow({ where: { id: a.id }, include: APPT_INCLUDE });
+    if (op === "cancel") await emailAboutAppointment(full, "Booking cancelled", `your ${describe(full)} has been cancelled by PARMSUKH${reason ? ` (${reason})` : ""}. Please book another time or contact us.`);
+    else await emailAboutAppointment(full, "Booking confirmed", `your ${describe(full)} is confirmed.`);
   }
   await audit(s, `APPOINTMENT_${op.toUpperCase()}`, "Appointment", a.id);
   revalidatePath("/admin/appointments");
@@ -398,8 +325,10 @@ export async function rescheduleAppointment(_: FormState, fd: FormData): Promise
   const date = str(fd, "date"), time = str(fd, "time");
   if (!(await availableSlots(a.doctorId, date)).includes(time)) return { error: "That slot is not available." };
   try {
-    await db.appointment.update({ where: { id: a.id }, data: { date, time, slotKey: slotKey(a.doctorId, date, time) } });
+    await db.appointment.update({ where: { id: a.id }, data: { date, time, slotKey: slotKey(a.doctorId, date, time), reminderSentAt: null } });
   } catch (e) { if (isUnique(e)) return { error: "Slot was just taken." }; throw e; }
+  const full = await db.appointment.findUniqueOrThrow({ where: { id: a.id }, include: APPT_INCLUDE });
+  await emailAboutAppointment(full, "Booking rescheduled", `your booking has moved. New details: ${describe(full)}.`);
   await audit(s, "APPOINTMENT_RESCHEDULED", "Appointment", a.id, { date, time });
   revalidatePath("/admin/appointments");
   return { message: "Rescheduled." };
@@ -411,20 +340,25 @@ export async function receptionBook(_: FormState, fd: FormData): Promise<FormSta
   const doctorId = str(fd, "doctorId"), date = str(fd, "date"), time = str(fd, "time");
   const system = str(fd, "system"), service = str(fd, "service"), mode = str(fd, "mode");
   if (!mobile || !str(fd, "firstName")) return { error: "Patient name and mobile are required." };
-  if (!(system in SYSTEMS) || !(service in SERVICES) || !(mode in MODES)) return { error: "Choose therapy, service and mode." };
-  const doctor = await db.doctor.findUnique({ where: { id: doctorId } });
-  if (!doctor) return { error: "Choose a doctor." };
+  if (!(system in SYSTEMS) || !(service in SERVICES) || !(mode in MODES)) return { error: "Choose the service, appointment type and mode." };
+  const doctor = await db.doctor.findUnique({ where: { id: doctorId }, include: { locations: { where: { active: true }, orderBy: { createdAt: "asc" } } } });
+  if (!doctor || !isBookable(doctor)) return { error: "Choose a verified practitioner." };
+  if (!doctor.systems.split(",").includes(system)) return { error: "This practitioner does not offer that service." };
+  if (!(await bookingLive(doctor.countryCode, system))) return { error: "Booking for this service is switched off for this country." };
+  const locationId = mode === "IN_PERSON" ? doctor.locations[0]?.id : undefined;
+  if (mode === "IN_PERSON" && !locationId) return { error: "This practitioner has no clinic location for in-person appointments." };
   if (!(await availableSlots(doctorId, date)).includes(time)) return { error: "That slot is not available." };
   let patient = await db.patient.findUnique({ where: { mobile } });
   if (!patient) patient = await db.patient.create({ data: { patientCode: await nextPatientCode(), mobile, firstName: str(fd, "firstName"), lastName: str(fd, "lastName"), createdById: s.uid } });
   try {
     const a = await db.appointment.create({
       data: {
-        ref: bookingRef(), doctorId, patientId: patient.id, mobileVerified: true, system, service, mode, date, time, slotKey: slotKey(doctorId, date, time),
+        ref: bookingRef(), doctorId, patientId: patient.id, mobileVerified: true, system, service, mode, date, time, slotKey: slotKey(doctorId, date, time), locationId,
         status: "CONFIRMED", concern: optStr(fd, "concern"), fee: service === "FOLLOW_UP" && doctor.followUpFee ? doctor.followUpFee : doctor.fee,
       },
+      include: APPT_INCLUDE,
     });
-    await notify({ mobile, email: patient.email ?? undefined, channel: "SMS", subject: "Booking confirmed", message: `PARMSUKH: consultation ${a.ref} confirmed for ${fmtDate(date)} at ${time}.`, template: "BOOKING_CONFIRMED", vars: { ref: a.ref, date: fmtDate(date), time } });
+    await emailAboutAppointment(a, "Booking confirmed", `your ${describe(a)} is confirmed.`);
     await audit(s, "APPOINTMENT_BOOKED_RECEPTION", "Appointment", a.id);
     revalidatePath("/admin/appointments");
     return { message: `Booked ${a.ref} for ${patient.firstName} (${patient.patientCode}).` };

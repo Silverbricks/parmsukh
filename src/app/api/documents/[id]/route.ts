@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
-import { doctorCanAccessPatient } from "@/lib/clinical";
 import { readUpload } from "@/lib/files";
 import { audit } from "@/lib/audit";
 
-// Secure document download: only the patient themself or a practitioner with access to the patient.
+// Files a patient uploaded before v1.3 (clinical records are no longer kept or shared with practitioners).
+// Only the patient themself can download their own earlier files.
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const s = await getSession();
@@ -13,12 +13,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   const doc = await db.patientDocument.findUnique({ where: { id }, include: { patient: true } });
   if (!doc) return new NextResponse("Not found", { status: 404 });
 
-  let allowed = false;
-  if (s.role === "PATIENT") allowed = doc.patient.userId === s.uid;
-  else if (s.role === "DOCTOR") {
-    const d = await db.doctor.findUnique({ where: { userId: s.uid } });
-    allowed = !!d && (await doctorCanAccessPatient(d.id, s.uid, doc.patientId));
-  }
+  const allowed = s.role === "PATIENT" && doc.patient.userId === s.uid;
   if (!allowed) {
     await audit(s, "DOCUMENT_ACCESS_DENIED", "PatientDocument", id);
     return new NextResponse("Forbidden", { status: 403 });

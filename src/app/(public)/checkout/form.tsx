@@ -33,7 +33,7 @@ export function CheckoutForm({ profile, coupon }: { profile: Profile; coupon: st
   }
   if (!cart.items.length) return <p className="text-sm">Your cart is empty. <Link href="/store" className="underline">Browse products</Link></p>;
 
-  const blocked = !!q && !q.loggedIn && (q.needsPrescription || q.hasRestricted);
+  const blocked = !!q && !q.loggedIn && q.hasRestricted;
   return (
     <form action={action} className="grid gap-6 lg:grid-cols-[1fr_340px]">
       <input type="hidden" name="lines" value={JSON.stringify(cart.items.map((i) => ({ productId: i.productId, quantity: i.quantity })))} />
@@ -60,7 +60,7 @@ export function CheckoutForm({ profile, coupon }: { profile: Profile; coupon: st
         <section className="card space-y-2 text-sm">
           <h2 className="section-title">Payment</h2>
           <label className="flex items-center gap-2"><input type="radio" name="paymentMethod" value="COD" defaultChecked /> Cash on delivery</label>
-          <label className="flex items-center gap-2"><input type="radio" name="paymentMethod" value="ONLINE_MOCK" /> Pay online <span className="text-xs text-charcoal-500">(test gateway – no real charge)</span></label>
+          <p className="text-xs text-charcoal-500">Online payment is not available yet.</p>
         </section>
       </div>
       <aside className="card h-fit space-y-2 text-sm">
@@ -75,7 +75,7 @@ export function CheckoutForm({ profile, coupon }: { profile: Profile; coupon: st
             <div className="flex justify-between border-t border-ivory-200 pt-2 text-base font-semibold"><span>Total</span><span>{inr(q.total)}</span></div>
           </>
         )}
-        {blocked && <p className="rounded bg-red-50 px-3 py-2 text-xs text-red-800">Your cart has prescription-only items. <Link href="/login?next=/checkout" className="underline">Log in</Link> to continue, or remove them.</p>}
+        {blocked && <p className="rounded bg-red-50 px-3 py-2 text-xs text-red-800">Your cart has items available to registered customers only. <Link href="/login?next=/checkout" className="underline">Log in</Link> to continue, or remove them.</p>}
         <FormMessage state={state && "error" in state ? state : null} />
         <Submit className="btn-primary w-full" pendingText="Placing order…">Place order</Submit>
       </aside>

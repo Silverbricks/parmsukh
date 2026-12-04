@@ -2,6 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { can } from "@/lib/rbac";
+import { BOOKABLE_PRACTITIONER } from "@/lib/practitioners";
 import { Badge, PageHeader, Stat } from "@/components/ui";
 import { addDays, fmtDate, inr, istNow } from "@/lib/format";
 
@@ -11,15 +12,14 @@ export default async function AdminDashboard() {
   const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
   const soon = addDays(today, 60);
 
-  const [patients, newPatients, doctors, todayAppts, upcoming, requested, completed, cancelled, followUps, activeConsults] = await Promise.all([
-    db.patient.count(), db.patient.count({ where: { createdAt: { gte: monthStart } } }), db.doctor.count({ where: { active: true } }),
+  const [patients, newPatients, doctors, todayAppts, upcoming, requested, completed, cancelled, waitingVerification] = await Promise.all([
+    db.patient.count(), db.patient.count({ where: { createdAt: { gte: monthStart } } }), db.doctor.count({ where: BOOKABLE_PRACTITIONER }),
     db.appointment.count({ where: { date: today, status: { in: ["CONFIRMED", "REQUESTED"] } } }),
     db.appointment.count({ where: { date: { gt: today }, status: { in: ["CONFIRMED", "REQUESTED"] } } }),
     db.appointment.count({ where: { status: "REQUESTED" } }),
-    db.consultation.count({ where: { status: "COMPLETED" } }),
+    db.appointment.count({ where: { status: "COMPLETED", updatedAt: { gte: monthStart } } }),
     db.appointment.count({ where: { status: "CANCELLED", updatedAt: { gte: monthStart } } }),
-    db.followUp.count({ where: { status: "DUE", dueDate: { lte: addDays(today, 7) } } }),
-    db.consultation.count({ where: { status: "IN_PROGRESS" } }),
+    db.doctor.count({ where: { OR: [{ status: "SUBMITTED" }, { status: "APPROVED", verified: false }] } }),
   ]);
   const showStore = can(s.role, "orders:manage") || can(s.role, "products:manage");
   const [orderAgg, pendingOrders, apptRevenue, batches, recentOrders] = showStore ? await Promise.all([
@@ -41,17 +41,16 @@ export default async function AdminDashboard() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Clinic dashboard" sub={fmtDate(today)} />
+      <PageHeader title="Dashboard" sub={fmtDate(today)} />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <Stat label="Registered patients" value={patients} href="/admin/patients" />
-        <Stat label="New patients this month" value={newPatients} />
-        <Stat label="Active doctors" value={doctors} href={can(s.role, "doctors:manage") ? "/admin/doctors" : undefined} />
+        <Stat label="Registered customers" value={patients} href="/admin/patients" />
+        <Stat label="New customers this month" value={newPatients} />
+        <Stat label="Bookable practitioners" value={doctors} href={can(s.role, "doctors:manage") ? "/admin/practitioners" : undefined} />
+        <Stat label="Waiting for verification" value={waitingVerification} tone={waitingVerification ? "gold" : "forest"} href={can(s.role, "doctors:manage") ? "/admin/practitioners?status=SUBMITTED" : undefined} />
         <Stat label="Today's appointments" value={todayAppts} href="/admin/appointments" />
         <Stat label="Upcoming appointments" value={upcoming} href="/admin/appointments" />
         <Stat label="Pending requests" value={requested} tone="gold" href="/admin/appointments?status=REQUESTED" />
-        <Stat label="Active consultations" value={activeConsults} />
-        <Stat label="Completed consultations" value={completed} />
-        <Stat label="Follow-ups due (7d)" value={followUps} tone="gold" />
+        <Stat label="Attended this month" value={completed} />
         <Stat label="Cancelled this month" value={cancelled} tone={cancelled ? "red" : "forest"} />
       </div>
 
@@ -61,7 +60,7 @@ export default async function AdminDashboard() {
             <Stat label="Store sales this month" value={inr(orderAgg?._sum.total ?? 0)} href="/admin/orders" />
             <Stat label="Orders this month" value={orderAgg?._count ?? 0} />
             <Stat label="Pending orders" value={pendingOrders} tone="gold" href="/admin/orders?status=open" />
-            <Stat label="Consultation revenue (paid)" value={inr((apptRevenue?._sum.fee ?? 0) - (apptRevenue?._sum.discount ?? 0))} />
+            <Stat label="Appointment fees (paid)" value={inr((apptRevenue?._sum.fee ?? 0) - (apptRevenue?._sum.discount ?? 0))} />
           </div>
           <div className="grid gap-6 lg:grid-cols-3">
             <section className="card">

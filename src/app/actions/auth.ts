@@ -29,12 +29,14 @@ export async function staffLogin(_: FormState, fd: FormData): Promise<FormState>
     return { error: "Invalid email or password." };
   }
   if (!user.active) return { error: "This account has been deactivated." };
+  if (user.role === "DOCTOR" && !user.emailVerifiedAt && (await db.doctor.findUnique({ where: { userId: user.id }, select: { selfRegistered: true } }))?.selfRegistered)
+    return { error: "Please confirm your email address first, using the link we sent when you registered." };
   await startSession(user);
   await audit({ uid: user.id, role: user.role as never }, "LOGIN", "User", user.id);
   const next = str(fd, "next");
-  if (/^\/doctor(\/|$)/.test(next) && user.role === "DOCTOR") redirect(next);
+  if (/^\/practitioner(\/|$)/.test(next) && user.role === "DOCTOR") redirect(next);
   if (/^\/admin(\/|$)/.test(next) && user.role !== "DOCTOR") redirect(next);
-  redirect(user.role === "DOCTOR" ? "/doctor" : "/admin");
+  redirect(user.role === "DOCTOR" ? "/practitioner" : "/admin");
 }
 
 export async function logout() {
