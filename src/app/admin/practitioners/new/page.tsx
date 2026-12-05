@@ -16,7 +16,7 @@ export default async function NewPractitioner() {
             <Field label="Name shown to patients" name="name" required />
             <Field label="Login email" name="email" type="email" required />
             <Field label="Mobile" name="mobile" />
-            <Field label="Initial password (min 10 chars)" name="password" type="password" required minLength={10} />
+            <Field label="Initial password (min 8 chars)" name="password" type="password" required minLength={8} />
           </div>
         </ActionForm>
       </div>

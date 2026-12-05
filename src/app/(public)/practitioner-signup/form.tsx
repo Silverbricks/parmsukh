@@ -33,8 +33,8 @@ export function PractitionerSignupForm({ type }: { type: string }) {
         <label className="block sm:col-span-2"><span className="label">Name as patients will see it *</span><input className="input" name="name" required defaultValue={f.name} autoComplete="name" /></label>
         <label className="block"><span className="label">Email *</span><input className="input" type="email" name="email" required defaultValue={f.email} autoComplete="email" /></label>
         <label className="block"><span className="label">Mobile *</span><input className="input" name="mobile" required inputMode="numeric" maxLength={10} defaultValue={f.mobile} autoComplete="tel-national" /></label>
-        <label className="block"><span className="label">Password (at least 10 characters) *</span><input className="input" type="password" name="password" required minLength={10} autoComplete="new-password" /></label>
-        <label className="block"><span className="label">Confirm password *</span><input className="input" type="password" name="confirmPassword" required minLength={10} autoComplete="new-password" /></label>
+        <label className="block"><span className="label">Password (at least 8 characters) *</span><input className="input" type="password" name="password" required minLength={8} autoComplete="new-password" /></label>
+        <label className="block"><span className="label">Confirm password *</span><input className="input" type="password" name="confirmPassword" required minLength={8} autoComplete="new-password" /></label>
       </div>
       <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="declaration" required className="mt-1" /> I hold the qualifications and professional registration I will upload. I will not use PARMSUKH to diagnose, prescribe, give medicine doses or make cure claims.</label>
       <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="consent_PRIVACY_POLICY" required className="mt-1" /> I have read and accept the <Link href="/privacy" className="underline">privacy policy</Link>.</label>

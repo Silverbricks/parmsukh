@@ -30,8 +30,8 @@ const CLINIC_SETTINGS: Record<string, string> = {
 async function seedProduction() {
   const email = process.env.SEED_SUPERADMIN_EMAIL?.trim().toLowerCase();
   const pw = process.env.SEED_SUPERADMIN_PASSWORD;
-  if (!email || !pw || pw.length < 14) {
-    throw new Error("SEED_MODE=production needs SEED_SUPERADMIN_EMAIL and SEED_SUPERADMIN_PASSWORD (14+ characters)");
+  if (!email || !pw || pw.length < 8) {
+    throw new Error("SEED_MODE=production needs SEED_SUPERADMIN_EMAIL and SEED_SUPERADMIN_PASSWORD (8+ characters)");
   }
   await db.user.upsert({ where: { email }, update: {}, create: { role: "SUPER_ADMIN", name: "Super Admin", email, passwordHash: await bcrypt.hash(pw, 12) } });
   for (const [i, [slug, name]] of STORE_CATEGORIES.entries()) {

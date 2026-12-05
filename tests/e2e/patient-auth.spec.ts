@@ -134,7 +134,7 @@ test("password recovery: single use, signs out other devices, old password stops
   await page.fill("input[name=password]", "short");
   await page.fill("input[name=confirmPassword]", "short");
   await page.click("button:has-text('Set new password')");
-  await expect(page.getByText("at least 10 characters")).toBeVisible(); // a bad password does not use up the link
+  await expect(page.getByText("at least 8 characters")).toBeVisible(); // a bad password does not use up the link
   await page.fill("input[name=password]", NEW_PW);
   await page.fill("input[name=confirmPassword]", NEW_PW);
   await page.click("button:has-text('Set new password')");

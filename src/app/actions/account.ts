@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { getSession, requirePatient, startSession } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { findOrCreatePatientByMobile, linkGuestRecords } from "@/lib/clinical";
-import { CONSENT_TYPES } from "@/lib/constants";
+import { CONSENT_TYPES, MIN_PASSWORD } from "@/lib/constants";
 import { emailConfigured, linkFor, maskEmail, sendLinkEmail, sendSecurityNotice, sendWelcomeEmail } from "@/lib/email";
 import { str } from "@/lib/format";
 import { normaliseEmail, normaliseMobile } from "@/lib/otp";
@@ -42,9 +42,13 @@ async function passwordMatches(hash: string | null | undefined, password: string
   return ok && !!hash;
 }
 
-const COMMON = new Set(["password123", "1234567890", "qwerty1234", "parmsukh123", "password@123", "iloveyou12", "welcome123", "abcd123456"]);
+const COMMON = new Set([
+  "password123", "1234567890", "qwerty1234", "parmsukh123", "password@123", "iloveyou12", "welcome123", "abcd123456",
+  "password", "password1", "password@1", "12345678", "123456789", "87654321", "qwerty12", "qwertyui", "abcd1234", "abc12345",
+  "iloveyou", "welcome1", "parmsukh", "parmsukh1", "parmsukh@1", "admin123", "admin@123", "india123", "india@123", "asdf1234", "sunshine",
+]);
 function passwordProblem(pw: string, email?: string | null) {
-  if (pw.length < 10) return "Use at least 10 characters for your password.";
+  if (pw.length < MIN_PASSWORD) return `Use at least ${MIN_PASSWORD} characters for your password.`;
   if (pw.length > 128) return "Use at most 128 characters for your password.";
   if (COMMON.has(pw.toLowerCase()) || /^(.)\1+$/.test(pw)) return "This password is too easy to guess. Please choose another.";
   if (email && pw.toLowerCase().includes(email.split("@")[0]) && email.split("@")[0].length >= 4) return "Your password should not contain your email address.";

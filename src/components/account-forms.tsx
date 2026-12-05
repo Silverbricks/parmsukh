@@ -10,7 +10,7 @@ import { Field } from "./ui";
 import { CONSENT_TYPES } from "@/lib/constants";
 
 const REQUIRED_CONSENTS = ["PRIVACY_POLICY", "HEALTH_DATA"];
-const PW_HINT = "At least 10 characters. A short phrase of several words works well.";
+const PW_HINT = "At least 8 characters. A short phrase of several words works well.";
 
 function DevLink({ state }: { state: AuthState }) {
   if (!state?.devLink) return null;
@@ -24,8 +24,8 @@ function DevLink({ state }: { state: AuthState }) {
 function PasswordFields({ label = "Password" }: { label?: string }) {
   return (
     <>
-      <Field label={label} name="password" type="password" required minLength={10} maxLength={128} autoComplete="new-password" hint={PW_HINT} />
-      <Field label={`Confirm ${label.toLowerCase()}`} name="confirmPassword" type="password" required minLength={10} maxLength={128} autoComplete="new-password" />
+      <Field label={label} name="password" type="password" required minLength={8} maxLength={128} autoComplete="new-password" hint={PW_HINT} />
+      <Field label={`Confirm ${label.toLowerCase()}`} name="confirmPassword" type="password" required minLength={8} maxLength={128} autoComplete="new-password" />
     </>
   );
 }

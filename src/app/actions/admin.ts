@@ -13,7 +13,7 @@ import { cancelOrderAndRestock } from "@/lib/orders";
 import { notify } from "@/lib/notify";
 import { APPT_INCLUDE, bookingLive, describe, emailAboutAppointment } from "@/lib/appointments";
 import { isBookable } from "@/lib/practitioners";
-import { ORDER_STATUSES, SERVICES, SYSTEMS, MODES } from "@/lib/constants";
+import { ORDER_STATUSES, SERVICES, SYSTEMS, MODES, MIN_PASSWORD } from "@/lib/constants";
 import { AGE_SUITABILITY, HANDLE_TYPES, PRODUCT_ACTIONS, REVIEWED_FIELDS, SUPPORT_LEVELS, checkProductAction, productProblems, type ProductAction } from "@/lib/catalog";
 import { can } from "@/lib/rbac";
 import { fmtDate, num, optStr, str } from "@/lib/format";
@@ -35,7 +35,7 @@ export async function createStaff(_: FormState, fd: FormData): Promise<FormState
   if (!STAFF_ROLES.includes(role)) return { error: "Choose a role." };
   if (role === "SUPER_ADMIN" && s.role !== "SUPER_ADMIN") return { error: "Only a Super Admin can create another Super Admin." };
   const password = str(fd, "password");
-  if (password.length < 10) return { error: "Initial password must be at least 10 characters." };
+  if (password.length < MIN_PASSWORD) return { error: `Initial password must be at least ${MIN_PASSWORD} characters.` };
   try {
     const u = await db.user.create({ data: { role, name: str(fd, "name"), email: str(fd, "email").toLowerCase(), passwordHash: await bcrypt.hash(password, 10) } });
     await audit(s, "STAFF_CREATED", "User", u.id, { role });
@@ -61,7 +61,7 @@ export async function toggleUser(fd: FormData) {
 export async function resetStaffPassword(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("staff:manage");
   const password = str(fd, "password");
-  if (password.length < 10) return { error: "Password must be at least 10 characters." };
+  if (password.length < MIN_PASSWORD) return { error: `Password must be at least ${MIN_PASSWORD} characters.` };
   const u = await db.user.findUnique({ where: { id: str(fd, "id") } });
   if (!u || u.role === "PATIENT" || (u.role === "SUPER_ADMIN" && s.role !== "SUPER_ADMIN")) return { error: "Not allowed." };
   await db.user.update({ where: { id: u.id }, data: { passwordHash: await bcrypt.hash(password, 10) } });

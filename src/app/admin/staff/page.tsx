@@ -37,14 +37,14 @@ export default async function Staff() {
             <Field label="Name" name="name" required />
             <Field label="Email" name="email" type="email" required />
             <Select label="Role" name="role" required options={roles.map((r) => [r, ROLE_LABELS[r]] as [string, string])} />
-            <Field label="Initial password (min 10 chars)" name="password" type="password" required minLength={10} />
+            <Field label="Initial password (min 8 chars)" name="password" type="password" required minLength={8} />
           </ActionForm>
         </div>
         <div className="card">
           <h2 className="section-title">Reset a password</h2>
           <ActionForm action={resetStaffPassword} submit="Reset password" resetOnSuccess className="mt-3 space-y-3">
             <Select label="Account" name="id" required options={users.map((u) => [u.id, `${u.name} (${ROLE_LABELS[u.role as Role]})`] as [string, string])} />
-            <Field label="New password" name="password" type="password" required minLength={10} />
+            <Field label="New password" name="password" type="password" required minLength={8} />
           </ActionForm>
           <h3 className="mt-6 font-semibold">Role permissions</h3>
           <ul className="mt-2 space-y-1 text-xs">

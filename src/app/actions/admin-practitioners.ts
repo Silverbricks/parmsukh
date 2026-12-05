@@ -1,4 +1,5 @@
 "use server";
+import { MIN_PASSWORD } from "@/lib/constants";
 import bcrypt from "bcryptjs";
 import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
@@ -28,7 +29,7 @@ export async function createPractitioner(_: FormState, fd: FormData): Promise<Fo
   if (practiceType !== "NATURAL" && practiceType !== "PHYSIOTHERAPY") return { error: "Choose the practitioner category." };
   const name = str(fd, "name"), email = normaliseEmail(str(fd, "email")), password = str(fd, "password");
   if (!name || !email) return { error: "Name and a valid email are required." };
-  if (password.length < 10) return { error: "Initial password must be at least 10 characters." };
+  if (password.length < MIN_PASSWORD) return { error: `Initial password must be at least ${MIN_PASSWORD} characters.` };
   const mobile = optStr(fd, "mobile") ? normaliseMobile(str(fd, "mobile")) : null;
   let doctorId: string;
   try {

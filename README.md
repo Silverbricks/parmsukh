@@ -70,7 +70,7 @@ The production server runs Coolify. In Coolify go to **+ New → Private Reposit
 
 1. **Build Pack:** Docker Compose, with compose file `/docker-compose.prod.yml`.
 2. **Domain:** on the `parmsukh` service, set e.g. `https://www.parmsukh.com,https://parmsukh.com`.
-3. **Environment variables:** add `SEED_SUPERADMIN_EMAIL` and `SEED_SUPERADMIN_PASSWORD` (14+ characters), `APP_URL` (e.g. `https://parmsukh.com`), `RESEND_API_KEY` (mark it as a secret) and `RESEND_FROM_EMAIL` (`Parmsukh <noreply@parmsukh.com>`). Coolify generates `AUTH_SECRET` automatically.
+3. **Environment variables:** add `SEED_SUPERADMIN_EMAIL` and `SEED_SUPERADMIN_PASSWORD` (8+ characters), `APP_URL` (e.g. `https://parmsukh.com`), `RESEND_API_KEY` (mark it as a secret) and `RESEND_FROM_EMAIL` (`Parmsukh <noreply@parmsukh.com>`). Coolify generates `AUTH_SECRET` automatically.
 4. **Deploy,** then sign in at `/staff-login`. After that, delete `SEED_SUPERADMIN_PASSWORD` from Coolify.
 5. **Check email:** the start-up log prints `[config] Email configuration OK` or lists what is missing. In **Admin › Clinic settings › Email delivery**, click *Check connection & send test email* – a delivered test email confirms the key and that `parmsukh.com` is verified in Resend.
 
