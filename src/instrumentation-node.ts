@@ -28,3 +28,12 @@ if (Number.isFinite(minutes) && minutes > 0) {
   setTimeout(run, 60_000).unref?.();
   setInterval(run, minutes * 60_000).unref?.();
 }
+
+// Guest health-guidance answers are not linked to anyone and are kept for at most a day (promised on /privacy-centre).
+// Guidance also clears them when it is used; this hourly run makes sure it happens even on quiet days. Logs counts only.
+const purgeGuests = () => import("./lib/db").then(({ db }) =>
+  db.guidanceSession.deleteMany({ where: { userId: null, createdAt: { lt: new Date(Date.now() - 24 * 3600 * 1000) } } }),
+).then((r) => { if (r.count) console.log(`[privacy] Removed ${r.count} guest guidance session(s) older than 24 hours.`); },
+  (e) => console.error(`[privacy] Guest guidance cleanup failed: ${(e as Error).name}`));
+setTimeout(purgeGuests, 90_000).unref?.();
+setInterval(purgeGuests, 3600_000).unref?.();

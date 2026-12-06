@@ -1,0 +1,21 @@
+import Link from "next/link";
+import { NAV_SECTIONS } from "@/lib/navigation";
+import { NavIcon } from "./nav-icon";
+
+/** Health Hub topic cards with icons, taken from the same menu settings as the header so the two never disagree. */
+export function HealthHubGrid({ dark = false }: { dark?: boolean }) {
+  const hub = NAV_SECTIONS.find((s) => s.key === "health-hub")!;
+  const topics = hub.groups.filter((g) => g.title !== "Start here").flatMap((g) => g.items);
+  return (
+    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" data-testid="health-hub-grid">
+      {topics.map((t) => (
+        <li key={t.href}>
+          <Link href={t.href} className={`group flex h-full items-center gap-3 rounded-xl border p-3 text-sm font-medium transition hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-forest-500 ${dark ? "border-forest-600 bg-forest-700/40 text-ivory-50 hover:bg-forest-700" : "border-ivory-200 bg-white text-charcoal-800 hover:border-forest-400"}`}>
+            <span className={`shrink-0 rounded-lg p-2 ${dark ? "bg-forest-900/60 text-gold-300" : "bg-forest-50 text-forest-700"}`}><NavIcon name={t.icon} size={30} /></span>
+            {t.label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}

@@ -2,7 +2,7 @@ import { db } from "@/lib/db";
 import { requirePatient } from "@/lib/auth";
 import { ActionForm } from "@/components/action-form";
 import { Area, PageHeader } from "@/components/ui";
-import { requestCorrection, updateConsents } from "@/app/actions/patient";
+import { requestCorrection, requestDeletion, updateConsents } from "@/app/actions/patient";
 import { CONSENT_TYPES } from "@/lib/constants";
 import { fmtDateTime, label } from "@/lib/format";
 
@@ -36,6 +36,13 @@ export default async function PrivacyConsent() {
             <Area label="What needs correcting?" name="details" />
           </ActionForm>
         </div>
+      </div>
+      <div className="card" data-testid="delete-account">
+        <h2 className="section-title">Delete my account</h2>
+        <p className="mt-1 text-sm text-charcoal-700">Ask us to delete your account and personal information. Download your data first if you want a copy. Some records, such as invoices, must be kept for the period the law requires.</p>
+        <ActionForm action={requestDeletion} submit="Request deletion">
+          <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="confirm" className="mt-1" /> I want PARMSUKH to delete my account and personal information.</label>
+        </ActionForm>
       </div>
       {files.length > 0 && (
         <div className="card">

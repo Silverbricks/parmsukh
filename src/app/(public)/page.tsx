@@ -7,6 +7,7 @@ import { inr } from "@/lib/format";
 import { ProductCard } from "@/components/product-card";
 import { LotusMark } from "@/components/brand";
 import { ConditionFinder } from "@/components/condition-finder";
+import { HealthHubGrid } from "@/components/health-hub-grid";
 
 export const dynamic = "force-dynamic";
 
@@ -54,7 +55,15 @@ export default async function Home() {
       </section>
 
       <section className="container-p mt-12">
-        <div className="card bg-forest-800 text-ivory-50"><ConditionFinder dark /></div>
+        <div className="card space-y-6 bg-forest-800 p-6 text-ivory-50 sm:p-8" data-testid="home-health-hub">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-300">PARMSUKH Health Hub</div>
+            <p className="mt-1 text-sm text-ivory-100/80">Your health information and natural wellness directory – reviewed, plain-language and private to read.</p>
+          </div>
+          <ConditionFinder dark />
+          <HealthHubGrid dark />
+          <Link href="/conditions" className="inline-block text-sm text-gold-300 underline">All health conditions A–Z</Link>
+        </div>
       </section>
 
       <section className="container-p mt-16">

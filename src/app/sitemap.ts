@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 /** Public pages only: never account, admin, practitioner-portal, checkout or token pages. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
-  const fixed = ["", "/conditions", "/guidance", "/library", "/practitioners", "/physiotherapy", "/homoeopathy", "/ayurveda", "/book", "/store", "/equipment", "/ask", "/contact", "/about", "/privacy", "/practitioner-signup"];
+  const fixed = ["", "/conditions", "/guidance", "/library", "/practitioners", "/physiotherapy", "/homoeopathy", "/ayurveda", "/book", "/store", "/equipment", "/ask", "/contact", "/about", "/privacy", "/privacy-centre", "/faqs", "/practitioner-signup"];
   const [conditions, entries, practitioners, products] = await Promise.all([
     db.healthCondition.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, updatedAt: true } }),
     db.libraryEntry.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, updatedAt: true } }),

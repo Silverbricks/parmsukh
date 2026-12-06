@@ -299,7 +299,13 @@ test.describe("excluded modules and navigation", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
     const nav = page.locator("header");
-    for (const l of ["Health Guidance", "Homoeopathy", "Ayurveda", "Natural Products", "Equipment"]) await expect(nav.getByRole("link", { name: l }).first()).toBeVisible();
+    const open = async (menu: string, links: string[]) => {
+      await nav.getByRole("button", { name: menu }).click();
+      for (const l of links) await expect(nav.getByRole("link", { name: l }).first()).toBeVisible();
+    };
+    await open("Health Hub", ["Health guidance"]);
+    await open("Treatments", ["Homoeopathy", "Ayurveda"]);
+    await open("Shop", ["All natural products", "Health equipment"]);
     await expect(page.getByText(/upload (a |your )?prescription/i)).toHaveCount(0);
   });
 });

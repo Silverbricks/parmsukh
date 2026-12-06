@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { PrivacyNote } from "@/components/privacy-note";
 import { getSession } from "@/lib/auth";
 import { featureLive } from "@/lib/countries";
 import { BOOKABLE_PRACTITIONER } from "@/lib/practitioners";
@@ -29,6 +30,7 @@ export default async function Book({ searchParams }: { searchParams: Promise<{ d
         {patient ? <>Booking as <b>{patient.firstName} {patient.lastName}</b> ({patient.patientCode}).</> : "No account needed – verify your email address with a one-time code to confirm."}
       </p>
       <p className="mt-2 text-xs text-charcoal-500">PARMSUKH arranges appointments with verified practitioners. It does not diagnose, prescribe or give treatment advice. In an emergency call 112.</p>
+      <div className="mt-3"><PrivacyNote compact /></div>
       <div className="mt-6">
         <BookingWizard
           loggedIn={!!patient}

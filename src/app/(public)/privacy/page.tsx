@@ -12,7 +12,7 @@ export default function Privacy() {
       <h2 className="mt-6 text-xl font-semibold">Who can see it</h2>
       <p>A practitioner sees only the bookings made with them: who is attending, when and where, and your booking note. Reception, store and order staff see only the administrative information they need. Records created before December 2026 (case histories, consultation summaries and uploaded reports) are no longer shown to practitioners; they stay in your data download and are kept only as long as the law requires.</p>
       <h2 className="mt-6 text-xl font-semibold">Your rights</h2>
-      <p>You can view your information in your dashboard, withdraw consent, and request correction or a copy of your data from the Privacy &amp; Consent page.</p>
+      <p>You can view your information in your dashboard, withdraw consent, download a copy of your data, and request correction or deletion from the Privacy &amp; Consent page. See the <a href="/privacy-centre" className="underline">Privacy Centre</a> for a plain-language summary.</p>
     </div>
   );
 }

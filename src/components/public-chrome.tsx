@@ -1,42 +1,49 @@
 import Link from "next/link";
+import { CalendarDays, Search, ShieldCheck, ShoppingCart, User } from "lucide-react";
 import { getSession } from "@/lib/auth";
 import { CLINIC } from "@/lib/constants";
+import { db } from "@/lib/db";
+import { DEFAULT_COUNTRY } from "@/lib/countries";
+import { navFor } from "@/lib/navigation";
 import { Logo } from "./brand";
 import { CartCount } from "./cart";
-
-const NAV = [
-  ["/", "Home"], ["/conditions", "Health Conditions"], ["/guidance", "Health Guidance"], ["/homoeopathy", "Homoeopathy"], ["/ayurveda", "Ayurveda"],
-  ["/library", "Health Library"], ["/practitioners", "Practitioners"], ["/physiotherapy", "Physiotherapy"], ["/store", "Natural Products"], ["/equipment", "Equipment"], ["/ask", "Ask Parmsukh"],
-];
+import { DesktopNav, MobileNav } from "./main-nav";
 
 export async function PublicHeader() {
-  const s = await getSession();
-  const portal = !s ? null : s.role === "PATIENT" ? ["/dashboard", "My Dashboard"] : s.role === "DOCTOR" ? ["/practitioner", "Practitioner Portal"] : ["/admin", "Admin Panel"];
+  const [s, country] = await Promise.all([getSession(), db.country.findUnique({ where: { code: DEFAULT_COUNTRY } })]);
+  const sections = navFor((f) => !!country?.enabled && !!country[f]);
+  const account = !s ? { href: "/login", label: "Login" }
+    : s.role === "PATIENT" ? { href: "/dashboard", label: "My Account" }
+    : s.role === "DOCTOR" ? { href: "/practitioner", label: "Practitioner Portal" } : { href: "/admin", label: "Admin Panel" };
   return (
     <header className="sticky top-0 z-30 border-b border-ivory-200 bg-ivory-50/95 backdrop-blur">
-      <div className="hidden bg-forest-800 py-1.5 text-center text-xs tracking-wide text-gold-300 sm:block">
-        {CLINIC.tagline} &nbsp;·&nbsp; {CLINIC.address}
-      </div>
-      <div className="container-p flex items-center justify-between gap-2 py-3 sm:gap-4">
-        <Logo />
-        <nav className="hidden items-center gap-0.5 xl:flex">
-          {NAV.map(([href, t]) => (
-            <Link key={href} href={href} className="rounded-md px-2.5 py-2 text-sm text-charcoal-700 hover:bg-forest-50 hover:text-forest-800">{t}</Link>
-          ))}
-        </nav>
-        <div className="flex items-center gap-2">
-          <Link href="/cart" className="btn-ghost px-2 sm:px-4" aria-label="Cart">Cart<CartCount /></Link>
-          {portal ? <Link href={portal[0]} className="btn-outline hidden sm:inline-flex">{portal[1]}</Link>
-            : <Link href="/login" className="btn-outline hidden sm:inline-flex">Patient Login</Link>}
-          <Link href="/book" className="btn-gold px-3 sm:px-4"><span className="sm:hidden">Book</span><span className="hidden sm:inline">Book Appointment</span></Link>
+      <div className="bg-forest-800 text-xs tracking-wide text-gold-300">
+        <div className="container-p flex items-center justify-between gap-4 py-1.5">
+          <span className="hidden truncate md:block">{CLINIC.tagline} &nbsp;·&nbsp; {CLINIC.address}</span>
+          <Link href="/privacy-centre" className="ml-auto flex items-center gap-1.5 whitespace-nowrap hover:text-ivory-50" data-testid="privacy-strip">
+            <ShieldCheck size={14} aria-hidden="true" /> Your privacy matters
+          </Link>
         </div>
       </div>
-      <nav className="container-p flex gap-1 overflow-x-auto pb-2 xl:hidden">
-        {NAV.map(([href, t]) => (
-          <Link key={href} href={href} className="whitespace-nowrap rounded-md px-3 py-1.5 text-xs text-charcoal-700 hover:bg-forest-50">{t}</Link>
-        ))}
-        {!portal && <Link href="/login" className="whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium text-forest-700">Login</Link>}
-      </nav>
+      <div className="container-p relative flex items-center justify-between gap-2 py-3 sm:gap-4">
+        <Logo />
+        <form action="/search" role="search" className="hidden max-w-md flex-1 lg:flex" data-testid="site-search">
+          <label className="relative w-full">
+            <span className="sr-only">Search the site</span>
+            <Search size={18} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-charcoal-500" />
+            <input className="input w-full pl-10" name="q" maxLength={80} placeholder="Search health conditions, treatments or products" />
+          </label>
+        </form>
+        <div className="flex items-center gap-1 sm:gap-2">
+          <Link href="/cart" className="btn-ghost px-2 sm:px-3" aria-label="Cart"><ShoppingCart size={20} aria-hidden="true" /><span className="hidden md:inline">Cart</span><CartCount /></Link>
+          <Link href={account.href} className="btn-outline hidden sm:inline-flex"><User size={18} aria-hidden="true" />{account.label}</Link>
+          <Link href="/book" className="btn-gold px-3 sm:px-4"><CalendarDays size={18} aria-hidden="true" className="hidden sm:inline" /><span className="sm:hidden">Book</span><span className="hidden sm:inline">Book Appointment</span></Link>
+          <MobileNav sections={sections} account={account} />
+        </div>
+      </div>
+      <div className="hidden border-t border-ivory-200 xl:block">
+        <div className="container-p flex justify-center py-1"><DesktopNav sections={sections} /></div>
+      </div>
     </header>
   );
 }
@@ -72,6 +79,9 @@ export function PublicFooter() {
             <li><Link href="/about">About PARMSUKH</Link></li>
             <li><Link href="/contact">Contact us</Link></li>
             <li><Link href="/conditions">Health conditions</Link></li>
+            <li><Link href="/about#our-approach">Our approach</Link></li>
+            <li><Link href="/faqs">FAQs</Link></li>
+            <li><Link href="/privacy-centre" className="inline-flex items-center gap-1.5"><ShieldCheck size={14} aria-hidden="true" /> Privacy Centre</Link></li>
             <li><Link href="/privacy">Privacy policy</Link></li>
           </ul>
         </div>

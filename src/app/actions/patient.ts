@@ -67,6 +67,15 @@ export async function requestCorrection(_: FormState, fd: FormData): Promise<For
   return { message: "Your correction request has been sent to the clinic. We will respond within the period required by law." };
 }
 
+/** Account deletion request: staff are told by reference only (no reason text is required), and the request is audited. */
+export async function requestDeletion(_: FormState, fd: FormData): Promise<FormState> {
+  const { session, patient } = await requirePatient();
+  if (fd.get("confirm") !== "on") return { error: "Please tick the box to confirm you want your account deleted." };
+  await notify({ channel: "IN_APP", subject: `Account deletion request – ${patient.patientCode}`, message: "The patient asked for their account and personal data to be deleted. Check for records that must be kept by law (for example invoices), then delete the rest and reply." });
+  await audit(session, "DATA_DELETION_REQUEST", "Patient", patient.id);
+  return { message: "Your deletion request has been sent. Our team will reply by email, and tell you about any records we must keep by law." };
+}
+
 export async function saveAddress(fd: FormData) {
   const { session } = await requirePatient();
   const pin = str(fd, "pinCode");
