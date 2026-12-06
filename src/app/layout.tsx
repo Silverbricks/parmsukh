@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 import { CartProvider } from "@/components/cart";
 
 export const metadata: Metadata = {
+  // Absolute base for canonical and social links (APP_URL in production).
+  metadataBase: new URL(siteUrl()),
   title: { default: "PARMSUKH – Ayurveda & Homoeopathy Centre", template: "%s · PARMSUKH" },
   description: "Traditional Wisdom. Holistic Wellbeing. Homoeopathy, Ayurveda, herbal and natural wellness: practitioner and physiotherapy booking, natural products and everyday equipment.",
 };

@@ -1,0 +1,64 @@
+import { DOSING_PATTERN, FORBIDDEN_CLAIMS } from "./catalog";
+import { EVIDENCE_LABELS } from "./library";
+import { SYSTEMS } from "./constants";
+
+/**
+ * Health condition pages (Health Hub). Pure rules, unit-tested. Pages are general education: they never diagnose,
+ * give doses, promise cures or link to products. The review workflow is the library's (ENTRY_ACTIONS in library.ts).
+ */
+
+export const CONDITION_CATEGORIES = {
+  GENERAL: "General health",
+  DIGESTIVE: "Digestive health",
+  JOINTS: "Bones, joints & muscles",
+  SKIN_HAIR: "Skin & hair",
+  STRESS_SLEEP: "Stress, sleep & relationships",
+  WOMENS: "Women's health",
+  MENS: "Men's health",
+  SEXUAL: "Sexual & reproductive wellbeing",
+  PREGNANCY: "Pregnancy & fertility",
+  CHILDREN: "Children's health",
+  SENIOR: "Healthy ageing",
+} as const;
+export type ConditionCategory = keyof typeof CONDITION_CATEGORIES;
+
+/**
+ * Categories covered by India's Drugs and Magic Remedies (Objectionable Advertisements) Act, 1954 (for example sexual
+ * disorders, fertility and conception). Their pages carry an extra notice and must never be used to promote remedies.
+ */
+export const RESTRICTED_CATEGORIES: ConditionCategory[] = ["SEXUAL", "PREGNANCY"];
+
+/** Wording that tells the reader what they have. Condition pages describe conditions; they do not diagnose the reader. */
+export const DIAGNOSIS_PATTERN = /\b(you (?:have|are suffering from|definitely|probably have)|this means you|self[- ]diagnos\w*|diagnose yourself)\b/i;
+
+export type ConditionForCheck = {
+  name: string; category: string; summary: string; causes: string; symptoms: string; selfCare: string; naturalApproaches: string;
+  evidenceLabel: string; precautions: string; seekHelp: string; emergencySigns: string; sources: string; practitionerSystems: string; seoDescription: string;
+};
+
+export function conditionProblems(c: ConditionForCheck): string[] {
+  const out: string[] = [];
+  if (!c.name.trim()) out.push("Name is required.");
+  if (!(c.category in CONDITION_CATEGORIES)) out.push("Choose a category.");
+  if (c.summary.trim().length < 60) out.push("Write an overview of at least 60 characters.");
+  if (!c.symptoms.trim()) out.push("Describe the common signs.");
+  if (!c.seekHelp.trim()) out.push("Say when to see a doctor.");
+  if (!c.emergencySigns.trim()) out.push("List the warning signs that need emergency care.");
+  if (!c.sources.trim()) out.push("List at least one source.");
+  if (c.naturalApproaches.trim() && !(c.evidenceLabel in EVIDENCE_LABELS)) out.push("Choose an evidence label for the natural approaches.");
+  if (c.seoDescription.length > 160) out.push("Search description must be 160 characters or fewer.");
+  for (const s of c.practitionerSystems.split(",").filter(Boolean)) if (!(s in SYSTEMS)) out.push(`Unknown practitioner category: ${s}.`);
+  const fields: [string, string][] = [
+    ["Overview", c.summary], ["Causes", c.causes], ["Signs", c.symptoms], ["Self-care", c.selfCare], ["Natural approaches", c.naturalApproaches],
+    ["Precautions", c.precautions], ["When to see a doctor", c.seekHelp],
+  ];
+  for (const [field, text] of fields) {
+    if (DOSING_PATTERN.test(text)) out.push(`${field} contains a dose or dosing schedule. Condition pages must not give doses.`);
+    if (FORBIDDEN_CLAIMS.test(text)) out.push(`${field} contains a claim that is not allowed (cure, guarantee, "no side effects", miracle).`);
+    if (DIAGNOSIS_PATTERN.test(text)) out.push(`${field} speaks as if diagnosing the reader ("you have…"). Describe the condition in general terms.`);
+  }
+  return out;
+}
+
+export const splitCsv = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);
+export const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 70);

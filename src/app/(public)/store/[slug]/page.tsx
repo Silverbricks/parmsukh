@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -11,6 +12,12 @@ import { AddToCart } from "./add";
 export const dynamic = "force-dynamic";
 
 const lookup = (m: Record<string, string>, k: string) => (k ? m[k] ?? k : "");
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const p = await db.product.findUnique({ where: { slug: (await params).slug } });
+  if (!p || !isSellable(p)) return { title: "Not found" };
+  return { title: p.name, description: `${p.brand} ${p.name}. ${p.description}`.slice(0, 155), alternates: { canonical: `/store/${p.slug}` } };
+}
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -7,6 +8,12 @@ import { isBookable, PRACTICE_TYPES } from "@/lib/practitioners";
 
 export const dynamic = "force-dynamic";
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const d = await db.doctor.findUnique({ where: { slug: (await params).slug }, include: { user: { select: { name: true } } } });
+  if (!d || !isBookable(d)) return { title: "Not found" };
+  return { title: d.user.name, description: `${d.user.name} – ${d.qualifications}. ${d.bio}`.slice(0, 155), alternates: { canonical: `/practitioners/${d.slug}` } };
+}
 
 export default async function PractitionerProfile({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

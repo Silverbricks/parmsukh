@@ -16,6 +16,7 @@ export default async function Contact() {
         <div>Email: {settings.clinic_email ?? CLINIC.email}</div>
         <div>Hours: {settings.opening_hours}</div>
       </div>
+      <p className="mt-6 text-sm">Questions about appointments, practitioners or orders? <a href="/ask" className="font-medium text-forest-700 underline">Send us a message through Ask Parmsukh</a>.</p>
       <p className="mt-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
         For medical emergencies call <b>112</b>. PARMSUKH is not an emergency service.
       </p>

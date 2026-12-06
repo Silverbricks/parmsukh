@@ -6,13 +6,16 @@ import { BOOKABLE_PRACTITIONER } from "@/lib/practitioners";
 import { inr } from "@/lib/format";
 import { ProductCard } from "@/components/product-card";
 import { LotusMark } from "@/components/brand";
+import { ConditionFinder } from "@/components/condition-finder";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [doctors, products] = await Promise.all([
+  const [doctors, products, tips] = await Promise.all([
     db.doctor.findMany({ where: BOOKABLE_PRACTITIONER, include: { user: true }, take: 3 }),
     listProducts(),
+    // Daily wellness: the latest published General Wellness Education entries.
+    db.libraryEntry.findMany({ where: { status: "PUBLISHED", system: "EDUCATION" }, orderBy: { publishedAt: "desc" }, take: 3, select: { slug: true, title: true, summary: true } }),
   ]);
   return (
     <>
@@ -50,16 +53,22 @@ export default async function Home() {
         ))}
       </section>
 
+      <section className="container-p mt-12">
+        <div className="card bg-forest-800 text-ivory-50"><ConditionFinder dark /></div>
+      </section>
+
       <section className="container-p mt-16">
         <h2 className="text-3xl font-semibold">What you can do on PARMSUKH</h2>
         <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[
+            ["Health conditions", "Plain-language pages on common health concerns, with when to see a doctor.", "/conditions"],
             ["Health guidance", "Answer a few questions for safe next steps. Emergencies first; no diagnosis or prescriptions.", "/guidance"],
             ["Knowledge library", "Homoeopathy, Ayurveda, herbal and wellness information, each with an evidence label.", "/library"],
             ["Find a practitioner", "Book verified Homoeopathy, Ayurveda and natural wellness practitioners.", "/practitioners"],
             ["Physiotherapy", "Book an appointment with a verified physiotherapist.", "/physiotherapy"],
             ["Natural products", "Approved Homoeopathic, Ayurvedic, herbal and wellness products. Never prescription-only.", "/store"],
             ["Everyday equipment", "Walking aids, bathroom and daily-living aids and other non-prescription equipment.", "/equipment"],
+            ["Ask Parmsukh", "Questions about appointments, practitioners or orders? Send us a message.", "/ask"],
           ].map(([t, d, h]) => (
             <Link key={t} href={h} className="card hover:shadow-md">
               <div className="font-serif text-lg font-semibold text-forest-800">{t}</div>
@@ -68,6 +77,23 @@ export default async function Home() {
           ))}
         </div>
       </section>
+
+      {tips.length > 0 && (
+        <section className="container-p mt-16" data-testid="daily-wellness">
+          <div className="flex items-end justify-between">
+            <h2 className="text-3xl font-semibold">Daily wellness</h2>
+            <Link href="/library?system=EDUCATION" className="text-sm text-forest-700 hover:underline">More wellness education →</Link>
+          </div>
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            {tips.map((t) => (
+              <Link key={t.slug} href={`/library/${t.slug}`} className="card hover:shadow-md">
+                <div className="font-serif text-lg font-semibold text-forest-800">{t.title}</div>
+                <p className="mt-1 line-clamp-3 text-sm text-charcoal-500">{t.summary}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="container-p mt-16">
         <div className="flex items-end justify-between">

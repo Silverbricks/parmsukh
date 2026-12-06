@@ -2,6 +2,7 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { seedDemoV41, seedReferenceData } from "../../prisma/seed-v41";
+import { seedDemoHealthHub } from "../../prisma/seed-health-hub";
 
 const db = new PrismaClient({ datasources: { db: { url: process.env.DATABASE_URL! } } });
 const staff = async (role: string, name: string, email: string) =>
@@ -13,6 +14,7 @@ const admin = await staff("SUPER_ADMIN", "Super Admin", "super@example.com");
 const reviewer = await staff("CONTENT_REVIEWER", "Content Reviewer", "reviewer@example.com");
 await staff("STORE_MANAGER", "Store Manager", "store@example.com");
 await seedDemoV41(db, admin.id, reviewer.id);
+await seedDemoHealthHub(db, admin.id, reviewer.id);
 
 const herbal = await db.category.create({ data: { slug: "herbal-supplements", name: "Herbal Supplements", kind: "NATURAL", sort: 1 } });
 const base = {

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -8,6 +9,12 @@ import { DEFAULT_COUNTRY, featureLive } from "@/lib/countries";
 import { FeatureOff } from "@/components/feature-off";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const e = await db.libraryEntry.findUnique({ where: { slug: (await params).slug }, select: { slug: true, title: true, summary: true, status: true } });
+  if (!e || e.status !== "PUBLISHED") return { title: "Not found" };
+  return { title: e.title, description: e.summary.slice(0, 155), alternates: { canonical: `/library/${e.slug}` } };
+}
 
 export default async function EntryPage({ params }: { params: Promise<{ slug: string }> }) {
   if (!(await featureLive(DEFAULT_COUNTRY, "libraryEnabled"))) return <FeatureOff title="Health Library" what="The health library" />;

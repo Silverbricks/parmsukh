@@ -5,8 +5,8 @@ import { Logo } from "./brand";
 import { CartCount } from "./cart";
 
 const NAV = [
-  ["/", "Home"], ["/guidance", "Health Guidance"], ["/homoeopathy", "Homoeopathy"], ["/ayurveda", "Ayurveda"],
-  ["/library", "Health Library"], ["/practitioners", "Practitioners"], ["/physiotherapy", "Physiotherapy"], ["/store", "Natural Products"], ["/equipment", "Equipment"], ["/contact", "Contact"],
+  ["/", "Home"], ["/conditions", "Health Conditions"], ["/guidance", "Health Guidance"], ["/homoeopathy", "Homoeopathy"], ["/ayurveda", "Ayurveda"],
+  ["/library", "Health Library"], ["/practitioners", "Practitioners"], ["/physiotherapy", "Physiotherapy"], ["/store", "Natural Products"], ["/equipment", "Equipment"], ["/ask", "Ask Parmsukh"],
 ];
 
 export async function PublicHeader() {
@@ -70,6 +70,8 @@ export function PublicFooter() {
             <li><Link href="/practitioner-signup">Join as a practitioner</Link></li>
             <li><Link href="/staff-login">Practitioner / staff login</Link></li>
             <li><Link href="/about">About PARMSUKH</Link></li>
+            <li><Link href="/contact">Contact us</Link></li>
+            <li><Link href="/conditions">Health conditions</Link></li>
             <li><Link href="/privacy">Privacy policy</Link></li>
           </ul>
         </div>

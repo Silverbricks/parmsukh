@@ -1,6 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { seedDemoV41, seedReferenceData } from "./seed-v41";
+import { seedDemoHealthHub } from "./seed-health-hub";
 
 const db = new PrismaClient();
 const PASSWORD = "Parmsukh@123";
@@ -158,6 +159,7 @@ async function main() {
   const author = await db.user.findUniqueOrThrow({ where: { email: "admin@parmsukh.com" } });
   const reviewer = await db.user.findUniqueOrThrow({ where: { email: "reviewer@parmsukh.com" } });
   await seedDemoV41(db, author.id, reviewer.id);
+  await seedDemoHealthHub(db, author.id, reviewer.id);
 
   for (const c of [
     { code: "WELCOME10", percentOff: 10, maxOff: 200, appliesTo: "ALL" },
