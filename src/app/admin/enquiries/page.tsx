@@ -5,39 +5,45 @@ import { Badge, Empty, PageHeader } from "@/components/ui";
 import { deleteEnquiry, updateEnquiry } from "@/app/actions/enquiry";
 import { ENQUIRY_STATUSES, ENQUIRY_TOPICS, type EnquiryTopic } from "@/lib/enquiries";
 import { fmtDateTime } from "@/lib/format";
+import { getLocale, getT } from "@/i18n/server";
+import { LOCALES } from "@/i18n/config";
 
-export const metadata = { title: "Enquiries" };
+export async function generateMetadata() {
+  return { title: (await getT())("admin.nav.enquiries") };
+}
 const TONE: Record<string, string> = { NEW: "PENDING", IN_PROGRESS: "PROCESSING", CLOSED: "CONFIRMED" };
 
 export default async function Enquiries({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   await requirePermission("appointments:manage");
+  const t = await getT();
+  const intl = LOCALES[await getLocale()].intl;
   const sp = await searchParams;
   const status = sp.status && sp.status in ENQUIRY_STATUSES ? sp.status : undefined;
   const rows = await db.enquiry.findMany({ where: status ? { status } : { status: { in: ["NEW", "IN_PROGRESS"] } }, orderBy: { createdAt: "desc" }, take: 200 });
   return (
     <div className="space-y-6">
-      <PageHeader title="Ask Parmsukh – enquiries" sub="Reply by email or phone. Do not give medical advice in replies; offer an appointment instead. Delete closed enquiries you no longer need." />
+      <PageHeader title={t("admin.enquiries.title")} sub={t("admin.enquiries.sub")} />
       <form className="card flex flex-wrap gap-2">
-        <select className="input w-48" name="status" defaultValue={sp.status ?? ""}><option value="">Open (new and in progress)</option>{Object.entries(ENQUIRY_STATUSES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-        <button className="btn-primary">Show</button>
+        <select className="input w-48" name="status" defaultValue={sp.status ?? ""}><option value="">{t("admin.enquiries.open")}</option>{Object.entries(ENQUIRY_STATUSES).map(([k, v]) => <option key={k} value={k}>{t.label("labels.enquiryStatus", k, v)}</option>)}</select>
+        <button className="btn-primary">{t("admin.enquiries.show")}</button>
       </form>
-      {rows.length === 0 ? <Empty>No enquiries.</Empty> : (
+      {rows.length === 0 ? <Empty>{t("admin.enquiries.none")}</Empty> : (
         <div className="space-y-3" data-testid="enquiry-list">
           {rows.map((e) => (
             <div key={e.id} className="card space-y-2" data-testid={`enquiry-${e.ref}`}>
               <div className="flex flex-wrap items-center gap-3">
-                <b>{e.ref}</b><Badge s={TONE[e.status] ?? "PENDING"} text={ENQUIRY_STATUSES[e.status as keyof typeof ENQUIRY_STATUSES] ?? e.status} />
-                <span className="text-sm">{ENQUIRY_TOPICS[e.topic as EnquiryTopic] ?? e.topic}</span>
-                <span className="text-xs text-charcoal-500">{fmtDateTime(e.createdAt)}{e.patientId ? " · registered patient" : " · guest"}</span>
+                <b>{e.ref}</b><Badge s={TONE[e.status] ?? "PENDING"} text={t.label("labels.enquiryStatus", e.status, ENQUIRY_STATUSES[e.status as keyof typeof ENQUIRY_STATUSES] ?? e.status)} />
+                <span className="text-sm">{t.label("labels.enquiryTopic", e.topic, ENQUIRY_TOPICS[e.topic as EnquiryTopic] ?? e.topic)}</span>
+                <span className="text-xs text-charcoal-500">{fmtDateTime(e.createdAt, intl)} · {e.patientId ? t("admin.enquiries.registered") : t("admin.enquiries.guest")}</span>
               </div>
               <div className="text-sm"><b>{e.name}</b> · <a className="underline" href={`mailto:${e.email}?subject=${encodeURIComponent(`Your enquiry ${e.ref}`)}`}>{e.email}</a>{e.mobile && <> · {e.mobile}</>}</div>
               <p className="whitespace-pre-wrap rounded-lg bg-ivory-100 p-3 text-sm">{e.message}</p>
-              <ActionForm action={updateEnquiry} submit="Save" className="grid gap-2 md:grid-cols-[180px_1fr_auto] md:items-end">
+              <ActionForm action={updateEnquiry} submit={t("admin.enquiries.save")} className="grid gap-2 md:grid-cols-[180px_1fr_auto] md:items-end">
                 <input type="hidden" name="id" value={e.id} />
-                <select className="input" name="status" defaultValue={e.status} aria-label="Status">{Object.entries(ENQUIRY_STATUSES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-                <input className="input" name="staffNote" defaultValue={e.staffNote} placeholder="Internal note (not sent to the person)" aria-label="Internal note" />
+                <select className="input" name="status" defaultValue={e.status} aria-label={t("admin.enquiries.status")}>{Object.entries(ENQUIRY_STATUSES).map(([k, v]) => <option key={k} value={k}>{t.label("labels.enquiryStatus", k, v)}</option>)}</select>
+                <input className="input" name="staffNote" defaultValue={e.staffNote} placeholder={t("admin.enquiries.notePlaceholder")} aria-label={t("admin.enquiries.note")} />
               </ActionForm>
-              {e.status === "CLOSED" && <ActionForm action={deleteEnquiry} submit="Delete" submitClass="btn-ghost btn-sm text-red-700"><input type="hidden" name="id" value={e.id} /></ActionForm>}
+              {e.status === "CLOSED" && <ActionForm action={deleteEnquiry} submit={t("admin.enquiries.delete")} submitClass="btn-ghost btn-sm text-red-700"><input type="hidden" name="id" value={e.id} /></ActionForm>}
             </div>
           ))}
         </div>

@@ -7,13 +7,15 @@ import { CONSENT_TYPES } from "@/lib/constants";
 import { notify } from "@/lib/notify";
 import { optStr, str } from "@/lib/format";
 import type { FormState } from "./auth";
+import { getT } from "@/i18n/server";
 
 export async function updateProfile(_: FormState, fd: FormData): Promise<FormState> {
   const { session, patient } = await requirePatient();
+  const t = await getT();
   const firstName = str(fd, "firstName");
-  if (!firstName) return { error: "First name is required." };
+  if (!firstName) return { error: t("auth.msg.firstNameRequired") };
   const pin = optStr(fd, "pinCode");
-  if (pin && !/^\d{6}$/.test(pin)) return { error: "PIN code must be 6 digits." };
+  if (pin && !/^\d{6}$/.test(pin)) return { error: t("account.pinInvalid") };
   await db.patient.update({
     where: { id: patient.id },
     data: {
@@ -26,7 +28,7 @@ export async function updateProfile(_: FormState, fd: FormData): Promise<FormSta
   await db.user.update({ where: { id: session.uid }, data: { name: `${firstName} ${str(fd, "lastName")}`.trim() } });
   await audit(session, "PATIENT_PROFILE_UPDATE", "Patient", patient.id);
   revalidatePath("/dashboard");
-  return { message: "Profile saved." };
+  return { message: t("account.profileSaved") };
 }
 
 export async function requestOrderAction(fd: FormData) {
@@ -55,25 +57,27 @@ export async function updateConsents(_: FormState, fd: FormData): Promise<FormSt
   }
   await audit(session, "CONSENT_UPDATE", "Patient", patient.id);
   revalidatePath("/dashboard/privacy");
-  return { message: "Your consent preferences have been updated." };
+  return { message: (await getT())("account.consentUpdated") };
 }
 
 export async function requestCorrection(_: FormState, fd: FormData): Promise<FormState> {
   const { session, patient } = await requirePatient();
+  const t = await getT();
   const details = str(fd, "details");
-  if (!details) return { error: "Please describe what needs correcting." };
+  if (!details) return { error: t("account.correctionMissing") };
   await notify({ channel: "IN_APP", subject: `Data correction request – ${patient.patientCode}`, message: details.slice(0, 1000) });
   await audit(session, "DATA_CORRECTION_REQUEST", "Patient", patient.id);
-  return { message: "Your correction request has been sent to the clinic. We will respond within the period required by law." };
+  return { message: t("account.correctionSent") };
 }
 
 /** Account deletion request: staff are told by reference only (no reason text is required), and the request is audited. */
 export async function requestDeletion(_: FormState, fd: FormData): Promise<FormState> {
   const { session, patient } = await requirePatient();
-  if (fd.get("confirm") !== "on") return { error: "Please tick the box to confirm you want your account deleted." };
+  const t = await getT();
+  if (fd.get("confirm") !== "on") return { error: t("account.deletionConfirm") };
   await notify({ channel: "IN_APP", subject: `Account deletion request – ${patient.patientCode}`, message: "The patient asked for their account and personal data to be deleted. Check for records that must be kept by law (for example invoices), then delete the rest and reply." });
   await audit(session, "DATA_DELETION_REQUEST", "Patient", patient.id);
-  return { message: "Your deletion request has been sent. Our team will reply by email, and tell you about any records we must keep by law." };
+  return { message: t("account.deletionSent") };
 }
 
 export async function saveAddress(fd: FormData) {

@@ -2,34 +2,48 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
+import { LIBRARY_SYSTEMS, type LibrarySystem } from "@/lib/library";
 import { LibraryEntryView } from "@/components/library-entry";
 import { fmtDate } from "@/lib/format";
 
 import { DEFAULT_COUNTRY, featureLive } from "@/lib/countries";
 import { FeatureOff } from "@/components/feature-off";
+import { EnglishOnlyNote } from "@/components/english-only";
+import { getLocale, getT } from "@/i18n/server";
+import { DEFAULT_LOCALE, LOCALES } from "@/i18n/config";
 
 export const dynamic = "force-dynamic";
 
+// No page-level `alternates`: the root layout sets the canonical and hreflang links for the current language.
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const e = await db.libraryEntry.findUnique({ where: { slug: (await params).slug }, select: { slug: true, title: true, summary: true, status: true } });
-  if (!e || e.status !== "PUBLISHED") return { title: "Not found" };
-  return { title: e.title, description: e.summary.slice(0, 155), alternates: { canonical: `/library/${e.slug}` } };
+  if (!e || e.status !== "PUBLISHED") return { title: (await getT())("library.entry.notFound") };
+  return { title: e.title, description: e.summary.slice(0, 155) };
 }
 
 export default async function EntryPage({ params }: { params: Promise<{ slug: string }> }) {
-  if (!(await featureLive(DEFAULT_COUNTRY, "libraryEnabled"))) return <FeatureOff title="Health Library" what="The health library" />;
+  const [t, locale] = await Promise.all([getT(), getLocale()]);
+  if (!(await featureLive(DEFAULT_COUNTRY, "libraryEnabled"))) return <FeatureOff title={t("library.title")} what={t("library.featureWhat")} />;
   const { slug } = await params;
   const e = await db.libraryEntry.findUnique({ where: { slug } });
   if (!e || e.status !== "PUBLISHED") notFound();
+  const intl = LOCALES[locale].intl;
+  // English keeps the short system name it always showed; other languages use the translated label.
+  const crumb = locale === DEFAULT_LOCALE ? e.system.charAt(0) + e.system.slice(1).toLowerCase() : t.label("labels.librarySystem", e.system, LIBRARY_SYSTEMS[e.system as LibrarySystem] ?? e.system);
   return (
     <div className="container-p max-w-3xl py-10">
-      <nav className="mb-4 text-sm text-charcoal-500"><Link href="/library" className="hover:underline">Health Library</Link> / <Link href={`/library?system=${e.system}`} className="hover:underline">{e.system.charAt(0) + e.system.slice(1).toLowerCase()}</Link></nav>
+      <nav className="mb-4 text-sm text-charcoal-500"><Link href="/library" className="hover:underline">{t("library.title")}</Link> / <Link href={`/library?system=${e.system}`} className="hover:underline">{crumb}</Link></nav>
+      <div className="mb-4"><EnglishOnlyNote /></div>
       <LibraryEntryView e={e} />
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link href="/guidance" className="btn-outline">Get health guidance</Link>
-        <Link href="/practitioners" className="btn-primary">Find a practitioner</Link>
+        <Link href="/guidance" className="btn-outline">{t("library.entry.guidance")}</Link>
+        <Link href="/practitioners" className="btn-primary">{t("library.entry.findPractitioner")}</Link>
       </div>
-      <p className="mt-6 text-xs text-charcoal-500">Reviewed {e.publishedAt ? fmtDate(e.publishedAt) : ""} · version {e.version}{e.reviewDue ? ` · next review by ${fmtDate(e.reviewDue)}` : ""}. Educational information only – not a diagnosis or prescription.</p>
+      <p className="mt-6 text-xs text-charcoal-500">{t("library.entry.reviewed", {
+        date: e.publishedAt ? fmtDate(e.publishedAt, intl) : "",
+        version: e.version,
+        next: e.reviewDue ? t("library.entry.nextReview", { date: fmtDate(e.reviewDue, intl) }) : "",
+      })}</p>
     </div>
   );
 }

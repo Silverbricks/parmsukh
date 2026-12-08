@@ -1,0 +1,31 @@
+{
+ "title": "Health Library",
+ "featureWhat": "The health library",
+ "intro": {
+  "all": "Reviewed education on Homoeopathy, Ayurveda, herbal and natural wellness. Each entry shows how strong the evidence is, kept apart from its traditional use.",
+  "HOMOEOPATHY": "Remedy references with their historical descriptions. Reliable scientific evidence does not show homoeopathy to be an effective treatment for disease; it is not a substitute for medical care.",
+  "AYURVEDA": "Ayurvedic principles, practices, herbs and preparations, with their traditional use and safety information.",
+  "HERBAL": "Herbal ingredients and natural products: what they are, how they have been used, and what to watch out for.",
+  "WELLNESS": "Natural wellness practices and lifestyle, with their traditional use and safety information.",
+  "EDUCATION": "General wellness education: sleep, activity, diet and everyday wellbeing. Information only, not personal advice."
+ },
+ "all": "All",
+ "searchPlaceholder": "Search the library",
+ "emptySearch": "No published entries match your search.",
+ "emptyNone": "No published entries yet.",
+ "footer": "Educational information only, not a diagnosis or prescription. Do not stop or delay medical treatment. In an emergency call your local emergency number (India: 112).",
+ "entry": {
+  "notFound": "Not found",
+  "guidance": "Get health guidance",
+  "findPractitioner": "Find a practitioner",
+  "reviewed": "Reviewed {date} · version {version}{next}. Educational information only – not a diagnosis or prescription.",
+  "nextReview": " · next review by {date}",
+  "evidence": "Evidence: {label}.",
+  "traditional": "Traditional use",
+  "traditionalNote": "Traditional use describes how something has been used historically. It is not evidence that it works.",
+  "forms": "Forms",
+  "safety": "Safety",
+  "safetyNote": "Natural does not always mean safe. Check with a practitioner before use if you are pregnant, breastfeeding, buying for a child, or take any medicines. Do not stop prescribed medicines.",
+  "sources": "Sources"
+ }
+}

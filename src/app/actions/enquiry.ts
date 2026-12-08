@@ -10,6 +10,17 @@ import { evaluateSafety } from "@/lib/safety";
 import { ENQUIRY_LIMIT_PER_HOUR, ENQUIRY_MAX_LENGTH, ENQUIRY_STATUSES, ENQUIRY_TOPICS, enquiryProblem } from "@/lib/enquiries";
 import { str } from "@/lib/format";
 import type { FormState } from "./auth";
+import { getT } from "@/i18n/server";
+
+/** Translation keys for the English validation text from lib/enquiries (the lib keeps its English). */
+const PROBLEM_KEYS: Record<string, string> = {
+  "Please enter your name.": "ask.err.name",
+  "Please enter a valid email address so we can reply.": "ask.err.email",
+  "Mobile number must be 10 digits.": "ask.err.mobile",
+  "Choose what your enquiry is about.": "ask.err.topic",
+  "Please write a little more about your enquiry.": "ask.err.short",
+  "Please agree that we may use your details to reply.": "ask.err.consent",
+};
 
 const ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const enquiryRef = () => `ENQ-${Array.from({ length: 6 }, () => ALPHA[randomInt(ALPHA.length)]).join("")}`;
@@ -25,15 +36,19 @@ export async function submitEnquiry(_: EnquiryState, fd: FormData): Promise<Enqu
     name: str(fd, "name").slice(0, 120), email: normaliseEmail(str(fd, "email")), mobile: rawMobile ? normaliseMobile(rawMobile) ?? rawMobile : "",
     topic: str(fd, "topic"), message: str(fd, "message").slice(0, ENQUIRY_MAX_LENGTH + 1), consent: fd.get("consent") === "on",
   };
+  const t = await getT();
   const problem = enquiryProblem(e);
-  if (problem) return { error: problem };
+  if (problem) {
+    if (problem.startsWith("Please keep your message under")) return { error: t("ask.err.long", { max: ENQUIRY_MAX_LENGTH }) };
+    return { error: PROBLEM_KEYS[problem] ? t.maybe(PROBLEM_KEYS[problem]) ?? problem : problem };
+  }
   // A message describing an emergency is answered on screen at once: an enquiry form is never the right route.
   const emergency = evaluateSafety({ text: e.message }).some((r) => r.urgency === "EMERGENCY");
   if (emergency && fd.get("confirmNotEmergency") !== "on")
-    return { error: "Your message sounds like it may be an emergency. If so, call 112 now. Tick the box below only if it is not an emergency.", emergency: true };
+    return { error: t("ask.err.emergency"), emergency: true };
   const since = new Date(Date.now() - 3_600_000);
   if ((await db.enquiry.count({ where: { email: e.email!, createdAt: { gte: since } } })) >= ENQUIRY_LIMIT_PER_HOUR)
-    return { error: "You have sent several enquiries in the last hour. We will reply to those first." };
+    return { error: t("ask.err.limit") };
   const patient = s?.role === "PATIENT" ? await db.patient.findUnique({ where: { userId: s.uid }, select: { id: true } }) : null;
   const ref = enquiryRef();
   const row = await db.enquiry.create({

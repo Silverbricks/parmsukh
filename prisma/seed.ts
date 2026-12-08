@@ -160,6 +160,8 @@ async function main() {
   const reviewer = await db.user.findUniqueOrThrow({ where: { email: "reviewer@parmsukh.com" } });
   await seedDemoV41(db, author.id, reviewer.id);
   await seedDemoHealthHub(db, author.id, reviewer.id);
+  // Demo and test databases: all languages switched on (production starts with Hindi and Punjabi off).
+  for (const code of ["en", "hi", "pa"]) await db.language.upsert({ where: { code }, update: { active: true }, create: { code, active: true } });
 
   for (const c of [
     { code: "WELCOME10", percentOff: 10, maxOff: 200, appliesTo: "ALL" },

@@ -8,63 +8,68 @@ import {
 import { FormMessage, Submit } from "./submit";
 import { Field } from "./ui";
 import { CONSENT_TYPES } from "@/lib/constants";
+import { Rich, useT } from "@/i18n/client";
 
 const REQUIRED_CONSENTS = ["PRIVACY_POLICY", "HEALTH_DATA"];
-const PW_HINT = "At least 8 characters. A short phrase of several words works well.";
 
 function DevLink({ state }: { state: AuthState }) {
+  const t = useT();
   if (!state?.devLink) return null;
   return (
     <p className="break-all rounded bg-amber-50 px-2 py-1 text-xs text-amber-800">
-      Development mode – no email is needed: <a href={state.devLink} className="underline">{state.devLink}</a>
+      {t("auth.form.devLink")} <a href={state.devLink} className="underline">{state.devLink}</a>
     </p>
   );
 }
 
-function PasswordFields({ label = "Password" }: { label?: string }) {
+function PasswordFields({ isNew = false }: { isNew?: boolean }) {
+  const t = useT();
   return (
     <>
-      <Field label={label} name="password" type="password" required minLength={8} maxLength={128} autoComplete="new-password" hint={PW_HINT} />
-      <Field label={`Confirm ${label.toLowerCase()}`} name="confirmPassword" type="password" required minLength={8} maxLength={128} autoComplete="new-password" />
+      <Field label={t(isNew ? "auth.form.newPassword" : "auth.form.password")} name="password" type="password" required minLength={8} maxLength={128} autoComplete="new-password" hint={t("auth.form.pwHint")} />
+      <Field label={t(isNew ? "auth.form.confirmNewPassword" : "auth.form.confirmPassword")} name="confirmPassword" type="password" required minLength={8} maxLength={128} autoComplete="new-password" />
     </>
   );
 }
 
 export function ResendVerificationForm({ email = "" }: { email?: string }) {
+  const t = useT();
   const [state, action] = useActionState(resendVerification, null);
   return (
     <form action={action} className="space-y-3">
-      <Field label="Email address" name="email" type="email" required defaultValue={email} autoComplete="email" />
+      <Field label={t("auth.form.emailAddress")} name="email" type="email" required defaultValue={email} autoComplete="email" />
       <FormMessage state={state} />
       <DevLink state={state} />
-      <Submit className="btn-outline" pendingText="Sending…">Resend confirmation email</Submit>
+      <Submit className="btn-outline" pendingText={t("auth.form.sending")}>{t("auth.form.resendConfirmation")}</Submit>
     </form>
   );
 }
 
 export function ExpiredVerificationForm({ token }: { token: string }) {
+  const t = useT();
   const [state, action] = useActionState(resendExpiredVerification, null);
   return (
     <form action={action} className="space-y-3">
       <input type="hidden" name="token" value={token} />
       <FormMessage state={state} />
       <DevLink state={state} />
-      {!state?.message && <Submit className="btn-primary w-full" pendingText="Sending…">Email me a new link</Submit>}
+      {!state?.message && <Submit className="btn-primary w-full" pendingText={t("auth.form.sending")}>{t("auth.form.emailNewLink")}</Submit>}
     </form>
   );
 }
 
 export function LoginForm({ next }: { next: string }) {
+  const t = useT();
   const [state, action] = useActionState(loginPatient, null);
   return (
     <div className="space-y-5">
       <form action={action} className="space-y-4">
         <input type="hidden" name="next" value={next} />
-        <Field label="Email address" name="email" type="email" required autoComplete="email" defaultValue={state?.fields?.email} />
-        <Field label="Password" name="password" type="password" required autoComplete="current-password" />
+        <Field label={t("auth.form.emailAddress")} name="email" type="email" required autoComplete="email" defaultValue={state?.fields?.email} />
+        <Field label={t("auth.form.password")} name="password" type="password" required autoComplete="current-password" />
         <FormMessage state={state} />
-        <Submit pendingText="Logging in…" className="btn-primary w-full">Log in</Submit>
-        <p className="text-right text-sm"><Link href="/forgot-password" className="text-forest-700 hover:underline">Forgot password?</Link></p>
+        <Submit pendingText={t("auth.form.loggingIn")} className="btn-primary w-full">{t("auth.logIn")}</Submit>
+        <p className="text-right text-sm"><Link href="/forgot-password" className="text-forest-700 hover:underline">{t("auth.form.forgot")}</Link></p>
       </form>
       {state?.unverifiedEmail && (
         <div className="rounded-lg border border-ivory-200 bg-ivory-50 p-4"><ResendVerificationForm email={state.unverifiedEmail} /></div>
@@ -74,6 +79,7 @@ export function LoginForm({ next }: { next: string }) {
 }
 
 export function RegisterForm() {
+  const t = useT();
   const [state, action] = useActionState(registerPatient, null);
   const f = state?.fields;
   if (state?.message) {
@@ -81,7 +87,7 @@ export function RegisterForm() {
       <div className="space-y-4">
         <FormMessage state={state} />
         <DevLink state={state} />
-        <p className="text-sm text-charcoal-700">Didn&apos;t get it? Wait a minute, check your spam folder, then resend:</p>
+        <p className="text-sm text-charcoal-700">{t("auth.form.didntGet")}</p>
         <ResendVerificationForm email={state.unverifiedEmail} />
       </div>
     );
@@ -89,84 +95,89 @@ export function RegisterForm() {
   return (
     <form action={action} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="First name" name="firstName" required autoComplete="given-name" maxLength={80} defaultValue={f?.firstName} />
-        <Field label="Last name" name="lastName" autoComplete="family-name" maxLength={80} defaultValue={f?.lastName} />
-        <Field label="Date of birth" name="dob" type="date" required defaultValue={f?.dob} />
-        <Field label="Mobile number" name="mobile" required inputMode="numeric" maxLength={10} autoComplete="tel-national" placeholder="10-digit mobile" hint="For appointment contact only." defaultValue={f?.mobile} />
-        <Field label="Email address" name="email" type="email" required autoComplete="email" className="sm:col-span-2" hint="You'll confirm this address with a link before you can log in." defaultValue={f?.email} />
+        <Field label={t("auth.form.firstName")} name="firstName" required autoComplete="given-name" maxLength={80} defaultValue={f?.firstName} />
+        <Field label={t("auth.form.lastName")} name="lastName" autoComplete="family-name" maxLength={80} defaultValue={f?.lastName} />
+        <Field label={t("auth.form.dob")} name="dob" type="date" required defaultValue={f?.dob} />
+        <Field label={t("auth.form.mobile")} name="mobile" required inputMode="numeric" maxLength={10} autoComplete="tel-national" placeholder={t("auth.form.mobilePlaceholder")} hint={t("auth.form.mobileHint")} defaultValue={f?.mobile} />
+        <Field label={t("auth.form.emailAddress")} name="email" type="email" required autoComplete="email" className="sm:col-span-2" hint={t("auth.form.emailHint")} defaultValue={f?.email} />
         <PasswordFields />
       </div>
       <fieldset className="space-y-2 rounded-lg border border-ivory-200 bg-ivory-50 p-4">
-        <legend className="px-1 text-sm font-medium">Consent</legend>
-        {Object.entries(CONSENT_TYPES).map(([k, t]) => (
+        <legend className="px-1 text-sm font-medium">{t("auth.form.consent")}</legend>
+        {Object.entries(CONSENT_TYPES).map(([k, label]) => (
           <label key={k} className="flex items-start gap-2 text-sm">
             <input type="checkbox" name={`consent_${k}`} className="mt-1" required={REQUIRED_CONSENTS.includes(k)} defaultChecked={f?.[`consent_${k}`] === "on"} />
-            <span>{k === "PRIVACY_POLICY" ? <>I have read and accept the <Link href="/privacy" target="_blank" className="underline">Privacy Policy</Link></> : t}{REQUIRED_CONSENTS.includes(k) && <span className="text-red-600"> *</span>}</span>
+            <span>{k === "PRIVACY_POLICY" ? <Rich text={t("auth.form.consentPrivacy")} tags={{ link: (s) => <Link href="/privacy" target="_blank" className="underline">{s}</Link> }} /> : t.label("labels.consent", k, label)}{REQUIRED_CONSENTS.includes(k) && <span className="text-red-600"> *</span>}</span>
           </label>
         ))}
-        <p className="text-xs text-charcoal-500">You can change optional consents at any time from your dashboard.</p>
+        <p className="text-xs text-charcoal-500">{t("auth.form.consentChange")}</p>
       </fieldset>
       <FormMessage state={state} />
       {state?.unverifiedEmail && <ResendVerificationForm email={state.unverifiedEmail} />}
-      <Submit pendingText="Creating account…" className="btn-primary w-full">Create account</Submit>
+      <Submit pendingText={t("auth.form.creatingAccount")} className="btn-primary w-full">{t("auth.form.createAccount")}</Submit>
     </form>
   );
 }
 
 /** Confirm button for single-use links (a page visit alone never uses the link – email scanners open links too). */
 export function ConfirmLinkForm({ token, kind }: { token: string; kind: "verify" | "email-change" }) {
+  const t = useT();
   const [state, action] = useActionState(kind === "verify" ? confirmEmailVerification : confirmEmailChange, null);
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="token" value={token} />
       <FormMessage state={state} />
-      <Submit pendingText="Confirming…" className="btn-primary w-full">{kind === "verify" ? "Confirm my email address" : "Confirm new email address"}</Submit>
+      <Submit pendingText={t("auth.form.confirming")} className="btn-primary w-full">{t(kind === "verify" ? "auth.form.confirmMyEmail" : "auth.form.confirmNewEmail")}</Submit>
     </form>
   );
 }
 
 export function ForgotPasswordForm() {
+  const t = useT();
   const [state, action] = useActionState(requestPasswordReset, null);
   return (
     <form action={action} className="space-y-4">
-      <Field label="Email address" name="email" type="email" required autoComplete="email" />
+      <Field label={t("auth.form.emailAddress")} name="email" type="email" required autoComplete="email" />
       <FormMessage state={state} />
       <DevLink state={state} />
-      <Submit pendingText="Sending…" className="btn-primary w-full">Email me a reset link</Submit>
+      <Submit pendingText={t("auth.form.sending")} className="btn-primary w-full">{t("auth.form.emailResetLink")}</Submit>
     </form>
   );
 }
 
 export function ResetPasswordForm({ token }: { token: string }) {
+  const t = useT();
   const [state, action] = useActionState(resetPassword, null);
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="token" value={token} />
-      <PasswordFields label="New password" />
+      <PasswordFields isNew />
       <FormMessage state={state} />
-      <Submit pendingText="Saving…" className="btn-primary w-full">Set new password</Submit>
+      <Submit pendingText={t("common.saving")} className="btn-primary w-full">{t("auth.form.setNewPassword")}</Submit>
     </form>
   );
 }
 
 export function ChangePasswordForm() {
+  const t = useT();
   const [state, action] = useActionState(changePassword, null);
   return (
     <form action={action} className="grid gap-4 md:grid-cols-3">
-      <Field label="Current password" name="currentPassword" type="password" required autoComplete="current-password" />
-      <PasswordFields label="New password" />
-      <div className="md:col-span-3 space-y-3"><FormMessage state={state} /><Submit pendingText="Saving…" className="btn-outline">Change password</Submit></div>
+      <Field label={t("auth.form.currentPassword")} name="currentPassword" type="password" required autoComplete="current-password" />
+      <PasswordFields isNew />
+      <div className="md:col-span-3 space-y-3"><FormMessage state={state} /><Submit pendingText={t("common.saving")} className="btn-outline">{t("auth.form.changePassword")}</Submit></div>
     </form>
   );
 }
 
 export function ChangeEmailForm() {
+  const t = useT();
   const [state, action] = useActionState(requestEmailChange, null);
   return (
     <form action={action} className="grid gap-4 md:grid-cols-3">
-      <Field label="New email address" name="newEmail" type="email" required autoComplete="email" defaultValue={state?.fields?.newEmail} />
-      <Field label="Current password" name="password" type="password" required autoComplete="current-password" />
-      <div className="md:col-span-3 space-y-3"><FormMessage state={state} /><DevLink state={state} /><Submit pendingText="Sending…" className="btn-outline">Send confirmation link</Submit></div>
+      <Field label={t("auth.form.newEmail")} name="newEmail" type="email" required autoComplete="email" defaultValue={state?.fields?.newEmail} />
+      <Field label={t("auth.form.currentPassword")} name="password" type="password" required autoComplete="current-password" />
+      <div className="md:col-span-3 space-y-3"><FormMessage state={state} /><DevLink state={state} /><Submit pendingText={t("auth.form.sending")} className="btn-outline">{t("auth.form.sendConfirmation")}</Submit></div>
     </form>
   );
 }

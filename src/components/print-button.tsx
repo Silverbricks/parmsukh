@@ -1,4 +1,7 @@
 "use client";
-export function PrintButton({ label = "Download / print PDF" }: { label?: string }) {
-  return <button type="button" className="btn-outline no-print" onClick={() => window.print()}>{label}</button>;
+import { useT } from "@/i18n/client";
+
+export function PrintButton({ label }: { label?: string }) {
+  const t = useT();
+  return <button type="button" className="btn-outline no-print" onClick={() => window.print()}>{label ?? t("store.printPdf")}</button>;
 }

@@ -1,0 +1,24 @@
+{
+ "appt": {
+  "describe": "{system} appointment {ref}{forWhom} with {name} on {date} at {time}{where}",
+  "forWhom": " for {name}",
+  "at": " at {place}, {address}, {city}",
+  "mode": " ({mode})",
+  "reminderSubject": "Appointment reminder",
+  "reminderMessage": "reminder: your {appointment}. To cancel or reschedule, use your dashboard or the link in your booking email, or contact the practitioner.",
+  "confirmedSubject": "Booking confirmed",
+  "confirmed": "your {appointment} is confirmed.",
+  "requestedSubject": "Booking request received",
+  "requested": "we have sent your request for a {appointment}. The practitioner will accept or decline it, and we will email you.",
+  "cancelledSubject": "Booking cancelled",
+  "cancelled": "your {appointment} has been cancelled.",
+  "cancelledByClinic": "your {appointment} has been cancelled by PARMSUKH{reason}. Please book another time or contact us.",
+  "clinicReason": " ({reason})",
+  "cancelledByPractitioner": "your {appointment} has been cancelled by the practitioner. Reason: {note}. Please book another time.",
+  "rescheduledSubject": "Booking rescheduled",
+  "rescheduled": "your booking has moved. New details: {appointment}.{confirm}",
+  "needsConfirm": " The practitioner will confirm the new time.",
+  "declinedSubject": "Booking request declined",
+  "declined": "your request for a {appointment} could not be accepted. Reason: {note}. Please choose another time or practitioner."
+ }
+}

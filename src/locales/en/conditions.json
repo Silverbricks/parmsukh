@@ -1,0 +1,50 @@
+{
+ "finder": {
+  "title": "What is troubling you today?",
+  "category": "Category",
+  "allTopics": "All topics",
+  "placeholder": "For example: acidity, back pain, poor sleep",
+  "concern": "Your health concern",
+  "button": "Find health information",
+  "note": "Educational information only. Not a diagnosis or an emergency service – in an emergency call 112."
+ },
+ "list": {
+  "metaTitle": "Health Hub – health conditions A–Z",
+  "metaDescription": "Plain-language information on common health concerns: causes, signs, self-care, natural approaches with evidence labels, and when to see a doctor.",
+  "featureTitle": "Health conditions",
+  "featureWhat": "Health information",
+  "hubTitle": "PARMSUKH Health Hub",
+  "intro": "General information reviewed by our content team: what a condition is, common causes and signs, everyday self-care, what Ayurveda, Homoeopathy and herbal traditions say (with the strength of the evidence), and when to see a doctor.",
+  "results": "Results",
+  "az": "Health conditions A–Z",
+  "noPage": "We don't have a page on that yet.",
+  "next": "You can <guidance>use health guidance</guidance>, <library>browse the health library</library>, <book>book an appointment</book> or <ask>ask us</ask>."
+ },
+ "page": {
+  "notFound": "Not found",
+  "back": "← Health conditions",
+  "reviewed": "Reviewed {date}{next} · version {version}. This page is general information, not a diagnosis or personal advice.",
+  "nextReview": " · next review by {date}",
+  "findPractitioner": "Find a practitioner",
+  "book": "Book an appointment",
+  "inLibrary": "In the health library",
+  "questions": "Questions?",
+  "questionsText": "We can help you find the right practitioner or book an appointment.",
+  "ask": "Ask Parmsukh"
+ },
+ "view": {
+  "alsoCalled": "Also called: {names}",
+  "callNow": "Call {number} now if:",
+  "restricted": "This page is general information. PARMSUKH does not sell or promote remedies for this condition. Please speak to a qualified practitioner.",
+  "overview": "Overview",
+  "causes": "Common causes",
+  "signs": "Common signs",
+  "signsNote": "Many conditions share these signs. Only a qualified professional can tell what is causing yours.",
+  "selfCare": "Everyday self-care",
+  "natural": "Ayurveda, Homoeopathy and herbal approaches",
+  "naturalNote": "Traditional use is not the same as proof that something works. Natural approaches should not delay medical care, and you should not stop prescribed medicines.",
+  "precautions": "Precautions",
+  "seeDoctor": "When to see a doctor",
+  "sources": "Sources"
+ }
+}

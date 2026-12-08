@@ -1,0 +1,19 @@
+{
+ "title": "Register as a practitioner",
+ "intro": "For Homoeopathy, Ayurveda, herbal and natural wellness practitioners, and physiotherapists. After you confirm your email you complete your profile, add your clinic locations and availability, and upload your qualification and registration certificates. Patients can book you once PARMSUKH has verified them.",
+ "point1": "PARMSUKH is a booking platform. It keeps no clinical records and does not handle prescriptions.",
+ "point2": "Physiotherapy on PARMSUKH is appointment booking only.",
+ "point3": "Modern / conventional medicine services are not offered on PARMSUKH.",
+ "devLink": "Development link:",
+ "goSignIn": "Go to sign in",
+ "iAm": "I am a",
+ "name": "Name as patients will see it",
+ "email": "Email",
+ "mobile": "Mobile",
+ "password": "Password (at least 8 characters)",
+ "confirmPassword": "Confirm password",
+ "declaration": "I hold the qualifications and professional registration I will upload. I will not use PARMSUKH to diagnose, prescribe, give medicine doses or make cure claims.",
+ "privacy": "I have read and accept the <link>privacy policy</link>.",
+ "registering": "Registering…",
+ "register": "Register"
+}

@@ -1,5 +1,7 @@
+"use client";
 import Link from "next/link";
 import { CLINIC } from "@/lib/constants";
+import { useT } from "@/i18n/client";
 
 export function LotusMark({ className = "h-9 w-9" }: { className?: string }) {
   return (
@@ -16,12 +18,13 @@ export function LotusMark({ className = "h-9 w-9" }: { className?: string }) {
 }
 
 export function Logo({ href = "/", sub = true, light = false }: { href?: string; sub?: boolean; light?: boolean }) {
+  const t = useT();
   return (
     <Link href={href} className="flex items-center gap-3">
       <LotusMark />
       <span className="leading-tight">
         <span className={`block font-serif text-2xl font-bold tracking-[0.12em] ${light ? "text-ivory-50" : "text-forest-800"}`}>{CLINIC.brand}</span>
-        {sub && <span className={`block text-[11px] uppercase tracking-[0.18em] ${light ? "text-gold-300" : "text-gold-600"}`}>Ayurveda &amp; Homoeopathy Centre</span>}
+        {sub && <span className={`block text-[11px] uppercase tracking-[0.18em] ${light ? "text-gold-300" : "text-gold-600"}`}>{t("common.centreSubtitle")}</span>}
       </span>
     </Link>
   );

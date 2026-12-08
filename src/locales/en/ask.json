@@ -1,0 +1,33 @@
+{
+ "title": "Ask Parmsukh",
+ "description": "Questions about appointments, practitioners, orders or your account? Send us a message and we will reply within one working day.",
+ "intro": "Help with appointments, finding a practitioner, orders or your account. We usually reply within one working day.",
+ "notEmergency": "This is not an emergency service and we cannot give medical advice by message. In an emergency call <b>112</b>. For advice about your health, <link>book an appointment</link>.",
+ "done": "<b>Thank you – we have received your enquiry.</b> Your reference is <ref>{ref}</ref>. We have emailed you a copy of the reference and usually reply within one working day.",
+ "danger": "If anyone is in danger, call 112 now. Do not wait for our reply.",
+ "book": "Book an appointment",
+ "healthInfo": "Health information",
+ "name": "Your name",
+ "email": "Email",
+ "mobile": "Mobile (optional)",
+ "topic": "What is it about?",
+ "choose": "Choose…",
+ "message": "Your message",
+ "messagePlaceholder": "For example: I would like an Ayurveda appointment on a Saturday morning.",
+ "noMedical": "Please do not include symptoms, test results or other medical details. We cannot give medical advice by message – book an appointment for that.",
+ "notEmergencyCheck": "This is not an emergency. (If it is, call 112 now.)",
+ "consent": "I agree that PARMSUKH may use these details to reply to my enquiry. See our <link>privacy policy</link>.",
+ "sending": "Sending…",
+ "send": "Send enquiry",
+ "err": {
+  "name": "Please enter your name.",
+  "email": "Please enter a valid email address so we can reply.",
+  "mobile": "Mobile number must be 10 digits.",
+  "topic": "Choose what your enquiry is about.",
+  "short": "Please write a little more about your enquiry.",
+  "long": "Please keep your message under {max} characters.",
+  "consent": "Please agree that we may use your details to reply.",
+  "emergency": "Your message sounds like it may be an emergency. If so, call 112 now. Tick the box below only if it is not an emergency.",
+  "limit": "You have sent several enquiries in the last hour. We will reply to those first."
+ }
+}

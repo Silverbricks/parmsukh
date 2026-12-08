@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUID } from "crypto";
 import * as T from "./email-templates";
+import { isLocale } from "@/i18n/config";
 
 /**
  * Transactional email through the Resend API (https://resend.com/docs/api-reference/emails/send-email).
@@ -81,26 +82,53 @@ export type LinkPurpose = keyof typeof LINK_PATHS;
 /** Builds the link for a token (also shown on screen in development mode only). */
 export const linkFor = (purpose: LinkPurpose, token: string) => `${appUrl()}${LINK_PATHS[purpose]}${token}`;
 
-export function sendLinkEmail(to: string, purpose: LinkPurpose, token: string, ttlMin: number, o: { idempotencyKey: string; firstName?: string; expiredResend?: boolean; practitioner?: boolean }) {
+/**
+ * The language for an email (SRS LANG-010): a known user's saved User.locale; for a guest, the current request's
+ * language (requestLocale). English when none is given, the language is switched off, or no request is available.
+ */
+export async function emailLang(locale?: string | null): Promise<T.EmailLang> {
+  if (!locale || locale === "en" || !isLocale(locale)) return T.EMAIL_EN;
+  try {
+    const { getTFor, activeLocales } = await import("@/i18n/server");
+    if (!(await activeLocales()).includes(locale)) return T.EMAIL_EN;
+    return { t: await getTFor(locale), lang: locale };
+  } catch {
+    return T.EMAIL_EN;
+  }
+}
+
+/** The language of the current request, or null outside a request (scripts, tests). */
+export async function requestLocale(): Promise<string | null> {
+  try {
+    return await (await import("@/i18n/server")).getLocale();
+  } catch {
+    return null;
+  }
+}
+
+export async function sendLinkEmail(to: string, purpose: LinkPurpose, token: string, ttlMin: number, o: { idempotencyKey: string; firstName?: string; expiredResend?: boolean; practitioner?: boolean; locale?: string | null }) {
   const link = linkFor(purpose, token);
-  const content = purpose === "RESET_PASSWORD" ? T.passwordReset(link, ttlMin)
-    : purpose === "CHANGE_EMAIL" ? T.emailChange(link, ttlMin)
-    : o.expiredResend ? T.verificationExpired(link, ttlMin) : T.verifyEmail(link, ttlMin, o.firstName, o.practitioner ? "practitioner" : "patient");
+  const l = await emailLang(o.locale);
+  const content = purpose === "RESET_PASSWORD" ? T.passwordReset(link, ttlMin, l)
+    : purpose === "CHANGE_EMAIL" ? T.emailChange(link, ttlMin, l)
+    : o.expiredResend ? T.verificationExpired(link, ttlMin, l) : T.verifyEmail(link, ttlMin, o.firstName, o.practitioner ? "practitioner" : "patient", l);
   return sendEmail(to, content, { idempotencyKey: o.idempotencyKey, tag: purpose.toLowerCase() });
 }
 
-export const sendOtpEmail = (to: string, code: string, ttlMin: number, idempotencyKey: string) =>
-  sendEmail(to, T.guestCode(code, ttlMin), { idempotencyKey, tag: "guest_code" });
+/** Guest verification code. Without a locale, it is sent in the language the guest is using the site in. */
+export const sendOtpEmail = async (to: string, code: string, ttlMin: number, idempotencyKey: string, locale?: string | null) =>
+  sendEmail(to, T.guestCode(code, ttlMin, await emailLang(locale === undefined ? await requestLocale() : locale)), { idempotencyKey, tag: "guest_code" });
 
-export const sendWelcomeEmail = (to: string, firstName: string, patientCode: string, idempotencyKey: string) =>
-  sendEmail(to, T.welcome(firstName, patientCode, `${appUrl()}/login`), { idempotencyKey, tag: "welcome" });
+export const sendWelcomeEmail = async (to: string, firstName: string, patientCode: string, idempotencyKey: string, locale?: string | null) =>
+  sendEmail(to, T.welcome(firstName, patientCode, `${appUrl()}/login`, await emailLang(locale)), { idempotencyKey, tag: "welcome" });
 
-/** Security notices (password changed, email change requested/completed). Contain no links or tokens. */
-export const sendSecurityNotice = (to: string, title: string, body: string) =>
-  sendEmail(to, T.securityNotice(title, body), { tag: "security" });
+/** Security notices (password changed, email change requested/completed). Contain no links or tokens. title/body are in the recipient's language. */
+export const sendSecurityNotice = async (to: string, title: string, body: string, locale?: string | null) =>
+  sendEmail(to, T.securityNotice(title, body, await emailLang(locale)), { tag: "security" });
 
-export const sendNotificationEmail = (to: string, subject: string, message: string, idempotencyKey: string) =>
-  sendEmail(to, T.notification(subject, message), { idempotencyKey, tag: "notification" });
+/** subject/message must already be in the recipient's language; locale sets the email's surrounding text. */
+export const sendNotificationEmail = async (to: string, subject: string, message: string, idempotencyKey: string, locale?: string | null) =>
+  sendEmail(to, T.notification(subject, message, await emailLang(locale)), { idempotencyKey, tag: "notification" });
 
 /**
  * Validates configuration (never returns secrets). With `connect`, checks the API key with Resend without

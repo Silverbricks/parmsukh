@@ -5,11 +5,19 @@ import { Badge, Empty, PageHeader } from "@/components/ui";
 import { ENTRY_STATUS_BADGE, ENTRY_STATUS_LABELS } from "@/lib/library";
 import { CONDITION_CATEGORIES, type ConditionCategory } from "@/lib/conditions";
 import { fmtDate, istNow } from "@/lib/format";
+import { LOCALES } from "@/i18n/config";
+import { getLocale, getT } from "@/i18n/server";
 
-export const metadata = { title: "Health conditions" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("adminContent.conditions.title") };
+}
 
 export default async function AdminConditions({ searchParams }: { searchParams: Promise<{ category?: string; status?: string; q?: string }> }) {
   await requirePermission("content:edit");
+  const [t, locale] = await Promise.all([getT(), getLocale()]);
+  const intl = LOCALES[locale].intl;
+  const status = (k: string) => t.label("adminContent.status", k, ENTRY_STATUS_LABELS[k] ?? k);
   const sp = await searchParams;
   const today = istNow().date;
   const rows = await db.healthCondition.findMany({
@@ -22,25 +30,25 @@ export default async function AdminConditions({ searchParams }: { searchParams: 
   });
   return (
     <div className="space-y-6">
-      <PageHeader title="Health conditions" sub="Education pages for the Health Hub. Each page is approved by a second person and reviewed again within 24 months." actions={<Link href="/admin/conditions/new" className="btn-primary">New condition</Link>} />
+      <PageHeader title={t("adminContent.conditions.title")} sub={t("adminContent.conditions.sub")} actions={<Link href="/admin/conditions/new" className="btn-primary">{t("adminContent.conditions.newCondition")}</Link>} />
       <form className="card flex flex-wrap gap-2">
-        <input className="input max-w-xs" name="q" defaultValue={sp.q} placeholder="Name or other name" />
-        <select className="input w-56" name="category" defaultValue={sp.category ?? ""}><option value="">All categories</option>{Object.entries(CONDITION_CATEGORIES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-        <select className="input w-40" name="status" defaultValue={sp.status ?? ""}><option value="">Any status</option>{Object.keys(ENTRY_STATUS_BADGE).map((k) => <option key={k} value={k}>{ENTRY_STATUS_LABELS[k] ?? k}</option>)}</select>
-        <button className="btn-primary">Filter</button>
+        <input className="input max-w-xs" name="q" defaultValue={sp.q} placeholder={t("adminContent.conditions.searchPlaceholder")} />
+        <select className="input w-56" name="category" defaultValue={sp.category ?? ""}><option value="">{t("adminContent.conditions.allCategories")}</option>{Object.entries(CONDITION_CATEGORIES).map(([k, v]) => <option key={k} value={k}>{t.label("labels.conditionCategory", k, v)}</option>)}</select>
+        <select className="input w-40" name="status" defaultValue={sp.status ?? ""}><option value="">{t("adminContent.common.anyStatus")}</option>{Object.keys(ENTRY_STATUS_BADGE).map((k) => <option key={k} value={k}>{status(k)}</option>)}</select>
+        <button className="btn-primary">{t("adminContent.common.filter")}</button>
       </form>
-      {rows.length === 0 ? <Empty>No condition pages yet.</Empty> : (
+      {rows.length === 0 ? <Empty>{t("adminContent.conditions.noRows")}</Empty> : (
         <div className="card overflow-x-auto">
           <table className="table" data-testid="admin-conditions">
-            <thead><tr><th>Condition</th><th>Category</th><th>Status</th><th>Version</th><th>Review due</th><th /></tr></thead>
+            <thead><tr><th>{t("adminContent.conditions.colCondition")}</th><th>{t("adminContent.conditions.colCategory")}</th><th>{t("adminContent.common.status")}</th><th>{t("adminContent.common.version")}</th><th>{t("adminContent.common.reviewDue")}</th><th /></tr></thead>
             <tbody>{rows.map((c) => (
               <tr key={c.id}>
                 <td>{c.name}</td>
-                <td className="text-xs">{CONDITION_CATEGORIES[c.category as ConditionCategory] ?? c.category}</td>
-                <td><Badge s={ENTRY_STATUS_BADGE[c.status] ?? "PENDING"} text={ENTRY_STATUS_LABELS[c.status] ?? c.status} /></td>
+                <td className="text-xs">{t.label("labels.conditionCategory", c.category, CONDITION_CATEGORIES[c.category as ConditionCategory] ?? c.category)}</td>
+                <td><Badge s={ENTRY_STATUS_BADGE[c.status] ?? "PENDING"} text={status(c.status)} /></td>
                 <td>{c.version}</td>
-                <td className={`text-xs ${c.reviewDue && c.reviewDue <= today ? "font-semibold text-red-700" : ""}`}>{c.reviewDue ? fmtDate(c.reviewDue) : "—"}{c.reviewDue && c.reviewDue <= today ? " (overdue)" : ""}</td>
-                <td><Link href={`/admin/conditions/${c.id}`} className="text-forest-700 underline">Open</Link></td>
+                <td className={`text-xs ${c.reviewDue && c.reviewDue <= today ? "font-semibold text-red-700" : ""}`}>{c.reviewDue ? fmtDate(c.reviewDue, intl) : "—"}{c.reviewDue && c.reviewDue <= today ? t("adminContent.conditions.overdue") : ""}</td>
+                <td><Link href={`/admin/conditions/${c.id}`} className="text-forest-700 underline">{t("adminContent.common.open")}</Link></td>
               </tr>
             ))}</tbody>
           </table>

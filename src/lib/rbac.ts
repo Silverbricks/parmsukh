@@ -9,22 +9,25 @@ export type Permission =
   | "doctor:panel" | "patient:portal"
   // v4.1: approving products is separate from editing them, and library content needs a second person to
   // review it. The author of an entry or the submitter of a product can never approve it themselves.
-  | "products:approve" | "content:edit" | "content:review" | "countries:manage";
+  | "products:approve" | "content:edit" | "content:review" | "countries:manage"
+  // Multilingual: editing and approving translations; switching languages on or off for the public.
+  | "translations:edit" | "languages:manage";
 
 const ADMIN_ALL: Permission[] = [
   "admin:access", "doctors:manage", "staff:manage", "clinic:manage", "products:manage",
   "orders:manage", "appointments:manage", "patients:read", "patients:create",
   "reports:view", "audit:view", "products:approve", "content:edit", "content:review", "countries:manage",
+  "translations:edit", "languages:manage",
 ];
 
 export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   SUPER_ADMIN: ADMIN_ALL,
-  DOCTOR_ADMIN: ADMIN_ALL.filter((p) => p !== "audit:view" && p !== "countries:manage"),
+  DOCTOR_ADMIN: ADMIN_ALL.filter((p) => p !== "audit:view" && p !== "countries:manage" && p !== "languages:manage"),
   DOCTOR: ["doctor:panel"],
   RECEPTIONIST: ["admin:access", "appointments:manage", "patients:read", "patients:create"],
   STORE_MANAGER: ["admin:access", "products:manage"],
   ORDER_MANAGER: ["admin:access", "orders:manage"],
-  CONTENT_REVIEWER: ["admin:access", "content:edit", "content:review", "products:approve"],
+  CONTENT_REVIEWER: ["admin:access", "content:edit", "content:review", "products:approve", "translations:edit"],
   PATIENT: ["patient:portal"],
 };
 

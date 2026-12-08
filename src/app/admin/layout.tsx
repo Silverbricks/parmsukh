@@ -1,6 +1,7 @@
 import { requirePermission } from "@/lib/auth";
 import { PanelShell, type NavItem } from "@/components/panel";
 import { can, ROLE_LABELS, type Permission } from "@/lib/rbac";
+import { getT } from "@/i18n/server";
 
 export const dynamic = "force-dynamic";
 
@@ -21,13 +22,17 @@ const NAV: (NavItem & { perm: Permission })[] = [
   { href: "/admin/reports", label: "Reports & analytics", perm: "reports:view" },
   { href: "/admin/audit", label: "Audit logs", perm: "audit:view" },
   { href: "/admin/countries", label: "Countries", perm: "countries:manage" },
+  { href: "/admin/translations", label: "Languages & translations", perm: "translations:edit" },
   { href: "/admin/settings", label: "Clinic settings", perm: "clinic:manage" },
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const s = await requirePermission("admin:access");
+  const t = await getT();
+  // Menu labels in the staff member's language: key admin.nav.<last part of the address>.
+  const nav = NAV.filter((n) => can(s.role, n.perm)).map((n) => ({ ...n, label: t.label("admin.nav", n.href.split("/").pop()!, n.label) }));
   return (
-    <PanelShell portal="Doctor Admin" nav={NAV.filter((n) => can(s.role, n.perm))} user={{ name: s.name, sub: ROLE_LABELS[s.role] }}>
+    <PanelShell portal={t("admin.portal")} nav={nav} user={{ name: s.name, sub: t.label("admin.role", s.role, ROLE_LABELS[s.role]) }}>
       {children}
     </PanelShell>
   );

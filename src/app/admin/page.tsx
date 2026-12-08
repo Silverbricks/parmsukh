@@ -4,10 +4,14 @@ import { requirePermission } from "@/lib/auth";
 import { can } from "@/lib/rbac";
 import { BOOKABLE_PRACTITIONER } from "@/lib/practitioners";
 import { Badge, PageHeader, Stat } from "@/components/ui";
-import { addDays, fmtDate, inr, istNow } from "@/lib/format";
+import { addDays, fmtDate, inr, istNow, label } from "@/lib/format";
+import { getLocale, getT } from "@/i18n/server";
+import { LOCALES } from "@/i18n/config";
 
 export default async function AdminDashboard() {
   const s = await requirePermission("admin:access");
+  const t = await getT();
+  const intl = LOCALES[await getLocale()].intl;
   const today = istNow().date;
   const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
   const soon = addDays(today, 60);
@@ -41,53 +45,53 @@ export default async function AdminDashboard() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Dashboard" sub={fmtDate(today)} />
+      <PageHeader title={t("admin.nav.admin")} sub={fmtDate(today, intl)} />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <Stat label="Registered customers" value={patients} href="/admin/patients" />
-        <Stat label="New customers this month" value={newPatients} />
-        <Stat label="Bookable practitioners" value={doctors} href={can(s.role, "doctors:manage") ? "/admin/practitioners" : undefined} />
-        <Stat label="Waiting for verification" value={waitingVerification} tone={waitingVerification ? "gold" : "forest"} href={can(s.role, "doctors:manage") ? "/admin/practitioners?status=SUBMITTED" : undefined} />
-        <Stat label="Today's appointments" value={todayAppts} href="/admin/appointments" />
-        <Stat label="Upcoming appointments" value={upcoming} href="/admin/appointments" />
-        <Stat label="Pending requests" value={requested} tone="gold" href="/admin/appointments?status=REQUESTED" />
-        <Stat label="Attended this month" value={completed} />
-        <Stat label="Cancelled this month" value={cancelled} tone={cancelled ? "red" : "forest"} />
+        <Stat label={t("admin.dash.customers")} value={patients} href="/admin/patients" />
+        <Stat label={t("admin.dash.newCustomers")} value={newPatients} />
+        <Stat label={t("admin.dash.bookable")} value={doctors} href={can(s.role, "doctors:manage") ? "/admin/practitioners" : undefined} />
+        <Stat label={t("admin.dash.waiting")} value={waitingVerification} tone={waitingVerification ? "gold" : "forest"} href={can(s.role, "doctors:manage") ? "/admin/practitioners?status=SUBMITTED" : undefined} />
+        <Stat label={t("admin.dash.today")} value={todayAppts} href="/admin/appointments" />
+        <Stat label={t("admin.dash.upcoming")} value={upcoming} href="/admin/appointments" />
+        <Stat label={t("admin.dash.pending")} value={requested} tone="gold" href="/admin/appointments?status=REQUESTED" />
+        <Stat label={t("admin.dash.attended")} value={completed} />
+        <Stat label={t("admin.dash.cancelled")} value={cancelled} tone={cancelled ? "red" : "forest"} />
       </div>
 
       {showStore && (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Stat label="Store sales this month" value={inr(orderAgg?._sum.total ?? 0)} href="/admin/orders" />
-            <Stat label="Orders this month" value={orderAgg?._count ?? 0} />
-            <Stat label="Pending orders" value={pendingOrders} tone="gold" href="/admin/orders?status=open" />
-            <Stat label="Appointment fees (paid)" value={inr((apptRevenue?._sum.fee ?? 0) - (apptRevenue?._sum.discount ?? 0))} />
+            <Stat label={t("admin.dash.sales")} value={inr(orderAgg?._sum.total ?? 0)} href="/admin/orders" />
+            <Stat label={t("admin.dash.orders")} value={orderAgg?._count ?? 0} />
+            <Stat label={t("admin.dash.pendingOrders")} value={pendingOrders} tone="gold" href="/admin/orders?status=open" />
+            <Stat label={t("admin.dash.fees")} value={inr((apptRevenue?._sum.fee ?? 0) - (apptRevenue?._sum.discount ?? 0))} />
           </div>
           <div className="grid gap-6 lg:grid-cols-3">
             <section className="card">
-              <h2 className="section-title">Low-stock alerts</h2>
+              <h2 className="section-title">{t("admin.dash.lowStock")}</h2>
               <ul className="mt-3 space-y-1 text-sm">
-                {lowStock.map((p) => <li key={p.id} className="flex justify-between"><Link href={`/admin/products/${p.id}`} className="hover:underline">{p.name}</Link><Badge s={p.qty === 0 ? "NO_SHOW" : "PENDING"} text={`${p.qty} left`} /></li>)}
-                {!lowStock.length && <li className="text-charcoal-500">All stock levels healthy.</li>}
+                {lowStock.map((p) => <li key={p.id} className="flex justify-between"><Link href={`/admin/products/${p.id}`} className="hover:underline">{p.name}</Link><Badge s={p.qty === 0 ? "NO_SHOW" : "PENDING"} text={t("admin.dash.left", { count: p.qty })} /></li>)}
+                {!lowStock.length && <li className="text-charcoal-500">{t("admin.dash.stockOk")}</li>}
               </ul>
             </section>
             <section className="card">
-              <h2 className="section-title">Expiring within 60 days</h2>
+              <h2 className="section-title">{t("admin.dash.expiring")}</h2>
               <ul className="mt-3 space-y-1 text-sm">
-                {expiring.map((b) => <li key={b.id} className="flex justify-between"><span>{b.product.name} · {b.batchNo}</span><span className={b.expiryDate <= today ? "text-red-700" : "text-gold-700"}>{fmtDate(b.expiryDate)} ({b.quantity})</span></li>)}
-                {!expiring.length && <li className="text-charcoal-500">No batches expiring soon.</li>}
+                {expiring.map((b) => <li key={b.id} className="flex justify-between"><span>{b.product.name} · {b.batchNo}</span><span className={b.expiryDate <= today ? "text-red-700" : "text-gold-700"}>{fmtDate(b.expiryDate, intl)} ({b.quantity})</span></li>)}
+                {!expiring.length && <li className="text-charcoal-500">{t("admin.dash.noExpiring")}</li>}
               </ul>
             </section>
             <section className="card">
-              <h2 className="section-title">Recent orders</h2>
+              <h2 className="section-title">{t("admin.dash.recentOrders")}</h2>
               <ul className="mt-3 space-y-1 text-sm">
-                {recentOrders.map((o) => <li key={o.id} className="flex justify-between"><Link href={`/admin/orders/${o.id}`} className="hover:underline">{o.number} · {inr(o.total)}</Link><Badge s={o.status} /></li>)}
-                {!recentOrders.length && <li className="text-charcoal-500">No orders yet.</li>}
+                {recentOrders.map((o) => <li key={o.id} className="flex justify-between"><Link href={`/admin/orders/${o.id}`} className="hover:underline">{o.number} · {inr(o.total)}</Link><Badge s={o.status} text={t.label("admin.status", o.status, label(o.status))} /></li>)}
+                {!recentOrders.length && <li className="text-charcoal-500">{t("admin.dash.noOrders")}</li>}
               </ul>
             </section>
           </div>
         </>
       )}
-      <p className="text-xs text-charcoal-500">Clinical notes are not visible in the admin portal. Access to clinical records is restricted to treating practitioners.</p>
+      <p className="text-xs text-charcoal-500">{t("admin.dash.clinicalNote")}</p>
     </div>
   );
 }

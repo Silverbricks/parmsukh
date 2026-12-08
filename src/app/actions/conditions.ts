@@ -10,6 +10,8 @@ import { ENTRY_ACTIONS, ENTRY_NOTE_REQUIRED, checkEntryAction, reviewDueFrom, ty
 import { CONDITION_CATEGORIES, conditionProblems, slugify, splitCsv } from "@/lib/conditions";
 import { SYSTEMS } from "@/lib/constants";
 import type { FormState } from "./auth";
+import { getT } from "@/i18n/server";
+import { translateProblem } from "@/lib/content-problems-i18n";
 
 /** Health condition pages: drafted by content editors, approved by a different reviewer (same rules as the library). */
 
@@ -28,19 +30,20 @@ function conditionData(fd: FormData) {
 
 export async function saveCondition(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("content:edit");
+  const tr = await getT();
   const id = str(fd, "id");
   const data = conditionData(fd);
-  if (!data.name) return { error: "Name is required." };
-  if (!(data.category in CONDITION_CATEGORIES)) return { error: "Choose a category." };
+  if (!data.name) return { error: tr("adminContent.problem.nameRequired") };
+  if (!(data.category in CONDITION_CATEGORIES)) return { error: tr("adminContent.problem.chooseCategory") };
   if (id) {
     const c = await db.healthCondition.findUnique({ where: { id } });
-    if (!c) return { error: "Condition not found." };
-    if (c.status !== "DRAFT") return { error: "Only drafts can be edited. Archive the page and revise it to make changes." };
+    if (!c) return { error: tr("adminContent.conditions.notFound") };
+    if (c.status !== "DRAFT") return { error: tr("adminContent.conditions.onlyDrafts") };
     await db.healthCondition.update({ where: { id }, data });
     await audit(s, "CONDITION_UPDATED", "HealthCondition", id);
     revalidatePath(`/admin/conditions/${id}`);
     const problems = conditionProblems(data);
-    return { message: problems.length ? `Draft saved. Before it can be submitted: ${problems[0]}` : "Draft saved." };
+    return { message: problems.length ? tr("adminContent.common.draftSavedBut", { problem: translateProblem(tr, problems[0]) }) : tr("adminContent.common.draftSaved") };
   }
   let slug = slugify(data.name) || "condition";
   if (await db.healthCondition.findUnique({ where: { slug } })) slug = `${slug}-${Math.random().toString(36).slice(2, 6)}`;
@@ -51,13 +54,14 @@ export async function saveCondition(_: FormState, fd: FormData): Promise<FormSta
 
 export async function conditionTransition(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("admin:access");
+  const tr = await getT();
   const id = str(fd, "id"), action = str(fd, "action") as EntryAction, note = str(fd, "note").slice(0, 1000);
-  if (!(action in ENTRY_ACTIONS)) return { error: "Unknown action." };
+  if (!(action in ENTRY_ACTIONS)) return { error: tr("adminContent.problem.unknownAction") };
   const c = await db.healthCondition.findUnique({ where: { id } });
-  if (!c) return { error: "Condition not found." };
-  if (ENTRY_NOTE_REQUIRED.includes(action) && !note) return { error: "Give a reason." };
+  if (!c) return { error: tr("adminContent.conditions.notFound") };
+  if (ENTRY_NOTE_REQUIRED.includes(action) && !note) return { error: tr("adminContent.common.giveReason") };
   const err = checkEntryAction(action, c, { id: s.uid, perms: (p) => can(s.role, p) }, conditionProblems(c));
-  if (err) return { error: err };
+  if (err) return { error: translateProblem(tr, err) };
   const t = ENTRY_ACTIONS[action];
   const res = await db.healthCondition.updateMany({
     where: { id, status: c.status },
@@ -69,10 +73,10 @@ export async function conditionTransition(_: FormState, fd: FormData): Promise<F
       ...(action === "REVISE" ? { version: { increment: 1 }, reviewerId: null, publishedAt: null, reviewDue: null } : {}),
     },
   });
-  if (res.count === 0) return { error: "The page was changed by someone else. Reload and try again." };
+  if (res.count === 0) return { error: tr("adminContent.conditions.changed") };
   await audit(s, `CONDITION_${action}`, "HealthCondition", id, { from: c.status, to: t.to });
   revalidatePath(`/admin/conditions/${id}`);
   revalidatePath("/conditions");
   revalidatePath(`/conditions/${c.slug}`);
-  return { message: `${t.label}: done.` };
+  return { message: tr("adminContent.common.done", { action: tr.label("adminContent.entryAction", action, t.label) }) };
 }

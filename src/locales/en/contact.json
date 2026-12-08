@@ -1,0 +1,9 @@
+{
+ "title": "Contact",
+ "heading": "Contact us",
+ "phone": "Phone: {phone}",
+ "email": "Email: {email}",
+ "hours": "Hours: {hours}",
+ "ask": "Questions about appointments, practitioners or orders? <link>Send us a message through Ask Parmsukh</link>.",
+ "emergency": "For medical emergencies call <b>112</b>. PARMSUKH is not an emergency service."
+}

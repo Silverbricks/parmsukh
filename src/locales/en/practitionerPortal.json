@@ -1,0 +1,40 @@
+{
+ "nav": { "dashboard": "Dashboard", "appointments": "Appointments", "availability": "Availability", "locations": "Clinic locations", "profile": "Profile & verification" },
+ "portal": "Practitioner Portal", "physioPortal": "Physiotherapist Portal",
+ "apptAction": { "ACCEPT": "Accept", "DECLINE": "Decline", "CANCEL": "Cancel", "COMPLETE": "Mark attended", "NO_SHOW": "Mark no-show" },
+ "home": {
+  "welcome": "Welcome, {name}", "notBookable": "Patients cannot book you yet.", "suspended": "Your account is suspended.",
+  "completeProfile": "Complete your profile and submit it for verification.", "profileLink": "Profile & verification",
+  "requests": "Requests to answer", "confirmedWeek": "Confirmed this week", "locations": "Clinic locations", "nextAppointments": "Next appointments", "noUpcoming": "No upcoming appointments."
+ },
+ "appts": {
+  "title": "Appointments", "statusSub": "Status: {status}", "earlier": "← Earlier", "fromToday": "From today", "later": "Later →", "requests": "Requests",
+  "colWhen": "When", "colWho": "Who", "colAppointment": "Appointment", "colWhere": "Where", "colStatus": "Status", "colActions": "Actions",
+  "guest": "{name} (guest)", "guestDefault": "Guest", "bookedBy": "booked by {name}", "noteFromPatient": "Note from patient: {note}",
+  "reasonPlaceholder": "Reason for the patient", "reasonAria": "{action} reason", "saveLink": "Save link", "videoLink": "Video link", "none": "No appointments in this period."
+ },
+ "availability": {
+  "title": "Availability", "sub": "Appointment length {minutes} minutes (change it in your profile). Times are India Standard Time.",
+  "weeklyHours": "Weekly hours", "daysOff": "Days off", "addDayOff": "Add day off", "date": "Date", "reasonOptional": "Reason (optional, not shown to patients)",
+  "remove": "Remove", "noDaysOff": "No days off planned."
+ },
+ "locations": { "title": "Clinic locations", "sub": "Where you see patients in person. Patients choose one when they book an in-person appointment.", "add": "Add a location" },
+ "profile": {
+  "title": "Profile & verification", "submit": "Submit for verification", "submitNote": "An administrator checks your documents and your registration with the issuing council before patients can book you.",
+  "yourProfile": "Your profile", "documents": "Verification documents", "upload": "Upload", "documentType": "Document type", "titleOptional": "Title (optional)",
+  "file": "File (PDF, JPG, PNG, max 10 MB)", "private": "Documents are stored privately and seen only by you and the PARMSUKH staff who verify practitioners."
+ },
+ "msg": {
+  "enterName": "Enter your name as it should appear to patients.",
+  "savedReverify": "Saved. Because your credentials changed, an administrator must verify them again before you can take new bookings.",
+  "profileSaved": "Profile saved.", "chooseDocType": "Choose the document type.", "max20": "You can upload at most 20 documents. Remove one first.",
+  "docUploaded": "Document uploaded.", "docRemoveOnly": "Documents can only be removed before you submit them for verification.", "docRemoved": "Document removed.",
+  "alreadyChanged": "Your registration has already changed. Please refresh the page.",
+  "submitted": "Submitted. An administrator will check your documents and registration. We will email you the outcome.",
+  "hoursSaved": "Weekly availability saved. Existing bookings are not changed.", "chooseDate": "Choose a date from today onwards.",
+  "dayOffAffected": "Day off saved. You still have {count} booking(s) that day: cancel them from Appointments so the patients are told.", "dayOffSaved": "Day off saved.",
+  "locationNotFound": "Location not found.", "max10": "You can add up to 10 locations.", "locationSaved": "Location saved.", "bookingNotFound": "Booking not found.",
+  "mustBeVerified": "Your account must be verified and active to accept bookings.", "bookingChanged": "This booking has already changed. Please refresh the page.",
+  "videoInvalid": "Enter a secure https:// video link.", "videoSaved": "Video link saved.", "done": "{action}: done."
+ }
+}

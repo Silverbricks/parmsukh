@@ -15,6 +15,8 @@ const reviewer = await staff("CONTENT_REVIEWER", "Content Reviewer", "reviewer@e
 await staff("STORE_MANAGER", "Store Manager", "store@example.com");
 await seedDemoV41(db, admin.id, reviewer.id);
 await seedDemoHealthHub(db, admin.id, reviewer.id);
+// Demo and test databases: all languages switched on (production starts with Hindi and Punjabi off).
+for (const code of ["en", "hi", "pa"]) await db.language.upsert({ where: { code }, update: { active: true }, create: { code, active: true } });
 
 const herbal = await db.category.create({ data: { slug: "herbal-supplements", name: "Herbal Supplements", kind: "NATURAL", sort: 1 } });
 const base = {

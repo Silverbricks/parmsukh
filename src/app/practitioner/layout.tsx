@@ -1,18 +1,21 @@
 import { requireDoctor } from "@/lib/auth";
 import { PanelShell } from "@/components/panel";
+import { getT } from "@/i18n/server";
 
 export const dynamic = "force-dynamic";
 
 // SRS v1.3: booking management only. No patient records, consultation notes or prescriptions.
 const NAV = [
-  { href: "/practitioner", label: "Dashboard", exact: true },
-  { href: "/practitioner/appointments", label: "Appointments" },
-  { href: "/practitioner/availability", label: "Availability" },
-  { href: "/practitioner/locations", label: "Clinic locations" },
-  { href: "/practitioner/profile", label: "Profile & verification" },
+  { href: "/practitioner", key: "dashboard", exact: true },
+  { href: "/practitioner/appointments", key: "appointments" },
+  { href: "/practitioner/availability", key: "availability" },
+  { href: "/practitioner/locations", key: "locations" },
+  { href: "/practitioner/profile", key: "profile" },
 ];
 
 export default async function PractitionerLayout({ children }: { children: React.ReactNode }) {
   const { session, doctor } = await requireDoctor();
-  return <PanelShell portal={doctor.practiceType === "PHYSIOTHERAPY" ? "Physiotherapist Portal" : "Practitioner Portal"} nav={NAV} user={{ name: session.name, sub: doctor.code }}>{children}</PanelShell>;
+  const t = await getT();
+  const nav = NAV.map(({ key, ...n }) => ({ ...n, label: t(`practitionerPortal.nav.${key}`) }));
+  return <PanelShell portal={doctor.practiceType === "PHYSIOTHERAPY" ? t("practitionerPortal.physioPortal") : t("practitionerPortal.portal")} nav={nav} user={{ name: session.name, sub: doctor.code }}>{children}</PanelShell>;
 }

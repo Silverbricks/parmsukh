@@ -7,10 +7,12 @@ import { getSession, requirePatient, startSession } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { findOrCreatePatientByMobile, linkGuestRecords } from "@/lib/clinical";
 import { CONSENT_TYPES, MIN_PASSWORD } from "@/lib/constants";
-import { emailConfigured, linkFor, maskEmail, sendLinkEmail, sendSecurityNotice, sendWelcomeEmail } from "@/lib/email";
+import { emailConfigured, emailLang, linkFor, maskEmail, sendLinkEmail, sendSecurityNotice, sendWelcomeEmail } from "@/lib/email";
 import { str } from "@/lib/format";
 import { normaliseEmail, normaliseMobile } from "@/lib/otp";
-import { checkToken, consumeToken, findToken, issueToken, linkRateLimited, TOKEN_ERRORS, TOKEN_TTL_MIN, type TokenPurpose } from "@/lib/tokens";
+import { checkToken, consumeToken, findToken, issueToken, linkRateLimited, TOKEN_TTL_MIN, type TokenPurpose } from "@/lib/tokens";
+import { getLocale, getT } from "@/i18n/server";
+import type { T, Vars } from "@/i18n/format";
 
 /**
  * Patient accounts: email + password. The email must be confirmed through a single-use link before the
@@ -27,12 +29,12 @@ const withFields = (r: AuthState, fd: FormData, names: string[]): AuthState => (
 const BCRYPT_COST = 12;
 const PENDING_MINUTES = TOKEN_TTL_MIN; // an unconfirmed registration holds its email/mobile this long
 const LOGIN_FAILS = { max: 8, windowMin: 15 };
-const RATE_NOTE = "You can request at most 3 links every 15 minutes.";
 
 // Development only (never in production): show links on screen so the flows work without an email provider.
 const devMode = () => process.env.DEV_SHOW_OTP === "true" && process.env.NODE_ENV !== "production";
 const emailReady = () => emailConfigured() && (!!process.env.APP_URL?.trim() || process.env.NODE_ENV !== "production");
-const NOT_READY = "We can't send emails right now. Please try again later or call the clinic.";
+/** Link errors in the visitor's language (same wording as TOKEN_ERRORS in lib/tokens). */
+const tokenError = (t: T, reason: "invalid" | "used" | "expired") => t(`auth.tokenError.${reason}`, { minutes: TOKEN_TTL_MIN });
 
 let dummyHash: string | undefined;
 async function passwordMatches(hash: string | null | undefined, password: string) {
@@ -47,11 +49,11 @@ const COMMON = new Set([
   "password", "password1", "password@1", "12345678", "123456789", "87654321", "qwerty12", "qwertyui", "abcd1234", "abc12345",
   "iloveyou", "welcome1", "parmsukh", "parmsukh1", "parmsukh@1", "admin123", "admin@123", "india123", "india@123", "asdf1234", "sunshine",
 ]);
-function passwordProblem(pw: string, email?: string | null) {
-  if (pw.length < MIN_PASSWORD) return `Use at least ${MIN_PASSWORD} characters for your password.`;
-  if (pw.length > 128) return "Use at most 128 characters for your password.";
-  if (COMMON.has(pw.toLowerCase()) || /^(.)\1+$/.test(pw)) return "This password is too easy to guess. Please choose another.";
-  if (email && pw.toLowerCase().includes(email.split("@")[0]) && email.split("@")[0].length >= 4) return "Your password should not contain your email address.";
+function passwordProblem(t: T, pw: string, email?: string | null) {
+  if (pw.length < MIN_PASSWORD) return t("auth.msg.pwMin", { min: MIN_PASSWORD });
+  if (pw.length > 128) return t("auth.msg.pwMax");
+  if (COMMON.has(pw.toLowerCase()) || /^(.)\1+$/.test(pw)) return t("auth.msg.pwCommon");
+  if (email && pw.toLowerCase().includes(email.split("@")[0]) && email.split("@")[0].length >= 4) return t("auth.msg.pwEmail");
   return null;
 }
 
@@ -68,13 +70,20 @@ const isPendingRegistration = async (u: { id: string; role: string; emailVerifie
   u.role === "PATIENT" && !u.emailVerifiedAt && !(await db.patient.findUnique({ where: { userId: u.id }, select: { id: true } }));
 const isStale = (u: { createdAt: Date }) => u.createdAt.getTime() < Date.now() - PENDING_MINUTES * 60_000;
 
-async function sendLink(userId: string, purpose: TokenPurpose, to: string, data?: unknown, opts: { expiredResend?: boolean } = {}) {
+/** Security notice in the account holder's language (titles and bodies from emails.security.*). */
+async function notice(to: string, locale: string | null | undefined, title: string, body: string, vars?: Vars) {
+  const { t } = await emailLang(locale);
+  await sendSecurityNotice(to, t(`emails.security.${title}`), t(`emails.security.${body}`, vars), locale);
+}
+
+/** opts.locale: the recipient's language for the email (their saved User.locale, or the current page language for a new registration). */
+async function sendLink(userId: string, purpose: TokenPurpose, to: string, data?: unknown, opts: { expiredResend?: boolean; locale?: string | null } = {}) {
   const { token, id } = await issueToken(userId, purpose, to, data);
   let sent = false, providerMessageId: string | undefined;
   if (emailConfigured()) {
     const { firstName, practitioner } = (data as { firstName?: string; practitioner?: boolean } | undefined) ?? {};
     // One idempotency key per link: retries can never deliver the same email twice.
-    const r = await sendLinkEmail(to, purpose, token, TOKEN_TTL_MIN, { idempotencyKey: `link-${id}`, firstName, expiredResend: opts.expiredResend, practitioner });
+    const r = await sendLinkEmail(to, purpose, token, TOKEN_TTL_MIN, { idempotencyKey: `link-${id}`, firstName, expiredResend: opts.expiredResend, practitioner, locale: opts.locale });
     sent = r.ok;
     if (r.ok) providerMessageId = r.id;
   }
@@ -95,90 +104,94 @@ export async function registerPatient(s: AuthState, fd: FormData): Promise<AuthS
 }
 
 async function register(_: AuthState, fd: FormData): Promise<AuthState> {
+  const t = await getT();
   const email = normaliseEmail(str(fd, "email"));
   const mobile = normaliseMobile(str(fd, "mobile"));
   const firstName = str(fd, "firstName").slice(0, 80), lastName = str(fd, "lastName").slice(0, 80);
   const dob = str(fd, "dob");
   const password = String(fd.get("password") ?? ""), confirm = String(fd.get("confirmPassword") ?? "");
-  if (!firstName) return { error: "First name is required." };
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dob) || new Date(dob) > new Date() || new Date(dob) < new Date("1900-01-01")) return { error: "Enter a valid date of birth." };
-  if (!email) return { error: "Enter a valid email address." };
-  if (!mobile) return { error: "Enter a valid 10-digit mobile number." };
-  const pwErr = passwordProblem(password, email);
+  if (!firstName) return { error: t("auth.msg.firstNameRequired") };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dob) || new Date(dob) > new Date() || new Date(dob) < new Date("1900-01-01")) return { error: t("auth.msg.dobInvalid") };
+  if (!email) return { error: t("auth.msg.emailInvalid") };
+  if (!mobile) return { error: t("auth.msg.mobileInvalid") };
+  const pwErr = passwordProblem(t, password, email);
   if (pwErr) return { error: pwErr };
-  if (password !== confirm) return { error: "The two passwords do not match." };
+  if (password !== confirm) return { error: t("auth.msg.pwMismatch") };
   if (fd.get("consent_PRIVACY_POLICY") !== "on" || fd.get("consent_HEALTH_DATA") !== "on")
-    return { error: "Please accept the privacy policy and health-data consent to create an account." };
-  if (!emailReady() && !devMode()) return { error: NOT_READY };
+    return { error: t("auth.msg.consentRequired") };
+  if (!emailReady() && !devMode()) return { error: t("auth.msg.notReady") };
 
   const byEmail = await db.user.findUnique({ where: { email } });
   if (byEmail) {
-    if (!(await isPendingRegistration(byEmail))) return { error: "An account already exists for this email. Please log in, or use “Forgot password”." };
-    if (!isStale(byEmail)) return { error: "A registration for this email is waiting to be confirmed. Check your inbox (and spam folder), or resend the confirmation email from the login page.", unverifiedEmail: email };
+    if (!(await isPendingRegistration(byEmail))) return { error: t("auth.msg.emailExists") };
+    if (!isStale(byEmail)) return { error: t("auth.msg.emailPending"), unverifiedEmail: email };
     await db.user.delete({ where: { id: byEmail.id } }); // expired, never-confirmed registration: holds no data
   }
   const byMobile = await db.user.findUnique({ where: { mobile } });
   if (byMobile) {
-    if (!(await isPendingRegistration(byMobile))) return { error: "This mobile number is already linked to another account. Log in with that account's email, or contact the clinic." };
-    if (!isStale(byMobile)) return { error: `This mobile number has a registration waiting for email confirmation. Please try again in ${PENDING_MINUTES} minutes or contact the clinic.` };
+    if (!(await isPendingRegistration(byMobile))) return { error: t("auth.msg.mobileExists") };
+    if (!isStale(byMobile)) return { error: t("auth.msg.mobilePending", { minutes: PENDING_MINUTES }) };
     await db.user.delete({ where: { id: byMobile.id } });
   }
   // Never attach an account to a clinic record for this mobile unless the email on that record matches.
   const onFile = await db.patient.findUnique({ where: { mobile } });
   if (onFile && (onFile.userId || onFile.email?.trim().toLowerCase() !== email)) {
     await audit(null, "REGISTER_MOBILE_CONFLICT", "Patient", onFile.id);
-    return { error: "This mobile number is already on file at the clinic with different details. Please contact the clinic to set up your account." };
+    return { error: t("auth.msg.mobileConflict") };
   }
 
   const consents = Object.fromEntries(Object.keys(CONSENT_TYPES).map((k) => [k, fd.get(`consent_${k}`) === "on"]));
+  const locale = await getLocale(); // the language they registered in becomes their saved language (emails use it)
   const user = await db.user.create({
-    data: { role: "PATIENT", name: `${firstName} ${lastName}`.trim(), email, mobile, passwordHash: await bcrypt.hash(password, BCRYPT_COST) },
+    data: { role: "PATIENT", name: `${firstName} ${lastName}`.trim(), email, mobile, locale, passwordHash: await bcrypt.hash(password, BCRYPT_COST) },
   });
-  const r = await sendLink(user.id, "VERIFY_EMAIL", email, { firstName, lastName, dob, consents });
+  const r = await sendLink(user.id, "VERIFY_EMAIL", email, { firstName, lastName, dob, consents }, { locale });
   if (!r.sent && !devMode()) {
     await db.user.delete({ where: { id: user.id } });
-    return { error: "We couldn't send the confirmation email. Please check the address and try again." };
+    return { error: t("auth.msg.sendFailed") };
   }
   await audit(null, "REGISTER_PENDING", "User", user.id);
-  return { message: `We've sent a confirmation link to ${email}. Open it within ${TOKEN_TTL_MIN} minutes to activate your account (check your spam folder too).`, devLink: r.devLink, unverifiedEmail: email };
+  return { message: t("auth.msg.registered", { email, minutes: TOKEN_TTL_MIN }), devLink: r.devLink, unverifiedEmail: email };
 }
 
 export async function resendVerification(_: AuthState, fd: FormData): Promise<AuthState> {
+  const t = await getT();
   const email = normaliseEmail(str(fd, "email"));
-  if (!email) return { error: "Enter a valid email address." };
-  if (!emailReady() && !devMode()) return { error: NOT_READY };
-  const generic = `If there is an unconfirmed account for ${email}, we've sent a new confirmation link. It expires in ${TOKEN_TTL_MIN} minutes. ${RATE_NOTE}`;
+  if (!email) return { error: t("auth.msg.emailInvalid") };
+  if (!emailReady() && !devMode()) return { error: t("auth.msg.notReady") };
+  const generic = t("auth.msg.resendGeneric", { email, minutes: TOKEN_TTL_MIN, rate: t("auth.msg.rateNote") });
   const u = await db.user.findUnique({ where: { email } });
   if (!u || u.role !== "PATIENT" || u.emailVerifiedAt || !u.active) return { message: generic };
   if (await linkRateLimited(u.id, "VERIFY_EMAIL")) return { message: generic };
   const last = await db.authToken.findFirst({ where: { userId: u.id, purpose: "VERIFY_EMAIL" }, orderBy: { createdAt: "desc" } });
-  const r = await sendLink(u.id, "VERIFY_EMAIL", email, last?.data ? JSON.parse(last.data) : undefined);
+  const r = await sendLink(u.id, "VERIFY_EMAIL", email, last?.data ? JSON.parse(last.data) : undefined, { locale: u.locale ?? (await getLocale()) });
   await audit(null, "VERIFY_EMAIL_RESENT", "User", u.id);
   return { message: generic, devLink: r.devLink };
 }
 
 export async function confirmEmailVerification(_: AuthState, fd: FormData): Promise<AuthState> {
+  const t = await getT();
   const raw = str(fd, "token");
   const c = await checkToken(raw, "VERIFY_EMAIL");
-  if (!c.ok) return { error: TOKEN_ERRORS[c.reason] };
+  if (!c.ok) return { error: tokenError(t, c.reason) };
   const u = c.token.user;
   if (u.role === "DOCTOR" && u.email === c.token.email) return confirmPractitionerEmail(raw, u.id);
-  if (u.role !== "PATIENT" || u.email !== c.token.email) return { error: TOKEN_ERRORS.invalid };
+  if (u.role !== "PATIENT" || u.email !== c.token.email) return { error: tokenError(t, "invalid") };
   if (u.emailVerifiedAt) { await consumeToken(raw, "VERIFY_EMAIL"); redirect("/login?verified=1"); }
 
   const reg = (c.token.data ? JSON.parse(c.token.data) : {}) as { firstName?: string; lastName?: string; dob?: string; consents?: Record<string, boolean> };
   let patient = await db.patient.findUnique({ where: { userId: u.id } });
   if (!patient) {
-    if (!u.mobile) return { error: "Your account is missing a mobile number. Please contact the clinic." };
+    if (!u.mobile) return { error: t("auth.msg.noMobile") };
     const found = await findOrCreatePatientByMobile(u.mobile, { verifiedEmail: u.email }, { firstName: reg.firstName ?? u.name, lastName: reg.lastName, email: u.email, dob: reg.dob });
     if (found.conflict || (found.patient.userId && found.patient.userId !== u.id)) {
       await audit(null, "REGISTER_MOBILE_CONFLICT", "User", u.id);
-      return { error: "This mobile number is already on file at the clinic with different details. Please contact the clinic to set up your account." };
+      return { error: t("auth.msg.mobileConflict") };
     }
     patient = found.patient;
   }
   const used = await consumeToken(raw, "VERIFY_EMAIL");
-  if (!used.ok) return { error: TOKEN_ERRORS[used.reason] };
+  if (!used.ok) return { error: tokenError(t, used.reason) };
 
   const isNewLink = !patient.userId;
   await db.$transaction([
@@ -190,19 +203,20 @@ export async function confirmEmailVerification(_: AuthState, fd: FormData): Prom
   ]);
   await linkGuestRecords(patient.id, u.id, u.email!);
   await audit({ uid: u.id, role: "PATIENT" }, "EMAIL_VERIFIED", "Patient", patient.id);
-  if (emailConfigured() && isNewLink) await sendWelcomeEmail(u.email!, reg.firstName ?? patient.firstName, patient.patientCode, `welcome-${u.id}`);
+  if (emailConfigured() && isNewLink) await sendWelcomeEmail(u.email!, reg.firstName ?? patient.firstName, patient.patientCode, `welcome-${u.id}`, u.locale);
   redirect("/login?verified=1");
 }
 
 /** From an expired (or already replaced) verification link: email a fresh one. Same answer in every case. */
 export async function resendExpiredVerification(_: AuthState, fd: FormData): Promise<AuthState> {
-  const generic = `If this account still needs confirming, we've emailed a new link. It expires in ${TOKEN_TTL_MIN} minutes. ${RATE_NOTE}`;
-  if (!emailReady() && !devMode()) return { error: NOT_READY };
-  const t = await findToken(str(fd, "token"));
-  const u = t?.user;
-  if (!t || t.purpose !== "VERIFY_EMAIL" || !u || u.role !== "PATIENT" || u.emailVerifiedAt || !u.active || u.email !== t.email) return { message: generic };
+  const t = await getT();
+  const generic = t("auth.msg.expiredGeneric", { minutes: TOKEN_TTL_MIN, rate: t("auth.msg.rateNote") });
+  if (!emailReady() && !devMode()) return { error: t("auth.msg.notReady") };
+  const tok = await findToken(str(fd, "token"));
+  const u = tok?.user;
+  if (!tok || tok.purpose !== "VERIFY_EMAIL" || !u || u.role !== "PATIENT" || u.emailVerifiedAt || !u.active || u.email !== tok.email) return { message: generic };
   if (await linkRateLimited(u.id, "VERIFY_EMAIL")) return { message: generic };
-  const r = await sendLink(u.id, "VERIFY_EMAIL", u.email!, t.data ? JSON.parse(t.data) : undefined, { expiredResend: true });
+  const r = await sendLink(u.id, "VERIFY_EMAIL", u.email!, tok.data ? JSON.parse(tok.data) : undefined, { expiredResend: true, locale: u.locale ?? (await getLocale()) });
   await audit(null, "VERIFY_EMAIL_RESENT", "User", u.id, { from: "expired_link" });
   return { message: generic, devLink: r.devLink };
 }
@@ -214,20 +228,21 @@ export async function loginPatient(s: AuthState, fd: FormData): Promise<AuthStat
 }
 
 async function login(_: AuthState, fd: FormData): Promise<AuthState> {
+  const t = await getT();
   const email = normaliseEmail(str(fd, "email"));
   const password = String(fd.get("password") ?? "");
-  if (!email || !password) return { error: "Enter your email address and password." };
-  if (await loginThrottled(email)) return { error: `Too many failed attempts. Please wait ${LOGIN_FAILS.windowMin} minutes or reset your password.` };
+  if (!email || !password) return { error: t("auth.msg.loginMissing") };
+  if (await loginThrottled(email)) return { error: t("auth.msg.throttled", { minutes: LOGIN_FAILS.windowMin }) };
   const u = await db.user.findUnique({ where: { email } });
   const ok = await passwordMatches(u?.role === "PATIENT" ? u.passwordHash : null, password);
   if (!u || u.role !== "PATIENT" || !ok) {
     await audit(null, "PATIENT_LOGIN_FAILED", "EmailHash", emailKey(email));
-    return { error: "Incorrect email or password. If you have never set a password (for example, you used to log in with a code), use “Forgot password” to set one." };
+    return { error: t("auth.msg.loginIncorrect") };
   }
-  if (!u.active) return { error: "This account has been deactivated. Please contact the clinic." };
-  if (!u.emailVerifiedAt) return { error: "Please confirm your email address before logging in. We can send you a new confirmation link.", unverifiedEmail: email };
+  if (!u.active) return { error: t("auth.msg.deactivated") };
+  if (!u.emailVerifiedAt) return { error: t("auth.msg.unverified"), unverifiedEmail: email };
   const patient = await db.patient.findUnique({ where: { userId: u.id } });
-  if (!patient) return { error: "Your patient record is not set up yet. Please contact the clinic." };
+  if (!patient) return { error: t("auth.msg.noPatient") };
   await startSession(u);
   await linkGuestRecords(patient.id, u.id, email);
   await audit({ uid: u.id, role: "PATIENT" }, "LOGIN", "User", u.id);
@@ -238,30 +253,32 @@ async function login(_: AuthState, fd: FormData): Promise<AuthState> {
 // ───────────────────────── Forgot / reset / change password ─────────────────────────
 
 export async function requestPasswordReset(_: AuthState, fd: FormData): Promise<AuthState> {
+  const t = await getT();
   const email = normaliseEmail(str(fd, "email"));
-  if (!email) return { error: "Enter a valid email address." };
-  if (!emailReady() && !devMode()) return { error: NOT_READY };
-  const generic = `If a patient account exists for ${email}, we've sent a link to reset your password. It expires in ${TOKEN_TTL_MIN} minutes. ${RATE_NOTE}`;
+  if (!email) return { error: t("auth.msg.emailInvalid") };
+  if (!emailReady() && !devMode()) return { error: t("auth.msg.notReady") };
+  const generic = t("auth.msg.resetGeneric", { email, minutes: TOKEN_TTL_MIN, rate: t("auth.msg.rateNote") });
   const u = await db.user.findUnique({ where: { email } });
   if (!u || u.role !== "PATIENT" || !u.active) return { message: generic };
   if (await linkRateLimited(u.id, "RESET_PASSWORD")) return { message: generic };
-  const r = await sendLink(u.id, "RESET_PASSWORD", email);
+  const r = await sendLink(u.id, "RESET_PASSWORD", email, undefined, { locale: u.locale ?? (await getLocale()) });
   await audit(null, "PASSWORD_RESET_REQUESTED", "User", u.id);
   return { message: generic, devLink: r.devLink };
 }
 
 export async function resetPassword(_: AuthState, fd: FormData): Promise<AuthState> {
+  const t = await getT();
   const raw = str(fd, "token");
   const password = String(fd.get("password") ?? ""), confirm = String(fd.get("confirmPassword") ?? "");
   const c = await checkToken(raw, "RESET_PASSWORD");
-  if (!c.ok) return { error: TOKEN_ERRORS[c.reason] };
+  if (!c.ok) return { error: tokenError(t, c.reason) };
   const u = c.token.user;
-  if (u.role !== "PATIENT" || !u.active || u.email !== c.token.email) return { error: TOKEN_ERRORS.invalid };
-  const pwErr = passwordProblem(password, u.email);
+  if (u.role !== "PATIENT" || !u.active || u.email !== c.token.email) return { error: tokenError(t, "invalid") };
+  const pwErr = passwordProblem(t, password, u.email);
   if (pwErr) return { error: pwErr };
-  if (password !== confirm) return { error: "The two passwords do not match." };
+  if (password !== confirm) return { error: t("auth.msg.pwMismatch") };
   const used = await consumeToken(raw, "RESET_PASSWORD");
-  if (!used.ok) return { error: TOKEN_ERRORS[used.reason] };
+  if (!used.ok) return { error: tokenError(t, used.reason) };
 
   // The link proves the person controls this email, so an existing patient whose email was never
   // confirmed (accounts from before email verification) is confirmed too.
@@ -276,26 +293,27 @@ export async function resetPassword(_: AuthState, fd: FormData): Promise<AuthSta
   });
   await db.authToken.updateMany({ where: { userId: u.id, purpose: "RESET_PASSWORD", usedAt: null }, data: { usedAt: new Date() } });
   await audit({ uid: u.id, role: "PATIENT" }, "PASSWORD_RESET", "User", u.id);
-  if (emailConfigured()) await sendSecurityNotice(u.email!, "password changed", "The password for your PARMSUKH patient account was just reset, and all devices were signed out.");
+  if (emailConfigured()) await notice(u.email!, u.locale, "passwordChangedTitle", "passwordResetBody");
   redirect(hasPatient ? "/login?reset=1" : "/login?reset=1&confirm=1");
 }
 
 export async function changePassword(_: AuthState, fd: FormData): Promise<AuthState> {
   const { session } = await requirePatient();
+  const t = await getT();
   const u = await db.user.findUniqueOrThrow({ where: { id: session.uid } });
   const current = String(fd.get("currentPassword") ?? ""), password = String(fd.get("password") ?? ""), confirm = String(fd.get("confirmPassword") ?? "");
   if (!(await passwordMatches(u.passwordHash, current))) {
     await audit(session, "PASSWORD_CHANGE_FAILED", "User", u.id);
-    return { error: "Your current password is incorrect." };
+    return { error: t("auth.msg.currentWrong") };
   }
-  const pwErr = passwordProblem(password, u.email);
+  const pwErr = passwordProblem(t, password, u.email);
   if (pwErr) return { error: pwErr };
-  if (password !== confirm) return { error: "The two new passwords do not match." };
+  if (password !== confirm) return { error: t("auth.msg.newMismatch") };
   const updated = await db.user.update({ where: { id: u.id }, data: { passwordHash: await bcrypt.hash(password, BCRYPT_COST), sessionVersion: { increment: 1 } } });
   await startSession(updated); // keep this device signed in; all others are signed out
   await audit(session, "PASSWORD_CHANGED", "User", u.id);
-  if (emailConfigured() && u.email) await sendSecurityNotice(u.email, "password changed", "The password for your PARMSUKH patient account was changed, and other devices were signed out.");
-  return { message: "Password changed. Other devices have been signed out." };
+  if (emailConfigured() && u.email) await notice(u.email, u.locale, "passwordChangedTitle", "passwordChangedBody");
+  return { message: t("auth.msg.pwChanged") };
 }
 
 // ───────────────────────── Change email ─────────────────────────
@@ -306,33 +324,35 @@ export async function requestEmailChange(s: AuthState, fd: FormData): Promise<Au
 
 async function emailChangeRequest(_: AuthState, fd: FormData): Promise<AuthState> {
   const { session } = await requirePatient();
+  const t = await getT();
   const u = await db.user.findUniqueOrThrow({ where: { id: session.uid } });
   const newEmail = normaliseEmail(str(fd, "newEmail"));
-  if (!newEmail) return { error: "Enter a valid new email address." };
-  if (newEmail === u.email) return { error: "That is already your email address." };
+  if (!newEmail) return { error: t("auth.msg.newEmailInvalid") };
+  if (newEmail === u.email) return { error: t("auth.msg.sameEmail") };
   if (!(await passwordMatches(u.passwordHash, String(fd.get("password") ?? "")))) {
     await audit(session, "EMAIL_CHANGE_FAILED", "User", u.id);
-    return { error: "Your password is incorrect." };
+    return { error: t("auth.msg.pwWrong") };
   }
-  if (!emailReady() && !devMode()) return { error: NOT_READY };
-  if (await db.user.findUnique({ where: { email: newEmail }, select: { id: true } })) return { error: "That email address is already used by another account." };
-  if (await linkRateLimited(u.id, "CHANGE_EMAIL")) return { error: `Please wait before requesting another link. ${RATE_NOTE}` };
-  const r = await sendLink(u.id, "CHANGE_EMAIL", newEmail);
-  if (!r.sent && !devMode()) return { error: "We couldn't send an email to that address. Please check it and try again." };
-  if (emailConfigured() && u.email) await sendSecurityNotice(u.email, "email change requested", `A request was made to change the email address of your PARMSUKH patient account to ${maskEmail(newEmail)}. Nothing changes until the new address is confirmed.`);
+  if (!emailReady() && !devMode()) return { error: t("auth.msg.notReady") };
+  if (await db.user.findUnique({ where: { email: newEmail }, select: { id: true } })) return { error: t("auth.msg.emailTaken") };
+  if (await linkRateLimited(u.id, "CHANGE_EMAIL")) return { error: t("auth.msg.waitLink", { rate: t("auth.msg.rateNote") }) };
+  const r = await sendLink(u.id, "CHANGE_EMAIL", newEmail, undefined, { locale: u.locale });
+  if (!r.sent && !devMode()) return { error: t("auth.msg.emailSendFailed") };
+  if (emailConfigured() && u.email) await notice(u.email, u.locale, "emailChangeRequestedTitle", "emailChangeRequestedBody", { email: maskEmail(newEmail) });
   await audit(session, "EMAIL_CHANGE_REQUESTED", "User", u.id);
-  return { message: `We've sent a confirmation link to ${newEmail}. Your email will change once you open it (within ${TOKEN_TTL_MIN} minutes).`, devLink: r.devLink };
+  return { message: t("auth.msg.emailChangeSent", { email: newEmail, minutes: TOKEN_TTL_MIN }), devLink: r.devLink };
 }
 
 export async function confirmEmailChange(_: AuthState, fd: FormData): Promise<AuthState> {
+  const t = await getT();
   const raw = str(fd, "token");
   const c = await checkToken(raw, "CHANGE_EMAIL");
-  if (!c.ok) return { error: TOKEN_ERRORS[c.reason] };
+  if (!c.ok) return { error: tokenError(t, c.reason) };
   const u = c.token.user, newEmail = c.token.email;
-  if (u.role !== "PATIENT" || !u.active) return { error: TOKEN_ERRORS.invalid };
-  if (await db.user.findFirst({ where: { email: newEmail, id: { not: u.id } }, select: { id: true } })) return { error: "That email address is now used by another account." };
+  if (u.role !== "PATIENT" || !u.active) return { error: tokenError(t, "invalid") };
+  if (await db.user.findFirst({ where: { email: newEmail, id: { not: u.id } }, select: { id: true } })) return { error: t("auth.msg.emailTakenNow") };
   const used = await consumeToken(raw, "CHANGE_EMAIL");
-  if (!used.ok) return { error: TOKEN_ERRORS[used.reason] };
+  if (!used.ok) return { error: tokenError(t, used.reason) };
   const oldEmail = u.email;
   await db.$transaction([
     db.user.update({ where: { id: u.id }, data: { email: newEmail, emailVerifiedAt: new Date() } }),
@@ -340,7 +360,7 @@ export async function confirmEmailChange(_: AuthState, fd: FormData): Promise<Au
     db.authToken.updateMany({ where: { userId: u.id, usedAt: null, purpose: { in: ["RESET_PASSWORD", "VERIFY_EMAIL"] } }, data: { usedAt: new Date() } }),
   ]);
   await audit({ uid: u.id, role: "PATIENT" }, "EMAIL_CHANGED", "User", u.id);
-  if (emailConfigured() && oldEmail) await sendSecurityNotice(oldEmail, "email address changed", `The email address of your PARMSUKH patient account was changed to ${maskEmail(newEmail)}.`);
+  if (emailConfigured() && oldEmail) await notice(oldEmail, u.locale, "emailChangedTitle", "emailChangedBody", { email: maskEmail(newEmail) });
   const s = await getSession();
   redirect(s?.uid === u.id ? "/dashboard/profile?email=changed" : "/login?emailChanged=1");
 }
@@ -357,26 +377,27 @@ export async function registerPractitioner(s: AuthState, fd: FormData): Promise<
  * uploads documents and submits for verification. Nobody can book them until an administrator approves them.
  */
 async function registerPractitionerInner(_: AuthState, fd: FormData): Promise<AuthState> {
+  const t = await getT();
   const practiceType = str(fd, "practiceType");
   const name = str(fd, "name").slice(0, 120);
   const email = normaliseEmail(str(fd, "email"));
   const mobile = normaliseMobile(str(fd, "mobile"));
   const password = String(fd.get("password") ?? ""), confirm = String(fd.get("confirmPassword") ?? "");
-  if (practiceType !== "NATURAL" && practiceType !== "PHYSIOTHERAPY") return { error: "Choose whether you are a natural healthcare practitioner or a physiotherapist." };
-  if (!name) return { error: "Enter your name as it should appear to patients." };
-  if (!email) return { error: "Enter a valid email address." };
-  if (!mobile) return { error: "Enter a valid 10-digit mobile number." };
-  const pwErr = passwordProblem(password, email);
+  if (practiceType !== "NATURAL" && practiceType !== "PHYSIOTHERAPY") return { error: t("auth.msg.practiceType") };
+  if (!name) return { error: t("auth.msg.practitionerName") };
+  if (!email) return { error: t("auth.msg.emailInvalid") };
+  if (!mobile) return { error: t("auth.msg.mobileInvalid") };
+  const pwErr = passwordProblem(t, password, email);
   if (pwErr) return { error: pwErr };
-  if (password !== confirm) return { error: "The two passwords do not match." };
-  if (fd.get("declaration") !== "on") return { error: "Please confirm the declaration." };
-  if (fd.get("consent_PRIVACY_POLICY") !== "on") return { error: "Please accept the privacy policy." };
-  if (!emailReady() && !devMode()) return { error: NOT_READY };
+  if (password !== confirm) return { error: t("auth.msg.pwMismatch") };
+  if (fd.get("declaration") !== "on") return { error: t("auth.msg.declaration") };
+  if (fd.get("consent_PRIVACY_POLICY") !== "on") return { error: t("auth.msg.acceptPrivacy") };
+  if (!emailReady() && !devMode()) return { error: t("auth.msg.notReady") };
 
   for (const existing of [await db.user.findUnique({ where: { email } }), await db.user.findUnique({ where: { mobile } })]) {
     if (!existing) continue;
     const pending = existing.role === "DOCTOR" && !existing.emailVerifiedAt && (await db.doctor.findUnique({ where: { userId: existing.id } }))?.selfRegistered;
-    if (!pending || !isStale(existing)) return { error: "An account already exists for this email or mobile number. Please sign in, or contact PARMSUKH." };
+    if (!pending || !isStale(existing)) return { error: t("auth.msg.practitionerExists") };
     // An expired, never-confirmed practitioner registration holds no bookings: remove it.
     await db.doctor.deleteMany({ where: { userId: existing.id } });
     await db.user.delete({ where: { id: existing.id } });
@@ -384,7 +405,8 @@ async function registerPractitionerInner(_: AuthState, fd: FormData): Promise<Au
 
   const { nextDoctorCode } = await import("@/lib/ids");
   const slug = `${name.toLowerCase().replace(/^dr\.?\s+/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "practitioner"}-${Math.random().toString(36).slice(2, 6)}`;
-  const user = await db.user.create({ data: { role: "DOCTOR", name, email, mobile, passwordHash: await bcrypt.hash(password, BCRYPT_COST) } });
+  const locale = await getLocale();
+  const user = await db.user.create({ data: { role: "DOCTOR", name, email, mobile, locale, passwordHash: await bcrypt.hash(password, BCRYPT_COST) } });
   const doctor = await db.doctor.create({
     data: {
       userId: user.id, code: await nextDoctorCode(), slug, title: "", qualifications: "", specialisations: "", fee: 0, followUpFee: 0, slotMinutes: 30,
@@ -393,19 +415,19 @@ async function registerPractitionerInner(_: AuthState, fd: FormData): Promise<Au
       onlineAvailable: false, phoneAvailable: false, inPersonAvailable: true,
     },
   });
-  const r = await sendLink(user.id, "VERIFY_EMAIL", email, { firstName: name, practitioner: true });
+  const r = await sendLink(user.id, "VERIFY_EMAIL", email, { firstName: name, practitioner: true }, { locale });
   if (!r.sent && !devMode()) {
     await db.doctor.delete({ where: { id: doctor.id } });
     await db.user.delete({ where: { id: user.id } });
-    return { error: "We couldn't send the confirmation email. Please check the address and try again." };
+    return { error: t("auth.msg.sendFailed") };
   }
   await audit(null, "PRACTITIONER_REGISTERED", "Doctor", doctor.id, { practiceType });
-  return { message: `We've sent a confirmation link to ${email}. Open it within ${TOKEN_TTL_MIN} minutes, then sign in to complete your profile (check your spam folder too).`, devLink: r.devLink };
+  return { message: t("auth.msg.practitionerRegistered", { email, minutes: TOKEN_TTL_MIN }), devLink: r.devLink };
 }
 
 async function confirmPractitionerEmail(raw: string, userId: string): Promise<AuthState> {
   const used = await consumeToken(raw, "VERIFY_EMAIL");
-  if (!used.ok) return { error: TOKEN_ERRORS[used.reason] };
+  if (!used.ok) return { error: tokenError(await getT(), used.reason) };
   await db.user.update({ where: { id: userId }, data: { emailVerifiedAt: new Date() } });
   await audit({ uid: userId, role: "DOCTOR" }, "EMAIL_VERIFIED", "User", userId);
   redirect("/staff-login?verified=1");

@@ -9,10 +9,16 @@ import { fmtDate, fmtDateTime, istNow, label } from "@/lib/format";
 import { ProductWorkflow } from "@/components/product-workflow";
 import { PRODUCT_ACTIONS, productProblems, type ProductAction } from "@/lib/catalog";
 import { can } from "@/lib/rbac";
+import { LOCALES } from "@/i18n/config";
+import { getLocale, getT } from "@/i18n/server";
+import { translateProblem } from "@/lib/content-problems-i18n";
 
 export default async function EditProduct({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const s = await requirePermission("admin:access");
+  const [t, locale] = await Promise.all([getT(), getLocale()]);
+  const intl = LOCALES[locale].intl;
+  const reason = (k: string) => t.label("adminContent.product.reasonCode", k, label(k));
   const editor = can(s.role, "products:manage"), approver = can(s.role, "products:approve");
   if (!editor && !approver) notFound();
   const [p, categories] = await Promise.all([
@@ -28,36 +34,36 @@ export default async function EditProduct({ params }: { params: Promise<{ id: st
   return (
     <div className="space-y-6">
       <PageHeader title={p.name} sub={`${p.sku} · ${p.brand}`} />
-      <ProductWorkflow p={p} problems={problems} allowed={allowed} submitter={nameOf(p.submittedById)} reviewer={nameOf(p.reviewedById)} />
+      <ProductWorkflow p={p} problems={problems.map((x) => translateProblem(t, x))} allowed={allowed} submitter={nameOf(p.submittedById)} reviewer={nameOf(p.reviewedById)} />
       {editor && <div className="card"><ProductForm p={p} categories={categories} /></div>}
       {editor && <div className="grid gap-6 lg:grid-cols-2">
         <div className="card">
-          <h2 className="section-title">Batches & expiry</h2>
+          <h2 className="section-title">{t("adminContent.product.batchesTitle")}</h2>
           <table className="table mt-3">
-            <thead><tr><th>Batch</th><th>Mfg</th><th>Expiry</th><th>Qty</th><th /></tr></thead>
+            <thead><tr><th>{t("adminContent.product.colBatch")}</th><th>{t("adminContent.product.colMfg")}</th><th>{t("adminContent.product.colExpiry")}</th><th>{t("adminContent.product.colQty")}</th><th /></tr></thead>
             <tbody>{p.batches.map((b) => (
-              <tr key={b.id}><td className="font-mono text-xs">{b.batchNo}</td><td>{fmtDate(b.mfgDate)}</td><td>{fmtDate(b.expiryDate)}</td><td>{b.quantity}</td>
-                <td>{b.expiryDate <= today ? <Badge s="NO_SHOW" text="Expired – unavailable" /> : <Badge s="CONFIRMED" text="Sellable" />}</td></tr>
+              <tr key={b.id}><td className="font-mono text-xs">{b.batchNo}</td><td>{fmtDate(b.mfgDate, intl)}</td><td>{fmtDate(b.expiryDate, intl)}</td><td>{b.quantity}</td>
+                <td>{b.expiryDate <= today ? <Badge s="NO_SHOW" text={t("adminContent.product.expiredUnavailable")} /> : <Badge s="CONFIRMED" text={t("adminContent.product.sellable")} />}</td></tr>
             ))}</tbody>
           </table>
-          <ActionForm action={addBatch} submit="Add batch" resetOnSuccess className="mt-4 grid gap-3 sm:grid-cols-2">
+          <ActionForm action={addBatch} submit={t("adminContent.product.addBatch")} resetOnSuccess className="mt-4 grid gap-3 sm:grid-cols-2">
             <input type="hidden" name="productId" value={p.id} />
-            <Field label="Batch number" name="batchNo" required />
-            <Field label="Quantity" name="quantity" type="number" required min={1} />
-            <Field label="Manufacturing date" name="mfgDate" type="date" required />
-            <Field label="Expiry date" name="expiryDate" type="date" required />
+            <Field label={t("adminContent.product.batchNumber")} name="batchNo" required />
+            <Field label={t("adminContent.product.quantity")} name="quantity" type="number" required min={1} />
+            <Field label={t("adminContent.product.mfgDate")} name="mfgDate" type="date" required />
+            <Field label={t("adminContent.product.expiryDate")} name="expiryDate" type="date" required />
           </ActionForm>
         </div>
         <div className="card">
-          <h2 className="section-title">Stock adjustment</h2>
-          <ActionForm action={adjustStock} submit="Apply adjustment" resetOnSuccess className="mt-3 grid gap-3 sm:grid-cols-3">
-            <Select label="Batch" name="batchId" required options={p.batches.map((b) => [b.id, `${b.batchNo} (${b.quantity})`] as [string, string])} />
-            <Field label="Change (+/−)" name="change" type="number" required />
-            <Select label="Reason" name="reason" required options={["ADJUSTMENT", "EXPIRED", "RETURN"]} />
+          <h2 className="section-title">{t("adminContent.product.stockAdjustment")}</h2>
+          <ActionForm action={adjustStock} submit={t("adminContent.product.applyAdjustment")} resetOnSuccess className="mt-3 grid gap-3 sm:grid-cols-3">
+            <Select label={t("adminContent.product.batch")} name="batchId" required options={p.batches.map((b) => [b.id, `${b.batchNo} (${b.quantity})`] as [string, string])} />
+            <Field label={t("adminContent.product.change")} name="change" type="number" required />
+            <Select label={t("adminContent.product.reason")} name="reason" required options={["ADJUSTMENT", "EXPIRED", "RETURN"].map((k) => [k, reason(k)] as [string, string])} />
           </ActionForm>
-          <h3 className="mt-6 font-semibold">Stock movements</h3>
+          <h3 className="mt-6 font-semibold">{t("adminContent.product.stockMovements")}</h3>
           <table className="table mt-2 text-xs">
-            <tbody>{p.stockMovements.map((m) => <tr key={m.id}><td>{fmtDateTime(m.createdAt)}</td><td>{m.batch?.batchNo}</td><td className={m.change < 0 ? "text-red-700" : "text-forest-700"}>{m.change > 0 ? "+" : ""}{m.change}</td><td>{label(m.reason)}</td></tr>)}</tbody>
+            <tbody>{p.stockMovements.map((m) => <tr key={m.id}><td>{fmtDateTime(m.createdAt, intl)}</td><td>{m.batch?.batchNo}</td><td className={m.change < 0 ? "text-red-700" : "text-forest-700"}>{m.change > 0 ? "+" : ""}{m.change}</td><td>{reason(m.reason)}</td></tr>)}</tbody>
           </table>
         </div>
       </div>}

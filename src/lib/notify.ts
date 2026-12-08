@@ -16,13 +16,15 @@ export async function notify(n: {
   userId?: string; mobile?: string; email?: string;
   channel: Channel; subject: string; message: string;
   template?: SmsTemplate; vars?: Record<string, string>;
+  /** Recipient's language for the email's surrounding text (subject and message are already written in it). */
+  locale?: string | null;
 }) {
-  const { template, vars, email, ...base } = n;
+  const { template, vars, email, locale, ...base } = n;
   if (n.channel === "SMS") {
     if (n.mobile) await deliverSms({ ...base, channel: "SMS" }, template, vars);
-    if (email) await deliverEmail({ ...base, mobile: undefined, email, channel: "EMAIL" });
+    if (email) await deliverEmail({ ...base, mobile: undefined, email, channel: "EMAIL" }, locale);
   } else if (n.channel === "EMAIL" && email) {
-    await deliverEmail({ ...base, email, channel: "EMAIL" });
+    await deliverEmail({ ...base, email, channel: "EMAIL" }, locale);
   } else {
     await db.notification.create({ data: { ...base, email } });
   }
@@ -39,9 +41,9 @@ async function deliverSms(row: Row, template?: SmsTemplate, vars?: Record<string
   await db.notification.update({ where: { id: rec.id }, data: { status: r.ok ? "SENT" : "FAILED" } });
 }
 
-async function deliverEmail(row: Row) {
+async function deliverEmail(row: Row, locale?: string | null) {
   const rec = await db.notification.create({ data: row });
-  const r = await sendNotificationEmail(row.email!, row.subject, row.message, `notify-${rec.id}`);
+  const r = await sendNotificationEmail(row.email!, row.subject, row.message, `notify-${rec.id}`, locale);
   if (!r.ok && r.error === "Resend not configured") return; // leave QUEUED
   await db.notification.update({ where: { id: rec.id }, data: r.ok ? { status: "SENT", providerMessageId: r.id } : { status: "FAILED" } });
 }

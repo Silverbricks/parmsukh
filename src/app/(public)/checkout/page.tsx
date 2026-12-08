@@ -1,12 +1,16 @@
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { CheckoutForm } from "./form";
+import { getT } from "@/i18n/server";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Checkout" };
+export async function generateMetadata() {
+  return { title: (await getT())("cart.checkout") };
+}
 
 export default async function Checkout({ searchParams }: { searchParams: Promise<{ coupon?: string }> }) {
   const { coupon } = await searchParams;
+  const t = await getT();
   const s = await getSession();
   let profile = null;
   if (s?.role === "PATIENT") {
@@ -19,8 +23,8 @@ export default async function Checkout({ searchParams }: { searchParams: Promise
   }
   return (
     <div className="container-p max-w-5xl py-10">
-      <h1 className="text-4xl font-semibold">Checkout</h1>
-      <p className="mt-1 text-sm text-charcoal-500">{profile ? "Signed in – this order will appear in your dashboard." : "Checking out as guest. Your email address will be verified with a one-time code."}</p>
+      <h1 className="text-4xl font-semibold">{t("cart.checkout")}</h1>
+      <p className="mt-1 text-sm text-charcoal-500">{profile ? t("cart.signedIn") : t("cart.guest")}</p>
       <div className="mt-6"><CheckoutForm profile={profile} coupon={coupon ?? ""} /></div>
     </div>
   );

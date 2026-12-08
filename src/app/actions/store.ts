@@ -7,6 +7,7 @@ import { nextOrderNo } from "@/lib/ids";
 import { notify } from "@/lib/notify";
 import { audit } from "@/lib/audit";
 import { istNow, str } from "@/lib/format";
+import { getT } from "@/i18n/server";
 
 function parseLines(raw: string): CartLine[] {
   try {
@@ -34,11 +35,12 @@ export type CheckoutState = null | { error: string } | { ok: true; number: strin
 
 export async function placeOrder(_: CheckoutState, fd: FormData): Promise<CheckoutState> {
   const s = await getSession();
+  const t = await getT();
   const lines = parseLines(str(fd, "lines"));
-  if (!lines.length) return { error: "Your cart is empty." };
+  if (!lines.length) return { error: t("cart.err.empty") };
   const q = await priceCart(lines, str(fd, "coupon"));
-  if (!q.items.length) return { error: "None of the items in your cart are available." };
-  for (const i of q.items) if (i.quantity > i.stock) return { error: `Only ${i.stock} of “${i.product.name}” available.` };
+  if (!q.items.length) return { error: t("cart.err.noneAvailable") };
+  for (const i of q.items) if (i.quantity > i.stock) return { error: t("cart.err.onlyStock", { count: i.stock, name: i.product.name }) };
 
   const isPatient = s?.role === "PATIENT";
   const patient = isPatient ? await db.patient.findUnique({ where: { userId: s!.uid } }) : null;
@@ -46,19 +48,19 @@ export async function placeOrder(_: CheckoutState, fd: FormData): Promise<Checko
   // Prescription products can never be sold (SRS v1.3): priceCart() never returns them. "Registered customers
   // only" products still need an account.
   if (!isPatient && q.hasRestricted)
-    return { error: "Your cart contains products that are available to registered customers only. Please log in to check out." };
+    return { error: t("cart.err.restricted") };
 
   const name = str(fd, "name"), line1 = str(fd, "line1"), city = str(fd, "city"), state = str(fd, "state"), pinCode = str(fd, "pinCode");
-  if (!name || !line1 || !city || !state || !/^\d{6}$/.test(pinCode)) return { error: "Please complete the delivery address (6-digit PIN code)." };
+  if (!name || !line1 || !city || !state || !/^\d{6}$/.test(pinCode)) return { error: t("cart.err.address") };
   let mobile: string | null;
   const email = normaliseEmail(str(fd, "email"));
   if (isPatient) {
     mobile = normaliseMobile(str(fd, "mobile")) ?? patient!.mobile;
-    if (str(fd, "email") && !email) return { error: "Enter a valid email address." };
+    if (str(fd, "email") && !email) return { error: t("cart.err.email") };
   } else {
     mobile = normaliseMobile(str(fd, "mobile"));
-    if (!mobile) return { error: "Enter a valid mobile number." };
-    if (!email) return { error: "Enter a valid email address." };
+    if (!mobile) return { error: t("cart.err.mobile") };
+    if (!email) return { error: t("cart.err.email") };
     const v = await verifyOtp(email, "GUEST_ORDER", str(fd, "otp"));
     if (!v.ok) return { error: v.error };
   }
@@ -98,7 +100,7 @@ export async function placeOrder(_: CheckoutState, fd: FormData): Promise<Checko
     await audit(s, "ORDER_PLACED", "Order", order.id, { guest: !isPatient });
     return { ok: true, number, total: q.total, guest: !isPatient };
   } catch (e) {
-    if (e instanceof Error && e.message === "STOCK") return { error: "Stock changed while you were checking out. Please review your cart." };
+    if (e instanceof Error && e.message === "STOCK") return { error: t("cart.err.stockChanged") };
     throw e;
   }
 }
@@ -106,7 +108,7 @@ export async function placeOrder(_: CheckoutState, fd: FormData): Promise<Checko
 // Order tracking for guests: order number + a code sent to the email on the order.
 export async function requestTrackOtp(number: string, emailRaw: string) {
   const email = normaliseEmail(emailRaw);
-  if (!email) return { ok: false, error: "Enter a valid email address." };
+  if (!email) return { ok: false, error: (await getT())("cart.err.email") };
   const o = await db.order.findUnique({ where: { number: number.trim().toUpperCase() } });
   // Same response whether or not the order exists, to avoid leaking order data.
   if (!o || o.email?.toLowerCase() !== email) return { ok: true, devOtp: undefined };
@@ -115,12 +117,13 @@ export async function requestTrackOtp(number: string, emailRaw: string) {
 }
 
 export async function trackOrder(number: string, emailRaw: string, code: string) {
+  const t = await getT();
   const email = normaliseEmail(emailRaw);
-  if (!email) return { error: "Invalid email address." };
+  if (!email) return { error: t("cart.err.invalidEmail") };
   const v = await verifyOtp(email, "TRACK_ORDER", code);
   if (!v.ok) return { error: v.error };
   const o = await db.order.findUnique({ where: { number: number.trim().toUpperCase() }, include: { items: true, events: { orderBy: { createdAt: "asc" } } } });
-  if (!o || o.email?.toLowerCase() !== email) return { error: "Order not found for this email address." };
+  if (!o || o.email?.toLowerCase() !== email) return { error: t("cart.err.notFound") };
   return {
     order: {
       number: o.number, status: o.status, paymentStatus: o.paymentStatus, total: o.total, courier: o.courier, trackingNo: o.trackingNo,

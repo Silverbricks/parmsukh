@@ -11,10 +11,15 @@ import { conditionTransition } from "@/app/actions/conditions";
 import { ENTRY_ACTIONS, ENTRY_NOTE_REQUIRED, ENTRY_STATUS_BADGE, ENTRY_STATUS_LABELS, type EntryAction } from "@/lib/library";
 import { conditionProblems } from "@/lib/conditions";
 import { fmtDate, fmtDateTime } from "@/lib/format";
+import { LOCALES } from "@/i18n/config";
+import { getLocale, getT } from "@/i18n/server";
+import { translateProblem } from "@/lib/content-problems-i18n";
 
 export default async function ConditionAdmin({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const s = await requirePermission("admin:access");
+  const [t, locale] = await Promise.all([getT(), getLocale()]);
+  const intl = LOCALES[locale].intl;
   if (!can(s.role, "content:edit") && !can(s.role, "content:review")) notFound();
   const c = await db.healthCondition.findUnique({ where: { id } });
   if (!c) notFound();
@@ -25,19 +30,19 @@ export default async function ConditionAdmin({ params }: { params: Promise<{ id:
   const editable = c.status === "DRAFT" && can(s.role, "content:edit");
   return (
     <div className="space-y-6">
-      <PageHeader title={c.name} sub={`Version ${c.version} · author ${nameOf(c.authorId)}${c.reviewerId ? ` · reviewer ${nameOf(c.reviewerId)}` : ""}`}
-        actions={c.status === "PUBLISHED" ? <Link href={`/conditions/${c.slug}`} className="btn-outline" target="_blank">View public page</Link> : undefined} />
+      <PageHeader title={c.name} sub={c.reviewerId ? t("adminContent.common.versionAuthorReviewer", { version: c.version, author: nameOf(c.authorId), reviewer: nameOf(c.reviewerId) }) : t("adminContent.common.versionAuthor", { version: c.version, author: nameOf(c.authorId) })}
+        actions={c.status === "PUBLISHED" ? <Link href={`/conditions/${c.slug}`} className="btn-outline" target="_blank">{t("adminContent.conditions.viewPublic")}</Link> : undefined} />
       <div className="card space-y-3" data-testid="condition-workflow">
-        <div className="flex flex-wrap items-center gap-3"><h2 className="section-title">Review</h2><Badge s={ENTRY_STATUS_BADGE[c.status] ?? "PENDING"} text={ENTRY_STATUS_LABELS[c.status] ?? c.status} />
-          {c.publishedAt && <span className="text-xs text-charcoal-500">Published {fmtDateTime(c.publishedAt)} · review due {fmtDate(c.reviewDue)}</span>}</div>
-        {c.reviewNote && <p className="text-sm text-charcoal-700">Reviewer note: {c.reviewNote}</p>}
-        {problems.length > 0 && <Notice tone="warn"><b>Must be fixed before it can be submitted or approved:</b><ul className="mt-1 list-disc pl-5">{problems.map((x) => <li key={x}>{x}</li>)}</ul></Notice>}
-        {c.status === "IN_REVIEW" && c.authorId === s.uid && <p className="text-sm text-charcoal-500">You wrote this page, so another reviewer must approve it.</p>}
+        <div className="flex flex-wrap items-center gap-3"><h2 className="section-title">{t("adminContent.common.review")}</h2><Badge s={ENTRY_STATUS_BADGE[c.status] ?? "PENDING"} text={t.label("adminContent.status", c.status, ENTRY_STATUS_LABELS[c.status] ?? c.status)} />
+          {c.publishedAt && <span className="text-xs text-charcoal-500">{t("adminContent.common.published", { published: fmtDateTime(c.publishedAt, intl), due: fmtDate(c.reviewDue, intl) })}</span>}</div>
+        {c.reviewNote && <p className="text-sm text-charcoal-700">{t("adminContent.common.reviewerNote", { note: c.reviewNote })}</p>}
+        {problems.length > 0 && <Notice tone="warn"><b>{t("adminContent.common.mustFix")}</b><ul className="mt-1 list-disc pl-5">{problems.map((x) => <li key={x}>{translateProblem(t, x)}</li>)}</ul></Notice>}
+        {c.status === "IN_REVIEW" && c.authorId === s.uid && <p className="text-sm text-charcoal-500">{t("adminContent.conditions.ownPage")}</p>}
         <div className="flex flex-wrap gap-4">
           {allowed.map((a) => (
-            <ActionForm key={a} action={conditionTransition} submit={ENTRY_ACTIONS[a].label} submitClass={ENTRY_NOTE_REQUIRED.includes(a) ? "btn-outline text-red-700" : "btn-primary"} className="space-y-2 rounded-lg border border-ivory-200 p-3">
+            <ActionForm key={a} action={conditionTransition} submit={t.label("adminContent.entryAction", a, ENTRY_ACTIONS[a].label)} submitClass={ENTRY_NOTE_REQUIRED.includes(a) ? "btn-outline text-red-700" : "btn-primary"} className="space-y-2 rounded-lg border border-ivory-200 p-3">
               <input type="hidden" name="id" value={c.id} /><input type="hidden" name="action" value={a} />
-              {(ENTRY_NOTE_REQUIRED.includes(a) || a === "APPROVE" || a === "RESUME") && <textarea className="textarea text-sm" name="note" rows={2} required={ENTRY_NOTE_REQUIRED.includes(a)} placeholder={ENTRY_NOTE_REQUIRED.includes(a) ? "Reason (required)" : "Review note (optional)"} />}
+              {(ENTRY_NOTE_REQUIRED.includes(a) || a === "APPROVE" || a === "RESUME") && <textarea className="textarea text-sm" name="note" rows={2} required={ENTRY_NOTE_REQUIRED.includes(a)} placeholder={ENTRY_NOTE_REQUIRED.includes(a) ? t("adminContent.common.reasonRequired") : t("adminContent.common.reviewNoteOptional")} />}
             </ActionForm>
           ))}
         </div>

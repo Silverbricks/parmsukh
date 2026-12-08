@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { label } from "@/lib/format";
 import { ruleById, type SafetyRule } from "@/lib/safety";
+import type { T } from "@/i18n/format";
 
 export function PageHeader({ title, sub, actions }: { title: string; sub?: string; actions?: React.ReactNode }) {
   return (
@@ -75,7 +76,9 @@ export function Select({ label: l, name, options, defaultValue, required, classN
   );
 }
 
-export function SafetyAlerts({ rules, audience = "patient" }: { rules: (SafetyRule | string)[]; audience?: "patient" | "doctor" }) {
+/** Safety alerts. Pass the caller's translator (useT or getT) to show them in the visitor's language; English otherwise. */
+export function SafetyAlerts({ rules, audience = "patient", t }: { rules: (SafetyRule | string)[]; audience?: "patient" | "doctor"; t?: T }) {
+  const L = (key: string, en: string) => (t ? t.label("guidance", key, en) : en);
   const list = rules.map((r) => (typeof r === "string" ? ruleById(r) : r)).filter(Boolean) as SafetyRule[];
   if (!list.length) return null;
   const emergency = list.some((r) => r.urgency === "EMERGENCY");
@@ -83,15 +86,15 @@ export function SafetyAlerts({ rules, audience = "patient" }: { rules: (SafetyRu
     <div role="alert" className={`rounded-xl border-2 p-4 ${emergency ? "border-red-700 bg-red-50" : "border-amber-500 bg-amber-50"}`}>
       <div className="font-semibold text-red-800">
         {audience === "patient"
-          ? emergency ? "Please seek emergency help now – call 112" : "Your answers suggest you should see a medical doctor promptly"
-          : "Safety screening – referral required"}
+          ? emergency ? L("alert.emergency", "Please seek emergency help now – call 112") : L("alert.prompt", "Your answers suggest you should see a medical doctor promptly")
+          : L("alert.referral", "Safety screening – referral required")}
       </div>
       <ul className="mt-2 space-y-1 text-sm">
         {list.map((r) => (
-          <li key={r.id} className="flex gap-2"><Badge s={r.urgency} /> <span><b>{r.title}:</b> {r.action}</span></li>
+          <li key={r.id} className="flex gap-2"><Badge s={r.urgency} /> <span><b>{L(`rule.${r.id}.title`, r.title)}:</b> {L(`rule.${r.id}.action`, r.action)}</span></li>
         ))}
       </ul>
-      {audience === "patient" && <p className="mt-2 text-xs text-charcoal-700">Complementary therapies must not delay necessary medical treatment. India emergency number: 112. Tele-MANAS mental health helpline: 14416.</p>}
+      {audience === "patient" && <p className="mt-2 text-xs text-charcoal-700">{L("alert.footer", "Complementary therapies must not delay necessary medical treatment. India emergency number: 112. Tele-MANAS mental health helpline: 14416.")}</p>}
     </div>
   );
 }

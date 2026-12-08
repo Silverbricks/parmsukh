@@ -6,14 +6,16 @@ import { endSession, getSession, startSession } from "@/lib/auth";
 import { normaliseEmail, sendOtp } from "@/lib/otp";
 import { audit } from "@/lib/audit";
 import { str } from "@/lib/format";
+import { getT } from "@/i18n/server";
 
 // Email codes are for guests only (no account). Patient accounts use email + password (see account.ts).
 const PURPOSES = ["GUEST_BOOKING", "GUEST_ORDER"];
 
 export async function requestOtp(emailRaw: string, purpose: string) {
+  const t = await getT();
   const email = normaliseEmail(emailRaw);
-  if (!email) return { ok: false, error: "Enter a valid email address." };
-  if (!PURPOSES.includes(purpose)) return { ok: false, error: "Invalid request." };
+  if (!email) return { ok: false, error: t("auth.msg.emailInvalid") };
+  if (!PURPOSES.includes(purpose)) return { ok: false, error: t("auth.msg.invalidRequest") };
   const r = await sendOtp(email, purpose);
   return r.ok ? { ok: true, devOtp: r.devOtp } : { ok: false, error: r.error };
 }
@@ -21,16 +23,17 @@ export async function requestOtp(emailRaw: string, purpose: string) {
 export type FormState = { error?: string; ok?: boolean; message?: string } | null;
 
 export async function staffLogin(_: FormState, fd: FormData): Promise<FormState> {
+  const t = await getT();
   const email = str(fd, "email").toLowerCase();
   const user = await db.user.findUnique({ where: { email } });
   const ok = user?.passwordHash && (await bcrypt.compare(str(fd, "password"), user.passwordHash));
   if (!user || !ok || user.role === "PATIENT") {
     await audit(null, "LOGIN_FAILED", "User", undefined, { email });
-    return { error: "Invalid email or password." };
+    return { error: t("auth.msg.staffInvalid") };
   }
-  if (!user.active) return { error: "This account has been deactivated." };
+  if (!user.active) return { error: t("auth.msg.staffDeactivated") };
   if (user.role === "DOCTOR" && !user.emailVerifiedAt && (await db.doctor.findUnique({ where: { userId: user.id }, select: { selfRegistered: true } }))?.selfRegistered)
-    return { error: "Please confirm your email address first, using the link we sent when you registered." };
+    return { error: t("auth.msg.staffConfirmFirst") };
   await startSession(user);
   await audit({ uid: user.id, role: user.role as never }, "LOGIN", "User", user.id);
   const next = str(fd, "next");

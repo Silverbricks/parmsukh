@@ -26,6 +26,8 @@ model User {
   // Incremented to sign the user out everywhere (password reset / change).
   sessionVersion  Int       @default(0)
   lastLoginAt     DateTime?
+  // Preferred language (en | hi | pa). Restored on every sign-in, so it follows the user across devices.
+  locale          String?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
@@ -854,4 +856,46 @@ model Enquiry {
 
   @@index([status, createdAt])
   @@index([email, createdAt])
+}
+
+// ── Multilingual (SRS LANG) ─────────────────────────────────────────────────────────────────────────────
+// Languages that can be shown to the public. English is always on; Hindi and Punjabi start switched off in
+// production until their machine-drafted translations have been reviewed by a person.
+model Language {
+  code      String   @id // en | hi | pa
+  active    Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+}
+
+// Admin edits on top of the translation files in src/locales. One row per language and key.
+// value: the published text that replaces the file text (null = use the file).
+// draft: a proposed change waiting for approval by a different person.
+// reviewedValue: the exact text a person last approved; the key counts as reviewed only while it still matches.
+model TranslationEntry {
+  id            String    @id @default(cuid())
+  locale        String
+  key           String
+  value         String?
+  draft         String?
+  draftById     String?
+  draftAt       DateTime?
+  reviewedValue String?
+  reviewedById  String?
+  reviewedAt    DateTime?
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([locale, key])
+}
+
+model TranslationHistory {
+  id        String   @id @default(cuid())
+  locale    String
+  key       String
+  action    String // DRAFT | APPROVE | REJECT | MARK_REVIEWED | IMPORT | REVERT
+  oldValue  String?
+  newValue  String?
+  userId    String
+  createdAt DateTime @default(now())
+
+  @@index([locale, key])
 }

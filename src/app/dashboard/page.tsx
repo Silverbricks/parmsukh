@@ -4,10 +4,15 @@ import { requirePatient } from "@/lib/auth";
 import { Badge, Empty, Notice, PageHeader, Stat } from "@/components/ui";
 import { fmtDate, fmtDateTime, inr, istNow } from "@/lib/format";
 import { MODES, SYSTEM_LABELS } from "@/lib/constants";
+import { getLocale, getT } from "@/i18n/server";
+import { Rich } from "@/i18n/rich";
+import { LOCALES } from "@/i18n/config";
 
 export default async function PatientHome({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
   const { welcome } = await searchParams;
   const { session, patient } = await requirePatient();
+  const [t, locale] = await Promise.all([getT(), getLocale()]);
+  const intl = LOCALES[locale].intl;
   const today = istNow().date;
   // Messages are matched on the account's verified email (mobile numbers are not verified).
   const me = await db.user.findUnique({ where: { id: session.uid }, select: { email: true } });
@@ -20,42 +25,42 @@ export default async function PatientHome({ searchParams }: { searchParams: Prom
   const next = upcoming[0];
   return (
     <div className="space-y-6">
-      <PageHeader title={`Welcome, ${patient.firstName}`} sub={`Customer ID ${patient.patientCode}`}
-        actions={<><Link href="/book" className="btn-primary">Book an appointment</Link><Link href="/guidance" className="btn-outline">Health guidance</Link><Link href="/store" className="btn-ghost">Shop</Link></>} />
-      {welcome && <Notice tone="ok">Your account is ready. You can book appointments, add family members you book for, and track your orders here.</Notice>}
+      <PageHeader title={t("dashboard.home.welcome", { name: patient.firstName })} sub={t("dashboard.home.customerId", { code: patient.patientCode })}
+        actions={<><Link href="/book" className="btn-primary">{t("dashboard.home.bookAppointment")}</Link><Link href="/guidance" className="btn-outline">{t("dashboard.home.healthGuidance")}</Link><Link href="/store" className="btn-ghost">{t("dashboard.home.shop")}</Link></>} />
+      {welcome && <Notice tone="ok">{t("dashboard.home.ready")}</Notice>}
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <Stat label="Upcoming appointments" value={upcoming.length} href="/dashboard/appointments" />
-        <Stat label="Family members" value={family} href="/dashboard/family" tone="gold" />
-        <Stat label="Recent orders" value={orders.length} href="/dashboard/orders" />
+        <Stat label={t("dashboard.home.upcoming")} value={upcoming.length} href="/dashboard/appointments" />
+        <Stat label={t("dashboard.home.family")} value={family} href="/dashboard/family" tone="gold" />
+        <Stat label={t("dashboard.home.recentOrders")} value={orders.length} href="/dashboard/orders" />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="card">
-          <h2 className="section-title">Next appointment</h2>
+          <h2 className="section-title">{t("dashboard.home.nextAppointment")}</h2>
           {next ? (
             <div className="mt-3 text-sm">
-              <div className="font-serif text-2xl text-forest-800">{fmtDate(next.date)} · {next.time}</div>
-              <div>{SYSTEM_LABELS[next.system] ?? next.system} with {next.doctor.user.name}{next.familyMember ? ` · for ${next.familyMember.firstName}` : ""}</div>
-              <div>{next.location ? `${next.location.name}, ${next.location.city}` : MODES[next.mode as keyof typeof MODES]}</div>
-              <div className="mt-1 flex items-center gap-2 text-xs text-charcoal-500">Ref {next.ref} <Badge s={next.status} /></div>
-              {next.mode === "ONLINE" && <div className="mt-2 text-xs">{next.videoLink ? <a className="underline" href={next.videoLink} target="_blank" rel="noreferrer">Join video appointment</a> : "Your video link will appear here before the appointment."}</div>}
+              <div className="font-serif text-2xl text-forest-800">{fmtDate(next.date, intl)} · {next.time}</div>
+              <div>{t("dashboard.home.withName", { system: t.label("labels.system", next.system, SYSTEM_LABELS[next.system] ?? next.system), name: next.doctor.user.name })}{next.familyMember ? t("dashboard.home.forName", { name: next.familyMember.firstName }) : ""}</div>
+              <div>{next.location ? `${next.location.name}, ${next.location.city}` : t.label("labels.mode", next.mode, MODES[next.mode as keyof typeof MODES])}</div>
+              <div className="mt-1 flex items-center gap-2 text-xs text-charcoal-500">{t("dashboard.home.ref", { ref: next.ref })} <Badge s={next.status} /></div>
+              {next.mode === "ONLINE" && <div className="mt-2 text-xs">{next.videoLink ? <a className="underline" href={next.videoLink} target="_blank" rel="noreferrer">{t("dashboard.home.joinVideo")}</a> : t("dashboard.home.videoLater")}</div>}
             </div>
-          ) : <div className="mt-3"><Empty>No upcoming appointments. <Link className="underline" href="/book">Book one</Link></Empty></div>}
+          ) : <div className="mt-3"><Empty><Rich text={t("dashboard.home.noUpcoming")} tags={{ link: (s) => <Link className="underline" href="/book">{s}</Link> }} /></Empty></div>}
         </section>
         <section className="card">
-          <h2 className="section-title">Recent orders</h2>
+          <h2 className="section-title">{t("dashboard.home.recentOrders")}</h2>
           <ul className="mt-3 space-y-2 text-sm">
             {orders.map((o) => <li key={o.id} className="flex items-center justify-between"><span>{o.number} · {inr(o.total)}</span><Badge s={o.status} /></li>)}
-            {!orders.length && <li className="text-charcoal-500">No orders yet.</li>}
+            {!orders.length && <li className="text-charcoal-500">{t("dashboard.home.noOrders")}</li>}
           </ul>
         </section>
       </div>
       <section className="card">
-        <h2 className="section-title">Notifications</h2>
+        <h2 className="section-title">{t("dashboard.home.notifications")}</h2>
         <ul className="mt-3 divide-y divide-ivory-100 text-sm">
-          {notifications.map((n) => <li key={n.id} className="py-2"><span className="text-xs text-charcoal-500">{fmtDateTime(n.createdAt)}</span><br />{n.message}</li>)}
-          {!notifications.length && <li className="text-charcoal-500">No notifications.</li>}
+          {notifications.map((n) => <li key={n.id} className="py-2"><span className="text-xs text-charcoal-500">{fmtDateTime(n.createdAt, intl)}</span><br />{n.message}</li>)}
+          {!notifications.length && <li className="text-charcoal-500">{t("dashboard.home.noNotifications")}</li>}
         </ul>
       </section>
     </div>

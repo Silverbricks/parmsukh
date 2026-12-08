@@ -7,12 +7,17 @@ import { SYSTEMS } from "@/lib/constants";
 import { istNow } from "@/lib/format";
 import { ageOnDate } from "@/lib/practitioners";
 import { BookingWizard } from "./wizard";
+import { getT } from "@/i18n/server";
+import { Rich } from "@/i18n/rich";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Book an appointment" };
+export async function generateMetadata() {
+  return { title: (await getT())("booking.title") };
+}
 
 export default async function Book({ searchParams }: { searchParams: Promise<{ doctor?: string; system?: string; service?: string }> }) {
   const sp = await searchParams;
+  const t = await getT();
   const s = await getSession();
   const patient = s?.role === "PATIENT" ? await db.patient.findUnique({ where: { userId: s.uid }, include: { family: { where: { active: true }, orderBy: { createdAt: "asc" } } } }) : null;
   const doctors = await db.doctor.findMany({
@@ -25,11 +30,11 @@ export default async function Book({ searchParams }: { searchParams: Promise<{ d
   const today = istNow().date;
   return (
     <div className="container-p max-w-4xl py-10">
-      <h1 className="text-4xl font-semibold">Book an appointment</h1>
+      <h1 className="text-4xl font-semibold">{t("booking.title")}</h1>
       <p className="mt-1 text-sm text-charcoal-500">
-        {patient ? <>Booking as <b>{patient.firstName} {patient.lastName}</b> ({patient.patientCode}).</> : "No account needed – verify your email address with a one-time code to confirm."}
+        {patient ? <Rich text={t("booking.bookingAs", { name: `${patient.firstName} ${patient.lastName}`, code: patient.patientCode })} tags={{ b: (c) => <b>{c}</b> }} /> : t("booking.noAccount")}
       </p>
-      <p className="mt-2 text-xs text-charcoal-500">PARMSUKH arranges appointments with verified practitioners. It does not diagnose, prescribe or give treatment advice. In an emergency call 112.</p>
+      <p className="mt-2 text-xs text-charcoal-500">{t("booking.disclaimer")}</p>
       <div className="mt-3"><PrivacyNote compact /></div>
       <div className="mt-6">
         <BookingWizard

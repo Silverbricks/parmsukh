@@ -3,10 +3,15 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { runGuidance, type GuidanceResult, type GuidanceState } from "@/app/actions/guidance";
 import { Submit } from "@/components/submit";
+import { useT } from "@/i18n/client";
+import type { T } from "@/i18n/format";
 import { CONCERNS, EVIDENCE_LABELS, LIBRARY_SYSTEMS, type EvidenceLabel, type LibrarySystem } from "@/lib/library";
 import { DURATIONS, EMERGENCY_QUESTIONS, FOR_WHOM, PREFERENCES, PREGNANCY, SEVERITIES } from "@/lib/guidance";
 
 type Country = { code: string; name: string; emergency: string };
+
+/** Option labels for a radio group, translated by code (English kept as the fallback). */
+const opts = (t: T, prefix: string, o: Record<string, string>) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, t.label(prefix, k, v)]));
 
 function Radio({ name, options, defaultValue, required = true }: { name: string; options: Record<string, string>; defaultValue?: string; required?: boolean }) {
   return (
@@ -21,6 +26,7 @@ function Radio({ name, options, defaultValue, required = true }: { name: string;
 }
 
 export function GuidanceForm({ countries, defaultCountry }: { countries: Country[]; defaultCountry: string }) {
+  const t = useT();
   const [state, action] = useActionState<GuidanceState, FormData>(runGuidance, null);
   const [key, setKey] = useState(0);
   const [country, setCountry] = useState(defaultCountry);
@@ -29,54 +35,54 @@ export function GuidanceForm({ countries, defaultCountry }: { countries: Country
   if (state && "result" in state) return <Result r={state.result} onRestart={() => { setKey((k) => k + 1); window.location.reload(); }} />;
   // A red flag must always reach the emergency answer, so the browser's required-field checks are switched off.
   return (
-    <form key={key} action={action} noValidate={flagged} className="mt-8 space-y-6" aria-label="Health guidance questions">
+    <form key={key} action={action} noValidate={flagged} className="mt-8 space-y-6" aria-label={t("guidance.form.aria")}>
       <div role="note" className="rounded-xl border-2 border-red-700 bg-red-50 p-4 text-sm text-red-900">
-        <b>In an emergency, do not use this form. Call {emergency} now.</b>
+        <b>{t("guidance.form.emergencyBanner", { number: emergency })}</b>
       </div>
       <section className="card space-y-3">
-        <h2 className="section-title">1. Who needs help?</h2>
-        <Radio name="forWhom" options={FOR_WHOM} />
+        <h2 className="section-title">{t("guidance.form.s1")}</h2>
+        <Radio name="forWhom" options={opts(t, "labels.forWhom", FOR_WHOM)} />
       </section>
       <section className="card grid gap-4 md:grid-cols-2">
-        <h2 className="section-title md:col-span-2">2. About the person</h2>
-        <label className="block"><span className="label">Date of birth <span className="text-red-600">*</span></span><input className="input" type="date" name="dob" required /></label>
-        <label className="block"><span className="label">Country <span className="text-red-600">*</span></span>
+        <h2 className="section-title md:col-span-2">{t("guidance.form.s2")}</h2>
+        <label className="block"><span className="label">{t("guidance.form.dob")} <span className="text-red-600">*</span></span><input className="input" type="date" name="dob" required /></label>
+        <label className="block"><span className="label">{t("guidance.form.country")} <span className="text-red-600">*</span></span>
           <select className="input" name="country" value={country} onChange={(e) => setCountry(e.target.value)}>{countries.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}</select></label>
-        <label className="flex items-start gap-2 text-sm md:col-span-2"><input type="checkbox" name="guardianConfirmed" className="mt-1" /> If the person is under 18: I am their parent or guardian, or they are completing this with one.</label>
+        <label className="flex items-start gap-2 text-sm md:col-span-2"><input type="checkbox" name="guardianConfirmed" className="mt-1" /> {t("guidance.form.guardian")}</label>
       </section>
       <section className="card space-y-3">
-        <h2 className="section-title">3. Does the person have any of these right now?</h2>
-        <p className="text-sm text-charcoal-500">Tick any that apply. If you tick one, we will tell you to get emergency help.</p>
+        <h2 className="section-title">{t("guidance.form.s3")}</h2>
+        <p className="text-sm text-charcoal-500">{t("guidance.form.s3note")}</p>
         <div className="grid gap-2 sm:grid-cols-2" onChange={(e) => setFlagged(!!(e.currentTarget as HTMLDivElement).querySelector("input:checked"))}>
-          {EMERGENCY_QUESTIONS.map((q) => <label key={q.id} className="flex items-start gap-2 text-sm"><input type="checkbox" name="emergency" value={q.id} className="mt-1" /> {q.label}</label>)}
+          {EMERGENCY_QUESTIONS.map((q) => <label key={q.id} className="flex items-start gap-2 text-sm"><input type="checkbox" name="emergency" value={q.id} className="mt-1" /> {t.label("guidance.q", q.id, q.label)}</label>)}
         </div>
-        {flagged && <div role="alert" data-testid="emergency-now" className="rounded-xl border-2 border-red-700 bg-red-50 p-4 text-red-900"><p className="text-2xl font-bold">Get emergency help now: call {emergency}</p><p className="mt-1 text-sm">Or go to the nearest emergency department. Do not wait and do not use natural remedies instead.</p></div>}
+        {flagged && <div role="alert" data-testid="emergency-now" className="rounded-xl border-2 border-red-700 bg-red-50 p-4 text-red-900"><p className="text-2xl font-bold">{t("guidance.form.emergencyNow", { number: emergency })}</p><p className="mt-1 text-sm">{t("guidance.form.emergencyNowText")}</p></div>}
       </section>
       <section className="card space-y-4">
-        <h2 className="section-title">4. The concern</h2>
-        <label className="block"><span className="label">Main concern <span className="text-red-600">*</span></span>
-          <select className="input" name="concern" required defaultValue=""><option value="" disabled>Choose…</option>{Object.entries(CONCERNS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-        <label className="block"><span className="label">Describe it briefly (optional, not stored)</span>
-          <textarea className="textarea" name="description" rows={3} maxLength={1000} placeholder="For example: stiff knees in the morning, worse in winter" /></label>
-        <div><span className="label">How long has it been going on? <span className="text-red-600">*</span></span><Radio name="duration" options={DURATIONS} /></div>
-        <div><span className="label">How severe is it? <span className="text-red-600">*</span></span><Radio name="severity" options={SEVERITIES} /></div>
+        <h2 className="section-title">{t("guidance.form.s4")}</h2>
+        <label className="block"><span className="label">{t("guidance.form.concern")} <span className="text-red-600">*</span></span>
+          <select className="input" name="concern" required defaultValue=""><option value="" disabled>{t("guidance.form.choose")}</option>{Object.entries(CONCERNS).map(([k, v]) => <option key={k} value={k}>{t.label("labels.concern", k, v)}</option>)}</select></label>
+        <label className="block"><span className="label">{t("guidance.form.describe")}</span>
+          <textarea className="textarea" name="description" rows={3} maxLength={1000} placeholder={t("guidance.form.describePlaceholder")} /></label>
+        <div><span className="label">{t("guidance.form.howLong")} <span className="text-red-600">*</span></span><Radio name="duration" options={opts(t, "labels.duration", DURATIONS)} /></div>
+        <div><span className="label">{t("guidance.form.howSevere")} <span className="text-red-600">*</span></span><Radio name="severity" options={opts(t, "labels.severity", SEVERITIES)} /></div>
       </section>
       <section className="card space-y-4">
-        <h2 className="section-title">5. Safety</h2>
-        <p className="text-sm text-charcoal-500">Tick what applies. You do not need to say what the conditions, allergies or medicines are.</p>
+        <h2 className="section-title">{t("guidance.form.s5")}</h2>
+        <p className="text-sm text-charcoal-500">{t("guidance.form.s5note")}</p>
         <div className="grid gap-2 sm:grid-cols-3 text-sm">
-          <label className="flex items-center gap-2"><input type="checkbox" name="hasConditions" /> Has a long-term health condition</label>
-          <label className="flex items-center gap-2"><input type="checkbox" name="hasAllergies" /> Has allergies</label>
-          <label className="flex items-center gap-2"><input type="checkbox" name="takesMedicines" /> Takes medicines or supplements</label>
+          <label className="flex items-center gap-2"><input type="checkbox" name="hasConditions" /> {t("guidance.form.hasConditions")}</label>
+          <label className="flex items-center gap-2"><input type="checkbox" name="hasAllergies" /> {t("guidance.form.hasAllergies")}</label>
+          <label className="flex items-center gap-2"><input type="checkbox" name="takesMedicines" /> {t("guidance.form.takesMedicines")}</label>
         </div>
-        <div><span className="label">Pregnant or breastfeeding?</span><Radio name="pregnancy" options={PREGNANCY} defaultValue="NA" /></div>
+        <div><span className="label">{t("guidance.form.pregnant")}</span><Radio name="pregnancy" options={opts(t, "labels.pregnancy", PREGNANCY)} defaultValue="NA" /></div>
       </section>
       <section className="card space-y-3">
-        <h2 className="section-title">6. Which approach interests you?</h2>
-        <Radio name="preference" options={PREFERENCES} defaultValue="UNSURE" />
+        <h2 className="section-title">{t("guidance.form.s6")}</h2>
+        <Radio name="preference" options={opts(t, "labels.preference", PREFERENCES)} defaultValue="UNSURE" />
       </section>
       <FormError state={state} />
-      <Submit pendingText="Checking…" className="btn-primary w-full">Show guidance</Submit>
+      <Submit pendingText={t("guidance.form.checking")} className="btn-primary w-full">{t("guidance.form.show")}</Submit>
     </form>
   );
 }
@@ -92,33 +98,34 @@ const TONE: Record<string, string> = {
 };
 
 function Result({ r, onRestart }: { r: GuidanceResult; onRestart: () => void }) {
+  const t = useT();
   const urgent = r.outcome === "EMERGENCY" || r.outcome === "URGENT";
   return (
     <div className="mt-8 space-y-6" data-testid="guidance-result" data-outcome={r.outcome}>
       <div role={urgent ? "alert" : undefined} className={`rounded-xl border-2 p-5 ${TONE[r.outcome]}`}>
         <h2 className="text-2xl font-semibold">{r.title}</h2>
-        {r.outcome === "EMERGENCY" && <p className="mt-2 text-3xl font-bold">Call {r.emergencyNumber}</p>}
-        {r.outcome === "URGENT" && r.urgentNumber && <p className="mt-2 text-lg font-semibold">In {r.countryName} you can also call {r.urgentNumber} for urgent advice.</p>}
+        {r.outcome === "EMERGENCY" && <p className="mt-2 text-3xl font-bold">{t("guidance.result.call", { number: r.emergencyNumber })}</p>}
+        {r.outcome === "URGENT" && r.urgentNumber && <p className="mt-2 text-lg font-semibold">{t("guidance.result.urgentAlso", { country: r.countryName, number: r.urgentNumber })}</p>}
         <p className="mt-2">{r.text}</p>
         {r.rules.length > 0 && <ul className="mt-2 list-disc pl-5 text-sm">{r.rules.map((x) => <li key={x.id}>{x.title}</li>)}</ul>}
         {r.reasons.length > 0 && <ul className="mt-2 list-disc pl-5 text-sm">{r.reasons.map((x) => <li key={x}>{x}</li>)}</ul>}
       </div>
-      {!r.countryLive && !urgent && <p className="rounded-lg bg-ivory-100 p-3 text-sm">PARMSUKH guidance content is not available in {r.countryName} yet. Please speak to a local qualified practitioner. Emergency number: {r.emergencyNumber}.</p>}
+      {!r.countryLive && !urgent && <p className="rounded-lg bg-ivory-100 p-3 text-sm">{t("guidance.result.notLive", { country: r.countryName, number: r.emergencyNumber })}</p>}
       {r.cautions.length > 0 && (
-        <section className="card"><h3 className="section-title">Safety points</h3><ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{r.cautions.map((c) => <li key={c}>{c}</li>)}</ul></section>
+        <section className="card"><h3 className="section-title">{t("guidance.result.safetyPoints")}</h3><ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{r.cautions.map((c) => <li key={c}>{c}</li>)}</ul></section>
       )}
       {r.entries.length > 0 && (
         <section>
-          <h3 className="section-title">General information</h3>
-          <p className="text-sm text-charcoal-500">Education from our reviewed library. None of this is a recommendation for you personally; talk to a practitioner before using any product.</p>
+          <h3 className="section-title">{t("guidance.result.generalInfo")}</h3>
+          <p className="text-sm text-charcoal-500">{t("guidance.result.generalInfoNote")}</p>
           <div className="mt-3 grid gap-4 md:grid-cols-2">
             {r.entries.map((e) => (
               <Link key={e.slug} href={`/library/${e.slug}`} className="card block hover:shadow-md">
-                <div className="text-xs uppercase tracking-wide text-charcoal-500">{LIBRARY_SYSTEMS[e.system as LibrarySystem]}</div>
+                <div className="text-xs uppercase tracking-wide text-charcoal-500">{t.label("labels.librarySystem", e.system, LIBRARY_SYSTEMS[e.system as LibrarySystem])}</div>
                 <div className="font-semibold">{e.title}</div>
-                <span className="badge mt-1 bg-ivory-200 text-charcoal-700">{EVIDENCE_LABELS[e.evidenceLabel as EvidenceLabel]?.title}</span>
+                <span className="badge mt-1 bg-ivory-200 text-charcoal-700">{t.label("labels.evidence", e.evidenceLabel, EVIDENCE_LABELS[e.evidenceLabel as EvidenceLabel]?.title)}</span>
                 <p className="mt-2 line-clamp-3 text-sm text-charcoal-700">{e.summary}</p>
-                <p className="mt-2 line-clamp-2 text-xs text-red-800">Safety: {e.safety}</p>
+                <p className="mt-2 line-clamp-2 text-xs text-red-800">{t("guidance.result.safety")} {e.safety}</p>
               </Link>
             ))}
           </div>
@@ -126,19 +133,19 @@ function Result({ r, onRestart }: { r: GuidanceResult; onRestart: () => void }) 
       )}
       {r.practitionerSystems.length > 0 && (
         <section className="card flex flex-wrap items-center justify-between gap-3">
-          <div><h3 className="section-title">Talk to a practitioner</h3><p className="text-sm text-charcoal-600">A verified {r.practitionerSystems.map((x) => x.charAt(0) + x.slice(1).toLowerCase()).join(" or ")} practitioner can assess this with you.</p></div>
-          <Link href="/practitioners" className="btn-primary">Find a practitioner</Link>
+          <div><h3 className="section-title">{t("guidance.result.talk")}</h3><p className="text-sm text-charcoal-600">{t("guidance.result.verified", { systems: r.practitionerSystems.map((x) => t.label("labels.system", x, x.charAt(0) + x.slice(1).toLowerCase())).join(t("guidance.result.or")) })}</p></div>
+          <Link href="/practitioners" className="btn-primary">{t("guidance.result.find")}</Link>
         </section>
       )}
       {r.equipment.length > 0 && (
         <section className="card">
-          <h3 className="section-title">Support equipment</h3>
-          <p className="text-sm text-charcoal-600">If day-to-day support would help, these sections of our separate equipment store may be relevant. Ask a practitioner if you are unsure what fits.</p>
+          <h3 className="section-title">{t("guidance.result.equipment")}</h3>
+          <p className="text-sm text-charcoal-600">{t("guidance.result.equipmentNote")}</p>
           <div className="mt-2 flex flex-wrap gap-2">{r.equipment.map((c) => <Link key={c.slug} href={`/equipment?category=${c.slug}`} className="btn-outline btn-sm">{c.name}</Link>)}</div>
         </section>
       )}
-      <p className="text-sm text-charcoal-600">{r.disclaimer}{r.saved ? " A summary of your answers (no names or descriptions) is saved in your dashboard." : ""}</p>
-      <button type="button" onClick={onRestart} className="btn-ghost">Start again</button>
+      <p className="text-sm text-charcoal-600">{r.disclaimer}{r.saved ? t("guidance.result.saved") : ""}</p>
+      <button type="button" onClick={onRestart} className="btn-ghost">{t("guidance.result.restart")}</button>
     </div>
   );
 }

@@ -11,7 +11,7 @@ import { normaliseMobile } from "@/lib/otp";
 import { availableSlots, slotKey } from "@/lib/slots";
 import { cancelOrderAndRestock } from "@/lib/orders";
 import { notify } from "@/lib/notify";
-import { APPT_INCLUDE, bookingLive, describe, emailAboutAppointment } from "@/lib/appointments";
+import { APPT_INCLUDE, bookingLive, sendAppointmentEmail } from "@/lib/appointments";
 import { isBookable } from "@/lib/practitioners";
 import { ORDER_STATUSES, SERVICES, SYSTEMS, MODES, MIN_PASSWORD } from "@/lib/constants";
 import { AGE_SUITABILITY, HANDLE_TYPES, PRODUCT_ACTIONS, REVIEWED_FIELDS, SUPPORT_LEVELS, checkProductAction, productProblems, type ProductAction } from "@/lib/catalog";
@@ -19,6 +19,10 @@ import { can } from "@/lib/rbac";
 import { fmtDate, num, optStr, str } from "@/lib/format";
 import type { Role } from "@/lib/session";
 import type { FormState } from "./auth";
+import { getT } from "@/i18n/server";
+
+/** Messages to staff, in the language they chose (admin.msg.*). */
+const msg = async (key: string, vars?: Record<string, string | number>) => (await getT())(`admin.msg.${key}`, vars);
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 const isUnique = (e: unknown) => e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002";
@@ -32,19 +36,19 @@ const STAFF_ROLES: Role[] = ["DOCTOR_ADMIN", "RECEPTIONIST", "STORE_MANAGER", "O
 export async function createStaff(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("staff:manage");
   const role = str(fd, "role") as Role;
-  if (!STAFF_ROLES.includes(role)) return { error: "Choose a role." };
-  if (role === "SUPER_ADMIN" && s.role !== "SUPER_ADMIN") return { error: "Only a Super Admin can create another Super Admin." };
+  if (!STAFF_ROLES.includes(role)) return { error: await msg("chooseRole") };
+  if (role === "SUPER_ADMIN" && s.role !== "SUPER_ADMIN") return { error: await msg("superOnly") };
   const password = str(fd, "password");
-  if (password.length < MIN_PASSWORD) return { error: `Initial password must be at least ${MIN_PASSWORD} characters.` };
+  if (password.length < MIN_PASSWORD) return { error: await msg("initialPasswordMin", { min: MIN_PASSWORD }) };
   try {
     const u = await db.user.create({ data: { role, name: str(fd, "name"), email: str(fd, "email").toLowerCase(), passwordHash: await bcrypt.hash(password, 10) } });
     await audit(s, "STAFF_CREATED", "User", u.id, { role });
   } catch (e) {
-    if (isUnique(e)) return { error: "Email already in use." };
+    if (isUnique(e)) return { error: await msg("emailInUse") };
     throw e;
   }
   revalidatePath("/admin/staff");
-  return { message: "Staff account created." };
+  return { message: await msg("staffCreated") };
 }
 
 export async function toggleUser(fd: FormData) {
@@ -61,12 +65,12 @@ export async function toggleUser(fd: FormData) {
 export async function resetStaffPassword(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("staff:manage");
   const password = str(fd, "password");
-  if (password.length < MIN_PASSWORD) return { error: `Password must be at least ${MIN_PASSWORD} characters.` };
+  if (password.length < MIN_PASSWORD) return { error: await msg("passwordMin", { min: MIN_PASSWORD }) };
   const u = await db.user.findUnique({ where: { id: str(fd, "id") } });
-  if (!u || u.role === "PATIENT" || (u.role === "SUPER_ADMIN" && s.role !== "SUPER_ADMIN")) return { error: "Not allowed." };
+  if (!u || u.role === "PATIENT" || (u.role === "SUPER_ADMIN" && s.role !== "SUPER_ADMIN")) return { error: await msg("notAllowed") };
   await db.user.update({ where: { id: u.id }, data: { passwordHash: await bcrypt.hash(password, 10) } });
   await audit(s, "PASSWORD_RESET", "User", u.id);
-  return { message: `Password reset for ${u.name}.` };
+  return { message: await msg("passwordReset", { name: u.name }) };
 }
 
 // ───────────── Clinic settings & coupons ─────────────
@@ -78,20 +82,20 @@ export async function saveSettings(_: FormState, fd: FormData): Promise<FormStat
   }
   await audit(s, "SETTINGS_UPDATED", "ClinicSetting");
   revalidatePath("/admin/settings");
-  return { message: "Settings saved." };
+  return { message: await msg("settingsSaved") };
 }
 
 export async function createCoupon(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("products:manage");
   const code = str(fd, "code").toUpperCase();
   const pct = num(fd, "percentOff") ?? 0;
-  if (!/^[A-Z0-9]{3,20}$/.test(code) || pct < 1 || pct > 90) return { error: "Code (3–20 letters/numbers) and 1–90% discount required." };
+  if (!/^[A-Z0-9]{3,20}$/.test(code) || pct < 1 || pct > 90) return { error: await msg("couponInvalid") };
   try {
     await db.coupon.create({ data: { code, percentOff: pct, maxOff: num(fd, "maxOff"), appliesTo: str(fd, "appliesTo") || "ALL", expiresAt: optStr(fd, "expiresAt") } });
-  } catch (e) { if (isUnique(e)) return { error: "Coupon code exists." }; throw e; }
+  } catch (e) { if (isUnique(e)) return { error: await msg("couponExists") }; throw e; }
   await audit(s, "COUPON_CREATED", "Coupon", code);
   revalidatePath("/admin/coupons");
-  return { message: "Coupon created." };
+  return { message: await msg("couponCreated") };
 }
 
 export async function toggleCoupon(fd: FormData) {
@@ -134,19 +138,19 @@ export async function saveProduct(_: FormState, fd: FormData): Promise<FormState
   const s = await requirePermission("products:manage");
   const id = optStr(fd, "id");
   const data = productData(fd);
-  if (!data.name || !data.categoryId || !data.packSize || !data.mrp || !data.price) return { error: "Name, category, pack size, MRP and price are required." };
-  if (data.price > data.mrp) return { error: "Selling price cannot exceed MRP." };
-  if (data.heightMinCm && data.heightMaxCm && data.heightMinCm > data.heightMaxCm) return { error: "Minimum height cannot be more than maximum height." };
+  if (!data.name || !data.categoryId || !data.packSize || !data.mrp || !data.price) return { error: await msg("productRequired") };
+  if (data.price > data.mrp) return { error: await msg("priceOverMrp") };
+  if (data.heightMinCm && data.heightMaxCm && data.heightMinCm > data.heightMaxCm) return { error: await msg("heightRange") };
   const category = await db.category.findUnique({ where: { id: data.categoryId } });
-  if (!category) return { error: "Choose a category." };
-  if (category.kind !== data.kind) return { error: `“${category.name}” is not a category of the ${data.kind === "EQUIPMENT" ? "equipment" : "natural products"} store.` };
+  if (!category) return { error: await msg("chooseCategory") };
+  if (category.kind !== data.kind) return { error: await msg(data.kind === "EQUIPMENT" ? "wrongStoreEquipment" : "wrongStoreNatural", { name: category.name }) };
   // SRS v1.3: prescription products are permanently blocked. They cannot be created, and once a product is marked
   // prescription-only the mark can never be removed through this form (old records keep their data but never sell).
-  if (!id && data.requiresPrescription) return { error: "Prescription-only products cannot be listed on PARMSUKH." };
+  if (!id && data.requiresPrescription) return { error: await msg("noPrescription") };
   try {
     if (id) {
       const before = await db.product.findUnique({ where: { id } });
-      if (!before) return { error: "Product not found." };
+      if (!before) return { error: await msg("productNotFound") };
       data.requiresPrescription = before.requiresPrescription || data.requiresPrescription;
       if (data.requiresPrescription) { data.restricted = true; data.active = false; }
       // Changing anything that was reviewed sends the product back to the review queue and takes it off sale.
@@ -156,13 +160,13 @@ export async function saveProduct(_: FormState, fd: FormData): Promise<FormState
       await db.product.update({ where: { id }, data: { ...data, ...(resubmit ? { status: "SUBMITTED", submittedById: s.uid, submittedAt: new Date(), reviewedById: null, reviewedAt: null } : {}) } });
       await audit(s, "PRODUCT_UPDATED", "Product", id, resubmit ? { resubmitted: true, fields: changed } : undefined);
       revalidatePath(`/admin/products/${id}`);
-      return { message: resubmit ? "Saved. The changes need review, so the product is off sale until it is approved again." : "Product saved." };
+      return { message: resubmit ? await msg("productResubmit") : await msg("productSaved") };
     }
     const p = await db.product.create({ data: { ...data, status: "DRAFT", sku: str(fd, "sku") || `PS-${Date.now().toString(36).toUpperCase()}`, slug: `${slugify(data.name)}-${Math.random().toString(36).slice(2, 6)}` } });
     await audit(s, "PRODUCT_CREATED", "Product", p.id);
     redirect(`/admin/products/${p.id}`);
   } catch (e) {
-    if (isUnique(e)) return { error: "SKU already exists." };
+    if (isUnique(e)) return { error: await msg("skuExists") };
     throw e;
   }
 }
@@ -171,11 +175,11 @@ export async function saveProduct(_: FormState, fd: FormData): Promise<FormState
 export async function productTransition(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("admin:access");
   const id = str(fd, "id"), action = str(fd, "action") as ProductAction, note = str(fd, "note").slice(0, 1000);
-  if (!(action in PRODUCT_ACTIONS)) return { error: "Unknown action." };
+  if (!(action in PRODUCT_ACTIONS)) return { error: await msg("unknownAction") };
   const p = await db.product.findUnique({ where: { id }, include: { category: true } });
-  if (!p) return { error: "Product not found." };
-  if ((action === "REJECT" || action === "RECALL" || action === "PAUSE") && !note) return { error: "Give a reason." };
-  if (action === "APPROVE" && fd.get("checked") !== "on") return { error: "Confirm that you checked the classification, registration and claims for India." };
+  if (!p) return { error: await msg("productNotFound") };
+  if ((action === "REJECT" || action === "RECALL" || action === "PAUSE") && !note) return { error: await msg("giveReason") };
+  if (action === "APPROVE" && fd.get("checked") !== "on") return { error: await msg("confirmChecked") };
   const problems = productProblems({ ...p, categorySlug: p.category.slug, categoryKind: p.category.kind });
   const err = checkProductAction(action, p, { id: s.uid, perms: (perm) => can(s.role, perm) }, problems);
   if (err) return { error: err };
@@ -190,12 +194,12 @@ export async function productTransition(_: FormState, fd: FormData): Promise<For
       ...(["PAUSE", "RECALL"].includes(action) ? { reviewNote: note } : {}),
     },
   });
-  if (res.count === 0) return { error: "The product was changed by someone else. Reload and try again." };
+  if (res.count === 0) return { error: await msg("changedByOther") };
   await audit(s, `PRODUCT_${action}`, "Product", id, { from: p.status, to: t.to });
   if (action === "RECALL") await notifyRecall(p.id, p.name);
   revalidatePath(`/admin/products/${id}`);
   revalidatePath("/admin/approvals");
-  return { message: `${t.label}: done. Status is now ${t.to.toLowerCase().replace("_", " ")}.` };
+  return { message: await msg("actionDone", { action: t.label, status: t.to.toLowerCase().replace("_", " ") }) };
 }
 
 /** Emails everyone who bought a recalled product. The message names the product only – no health details. */
@@ -220,15 +224,15 @@ export async function addBatch(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("products:manage");
   const productId = str(fd, "productId"), batchNo = str(fd, "batchNo"), mfgDate = str(fd, "mfgDate"), expiryDate = str(fd, "expiryDate");
   const quantity = num(fd, "quantity") ?? 0;
-  if (!batchNo || !mfgDate || !expiryDate || quantity <= 0) return { error: "Batch number, manufacturing date, expiry date and quantity are mandatory." };
-  if (expiryDate <= mfgDate) return { error: "Expiry must be after manufacturing date." };
+  if (!batchNo || !mfgDate || !expiryDate || quantity <= 0) return { error: await msg("batchRequired") };
+  if (expiryDate <= mfgDate) return { error: await msg("expiryAfterMfg") };
   try {
     const b = await db.productBatch.create({ data: { productId, batchNo, mfgDate, expiryDate, quantity } });
     await db.stockMovement.create({ data: { productId, batchId: b.id, change: quantity, reason: "PURCHASE", userId: s.uid } });
-  } catch (e) { if (isUnique(e)) return { error: "This batch number already exists for the product." }; throw e; }
+  } catch (e) { if (isUnique(e)) return { error: await msg("batchExists") }; throw e; }
   await audit(s, "BATCH_ADDED", "Product", productId, { batchNo, quantity });
   revalidatePath(`/admin/products/${productId}`);
-  return { message: "Batch added." };
+  return { message: await msg("batchAdded") };
 }
 
 export async function adjustStock(_: FormState, fd: FormData): Promise<FormState> {
@@ -236,13 +240,13 @@ export async function adjustStock(_: FormState, fd: FormData): Promise<FormState
   const batch = await db.productBatch.findUnique({ where: { id: str(fd, "batchId") } });
   const change = num(fd, "change") ?? 0;
   const reason = ["ADJUSTMENT", "EXPIRED", "RETURN"].includes(str(fd, "reason")) ? str(fd, "reason") : "ADJUSTMENT";
-  if (!batch || !change) return { error: "Choose a batch and a non-zero quantity." };
-  if (batch.quantity + change < 0) return { error: "Stock cannot go below zero." };
+  if (!batch || !change) return { error: await msg("chooseBatch") };
+  if (batch.quantity + change < 0) return { error: await msg("belowZero") };
   await db.productBatch.update({ where: { id: batch.id }, data: { quantity: { increment: change } } });
   await db.stockMovement.create({ data: { productId: batch.productId, batchId: batch.id, change, reason, userId: s.uid } });
   await audit(s, "STOCK_ADJUSTED", "ProductBatch", batch.id, { change, reason });
   revalidatePath(`/admin/products/${batch.productId}`);
-  return { message: "Stock updated." };
+  return { message: await msg("stockUpdated") };
 }
 
 export async function createCategory(fd: FormData) {
@@ -257,9 +261,9 @@ export async function createCategory(fd: FormData) {
 export async function updateOrder(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("orders:manage");
   const o = await db.order.findUnique({ where: { id: str(fd, "id") } });
-  if (!o) return { error: "Order not found." };
+  if (!o) return { error: await msg("orderNotFound") };
   const status = str(fd, "status");
-  if (!(ORDER_STATUSES as readonly string[]).includes(status)) return { error: "Invalid status." };
+  if (!(ORDER_STATUSES as readonly string[]).includes(status)) return { error: await msg("invalidStatus") };
   if (status === "CANCELLED") {
     await cancelOrderAndRestock(o.id, s.uid, str(fd, "note") || "Cancelled by store");
   } else {
@@ -280,7 +284,7 @@ export async function updateOrder(_: FormState, fd: FormData): Promise<FormState
   }
   await audit(s, "ORDER_UPDATED", "Order", o.id, { status });
   revalidatePath(`/admin/orders/${o.id}`);
-  return { message: "Order updated." };
+  return { message: await msg("orderUpdated") };
 }
 
 export async function markRefunded(fd: FormData) {
@@ -311,8 +315,8 @@ export async function adminAppointment(fd: FormData) {
   if (op === "no_show") await db.appointment.update({ where: { id: a.id }, data: { status: "NO_SHOW" } });
   if (op === "cancel" || op === "confirm") {
     const full = await db.appointment.findUniqueOrThrow({ where: { id: a.id }, include: APPT_INCLUDE });
-    if (op === "cancel") await emailAboutAppointment(full, "Booking cancelled", `your ${describe(full)} has been cancelled by PARMSUKH${reason ? ` (${reason})` : ""}. Please book another time or contact us.`);
-    else await emailAboutAppointment(full, "Booking confirmed", `your ${describe(full)} is confirmed.`);
+    if (op === "cancel") await sendAppointmentEmail(full, "cancelledByClinic", { reason });
+    else await sendAppointmentEmail(full, "confirmed");
   }
   await audit(s, `APPOINTMENT_${op.toUpperCase()}`, "Appointment", a.id);
   revalidatePath("/admin/appointments");
@@ -321,17 +325,17 @@ export async function adminAppointment(fd: FormData) {
 export async function rescheduleAppointment(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("appointments:manage");
   const a = await db.appointment.findUnique({ where: { id: str(fd, "id") } });
-  if (!a || !["CONFIRMED", "REQUESTED"].includes(a.status)) return { error: "Only active bookings can be rescheduled." };
+  if (!a || !["CONFIRMED", "REQUESTED"].includes(a.status)) return { error: await msg("onlyActive") };
   const date = str(fd, "date"), time = str(fd, "time");
-  if (!(await availableSlots(a.doctorId, date)).includes(time)) return { error: "That slot is not available." };
+  if (!(await availableSlots(a.doctorId, date)).includes(time)) return { error: await msg("slotUnavailable") };
   try {
     await db.appointment.update({ where: { id: a.id }, data: { date, time, slotKey: slotKey(a.doctorId, date, time), reminderSentAt: null } });
-  } catch (e) { if (isUnique(e)) return { error: "Slot was just taken." }; throw e; }
+  } catch (e) { if (isUnique(e)) return { error: await msg("slotTaken") }; throw e; }
   const full = await db.appointment.findUniqueOrThrow({ where: { id: a.id }, include: APPT_INCLUDE });
-  await emailAboutAppointment(full, "Booking rescheduled", `your booking has moved. New details: ${describe(full)}.`);
+  await sendAppointmentEmail(full, "rescheduled");
   await audit(s, "APPOINTMENT_RESCHEDULED", "Appointment", a.id, { date, time });
   revalidatePath("/admin/appointments");
-  return { message: "Rescheduled." };
+  return { message: await msg("rescheduled") };
 }
 
 export async function receptionBook(_: FormState, fd: FormData): Promise<FormState> {
@@ -339,15 +343,15 @@ export async function receptionBook(_: FormState, fd: FormData): Promise<FormSta
   const mobile = normaliseMobile(str(fd, "mobile"));
   const doctorId = str(fd, "doctorId"), date = str(fd, "date"), time = str(fd, "time");
   const system = str(fd, "system"), service = str(fd, "service"), mode = str(fd, "mode");
-  if (!mobile || !str(fd, "firstName")) return { error: "Patient name and mobile are required." };
-  if (!(system in SYSTEMS) || !(service in SERVICES) || !(mode in MODES)) return { error: "Choose the service, appointment type and mode." };
+  if (!mobile || !str(fd, "firstName")) return { error: await msg("nameMobile") };
+  if (!(system in SYSTEMS) || !(service in SERVICES) || !(mode in MODES)) return { error: await msg("chooseService") };
   const doctor = await db.doctor.findUnique({ where: { id: doctorId }, include: { locations: { where: { active: true }, orderBy: { createdAt: "asc" } } } });
-  if (!doctor || !isBookable(doctor)) return { error: "Choose a verified practitioner." };
-  if (!doctor.systems.split(",").includes(system)) return { error: "This practitioner does not offer that service." };
-  if (!(await bookingLive(doctor.countryCode, system))) return { error: "Booking for this service is switched off for this country." };
+  if (!doctor || !isBookable(doctor)) return { error: await msg("chooseVerified") };
+  if (!doctor.systems.split(",").includes(system)) return { error: await msg("serviceNotOffered") };
+  if (!(await bookingLive(doctor.countryCode, system))) return { error: await msg("bookingOff") };
   const locationId = mode === "IN_PERSON" ? doctor.locations[0]?.id : undefined;
-  if (mode === "IN_PERSON" && !locationId) return { error: "This practitioner has no clinic location for in-person appointments." };
-  if (!(await availableSlots(doctorId, date)).includes(time)) return { error: "That slot is not available." };
+  if (mode === "IN_PERSON" && !locationId) return { error: await msg("noLocation") };
+  if (!(await availableSlots(doctorId, date)).includes(time)) return { error: await msg("slotUnavailable") };
   let patient = await db.patient.findUnique({ where: { mobile } });
   if (!patient) patient = await db.patient.create({ data: { patientCode: await nextPatientCode(), mobile, firstName: str(fd, "firstName"), lastName: str(fd, "lastName"), createdById: s.uid } });
   try {
@@ -358,11 +362,11 @@ export async function receptionBook(_: FormState, fd: FormData): Promise<FormSta
       },
       include: APPT_INCLUDE,
     });
-    await emailAboutAppointment(a, "Booking confirmed", `your ${describe(a)} is confirmed.`);
+    await sendAppointmentEmail(a, "confirmed");
     await audit(s, "APPOINTMENT_BOOKED_RECEPTION", "Appointment", a.id);
     revalidatePath("/admin/appointments");
-    return { message: `Booked ${a.ref} for ${patient.firstName} (${patient.patientCode}).` };
-  } catch (e) { if (isUnique(e)) return { error: "Slot was just taken." }; throw e; }
+    return { message: await msg("booked", { ref: a.ref, name: patient.firstName, code: patient.patientCode }) };
+  } catch (e) { if (isUnique(e)) return { error: await msg("slotTaken") }; throw e; }
 }
 
 export async function adminSlots(doctorId: string, date: string) {
@@ -376,12 +380,12 @@ export async function sendTestEmail(_: FormState, __: FormData): Promise<FormSta
   const { checkEmailConfig, sendEmail } = await import("@/lib/email");
   const { notification } = await import("@/lib/email-templates");
   const problems = await checkEmailConfig({ connect: true });
-  if (problems.length) return { error: `Email is not ready: ${problems.join("; ")}.` };
+  if (problems.length) return { error: await msg("emailNotReady", { problems: problems.join("; ") }) };
   const me = await db.user.findUnique({ where: { id: s.uid }, select: { email: true } });
-  if (!me?.email) return { error: "Your account has no email address to send the test to." };
+  if (!me?.email) return { error: await msg("noEmailForTest") };
   const r = await sendEmail(me.email, notification("Test email", "This is a test email from PARMSUKH. Email delivery through Resend is working."), { tag: "test" });
   await audit(s, "EMAIL_TEST", "User", s.uid, { ok: r.ok });
-  return r.ok ? { message: `Configuration OK. Test email sent to ${me.email} (Resend id ${r.id}) – check that it arrived and not in spam.` } : { error: `Sending failed: ${r.error}. If Resend says the domain is not verified, finish the DNS setup for the sender domain in Resend.` };
+  return r.ok ? { message: await msg("testSent", { email: me.email, id: r.id ?? "" }) } : { error: await msg("sendFailed", { error: String(r.error) }) };
 }
 
 /**
@@ -397,20 +401,20 @@ export async function sendPatientAccessLink(_: FormState, fd: FormData): Promise
   const { emailConfigured, sendLinkEmail } = await import("@/lib/email");
   const code = str(fd, "patientCode").toUpperCase();
   const email = normaliseEmail(str(fd, "email"));
-  if (fd.get("identityChecked") !== "on") return { error: "Confirm that you have checked the patient's identity." };
-  if (!email) return { error: "Enter a valid email address." };
+  if (fd.get("identityChecked") !== "on") return { error: await msg("confirmIdentity") };
+  if (!email) return { error: await msg("validEmail") };
   const p = await db.patient.findUnique({ where: { patientCode: code }, include: { user: true } });
-  if (!p) return { error: "No patient with that Patient ID." };
+  if (!p) return { error: await msg("noPatient") };
   const owner = await db.user.findUnique({ where: { email }, select: { id: true } });
-  if (owner && owner.id !== p.userId) return { error: "That email address is already used by another account." };
+  if (owner && owner.id !== p.userId) return { error: await msg("emailUsed") };
   if (!p.user) {
     await db.patient.update({ where: { id: p.id }, data: { email } });
     await audit(s, "PATIENT_EMAIL_SET_BY_STAFF", "Patient", p.id);
-    return { message: `Email saved. Ask the patient to register online with ${email}; their existing record (${p.patientCode}) will be linked once they confirm the address.` };
+    return { message: await msg("emailSavedRegister", { email, code: p.patientCode }) };
   }
-  if (p.user.role !== "PATIENT" || !p.user.active) return { error: "This portal account is not active." };
-  if (!emailConfigured()) return { error: "Email is not configured – see Clinic settings › Email delivery." };
-  if (await linkRateLimited(p.user.id, "RESET_PASSWORD")) return { error: "A link was sent very recently. Please wait a minute (max 3 links every 15 minutes)." };
+  if (p.user.role !== "PATIENT" || !p.user.active) return { error: await msg("portalInactive") };
+  if (!emailConfigured()) return { error: await msg("emailNotConfigured") };
+  if (await linkRateLimited(p.user.id, "RESET_PASSWORD")) return { error: await msg("linkRecent") };
   await db.$transaction([
     // The address is unconfirmed until the patient opens the link.
     db.user.update({ where: { id: p.user.id }, data: { email, ...(p.user.email !== email ? { emailVerifiedAt: null } : {}) } }),
@@ -420,9 +424,9 @@ export async function sendPatientAccessLink(_: FormState, fd: FormData): Promise
   const r = await sendLinkEmail(email, "RESET_PASSWORD", token, TOKEN_TTL_MIN, { idempotencyKey: `link-${id}` });
   if (!r.ok) {
     await db.authToken.update({ where: { id }, data: { usedAt: new Date() } });
-    return { error: `The email could not be sent: ${r.error}` };
+    return { error: await msg("couldNotSend", { error: String(r.error) }) };
   }
   await db.notification.create({ data: { userId: p.user.id, email, channel: "EMAIL", subject: "RESET_PASSWORD", message: "Account access link sent by staff (link not stored).", status: "SENT", providerMessageId: r.id } });
   await audit(s, "PATIENT_ACCESS_LINK_SENT", "Patient", p.id);
-  return { message: `A link to set a password was emailed to ${email}. It works once and expires in ${TOKEN_TTL_MIN} minutes.` };
+  return { message: await msg("linkSent", { email, minutes: TOKEN_TTL_MIN }) };
 }

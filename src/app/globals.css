@@ -7,6 +7,11 @@
   --font-sans: "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
+/* Hindi and Punjabi: letter-spacing breaks joined letters (conjuncts and matras), and the scripts need more line height. */
+:lang(hi) *, :lang(pa) * { letter-spacing: normal !important; }
+:lang(hi) body, :lang(pa) body { line-height: 1.65; }
+:lang(hi) h1, :lang(hi) h2, :lang(hi) h3, :lang(pa) h1, :lang(pa) h2, :lang(pa) h3 { line-height: 1.35; }
+
 @layer base {
   body { @apply bg-ivory-50 text-charcoal-900 font-sans antialiased; }
   h1, h2, h3 { @apply font-serif text-forest-800; }

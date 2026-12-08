@@ -6,7 +6,7 @@ const SAMPLE_SOURCES = "Demo content – to be replaced with reviewed sources be
 
 export const DEMO_CONDITIONS = [
   {
-    slug: "indigestion-and-acidity", name: "Indigestion and acidity", altNames: "Acid reflux, heartburn, dyspepsia, amlapitta", category: "DIGESTIVE",
+    slug: "indigestion-and-acidity", name: "Indigestion and acidity", altNames: "Acid reflux, heartburn, dyspepsia, amlapitta, अपच, एसिडिटी, ਬਦਹਜ਼ਮੀ, ਤੇਜ਼ਾਬ", category: "DIGESTIVE",
     summary: "Indigestion is discomfort in the upper tummy, often with burning behind the breastbone (heartburn), bloating or feeling full quickly. It is very common and is often linked to eating habits, stress and some medicines.",
     causes: "Large or late meals, spicy or fatty food, alcohol, smoking, being overweight, stress, and some pain-relief medicines. Sometimes it is a sign of a stomach ulcer or another condition that needs medical care.",
     symptoms: "Burning in the chest after eating, a sour taste in the mouth, bloating, belching and feeling full soon after starting a meal.",
@@ -19,7 +19,7 @@ export const DEMO_CONDITIONS = [
     practitionerSystems: "AYURVEDA,HOMOEOPATHY", relatedEntries: "ginger,triphala",
   },
   {
-    slug: "lower-back-discomfort", name: "Lower back discomfort", altNames: "Back pain, backache, lumbar pain, kamar dard", category: "JOINTS",
+    slug: "lower-back-discomfort", name: "Lower back discomfort", altNames: "Back pain, backache, lumbar pain, kamar dard, कमर दर्द, पीठ दर्द, ਕਮਰ ਦਰਦ, ਪਿੱਠ ਦਰਦ", category: "JOINTS",
     summary: "Lower back discomfort is one of the most common reasons people seek care. Most episodes are caused by strain of the muscles and joints and improve within a few weeks, especially when people stay gently active.",
     causes: "Lifting or twisting awkwardly, long periods of sitting, poor posture, lack of activity and stress. Less often it is linked to a nerve problem or another condition.",
     symptoms: "Ache or stiffness in the lower back, pain when moving or bending, and sometimes pain spreading into the buttock.",
@@ -32,7 +32,7 @@ export const DEMO_CONDITIONS = [
     practitionerSystems: "PHYSIOTHERAPY,AYURVEDA", relatedEntries: "",
   },
   {
-    slug: "poor-sleep", name: "Poor sleep", altNames: "Trouble sleeping, sleeplessness, insomnia, anidra", category: "STRESS_SLEEP",
+    slug: "poor-sleep", name: "Poor sleep", altNames: "Trouble sleeping, sleeplessness, insomnia, anidra, अनिद्रा, नींद न आना, ਨੀਂਦ ਨਾ ਆਉਣਾ", category: "STRESS_SLEEP",
     summary: "Many people have nights when they struggle to fall asleep or stay asleep. Short spells are common during stress; when poor sleep lasts for weeks it can affect mood, concentration and health.",
     causes: "Stress and worry, irregular sleep times, caffeine or alcohol, screens late at night, noise or light, shift work, pain, and some medicines or health conditions.",
     symptoms: "Taking a long time to fall asleep, waking often or very early, and feeling unrefreshed or tired during the day.",

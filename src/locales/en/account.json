@@ -1,0 +1,14 @@
+{
+ "profileSaved": "Profile saved.",
+ "pinInvalid": "PIN code must be 6 digits.",
+ "consentUpdated": "Your consent preferences have been updated.",
+ "correctionMissing": "Please describe what needs correcting.",
+ "correctionSent": "Your correction request has been sent to the clinic. We will respond within the period required by law.",
+ "deletionConfirm": "Please tick the box to confirm you want your account deleted.",
+ "deletionSent": "Your deletion request has been sent. Our team will reply by email, and tell you about any records we must keep by law.",
+ "familyNotFound": "Family member not found.",
+ "familyMax": "You can add up to {max} family members.",
+ "saved": "Saved.",
+ "familyUpcoming": "This person has upcoming appointments. Cancel them first.",
+ "removed": "Removed."
+}

@@ -1,0 +1,225 @@
+{
+ "title": "Health Guidance",
+ "intro": "Answer a few questions to get general information about natural approaches, safety points to watch, and which kind of practitioner could help. It is education, not a diagnosis or prescription. No account is needed, and we do not keep your name or anything you type in the description.",
+ "form": {
+  "aria": "Health guidance questions",
+  "emergencyBanner": "In an emergency, do not use this form. Call {number} now.",
+  "s1": "1. Who needs help?",
+  "s2": "2. About the person",
+  "dob": "Date of birth",
+  "country": "Country",
+  "guardian": "If the person is under 18: I am their parent or guardian, or they are completing this with one.",
+  "s3": "3. Does the person have any of these right now?",
+  "s3note": "Tick any that apply. If you tick one, we will tell you to get emergency help.",
+  "emergencyNow": "Get emergency help now: call {number}",
+  "emergencyNowText": "Or go to the nearest emergency department. Do not wait and do not use natural remedies instead.",
+  "s4": "4. The concern",
+  "concern": "Main concern",
+  "choose": "Choose…",
+  "describe": "Describe it briefly (optional, not stored)",
+  "describePlaceholder": "For example: stiff knees in the morning, worse in winter",
+  "howLong": "How long has it been going on?",
+  "howSevere": "How severe is it?",
+  "s5": "5. Safety",
+  "s5note": "Tick what applies. You do not need to say what the conditions, allergies or medicines are.",
+  "hasConditions": "Has a long-term health condition",
+  "hasAllergies": "Has allergies",
+  "takesMedicines": "Takes medicines or supplements",
+  "pregnant": "Pregnant or breastfeeding?",
+  "s6": "6. Which approach interests you?",
+  "checking": "Checking…",
+  "show": "Show guidance"
+ },
+ "q": {
+  "breathing": "Severe difficulty breathing",
+  "chest": "Chest pain or tightness",
+  "stroke": "Face drooping, arm weakness or slurred speech",
+  "allergy": "Swelling of the face, lips or throat (severe allergic reaction)",
+  "unconscious": "Unconscious, collapsed or very hard to wake",
+  "poisoning": "Poisoning or an overdose",
+  "bleeding": "Severe bleeding that will not stop",
+  "suicidal": "Thoughts of suicide or of not being able to stay safe"
+ },
+ "outcome": {
+  "EMERGENCY": {
+   "title": "Get emergency help now",
+   "text": "Call your emergency number or go to the nearest emergency department. Do not wait and do not use natural remedies instead."
+  },
+  "URGENT": {
+   "title": "Get medical help today",
+   "text": "Please see a medical doctor or go to urgent care today. Natural options are not a substitute for this."
+  },
+  "SEE_DOCTOR": {
+   "title": "See a medical doctor first",
+   "text": "Please arrange an assessment with a medical doctor before trying natural options."
+  },
+  "SEE_PRACTITIONER": {
+   "title": "A practitioner should assess this",
+   "text": "Book a qualified practitioner to look at this with you. The information below is general education only."
+  },
+  "INFORMATION": {
+   "title": "General information",
+   "text": "Here is general education about natural approaches. See a practitioner if things do not improve or get worse."
+  }
+ },
+ "result": {
+  "call": "Call {number}",
+  "urgentAlso": "In {country} you can also call {number} for urgent advice.",
+  "notLive": "PARMSUKH guidance content is not available in {country} yet. Please speak to a local qualified practitioner. Emergency number: {number}.",
+  "safetyPoints": "Safety points",
+  "generalInfo": "General information",
+  "generalInfoNote": "Education from our reviewed library. None of this is a recommendation for you personally; talk to a practitioner before using any product.",
+  "safety": "Safety:",
+  "talk": "Talk to a practitioner",
+  "verified": "A verified {systems} practitioner can assess this with you.",
+  "or": " or ",
+  "find": "Find a practitioner",
+  "equipment": "Support equipment",
+  "equipmentNote": "If day-to-day support would help, these sections of our separate equipment store may be relevant. Ask a practitioner if you are unsure what fits.",
+  "saved": " A summary of your answers (no names or descriptions) is saved in your dashboard.",
+  "restart": "Start again"
+ },
+ "disclaimer": "This is educational guidance, not a diagnosis or prescription. It does not replace an assessment by a qualified professional.",
+ "err": {
+  "forWhom": "Choose who the guidance is for.",
+  "dob": "Enter a valid date of birth.",
+  "country": "Choose a country.",
+  "concern": "Choose the main concern.",
+  "duration": "Choose how long it has been going on.",
+  "severity": "Choose how severe it is.",
+  "preference": "Choose an approach.",
+  "pregnancy": "Answer the pregnancy question.",
+  "guardian": "For anyone under 18, a parent or guardian must complete this with them. Please confirm.",
+  "description": "Please keep the description under 1,000 characters."
+ },
+ "reason": {
+  "mentions": "Your description mentions a symptom that should be checked by a medical doctor.",
+  "infant": "Babies and children under 2 should always be assessed by a medical doctor or qualified practitioner.",
+  "severe": "A severe concern should be assessed by a medical doctor before trying anything else.",
+  "child": "Children and teenagers should see a practitioner before using any product.",
+  "pregnancy": "During pregnancy or breastfeeding, check with a practitioner before using any product.",
+  "long": "A concern lasting more than a month deserves a professional assessment.",
+  "conditions": "Existing health conditions change which products are suitable."
+ },
+ "caution": {
+  "medicines": "Herbal and natural products can interact with medicines. Show your doctor or practitioner everything you take. Do not stop or change prescribed medicines.",
+  "allergies": "Check every ingredient list against your allergies before using a product.",
+  "pregnancy": "Many herbal and Ayurvedic products are not suitable during pregnancy or breastfeeding.",
+  "older": "Older adults can be more sensitive to side effects and interactions.",
+  "children": "Use products for children only on a practitioner's advice.",
+  "conditions": "Long-term conditions (for example kidney, liver or heart conditions) can make some natural products unsafe.",
+  "natural": "Natural does not always mean safe. Product quality varies, so buy only from licensed manufacturers."
+ },
+ "alert": {
+  "emergency": "Please seek emergency help now – call 112",
+  "prompt": "Your answers suggest you should see a medical doctor promptly",
+  "referral": "Safety screening – referral required",
+  "footer": "Complementary therapies must not delay necessary medical treatment. India emergency number: 112. Tele-MANAS mental health helpline: 14416."
+ },
+ "rule": {
+  "CHEST_PAIN": {
+   "title": "Chest pain",
+   "action": "Call emergency services (112) immediately."
+  },
+  "BREATHING_DIFFICULTY": {
+   "title": "Severe breathing difficulty",
+   "action": "Call emergency services (112) immediately."
+  },
+  "SUICIDAL_INTENT": {
+   "title": "Suicidal intent",
+   "action": "Immediate safety intervention. Call 112 or go to the nearest emergency department. Tele-MANAS: 14416."
+  },
+  "UNABLE_TO_KEEP_SAFE": {
+   "title": "Unable to maintain personal safety",
+   "action": "Immediate safety intervention. Call 112. Do not leave the person alone."
+  },
+  "SELF_HARM_THOUGHTS": {
+   "title": "Thoughts of self-harm",
+   "action": "Same-day mental health professional assessment. Tele-MANAS: 14416. If in immediate danger call 112."
+  },
+  "PSYCHOSIS": {
+   "title": "Possible psychotic symptoms",
+   "action": "Urgent psychiatric assessment."
+  },
+  "ANAPHYLAXIS": {
+   "title": "Severe allergic reaction",
+   "action": "Call emergency services (112) immediately."
+  },
+  "NEURO_WEAKNESS": {
+   "title": "New neurological weakness",
+   "action": "Emergency assessment – call 112."
+  },
+  "KIDNEY_STONE_FEVER": {
+   "title": "Kidney stone with fever",
+   "action": "Urgent hospital assessment today."
+  },
+  "URINARY_RETENTION": {
+   "title": "Unable to pass urine",
+   "action": "Urgent hospital assessment today."
+  },
+  "SEVERE_FLANK_PAIN": {
+   "title": "Severe uncontrolled pain",
+   "action": "Urgent medical assessment."
+  },
+  "SEVERE_ABDOMINAL_PAIN": {
+   "title": "Severe abdominal pain",
+   "action": "Urgent medical assessment."
+  },
+  "HAEMATURIA": {
+   "title": "Blood in urine",
+   "action": "Prompt medical assessment with a doctor."
+  },
+  "GI_BLEEDING": {
+   "title": "Gastrointestinal bleeding",
+   "action": "Urgent medical assessment."
+  },
+  "WEIGHT_LOSS": {
+   "title": "Unexplained weight loss",
+   "action": "Prompt medical assessment and investigations."
+  },
+  "DYSPHAGIA": {
+   "title": "Difficulty swallowing",
+   "action": "Prompt medical assessment."
+  },
+  "ABNORMAL_BLEEDING": {
+   "title": "Heavy or post-menopausal bleeding",
+   "action": "Prompt gynaecological assessment."
+  },
+  "SEVERE_PELVIC_PAIN": {
+   "title": "Sudden severe pelvic pain",
+   "action": "Emergency assessment – call 112 (possible ectopic pregnancy if pregnancy possible)."
+  },
+  "PRIAPISM": {
+   "title": "Prolonged erection",
+   "action": "Emergency department immediately."
+  },
+  "GENITAL_LUMP": {
+   "title": "New genital lump or sore",
+   "action": "Prompt medical assessment."
+  },
+  "SEVERE_SKIN_REACTION": {
+   "title": "Severe skin reaction",
+   "action": "Urgent medical assessment."
+  },
+  "UNILATERAL_NASAL_BLEEDING": {
+   "title": "One-sided nasal bleeding",
+   "action": "Prompt ENT assessment."
+  },
+  "UNCONSCIOUS": {
+   "title": "Unconscious or unresponsive",
+   "action": "Call emergency services (112) immediately."
+  },
+  "POISONING": {
+   "title": "Poisoning or overdose",
+   "action": "Call emergency services (112) immediately."
+  },
+  "SEVERE_BLEEDING": {
+   "title": "Severe bleeding",
+   "action": "Call emergency services (112) immediately."
+  },
+  "ORBITAL_SYMPTOMS": {
+   "title": "Eye swelling / vision change with sinus symptoms",
+   "action": "Urgent ENT / eye assessment."
+  }
+ }
+}

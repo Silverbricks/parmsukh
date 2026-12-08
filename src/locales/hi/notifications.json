@@ -1,0 +1,24 @@
+{
+ "appt": {
+  "describe": "{system} अपॉइंटमेंट {ref}{forWhom}, {name} के साथ, {date} को {time} बजे{where}",
+  "forWhom": " ({name} के लिए)",
+  "at": " – {place}, {address}, {city}",
+  "mode": " ({mode})",
+  "reminderSubject": "अपॉइंटमेंट रिमाइंडर",
+  "reminderMessage": "रिमाइंडर: आपकी {appointment}। रद्द करने या समय बदलने के लिए अपने डैशबोर्ड या बुकिंग ईमेल के लिंक का उपयोग करें, या चिकित्सक से संपर्क करें।",
+  "confirmedSubject": "बुकिंग की पुष्टि हो गई",
+  "confirmed": "आपकी {appointment} की पुष्टि हो गई है।",
+  "requestedSubject": "बुकिंग अनुरोध मिल गया",
+  "requested": "हमने {appointment} के लिए आपका अनुरोध भेज दिया है। चिकित्सक इसे स्वीकार या अस्वीकार करेंगे, और हम आपको ईमेल करेंगे।",
+  "cancelledSubject": "बुकिंग रद्द हो गई",
+  "cancelled": "आपकी {appointment} रद्द कर दी गई है।",
+  "cancelledByClinic": "आपकी {appointment} PARMSUKH द्वारा रद्द कर दी गई है{reason}। कृपया कोई दूसरा समय बुक करें या हमसे संपर्क करें।",
+  "clinicReason": " ({reason})",
+  "cancelledByPractitioner": "आपकी {appointment} चिकित्सक द्वारा रद्द कर दी गई है। कारण: {note}। कृपया कोई दूसरा समय बुक करें।",
+  "rescheduledSubject": "बुकिंग का समय बदला गया",
+  "rescheduled": "आपकी बुकिंग बदल गई है। नया विवरण: {appointment}।{confirm}",
+  "needsConfirm": " चिकित्सक नए समय की पुष्टि करेंगे।",
+  "declinedSubject": "बुकिंग अनुरोध स्वीकार नहीं हुआ",
+  "declined": "{appointment} के लिए आपका अनुरोध स्वीकार नहीं किया जा सका। कारण: {note}। कृपया कोई दूसरा समय या चिकित्सक चुनें।"
+ }
+}

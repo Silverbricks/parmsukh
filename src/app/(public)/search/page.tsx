@@ -7,14 +7,21 @@ import { LIBRARY_SYSTEMS, type LibrarySystem } from "@/lib/library";
 import { BOOKABLE_PRACTITIONER } from "@/lib/practitioners";
 import { listProducts } from "@/lib/store";
 import { ProductCard } from "@/components/product-card";
+import { getT } from "@/i18n/server";
+import { Rich } from "@/i18n/rich";
 
 export const dynamic = "force-dynamic";
 // Search results are personal: keep them out of search engines.
-export const metadata = { title: "Search", robots: { index: false, follow: true } };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("search.title"), robots: { index: false, follow: true } };
+}
 
 const TAKE = 8;
 
 export default async function SiteSearch({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const t = await getT();
+  const link = (href: string) => (s: string) => <Link href={href} className="underline">{s}</Link>;
   const q = (await searchParams).q?.trim().slice(0, 80) ?? "";
   const country = await db.country.findUnique({ where: { code: DEFAULT_COUNTRY } });
   const live = (f: "libraryEnabled" | "storeEnabled" | "equipmentEnabled") => !!country?.enabled && !!country[f];
@@ -48,25 +55,25 @@ export default async function SiteSearch({ searchParams }: { searchParams: Promi
 
   return (
     <div className="container-p max-w-5xl py-10">
-      <h1 className="text-4xl font-semibold">Search</h1>
+      <h1 className="text-4xl font-semibold">{t("search.title")}</h1>
       <form action="/search" role="search" className="mt-4 flex gap-2">
-        <input className="input flex-1" name="q" defaultValue={q} maxLength={80} placeholder="Search health conditions, treatments or products" aria-label="Search the site" />
-        <button className="btn-primary"><SearchIcon size={18} aria-hidden="true" />Search</button>
+        <input className="input flex-1" name="q" defaultValue={q} maxLength={80} placeholder={t("search.placeholder")} aria-label={t("search.label")} />
+        <button className="btn-primary"><SearchIcon size={18} aria-hidden="true" />{t("search.button")}</button>
       </form>
-      <p className="mt-2 text-xs text-charcoal-500">Educational information only – not a diagnosis. In an emergency call 112. Your searches are not saved to your account.</p>
+      <p className="mt-2 text-xs text-charcoal-500">{t("search.note")}</p>
 
       {has && total === 0 && (
         <div className="card mt-8 space-y-2 text-sm" data-testid="search-empty">
-          <p>Nothing matched &ldquo;{q}&rdquo;.</p>
-          <p>Try a simpler word, <Link href="/conditions" className="underline">browse health conditions</Link>, <Link href="/book" className="underline">book an appointment</Link> or <Link href="/ask" className="underline">ask us</Link>.</p>
+          <p>{t("search.noMatch", { q })}</p>
+          <p><Rich text={t("search.next")} tags={{ conditions: link("/conditions"), book: link("/book"), ask: link("/ask") }} /></p>
         </div>
       )}
 
       {conditions.length > 0 && (
-        <Section icon={HeartPulse} title="Health Hub" testid="search-conditions">
+        <Section icon={HeartPulse} title={t("search.sections.hub")} testid="search-conditions">
           <div className="grid gap-3 md:grid-cols-2">{conditions.map((c) => (
             <Link key={c.slug} href={`/conditions/${c.slug}`} className="card block hover:border-forest-400">
-              <div className="text-xs uppercase tracking-wide text-charcoal-500">{CONDITION_CATEGORIES[c.category as ConditionCategory]}</div>
+              <div className="text-xs uppercase tracking-wide text-charcoal-500">{t.label("labels.conditionCategory", c.category, CONDITION_CATEGORIES[c.category as ConditionCategory])}</div>
               <div className="font-semibold text-forest-800">{c.name}</div>
               <p className="mt-1 line-clamp-2 text-sm text-charcoal-600">{c.summary}</p>
             </Link>))}
@@ -74,10 +81,10 @@ export default async function SiteSearch({ searchParams }: { searchParams: Promi
         </Section>
       )}
       {entries.length > 0 && (
-        <Section icon={BookOpen} title="Health library" testid="search-library">
+        <Section icon={BookOpen} title={t("search.sections.library")} testid="search-library">
           <div className="grid gap-3 md:grid-cols-2">{entries.map((e) => (
             <Link key={e.slug} href={`/library/${e.slug}`} className="card block hover:border-forest-400">
-              <div className="text-xs uppercase tracking-wide text-charcoal-500">{LIBRARY_SYSTEMS[e.system as LibrarySystem] ?? e.system}</div>
+              <div className="text-xs uppercase tracking-wide text-charcoal-500">{t.label("labels.librarySystem", e.system, LIBRARY_SYSTEMS[e.system as LibrarySystem] ?? e.system)}</div>
               <div className="font-semibold text-forest-800">{e.title}</div>
               <p className="mt-1 line-clamp-2 text-sm text-charcoal-600">{e.summary}</p>
             </Link>))}
@@ -85,7 +92,7 @@ export default async function SiteSearch({ searchParams }: { searchParams: Promi
         </Section>
       )}
       {practitioners.length > 0 && (
-        <Section icon={Stethoscope} title="Practitioners" testid="search-practitioners">
+        <Section icon={Stethoscope} title={t("search.sections.practitioners")} testid="search-practitioners">
           <ul className="grid gap-3 md:grid-cols-2">{practitioners.map((d) => (
             <li key={d.slug}><Link href={`/practitioners/${d.slug}`} className="card block hover:border-forest-400">
               <div className="font-semibold text-forest-800">{d.user.name}</div>
@@ -95,7 +102,7 @@ export default async function SiteSearch({ searchParams }: { searchParams: Promi
         </Section>
       )}
       {products.length > 0 && (
-        <Section icon={ShoppingBag} title="Shop" testid="search-products">
+        <Section icon={ShoppingBag} title={t("search.sections.shop")} testid="search-products">
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{products.map((p) => <ProductCard key={p.id} p={p} inStock={p.stock > 0} />)}</div>
         </Section>
       )}

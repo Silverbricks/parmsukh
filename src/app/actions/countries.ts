@@ -6,18 +6,22 @@ import { audit } from "@/lib/audit";
 import { COUNTRY_FEATURES, PAYMENT_PROVIDERS } from "@/lib/countries";
 import { str } from "@/lib/format";
 import type { FormState } from "./auth";
+import { getT } from "@/i18n/server";
+
+/** Messages to staff, in the language they chose (admin.msg.*). */
+const say = async (key: string, vars?: Record<string, string | number>) => (await getT())(`admin.msg.${key}`, vars);
 
 /** Switch a country and its features on or off. Disabling a country never deletes anyone's data. */
 export async function saveCountry(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("countries:manage");
   const code = str(fd, "code").toUpperCase();
   const c = await db.country.findUnique({ where: { code } });
-  if (!c) return { error: "Country not found." };
+  if (!c) return { error: await say("countryNotFound") };
   const emergencyNumber = str(fd, "emergencyNumber");
-  if (!/^[0-9]{2,4}$/.test(emergencyNumber)) return { error: "Enter the emergency number (2–4 digits)." };
+  if (!/^[0-9]{2,4}$/.test(emergencyNumber)) return { error: await say("emergencyDigits") };
   const currency = str(fd, "currency").toUpperCase(), paymentProvider = str(fd, "paymentProvider");
-  if (!/^[A-Z]{3}$/.test(currency)) return { error: "Use the three-letter currency code." };
-  if (!(paymentProvider in PAYMENT_PROVIDERS)) return { error: "Choose a payment provider." };
+  if (!/^[A-Z]{3}$/.test(currency)) return { error: await say("currencyCode") };
+  if (!(paymentProvider in PAYMENT_PROVIDERS)) return { error: await say("chooseProvider") };
   const data = {
     enabled: fd.get("enabled") === "on", emergencyNumber, urgentNumber: str(fd, "urgentNumber").slice(0, 20), currency, paymentProvider,
     ...Object.fromEntries(COUNTRY_FEATURES.map((f) => [f, fd.get(f) === "on"])),
@@ -25,20 +29,20 @@ export async function saveCountry(_: FormState, fd: FormData): Promise<FormState
   await db.country.update({ where: { code }, data });
   await audit(s, "COUNTRY_UPDATED", "Country", code, data);
   revalidatePath("/admin/countries");
-  return { message: `${c.name} saved.` };
+  return { message: await say("countrySaved", { name: c.name }) };
 }
 
 /** Adds a further country (switched off). Its emergency number must be checked by the admin. */
 export async function addCountry(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("countries:manage");
   const code = str(fd, "code").toUpperCase(), name = str(fd, "name"), emergencyNumber = str(fd, "emergencyNumber"), currency = str(fd, "currency").toUpperCase();
-  if (!/^[A-Z]{2}$/.test(code)) return { error: "Use the two-letter ISO country code." };
-  if (!name) return { error: "Enter the country name." };
-  if (!/^[0-9]{2,4}$/.test(emergencyNumber)) return { error: "Enter the emergency number (2–4 digits)." };
-  if (!/^[A-Z]{3}$/.test(currency)) return { error: "Use the three-letter currency code." };
-  if (await db.country.findUnique({ where: { code } })) return { error: "That country already exists." };
+  if (!/^[A-Z]{2}$/.test(code)) return { error: await say("isoCode") };
+  if (!name) return { error: await say("countryName") };
+  if (!/^[0-9]{2,4}$/.test(emergencyNumber)) return { error: await say("emergencyDigits") };
+  if (!/^[A-Z]{3}$/.test(currency)) return { error: await say("currencyCode") };
+  if (await db.country.findUnique({ where: { code } })) return { error: await say("countryExists") };
   await db.country.create({ data: { code, name, emergencyNumber, currency, enabled: false } });
   await audit(s, "COUNTRY_ADDED", "Country", code);
   revalidatePath("/admin/countries");
-  return { message: `${name} added (switched off).` };
+  return { message: await say("countryAdded", { name }) };
 }

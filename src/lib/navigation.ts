@@ -123,3 +123,20 @@ export function navFor(live: (f: CountryFeature) => boolean): NavSection[] {
     groups: s.groups.map((g) => ({ ...g, items: g.items.filter((i) => !i.needs || live(i.needs)) })).filter((g) => g.items.length > 0),
   }));
 }
+
+/** Stable translation id for a menu label: "Men's health" → "men-s-health" (keys nav.item.<id>, nav.group.<id>). */
+export const navId = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+type Translator = { label: (prefix: string, code: string, fallback?: string) => string };
+/** The menu in the visitor's language. English labels above are the fallback when a translation is missing. */
+export function localizeNav(sections: NavSection[], t: Translator): NavSection[] {
+  return sections.map((s) => ({
+    ...s,
+    label: t.label("nav.section", s.key, s.label),
+    intro: s.intro && t.label("nav.intro", s.key, s.intro),
+    groups: s.groups.map((g) => ({
+      title: t.label("nav.group", navId(g.title), g.title),
+      items: g.items.map((i) => ({ ...i, label: t.label("nav.item", navId(i.label), i.label), note: i.note && t.label("nav.note", navId(i.label), i.note) })),
+    })),
+  }));
+}

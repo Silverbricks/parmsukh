@@ -8,6 +8,8 @@ import { can } from "@/lib/rbac";
 import { istNow, str } from "@/lib/format";
 import { CONCERNS, ENTRY_ACTIONS, ENTRY_NOTE_REQUIRED, EVIDENCE_LABELS, LIBRARY_SYSTEMS, checkEntryAction, entryProblems, reviewDueFrom, splitList, type EntryAction } from "@/lib/library";
 import type { FormState } from "./auth";
+import { getT } from "@/i18n/server";
+import { translateProblem } from "@/lib/content-problems-i18n";
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 60);
 
@@ -29,20 +31,21 @@ function entryData(fd: FormData) {
 /** Create or edit an entry. Only drafts can be edited, so published text never changes without review. */
 export async function saveEntry(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("content:edit");
+  const t = await getT();
   const id = str(fd, "id");
   const data = entryData(fd);
-  if (!(data.system in LIBRARY_SYSTEMS)) return { error: "Choose a library." };
-  if (!(data.evidenceLabel in EVIDENCE_LABELS)) return { error: "Choose an evidence label." };
-  if (!data.title || !data.summary) return { error: "Title and summary are required." };
+  if (!(data.system in LIBRARY_SYSTEMS)) return { error: t("adminContent.problem.chooseLibrary") };
+  if (!(data.evidenceLabel in EVIDENCE_LABELS)) return { error: t("adminContent.problem.chooseEvidence") };
+  if (!data.title || !data.summary) return { error: t("adminContent.library.titleSummaryRequired") };
   if (id) {
     const e = await db.libraryEntry.findUnique({ where: { id } });
-    if (!e) return { error: "Entry not found." };
-    if (e.status !== "DRAFT") return { error: "Only drafts can be edited. Withdraw the entry and revise it to make changes." };
+    if (!e) return { error: t("adminContent.library.notFound") };
+    if (e.status !== "DRAFT") return { error: t("adminContent.library.onlyDrafts") };
     await db.libraryEntry.update({ where: { id }, data });
     await audit(s, "LIBRARY_ENTRY_UPDATED", "LibraryEntry", id);
     revalidatePath(`/admin/library/${id}`);
     const problems = entryProblems(data);
-    return { message: problems.length ? `Draft saved. Before it can be submitted: ${problems[0]}` : "Draft saved." };
+    return { message: problems.length ? t("adminContent.common.draftSavedBut", { problem: translateProblem(t, problems[0]) }) : t("adminContent.common.draftSaved") };
   }
   let slug = slugify(data.title) || "entry";
   if (await db.libraryEntry.findUnique({ where: { slug } })) slug = `${slug}-${Math.random().toString(36).slice(2, 6)}`;
@@ -53,13 +56,14 @@ export async function saveEntry(_: FormState, fd: FormData): Promise<FormState> 
 
 export async function entryTransition(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("admin:access");
+  const tr = await getT();
   const id = str(fd, "id"), action = str(fd, "action") as EntryAction, note = str(fd, "note").slice(0, 1000);
-  if (!(action in ENTRY_ACTIONS)) return { error: "Unknown action." };
+  if (!(action in ENTRY_ACTIONS)) return { error: tr("adminContent.problem.unknownAction") };
   const e = await db.libraryEntry.findUnique({ where: { id } });
-  if (!e) return { error: "Entry not found." };
-  if (ENTRY_NOTE_REQUIRED.includes(action) && !note) return { error: "Give a reason." };
+  if (!e) return { error: tr("adminContent.library.notFound") };
+  if (ENTRY_NOTE_REQUIRED.includes(action) && !note) return { error: tr("adminContent.common.giveReason") };
   const err = checkEntryAction(action, e, { id: s.uid, perms: (p) => can(s.role, p) }, entryProblems(e));
-  if (err) return { error: err };
+  if (err) return { error: translateProblem(tr, err) };
   const today = istNow().date, t = ENTRY_ACTIONS[action];
   const res = await db.libraryEntry.updateMany({
     where: { id, status: e.status },
@@ -71,9 +75,9 @@ export async function entryTransition(_: FormState, fd: FormData): Promise<FormS
       ...(action === "REVISE" ? { version: { increment: 1 }, reviewerId: null, publishedAt: null, reviewDue: null } : {}),
     },
   });
-  if (res.count === 0) return { error: "The entry was changed by someone else. Reload and try again." };
+  if (res.count === 0) return { error: tr("adminContent.library.changed") };
   await audit(s, `LIBRARY_ENTRY_${action}`, "LibraryEntry", id, { from: e.status, to: t.to });
   revalidatePath(`/admin/library/${id}`);
   revalidatePath("/library");
-  return { message: `${t.label}: done.` };
+  return { message: tr("adminContent.common.done", { action: tr.label("adminContent.entryAction", action, t.label) }) };
 }

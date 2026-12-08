@@ -1,7 +1,8 @@
 "use client";
 import { useFormStatus } from "react-dom";
+import { useT } from "@/i18n/client";
 
-export function Submit({ children, className = "btn-primary", pendingText = "Saving…", name, value, formNoValidate }: { children: React.ReactNode; className?: string; pendingText?: string; name?: string; value?: string; formNoValidate?: boolean }) {
+export function Submit({ children, className = "btn-primary", pendingText, name, value, formNoValidate }: { children: React.ReactNode; className?: string; pendingText?: string; name?: string; value?: string; formNoValidate?: boolean }) {
   const { pending } = useFormStatus();
   return <button type="submit" className={className} disabled={pending} name={name} value={value} formNoValidate={formNoValidate}>{pending ? pendingText : children}</button>;
 }

@@ -1,0 +1,81 @@
+{
+ "heroText": "Homoeopathy, Ayurveda, herbal and natural wellness: verified practitioners, physiotherapy appointments, balanced information with evidence labels, approved natural products and everyday equipment. Natural care alongside – never instead of – medical care.",
+ "ctaBook": "Book an appointment",
+ "ctaGuidance": "Health guidance",
+ "ctaStore": "Natural products",
+ "guestNote": "No account needed – book or shop as a guest with email verification.",
+ "cards": {
+  "account": {
+   "title": "Create an account",
+   "text": "Manage appointments for you and your family, and keep track of your orders.",
+   "cta": "Register"
+  },
+  "existing": {
+   "title": "Existing customer",
+   "text": "Log in with your email and password to see your dashboard.",
+   "cta": "Login"
+  },
+  "guest": {
+   "title": "Continue as guest",
+   "text": "Book an appointment or buy products without registering.",
+   "cta": "Book as guest"
+  }
+ },
+ "hub": {
+  "eyebrow": "PARMSUKH Health Hub",
+  "text": "Your health information and natural wellness directory – reviewed, plain-language and private to read.",
+  "all": "All health conditions A–Z"
+ },
+ "whatTitle": "What you can do on PARMSUKH",
+ "what": {
+  "conditions": {
+   "title": "Health conditions",
+   "text": "Plain-language pages on common health concerns, with when to see a doctor."
+  },
+  "guidance": {
+   "title": "Health guidance",
+   "text": "Answer a few questions for safe next steps. Emergencies first; no diagnosis or prescriptions."
+  },
+  "library": {
+   "title": "Knowledge library",
+   "text": "Homoeopathy, Ayurveda, herbal and wellness information, each with an evidence label."
+  },
+  "practitioners": {
+   "title": "Find a practitioner",
+   "text": "Book verified Homoeopathy, Ayurveda and natural wellness practitioners."
+  },
+  "physio": {
+   "title": "Physiotherapy",
+   "text": "Book an appointment with a verified physiotherapist."
+  },
+  "store": {
+   "title": "Natural products",
+   "text": "Approved Homoeopathic, Ayurvedic, herbal and wellness products. Never prescription-only."
+  },
+  "equipment": {
+   "title": "Everyday equipment",
+   "text": "Walking aids, bathroom and daily-living aids and other non-prescription equipment."
+  },
+  "ask": {
+   "title": "Ask Parmsukh",
+   "text": "Questions about appointments, practitioners or orders? Send us a message."
+  }
+ },
+ "daily": {
+  "title": "Daily wellness",
+  "more": "More wellness education →"
+ },
+ "team": {
+  "title": "Our practitioners",
+  "all": "All practitioners →",
+  "from": "Appointments from <b>{fee}</b>"
+ },
+ "shop": {
+  "title": "From the PARMSUKH store",
+  "visit": "Visit store →"
+ },
+ "featureOff": {
+  "unavailable": "{what} is not available in your country at the moment.",
+  "back": "Back to home"
+ }
+}

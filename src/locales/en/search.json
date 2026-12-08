@@ -1,0 +1,15 @@
+{
+ "title": "Search",
+ "placeholder": "Search health conditions, treatments or products",
+ "label": "Search the site",
+ "button": "Search",
+ "note": "Educational information only – not a diagnosis. In an emergency call 112. Your searches are not saved to your account.",
+ "noMatch": "Nothing matched “{q}”.",
+ "next": "Try a simpler word, <conditions>browse health conditions</conditions>, <book>book an appointment</book> or <ask>ask us</ask>.",
+ "sections": {
+  "hub": "Health Hub",
+  "library": "Health library",
+  "practitioners": "Practitioners",
+  "shop": "Shop"
+ }
+}

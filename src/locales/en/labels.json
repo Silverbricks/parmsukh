@@ -1,0 +1,184 @@
+{
+ "conditionCategory": {
+  "GENERAL": "General health",
+  "DIGESTIVE": "Digestive health",
+  "JOINTS": "Bones, joints & muscles",
+  "SKIN_HAIR": "Skin & hair",
+  "STRESS_SLEEP": "Stress, sleep & relationships",
+  "WOMENS": "Women's health",
+  "MENS": "Men's health",
+  "SEXUAL": "Sexual & reproductive wellbeing",
+  "PREGNANCY": "Pregnancy & fertility",
+  "CHILDREN": "Children's health",
+  "SENIOR": "Healthy ageing"
+ },
+ "system": {
+  "HOMOEOPATHY": "Homoeopathy",
+  "AYURVEDA": "Ayurveda",
+  "HERBAL": "Herbal & Natural",
+  "WELLNESS": "Natural Wellness",
+  "PHYSIOTHERAPY": "Physiotherapy",
+  "GENERAL": "General (no longer offered)"
+ },
+ "service": {
+  "INITIAL": "First appointment",
+  "FOLLOW_UP": "Follow-up appointment",
+  "WELLNESS": "Wellness session",
+  "REPORT_REVIEW": "Report review (no longer offered)"
+ },
+ "mode": {
+  "IN_PERSON": "In-person",
+  "ONLINE": "Online (video)",
+  "PHONE": "Telephone"
+ },
+ "consent": {
+  "PRIVACY_POLICY": "I have read and accept the Privacy Policy",
+  "HEALTH_DATA": "I consent to PARMSUKH collecting and processing my health information for my care",
+  "TELECONSULTATION": "I consent to online / telephone appointments",
+  "MARKETING": "I would like to receive health tips and offers (optional)"
+ },
+ "enquiryTopic": {
+  "BOOKING": "Booking or changing an appointment",
+  "PRACTITIONER": "Finding the right practitioner",
+  "CALL_BACK": "Please call me back about an appointment",
+  "ORDER": "An order or a product",
+  "ACCOUNT": "My account",
+  "FEEDBACK": "Feedback or a complaint about our service",
+  "OTHER": "Something else"
+ },
+ "enquiryStatus": {
+  "NEW": "New",
+  "IN_PROGRESS": "In progress",
+  "CLOSED": "Closed"
+ },
+ "forWhom": {
+  "SELF": "For myself",
+  "SOMEONE_ELSE": "For someone else",
+  "CHILD": "For my child",
+  "ELDERLY": "For an elderly family member",
+  "DEPENDANT": "For another family member or dependant"
+ },
+ "duration": {
+  "LT_24H": "Less than 24 hours",
+  "DAYS_1_7": "1–7 days",
+  "WEEKS_1_4": "1–4 weeks",
+  "MONTHS_1_6": "1–6 months",
+  "GT_6M": "More than 6 months"
+ },
+ "severity": {
+  "MILD": "Mild",
+  "MODERATE": "Moderate",
+  "SEVERE": "Severe",
+  "UNSURE": "Not sure"
+ },
+ "preference": {
+  "UNSURE": "Show all relevant options",
+  "HOMOEOPATHY": "Homoeopathy",
+  "AYURVEDA": "Ayurveda",
+  "HERBAL": "Herbal & natural",
+  "WELLNESS": "General wellness"
+ },
+ "pregnancy": {
+  "NA": "Not applicable",
+  "NO": "No",
+  "YES": "Yes, pregnant or breastfeeding",
+  "UNSURE": "Not sure"
+ },
+ "librarySystem": {
+  "HOMOEOPATHY": "Homoeopathy",
+  "AYURVEDA": "Ayurveda",
+  "HERBAL": "Herbal Medicine",
+  "WELLNESS": "Natural Wellness",
+  "EDUCATION": "General Wellness Education"
+ },
+ "evidence": {
+  "ESTABLISHED": "Established evidence",
+  "LIMITED": "Limited evidence",
+  "TRADITIONAL": "Traditional use",
+  "INSUFFICIENT": "Insufficient evidence"
+ },
+ "evidenceText": {
+  "ESTABLISHED": "Supported by systematic reviews or a regulator's approval for this use.",
+  "LIMITED": "Some studies exist; the benefit is uncertain.",
+  "TRADITIONAL": "Described in classical texts or long practice; not shown to be effective in modern trials.",
+  "INSUFFICIENT": "Claims exist without reliable support."
+ },
+ "concern": {
+  "GENERAL_WELLBEING": "General wellbeing",
+  "DIGESTION": "Digestion and digestive comfort",
+  "SLEEP_STRESS": "Sleep and stress",
+  "SKIN_HAIR": "Skin and hair care",
+  "JOINT_MUSCLE": "Joint and muscle discomfort",
+  "BACK_NECK": "Back, neck and shoulder discomfort",
+  "MOBILITY": "Mobility and balance support",
+  "SEASONAL": "Seasonal wellbeing",
+  "WOMENS": "Women's wellness",
+  "MENS": "Men's wellness",
+  "CHILDRENS": "Children's general wellness",
+  "ELDERLY_LIVING": "Elderly care and daily living",
+  "OTHER": "Something else"
+ },
+ "practiceType": {
+  "NATURAL": "Natural healthcare practitioner",
+  "PHYSIOTHERAPY": "Physiotherapist"
+ },
+ "practitionerStatus": {
+  "DRAFT": "Registration in progress",
+  "SUBMITTED": "Waiting for verification",
+  "APPROVED": "Verified",
+  "REJECTED": "Changes needed",
+  "SUSPENDED": "Suspended"
+ },
+ "documentKind": {
+  "QUALIFICATION": "Qualification certificate",
+  "REGISTRATION": "Professional registration certificate",
+  "IDENTITY": "Photo identity",
+  "OTHER": "Other supporting document"
+ },
+ "relationship": {
+  "CHILD": "Child",
+  "PARENT": "Parent",
+  "SPOUSE": "Spouse / partner",
+  "SIBLING": "Brother or sister",
+  "GRANDPARENT": "Grandparent",
+  "OTHER": "Other dependant"
+ },
+ "supportLevel": {
+  "LIGHT": "Light balance support",
+  "PARTIAL": "Partial weight support",
+  "FULL": "Full support (with both hands)"
+ },
+ "handleType": {
+  "T_HANDLE": "T-handle",
+  "DERBY": "Derby",
+  "ERGONOMIC": "Ergonomic / anatomical",
+  "OFFSET": "Offset",
+  "CROOK": "Crook",
+  "NONE": "Not applicable"
+ },
+ "ageSuitability": {
+  "ALL": "All ages",
+  "12_PLUS": "12 years and over",
+  "ADULTS": "Adults only (18+)"
+ },
+ "equipmentCategory": {
+  "walking-sticks": "Walking sticks",
+  "walking-frames": "Walking frames",
+  "crutches": "Crutches",
+  "bathroom-aids": "Bathroom aids",
+  "exercise-equipment": "Exercise equipment",
+  "support-products": "Support products",
+  "basic-wellness-devices": "Basic wellness devices",
+  "daily-living-aids": "Daily living aids"
+ },
+ "equipmentCategoryText": {
+  "walking-sticks": "Adjustable, folding and ergonomic sticks",
+  "walking-frames": "Standard and folding mobility frames",
+  "crutches": "Eligible everyday mobility support",
+  "bathroom-aids": "Shower chairs and grab rails",
+  "exercise-equipment": "Resistance bands and exercise balls",
+  "support-products": "Eligible knee, ankle and back supports",
+  "basic-wellness-devices": "Eligible thermometers and simple monitoring devices",
+  "daily-living-aids": "Reachers and everyday support products"
+ }
+}

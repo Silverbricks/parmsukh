@@ -15,6 +15,10 @@ import { credentialsChanged, locationFromForm, profileFromForm, saveHours, verif
 import { checkPractitionerAction, DOCUMENT_KINDS, PRACTITIONER_ACTIONS, type PractitionerAction } from "@/lib/practitioners";
 import { optStr, str } from "@/lib/format";
 import type { FormState } from "./auth";
+import { getT } from "@/i18n/server";
+
+/** Messages to staff, in the language they chose (admin.msg.*). */
+const say = async (key: string, vars?: Record<string, string | number>) => (await getT())(`admin.msg.${key}`, vars);
 
 /** Admin practitioner management and verification (SRS v1.3 §2, §8). Requires doctors:manage. */
 
@@ -26,10 +30,10 @@ const refresh = (id: string) => { revalidatePath(`/admin/practitioners/${id}`); 
 export async function createPractitioner(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("doctors:manage");
   const practiceType = str(fd, "practiceType");
-  if (practiceType !== "NATURAL" && practiceType !== "PHYSIOTHERAPY") return { error: "Choose the practitioner category." };
+  if (practiceType !== "NATURAL" && practiceType !== "PHYSIOTHERAPY") return { error: await say("chooseCategoryPr") };
   const name = str(fd, "name"), email = normaliseEmail(str(fd, "email")), password = str(fd, "password");
-  if (!name || !email) return { error: "Name and a valid email are required." };
-  if (password.length < MIN_PASSWORD) return { error: `Initial password must be at least ${MIN_PASSWORD} characters.` };
+  if (!name || !email) return { error: await say("nameEmailRequired") };
+  if (password.length < MIN_PASSWORD) return { error: await say("initialPasswordMin", { min: MIN_PASSWORD }) };
   const mobile = optStr(fd, "mobile") ? normaliseMobile(str(fd, "mobile")) : null;
   let doctorId: string;
   try {
@@ -42,7 +46,7 @@ export async function createPractitioner(_: FormState, fd: FormData): Promise<Fo
     });
     doctorId = d.id;
   } catch (e) {
-    if (isUnique(e)) return { error: "Email or mobile already in use." };
+    if (isUnique(e)) return { error: await say("emailMobileInUse") };
     throw e;
   }
   await audit(s, "PRACTITIONER_CREATED", "Doctor", doctorId);
@@ -52,7 +56,7 @@ export async function createPractitioner(_: FormState, fd: FormData): Promise<Fo
 export async function adminSaveProfile(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("doctors:manage");
   const d = await db.doctor.findUnique({ where: { id: str(fd, "doctorId") } });
-  if (!d) return { error: "Practitioner not found." };
+  if (!d) return { error: await say("practitionerNotFound") };
   const data = profileFromForm(fd, d.practiceType, d);
   const reverify = d.status === "APPROVED" && d.verified && credentialsChanged(d, data);
   await db.doctor.update({ where: { id: d.id }, data: { ...data, ...(reverify ? { status: "SUBMITTED", verified: false, statusNote: "Credentials changed: verify again." } : {}) } });
@@ -69,7 +73,7 @@ export async function practitionerDecision(_: FormState, fd: FormData): Promise<
   const note = str(fd, "note").slice(0, 500);
   const v = await verificationState(str(fd, "doctorId"));
   const d = v.d;
-  if (action === "APPROVE" && fd.get("checked") !== "on") return { error: "Confirm that you checked the documents and the registration with the issuing council." };
+  if (action === "APPROVE" && fd.get("checked") !== "on") return { error: await say("confirmDocs") };
   const err = checkPractitionerAction(action, d, "ADMIN", v.problems, note);
   if (err) return { error: err };
   const t = PRACTITIONER_ACTIONS[action];
@@ -77,7 +81,7 @@ export async function practitionerDecision(_: FormState, fd: FormData): Promise<
     where: { id: d.id, status: d.status, verified: d.verified },
     data: { status: t.to, verified: t.to === "APPROVED", statusNote: note, reviewedById: s.uid, reviewedAt: new Date() },
   });
-  if (r.count !== 1) return { error: "This practitioner has just been changed by someone else. Please refresh." };
+  if (r.count !== 1) return { error: await say("practitionerChanged") };
   await audit(s, `PRACTITIONER_${action}`, "Doctor", d.id, { note });
   const msg: Record<PractitionerAction, string> = {
     SUBMIT: "", APPROVE: "your practitioner profile has been verified. Patients can now book appointments with you.",
@@ -92,13 +96,13 @@ export async function practitionerDecision(_: FormState, fd: FormData): Promise<
     return { message: upcoming ? `Suspended. ${upcoming} upcoming booking(s) remain: cancel them from Appointments so the patients are told.` : "Suspended." };
   }
   refresh(d.id);
-  return { message: `${t.label}: done.` };
+  return { message: await say("practitionerDone", { action: (await getT()).label("admin.practitionerAction", action, t.label) }) };
 }
 
 export async function setPractitionerActive(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("doctors:manage");
   const d = await db.doctor.findUnique({ where: { id: str(fd, "doctorId") } });
-  if (!d) return { error: "Practitioner not found." };
+  if (!d) return { error: await say("practitionerNotFound") };
   const active = fd.get("active") === "on";
   await db.$transaction([db.doctor.update({ where: { id: d.id }, data: { active } }), db.user.update({ where: { id: d.userId }, data: { active } })]);
   await audit(s, active ? "PRACTITIONER_ACTIVATED" : "PRACTITIONER_DEACTIVATED", "Doctor", d.id);
@@ -109,14 +113,14 @@ export async function setPractitionerActive(_: FormState, fd: FormData): Promise
 export async function adminUploadDocument(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("doctors:manage");
   const doctorId = str(fd, "doctorId"), kind = str(fd, "kind");
-  if (!(await db.doctor.findUnique({ where: { id: doctorId } }))) return { error: "Practitioner not found." };
-  if (!(kind in DOCUMENT_KINDS)) return { error: "Choose the document type." };
+  if (!(await db.doctor.findUnique({ where: { id: doctorId } }))) return { error: await say("practitionerNotFound") };
+  if (!(kind in DOCUMENT_KINDS)) return { error: await say("chooseDocType") };
   const r = await storeUpload(fd.get("file") as File);
   if ("error" in r) return { error: r.error };
   const doc = await db.practitionerDocument.create({ data: { doctorId, kind, title: str(fd, "title").slice(0, 120) || DOCUMENT_KINDS[kind as keyof typeof DOCUMENT_KINDS], fileName: r.fileName, storedName: r.storedName, mimeType: r.mime, sizeBytes: r.size } });
   await audit(s, "PRACTITIONER_DOCUMENT_UPLOADED_BY_ADMIN", "PractitionerDocument", doc.id);
   refresh(doctorId);
-  return { message: "Document uploaded." };
+  return { message: await say("docUploaded") };
 }
 
 export async function adminSaveHours(_: FormState, fd: FormData): Promise<FormState> {
@@ -125,7 +129,7 @@ export async function adminSaveHours(_: FormState, fd: FormData): Promise<FormSt
   const n = await saveHours(doctorId, fd);
   await audit(s, "PRACTITIONER_AVAILABILITY_UPDATED_BY_ADMIN", "Doctor", doctorId, { blocks: n });
   refresh(doctorId);
-  return { message: "Weekly hours saved." };
+  return { message: await say("hoursSaved") };
 }
 
 export async function adminAddLeave(fd: FormData) {
@@ -152,5 +156,5 @@ export async function adminSaveLocation(_: FormState, fd: FormData): Promise<For
   else await db.practitionerLocation.create({ data: { ...r.loc, doctorId } });
   await audit(s, "PRACTITIONER_LOCATION_SAVED_BY_ADMIN", "Doctor", doctorId);
   refresh(doctorId);
-  return { message: "Location saved." };
+  return { message: await say("locationSaved") };
 }

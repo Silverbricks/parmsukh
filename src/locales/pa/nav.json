@@ -1,0 +1,46 @@
+{
+ "section": { "home": "ਮੁੱਖ ਪੰਨਾ", "health-hub": "ਹੈਲਥ ਹੱਬ", "treatments": "ਇਲਾਜ", "find-care": "ਦੇਖਭਾਲ ਲੱਭੋ", "knowledge": "ਗਿਆਨ", "shop": "ਦੁਕਾਨ", "about": "ਸਾਡੇ ਬਾਰੇ" },
+ "intro": {
+  "health-hub": "ਸੌਖੀ ਭਾਸ਼ਾ ਵਿੱਚ ਸਿਹਤ ਜਾਣਕਾਰੀ, ਜਿਸ ਦੀ ਸਾਡੀ ਸਮੱਗਰੀ ਟੀਮ ਨੇ ਸਮੀਖਿਆ ਕੀਤੀ ਹੈ। ਸਿਰਫ਼ ਸਿੱਖਿਆ ਲਈ – ਇਹ ਨਿਦਾਨ ਨਹੀਂ ਹੈ।",
+  "shop": "ਖ਼ਰੀਦਦਾਰੀ ਨੂੰ ਸਿਹਤ ਜਾਣਕਾਰੀ ਤੋਂ ਵੱਖਰਾ ਰੱਖਿਆ ਗਿਆ ਹੈ।"
+ },
+ "group": {
+  "people": "ਲੋਕ", "body-mind": "ਸਰੀਰ ਅਤੇ ਮਨ", "start-here": "ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ", "approaches": "ਪੱਧਤੀਆਂ", "understand-the-evidence": "ਸਬੂਤ ਨੂੰ ਸਮਝੋ",
+  "practitioners": "ਪ੍ਰੈਕਟੀਸ਼ਨਰ", "questions": "ਸਵਾਲ", "read": "ਪੜ੍ਹੋ", "help": "ਮਦਦ", "natural-products": "ਕੁਦਰਤੀ ਉਤਪਾਦ", "equipment": "ਸਾਮਾਨ",
+  "orders": "ਆਰਡਰ", "parmsukh": "PARMSUKH", "your-privacy": "ਤੁਹਾਡੀ ਪਰਦੇਦਾਰੀ"
+ },
+ "item": {
+  "men-s-health": "ਮਰਦਾਂ ਦੀ ਸਿਹਤ", "women-s-health": "ਔਰਤਾਂ ਦੀ ਸਿਹਤ", "sexual-reproductive-wellbeing": "ਜਿਨਸੀ ਅਤੇ ਪ੍ਰਜਨਨ ਸਿਹਤ",
+  "pregnancy-maternal-health": "ਗਰਭ ਅਵਸਥਾ ਅਤੇ ਮਾਂ ਦੀ ਸਿਹਤ", "children-s-health": "ਬੱਚਿਆਂ ਦੀ ਸਿਹਤ", "senior-health": "ਬਜ਼ੁਰਗਾਂ ਦੀ ਸਿਹਤ",
+  "mental-wellness-stress-sleep": "ਮਾਨਸਿਕ ਤੰਦਰੁਸਤੀ – ਤਣਾਅ ਅਤੇ ਨੀਂਦ", "general-health": "ਆਮ ਸਿਹਤ", "digestive-health": "ਪਾਚਨ ਸਿਹਤ",
+  "skin-hair": "ਚਮੜੀ ਅਤੇ ਵਾਲ", "joint-bone-health": "ਜੋੜਾਂ ਅਤੇ ਹੱਡੀਆਂ ਦੀ ਸਿਹਤ", "all-health-conditions-a-z": "ਸਾਰੀਆਂ ਸਿਹਤ ਸਥਿਤੀਆਂ (ੳ–ੜ)",
+  "lifestyle-fitness": "ਜੀਵਨ-ਸ਼ੈਲੀ ਅਤੇ ਫਿਟਨੈੱਸ", "health-guidance": "ਸਿਹਤ ਮਾਰਗਦਰਸ਼ਨ", "homoeopathy": "ਹੋਮਿਓਪੈਥੀ", "ayurveda": "ਆਯੁਰਵੇਦ",
+  "herbal-care": "ਜੜੀ-ਬੂਟੀ ਦੇਖਭਾਲ", "natural-wellness": "ਕੁਦਰਤੀ ਤੰਦਰੁਸਤੀ", "physiotherapy": "ਫਿਜ਼ੀਓਥੈਰੇਪੀ", "lifestyle-guidance": "ਜੀਵਨ-ਸ਼ੈਲੀ ਮਾਰਗਦਰਸ਼ਨ",
+  "treatment-information-evidence": "ਇਲਾਜ ਜਾਣਕਾਰੀ ਅਤੇ ਸਬੂਤ", "find-a-practitioner": "ਪ੍ਰੈਕਟੀਸ਼ਨਰ ਲੱਭੋ", "find-a-physiotherapist": "ਫਿਜ਼ੀਓਥੈਰੇਪਿਸਟ ਲੱਭੋ",
+  "book-an-appointment": "ਅਪਾਇੰਟਮੈਂਟ ਬੁੱਕ ਕਰੋ", "ask-parmsukh": "PARMSUKH ਨੂੰ ਪੁੱਛੋ", "join-as-a-practitioner": "ਪ੍ਰੈਕਟੀਸ਼ਨਰ ਵਜੋਂ ਜੁੜੋ",
+  "health-library": "ਸਿਹਤ ਲਾਇਬ੍ਰੇਰੀ", "conditions-a-z": "ਸਿਹਤ ਸਥਿਤੀਆਂ (ੳ–ੜ)", "daily-wellness-articles": "ਰੋਜ਼ਾਨਾ ਤੰਦਰੁਸਤੀ ਲੇਖ",
+  "evidence-labels-explained": "ਸਬੂਤ ਲੇਬਲਾਂ ਦੀ ਵਿਆਖਿਆ", "faqs": "ਅਕਸਰ ਪੁੱਛੇ ਜਾਂਦੇ ਸਵਾਲ", "all-natural-products": "ਸਾਰੇ ਕੁਦਰਤੀ ਉਤਪਾਦ",
+  "homoeopathic-products": "ਹੋਮਿਓਪੈਥਿਕ ਉਤਪਾਦ", "ayurvedic-products": "ਆਯੁਰਵੈਦਿਕ ਉਤਪਾਦ", "herbal-products": "ਜੜੀ-ਬੂਟੀ ਉਤਪਾਦ",
+  "health-equipment": "ਸਿਹਤ ਸਾਮਾਨ", "walking-aids": "ਤੁਰਨ ਲਈ ਸਹਾਇਕ ਸਾਮਾਨ", "daily-living-aids": "ਰੋਜ਼ਾਨਾ ਜੀਵਨ ਸਹਾਇਕ ਸਾਮਾਨ",
+  "my-orders": "ਮੇਰੇ ਆਰਡਰ", "track-an-order": "ਆਰਡਰ ਟ੍ਰੈਕ ਕਰੋ", "about-parmsukh": "PARMSUKH ਬਾਰੇ", "our-approach": "ਸਾਡੀ ਪਹੁੰਚ",
+  "practitioner-standards": "ਪ੍ਰੈਕਟੀਸ਼ਨਰ ਮਿਆਰ", "contact-us": "ਸੰਪਰਕ ਕਰੋ", "privacy-centre": "ਪਰਦੇਦਾਰੀ ਕੇਂਦਰ", "privacy-policy": "ਪਰਦੇਦਾਰੀ ਨੀਤੀ"
+ },
+ "note": {
+  "health-guidance": "ਸਹੀ ਕਿਸਮ ਦੀ ਦੇਖਭਾਲ ਲੱਭੋ", "treatment-information-evidence": "ਅਸੀਂ ਰਵਾਇਤੀ ਵਰਤੋਂ ਅਤੇ ਸਬੂਤ ਨੂੰ ਕਿਵੇਂ ਲੇਬਲ ਕਰਦੇ ਹਾਂ",
+  "ask-parmsukh": "ਆਨਲਾਈਨ ਪੁੱਛਗਿੱਛ – ਬੁਕਿੰਗ, ਆਰਡਰ, ਖਾਤੇ", "privacy-centre": "ਤੁਹਾਡੀ ਸਿਹਤ ਨਿੱਜੀ ਹੈ"
+ },
+ "header": {
+  "mainNav": "ਮੁੱਖ", "privacyStrip": "ਤੁਹਾਡੀ ਪਰਦੇਦਾਰੀ ਮਹੱਤਵਪੂਰਨ ਹੈ", "searchLabel": "ਸਾਈਟ ਵਿੱਚ ਖੋਜੋ", "searchPlaceholder": "ਸਿਹਤ ਸਥਿਤੀਆਂ, ਇਲਾਜ ਜਾਂ ਉਤਪਾਦ ਖੋਜੋ",
+  "search": "ਖੋਜੋ", "cart": "ਕਾਰਟ", "login": "ਲੌਗ ਇਨ", "myAccount": "ਮੇਰਾ ਖਾਤਾ", "practitionerPortal": "ਪ੍ਰੈਕਟੀਸ਼ਨਰ ਪੋਰਟਲ", "adminPanel": "ਐਡਮਿਨ ਪੈਨਲ",
+  "bookAppointment": "ਅਪਾਇੰਟਮੈਂਟ ਬੁੱਕ ਕਰੋ", "book": "ਬੁੱਕ ਕਰੋ", "openMenu": "ਮੀਨੂ ਖੋਲ੍ਹੋ", "closeMenu": "ਮੀਨੂ ਬੰਦ ਕਰੋ", "allOf": "{section} – ਸਭ ਦੇਖੋ"
+ },
+ "footer": {
+  "services": "ਸੇਵਾਵਾਂ", "healthGuidance": "ਸਿਹਤ ਮਾਰਗਦਰਸ਼ਨ", "healthLibrary": "ਸਿਹਤ ਲਾਇਬ੍ਰੇਰੀ", "findPractitioner": "ਪ੍ਰੈਕਟੀਸ਼ਨਰ ਲੱਭੋ",
+  "physioAppointments": "ਫਿਜ਼ੀਓਥੈਰੇਪੀ ਅਪਾਇੰਟਮੈਂਟਾਂ", "bookAppointment": "ਅਪਾਇੰਟਮੈਂਟ ਬੁੱਕ ਕਰੋ", "naturalProducts": "ਕੁਦਰਤੀ ਉਤਪਾਦ", "equipmentStore": "ਸਾਮਾਨ ਸਟੋਰ",
+  "trackOrder": "ਆਪਣਾ ਆਰਡਰ ਟ੍ਰੈਕ ਕਰੋ", "createAccount": "ਖਾਤਾ ਬਣਾਓ", "practitionersStaff": "ਪ੍ਰੈਕਟੀਸ਼ਨਰ ਅਤੇ ਸਟਾਫ਼", "joinPractitioner": "ਪ੍ਰੈਕਟੀਸ਼ਨਰ ਵਜੋਂ ਜੁੜੋ",
+  "staffLogin": "ਪ੍ਰੈਕਟੀਸ਼ਨਰ / ਸਟਾਫ਼ ਲੌਗ ਇਨ", "about": "PARMSUKH ਬਾਰੇ", "contact": "ਸੰਪਰਕ ਕਰੋ", "conditions": "ਸਿਹਤ ਸਥਿਤੀਆਂ",
+  "ourApproach": "ਸਾਡੀ ਪਹੁੰਚ", "faqs": "ਅਕਸਰ ਪੁੱਛੇ ਜਾਂਦੇ ਸਵਾਲ", "privacyCentre": "ਪਰਦੇਦਾਰੀ ਕੇਂਦਰ", "privacyPolicy": "ਪਰਦੇਦਾਰੀ ਨੀਤੀ",
+  "disclaimer": "PARMSUKH ਹੋਮਿਓਪੈਥੀ, ਆਯੁਰਵੇਦ, ਜੜੀ-ਬੂਟੀ ਅਤੇ ਕੁਦਰਤੀ ਤੰਦਰੁਸਤੀ ਦਾ ਇੱਕ ਕੁਦਰਤੀ ਸਿਹਤ ਮੰਚ ਹੈ, ਜਿਸ ਵਿੱਚ ਬਿਨਾਂ ਪਰਚੀ ਵਾਲਾ ਸਾਮਾਨ ਅਤੇ ਫਿਜ਼ੀਓਥੈਰੇਪੀ ਅਪਾਇੰਟਮੈਂਟ ਬੁਕਿੰਗ ਸ਼ਾਮਲ ਹੈ। ਇਹ ਆਧੁਨਿਕ ਦਵਾਈ ਜਾਂ ਪਰਚੀ ਵਾਲੀ ਸੇਵਾ ਨਹੀਂ ਹੈ: ਇਹ ਨਿਦਾਨ ਨਹੀਂ ਕਰਦਾ, ਦਵਾਈ ਨਹੀਂ ਲਿਖਦਾ ਅਤੇ ਨਤੀਜਿਆਂ ਦੀ ਗਾਰੰਟੀ ਨਹੀਂ ਦਿੰਦਾ, ਅਤੇ ਰਵਾਇਤੀ ਵਰਤੋਂ ਵਿਗਿਆਨਕ ਸਬੂਤ ਦੇ ਬਰਾਬਰ ਨਹੀਂ ਹੈ।",
+  "emergency": "ਪੂਰਕ ਇਲਾਜਾਂ ਕਾਰਨ ਲੋੜੀਂਦੇ ਡਾਕਟਰੀ ਇਲਾਜ ਵਿੱਚ ਦੇਰੀ ਨਹੀਂ ਹੋਣੀ ਚਾਹੀਦੀ। ਐਮਰਜੈਂਸੀ ਵਿੱਚ <b>112</b> 'ਤੇ ਕਾਲ ਕਰੋ।"
+ }
+}

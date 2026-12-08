@@ -1,4 +1,5 @@
 import "server-only";
+import { LOCALE_COOKIE, isLocale } from "@/i18n/config";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -29,7 +30,11 @@ export async function startSession(user: { id: string; role: string; name: strin
     httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production",
     path: "/", maxAge: SESSION_HOURS[role] * 3600,
   });
-  await db.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
+  // Language follows the user across devices (SRS LANG-005): restore the saved choice, or save this device's choice.
+  const saved = await db.user.findUnique({ where: { id: user.id }, select: { locale: true } });
+  const here = c.get(LOCALE_COOKIE)?.value;
+  if (saved?.locale && isLocale(saved.locale)) c.set(LOCALE_COOKIE, saved.locale, { path: "/", maxAge: 365 * 86400, sameSite: "lax" });
+  await db.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date(), ...(!saved?.locale && isLocale(here) ? { locale: here } : {}) } });
 }
 
 export async function endSession() {

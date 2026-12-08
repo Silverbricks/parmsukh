@@ -1,19 +1,12 @@
 import { SystemPage } from "@/components/system-page";
+import { getT } from "@/i18n/server";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Homoeopathy" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("systems.HOMOEOPATHY.title") };
+}
 
 export default function Homoeopathy() {
-  return (
-    <SystemPage
-      system="HOMOEOPATHY"
-      title="Homoeopathy"
-      intro="Homoeopathy is a traditional system of medicine developed in the 18th century. Practitioners take a detailed history before choosing a remedy. Reliable scientific evidence does not show homoeopathic remedies work better than placebo for any health condition, so they must never replace medical assessment or prescribed treatment."
-      points={[
-        "Book an appointment with a verified homoeopathic practitioner",
-        "Read balanced information with evidence labels in our library",
-        "Buy approved, non-prescription homoeopathic products",
-      ]}
-    />
-  );
+  return <SystemPage system="HOMOEOPATHY" />;
 }

@@ -1,0 +1,24 @@
+{
+ "appt": {
+  "describe": "{system} ਅਪੌਇੰਟਮੈਂਟ {ref}{forWhom}, {name} ਨਾਲ, {date} ਨੂੰ {time} ਵਜੇ{where}",
+  "forWhom": " ({name} ਲਈ)",
+  "at": " – {place}, {address}, {city}",
+  "mode": " ({mode})",
+  "reminderSubject": "ਅਪੌਇੰਟਮੈਂਟ ਯਾਦ-ਪੱਤਰ",
+  "reminderMessage": "ਯਾਦ-ਪੱਤਰ: ਤੁਹਾਡੀ {appointment}। ਰੱਦ ਕਰਨ ਜਾਂ ਸਮਾਂ ਬਦਲਣ ਲਈ ਆਪਣੇ ਡੈਸ਼ਬੋਰਡ ਜਾਂ ਬੁਕਿੰਗ ਈਮੇਲ ਦੇ ਲਿੰਕ ਦੀ ਵਰਤੋਂ ਕਰੋ, ਜਾਂ ਪ੍ਰੈਕਟੀਸ਼ਨਰ ਨਾਲ ਸੰਪਰਕ ਕਰੋ।",
+  "confirmedSubject": "ਬੁਕਿੰਗ ਦੀ ਪੁਸ਼ਟੀ ਹੋ ਗਈ",
+  "confirmed": "ਤੁਹਾਡੀ {appointment} ਦੀ ਪੁਸ਼ਟੀ ਹੋ ਗਈ ਹੈ।",
+  "requestedSubject": "ਬੁਕਿੰਗ ਬੇਨਤੀ ਮਿਲ ਗਈ",
+  "requested": "ਅਸੀਂ {appointment} ਲਈ ਤੁਹਾਡੀ ਬੇਨਤੀ ਭੇਜ ਦਿੱਤੀ ਹੈ। ਪ੍ਰੈਕਟੀਸ਼ਨਰ ਇਸ ਨੂੰ ਸਵੀਕਾਰ ਜਾਂ ਅਸਵੀਕਾਰ ਕਰਨਗੇ, ਅਤੇ ਅਸੀਂ ਤੁਹਾਨੂੰ ਈਮੇਲ ਕਰਾਂਗੇ।",
+  "cancelledSubject": "ਬੁਕਿੰਗ ਰੱਦ ਹੋ ਗਈ",
+  "cancelled": "ਤੁਹਾਡੀ {appointment} ਰੱਦ ਕਰ ਦਿੱਤੀ ਗਈ ਹੈ।",
+  "cancelledByClinic": "ਤੁਹਾਡੀ {appointment} PARMSUKH ਵੱਲੋਂ ਰੱਦ ਕਰ ਦਿੱਤੀ ਗਈ ਹੈ{reason}। ਕਿਰਪਾ ਕਰਕੇ ਕੋਈ ਹੋਰ ਸਮਾਂ ਬੁੱਕ ਕਰੋ ਜਾਂ ਸਾਡੇ ਨਾਲ ਸੰਪਰਕ ਕਰੋ।",
+  "clinicReason": " ({reason})",
+  "cancelledByPractitioner": "ਤੁਹਾਡੀ {appointment} ਪ੍ਰੈਕਟੀਸ਼ਨਰ ਵੱਲੋਂ ਰੱਦ ਕਰ ਦਿੱਤੀ ਗਈ ਹੈ। ਕਾਰਨ: {note}। ਕਿਰਪਾ ਕਰਕੇ ਕੋਈ ਹੋਰ ਸਮਾਂ ਬੁੱਕ ਕਰੋ।",
+  "rescheduledSubject": "ਬੁਕਿੰਗ ਦਾ ਸਮਾਂ ਬਦਲਿਆ ਗਿਆ",
+  "rescheduled": "ਤੁਹਾਡੀ ਬੁਕਿੰਗ ਬਦਲ ਗਈ ਹੈ। ਨਵਾਂ ਵੇਰਵਾ: {appointment}।{confirm}",
+  "needsConfirm": " ਪ੍ਰੈਕਟੀਸ਼ਨਰ ਨਵੇਂ ਸਮੇਂ ਦੀ ਪੁਸ਼ਟੀ ਕਰਨਗੇ।",
+  "declinedSubject": "ਬੁਕਿੰਗ ਬੇਨਤੀ ਸਵੀਕਾਰ ਨਹੀਂ ਹੋਈ",
+  "declined": "{appointment} ਲਈ ਤੁਹਾਡੀ ਬੇਨਤੀ ਸਵੀਕਾਰ ਨਹੀਂ ਕੀਤੀ ਜਾ ਸਕੀ। ਕਾਰਨ: {note}। ਕਿਰਪਾ ਕਰਕੇ ਕੋਈ ਹੋਰ ਸਮਾਂ ਜਾਂ ਪ੍ਰੈਕਟੀਸ਼ਨਰ ਚੁਣੋ।"
+ }
+}

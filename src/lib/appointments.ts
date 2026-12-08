@@ -5,6 +5,9 @@ import { fmtDate, istNow } from "./format";
 import { featureLive } from "./countries";
 import { MODES, SYSTEM_LABELS } from "./constants";
 import { needsReminder, REMINDER_HOURS } from "./practitioners";
+import { emailLang } from "./email";
+import { EMAIL_EN, type EmailLang } from "./email-templates";
+import { LOCALES, isLocale } from "@/i18n/config";
 
 /**
  * Booking emails. They carry booking logistics only (reference, practitioner, date, time, place): never the
@@ -12,23 +15,54 @@ import { needsReminder, REMINDER_HOURS } from "./practitioners";
  */
 type ApptForEmail = {
   id: string; ref: string; date: string; time: string; mode: string; system: string; guestEmail: string | null;
-  patient: { email: string | null } | null; doctor: { user: { name: string } };
+  patient: { email: string | null; user?: { locale: string | null } | null } | null; doctor: { user: { name: string } };
   location?: { name: string; address: string; city: string } | null; familyMember?: { firstName: string } | null;
 };
 
-export function describe(a: ApptForEmail) {
-  const where = a.mode === "IN_PERSON" && a.location ? ` at ${a.location.name}, ${a.location.address}, ${a.location.city}` : ` (${MODES[a.mode as keyof typeof MODES] ?? a.mode})`;
-  const forWhom = a.familyMember ? ` for ${a.familyMember.firstName}` : "";
-  return `${SYSTEM_LABELS[a.system] ?? a.system} appointment ${a.ref}${forWhom} with ${a.doctor.user.name} on ${fmtDate(a.date)} at ${a.time}${where}`;
+/** One-line booking summary, in the language of `l` (English by default). */
+export function describe(a: ApptForEmail, l: EmailLang = EMAIL_EN) {
+  const { t } = l;
+  const intl = isLocale(l.lang) ? LOCALES[l.lang].intl : "en-IN";
+  const where = a.mode === "IN_PERSON" && a.location
+    ? t("notifications.appt.at", { place: a.location.name, address: a.location.address, city: a.location.city })
+    : t("notifications.appt.mode", { mode: t.label("labels.mode", a.mode, MODES[a.mode as keyof typeof MODES] ?? a.mode) });
+  const forWhom = a.familyMember ? t("notifications.appt.forWhom", { name: a.familyMember.firstName }) : "";
+  return t("notifications.appt.describe", {
+    system: t.label("labels.system", a.system, SYSTEM_LABELS[a.system] ?? a.system), ref: a.ref, forWhom, name: a.doctor.user.name,
+    date: fmtDate(a.date, intl), time: a.time, where,
+  });
 }
 
-export async function emailAboutAppointment(a: ApptForEmail, subject: string, message: string) {
+/**
+ * The patient's language for booking emails (SRS LANG-010): their saved User.locale; English for guests and
+ * anyone without a saved language. Use it to write subject/message, then pass l.lang to emailAboutAppointment.
+ */
+export const appointmentLang = (a: ApptForEmail) => emailLang(a.patient?.user?.locale);
+
+/** subject/message must be in the language given by `locale` (English when omitted). */
+export async function emailAboutAppointment(a: ApptForEmail, subject: string, message: string, locale?: string | null) {
   const email = a.patient?.email ?? a.guestEmail;
   if (!email) return;
-  await notify({ email, channel: "EMAIL", subject, message: `PARMSUKH: ${message}` });
+  await notify({ email, channel: "EMAIL", subject, message: `PARMSUKH: ${message}`, locale });
 }
 
-export const APPT_INCLUDE = { patient: { select: { email: true } }, doctor: { include: { user: { select: { name: true } } } }, location: true, familyMember: { select: { firstName: true } } } as const;
+export type ApptEmailKind = "confirmed" | "requested" | "cancelled" | "cancelledByClinic" | "cancelledByPractitioner" | "rescheduled" | "declined";
+const SUBJECT: Record<ApptEmailKind, string> = {
+  confirmed: "confirmedSubject", requested: "requestedSubject", cancelled: "cancelledSubject", cancelledByClinic: "cancelledSubject",
+  cancelledByPractitioner: "cancelledSubject", rescheduled: "rescheduledSubject", declined: "declinedSubject",
+};
+/** Booking status email in the patient's language (logistics only, never health information). */
+export async function sendAppointmentEmail(a: ApptForEmail, kind: ApptEmailKind, o: { reason?: string | null; note?: string; needsConfirm?: boolean } = {}) {
+  const l = await appointmentLang(a);
+  const vars = {
+    appointment: describe(a, l), note: o.note ?? "",
+    reason: o.reason ? l.t("notifications.appt.clinicReason", { reason: o.reason }) : "",
+    confirm: o.needsConfirm ? l.t("notifications.appt.needsConfirm") : "",
+  };
+  await emailAboutAppointment(a, l.t(`notifications.appt.${SUBJECT[kind]}`), l.t(`notifications.appt.${kind}`, vars), l.lang);
+}
+
+export const APPT_INCLUDE = { patient: { select: { email: true, user: { select: { locale: true } } } }, doctor: { include: { user: { select: { name: true } } } }, location: true, familyMember: { select: { firstName: true } } } as const;
 
 /** Practitioner booking categories need the matching country switch: physiotherapy and natural practitioner booking are separate. */
 export async function bookingLive(countryCode: string, system: string) {
@@ -50,7 +84,8 @@ export async function sendDueReminders() {
     if (!needsReminder(a, now)) continue;
     const claimed = await db.appointment.updateMany({ where: { id: a.id, reminderSentAt: null, status: "CONFIRMED" }, data: { reminderSentAt: new Date() } });
     if (claimed.count !== 1) continue;
-    await emailAboutAppointment(a, "Appointment reminder", `reminder: your ${describe(a)}. To cancel or reschedule, use your dashboard or the link in your booking email, or contact the practitioner.`);
+    const l = await appointmentLang(a);
+    await emailAboutAppointment(a, l.t("notifications.appt.reminderSubject"), l.t("notifications.appt.reminderMessage", { appointment: describe(a, l) }), l.lang);
     sent++;
   }
   return { sent, windowHours: REMINDER_HOURS };

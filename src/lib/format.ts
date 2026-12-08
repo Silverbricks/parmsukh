@@ -20,15 +20,16 @@ export function weekday(date: string) {
   return new Date(date + "T00:00:00Z").getUTCDay();
 }
 
-export function fmtDate(date?: string | Date | null) {
+/** Dates in the visitor's language: pass LOCALES[locale].intl ("hi-IN", "pa-IN"); English (India) by default. */
+export function fmtDate(date?: string | Date | null, intl = "en-IN") {
   if (!date) return "—";
   const d = typeof date === "string" ? new Date(date.length === 10 ? date + "T00:00:00" : date) : date;
-  return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  return d.toLocaleDateString(intl, { day: "numeric", month: "short", year: "numeric" });
 }
 
-export function fmtDateTime(d?: Date | null) {
+export function fmtDateTime(d?: Date | null, intl = "en-IN") {
   if (!d) return "—";
-  return d.toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" });
+  return d.toLocaleString(intl, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" });
 }
 
 export function age(dob?: string | null) {
