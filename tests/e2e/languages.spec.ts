@@ -56,7 +56,7 @@ test.describe("choosing a language", () => {
     const href = await page.locator("link[rel=stylesheet][href*='fonts.googleapis']").getAttribute("href");
     expect(href).toContain("Noto+Sans+Devanagari");
     expect(href).toContain("Noto+Sans+Gurmukhi");
-    const spacing = await page.locator("header [data-testid=privacy-strip]").evaluate((e) => getComputedStyle(e).letterSpacing);
+    const spacing = await page.locator("header [data-testid=top-bar]").evaluate((e) => getComputedStyle(e).letterSpacing);
     expect(["normal", "0px"]).toContain(spacing);
   });
 });

@@ -23,11 +23,7 @@ export async function PublicHeader() {
       <LanguageSuggestion />
       <div className="bg-forest-800 text-xs tracking-wide text-gold-300">
         <div className="container-p flex items-center justify-between gap-4 py-1.5">
-          <span className="hidden truncate md:block">{t("common.tagline")} &nbsp;·&nbsp; {CLINIC.address}</span>
-          <span className="ml-auto"><LanguageMenu tone="dark" /></span>
-          <Link href="/privacy-centre" className="flex items-center gap-1.5 whitespace-nowrap hover:text-ivory-50" data-testid="privacy-strip">
-            <ShieldCheck size={14} aria-hidden="true" /> {t("nav.header.privacyStrip")}
-          </Link>
+          <span className="ml-auto" data-testid="top-bar"><LanguageMenu tone="dark" /></span>
         </div>
       </div>
       <div className="container-p relative flex items-center justify-between gap-2 py-3 sm:gap-4">

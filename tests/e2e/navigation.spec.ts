@@ -74,7 +74,11 @@ test.describe("desktop header", () => {
     await expect(header.getByRole("link", { name: "Cart" })).toBeVisible();
     await expect(header.getByRole("link", { name: "Login" })).toBeVisible();
     await expect(header.getByRole("link", { name: "Book Appointment" })).toBeVisible();
-    await expect(page.getByTestId("privacy-strip")).toBeVisible();
+    // The top bar keeps only the language menu: no tagline, address or privacy link (top-bar SRS).
+    const bar = page.getByTestId("top-bar").locator("xpath=../..");
+    await expect(bar).toBeVisible();
+    await expect(bar).not.toContainText(/Traditional Wisdom|Bhatti Road|Your privacy matters/i);
+    await expect(bar.locator("a[href='/privacy-centre']")).toHaveCount(0);
   });
 
   test("switching the stores off for the country removes the shop links", async ({ page }) => {
@@ -148,9 +152,9 @@ test.describe("site search", () => {
 });
 
 test.describe("privacy first", () => {
-  test("privacy strip leads to the Privacy Centre, which only claims safeguards the site has", async ({ page }) => {
+  test("the footer link leads to the Privacy Centre, which only claims safeguards the site has", async ({ page }) => {
     await page.goto("/");
-    await page.getByTestId("privacy-strip").click();
+    await page.locator("footer a[href='/privacy-centre']").click();
     await expect(page).toHaveURL(/\/privacy-centre/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Your privacy matters");
     await expect(page.getByTestId("safeguards")).toContainText("HTTPS");
