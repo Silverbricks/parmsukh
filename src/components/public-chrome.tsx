@@ -59,7 +59,7 @@ export async function PublicFooter() {
     <footer className="mt-16 bg-forest-900 text-ivory-100">
       <div className="container-p grid gap-8 py-12 md:grid-cols-4">
         <div className="md:col-span-2">
-          <Logo light />
+          <Logo light className="h-14 md:h-16" />
           <p className="mt-4 max-w-md text-sm text-ivory-100/80">{t("common.tagline")}</p>
           <p className="mt-2 text-sm text-ivory-100/80">{CLINIC.name}<br />{CLINIC.address}</p>
           <div className="mt-4 text-sm" data-testid="footer-language"><LanguageMenu tone="dark" testid="footer-language-menu" /></div>

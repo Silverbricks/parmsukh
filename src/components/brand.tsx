@@ -1,7 +1,7 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { CLINIC } from "@/lib/constants";
-import { useT } from "@/i18n/client";
 
 export function LotusMark({ className = "h-9 w-9" }: { className?: string }) {
   return (
@@ -17,15 +17,19 @@ export function LotusMark({ className = "h-9 w-9" }: { className?: string }) {
   );
 }
 
-export function Logo({ href = "/", sub = true, light = false }: { href?: string; sub?: boolean; light?: boolean }) {
-  const t = useT();
+/**
+ * The PARMSUKH wordmark ("Natural Cure Centre · Homoeopathy-Ayurveda-Herbal-Natural Wellness").
+ * Green on light backgrounds; `light` gives the ivory copy for the dark footer and staff panel.
+ */
+export function Logo({ href = "/", light = false, className = "h-9 sm:h-12 lg:h-14" }: { href?: string; sub?: boolean; light?: boolean; className?: string }) {
   return (
-    <Link href={href} className="flex items-center gap-3">
-      <LotusMark />
-      <span className="leading-tight">
-        <span className={`block font-serif text-2xl font-bold tracking-[0.12em] ${light ? "text-ivory-50" : "text-forest-800"}`}>{CLINIC.brand}</span>
-        {sub && <span className={`block text-[11px] uppercase tracking-[0.18em] ${light ? "text-gold-300" : "text-gold-600"}`}>{t("common.centreSubtitle")}</span>}
-      </span>
+    <Link href={href} className="flex shrink-0 items-center" data-testid="site-logo">
+      <Image
+        src={light ? "/brand/parmsukh-logo-light.png" : "/brand/parmsukh-logo.png"}
+        alt={`${CLINIC.brand} Natural Cure Centre`}
+        width={1000} height={224} priority
+        className={`w-auto ${className}`}
+      />
     </Link>
   );
 }

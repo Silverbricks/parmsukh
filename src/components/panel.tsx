@@ -12,7 +12,7 @@ export async function PanelShell({ portal, nav, user, children }: { portal: stri
     <div className="min-h-screen md:grid md:grid-cols-[250px_1fr]">
       <aside className="no-print bg-forest-800 text-ivory-50 md:sticky md:top-0 md:h-screen md:overflow-y-auto">
         <div className="flex items-center justify-between p-4 md:block">
-          <Logo href="/" light sub={false} />
+          <Logo href="/" light className="h-10" />
           <div className="mt-0 text-[11px] uppercase tracking-[0.2em] text-gold-300 md:mt-2">{portal}</div>
         </div>
         <NavLinks items={nav} />
