@@ -19,7 +19,8 @@ import { can } from "@/lib/rbac";
 import { fmtDate, num, optStr, str } from "@/lib/format";
 import type { Role } from "@/lib/session";
 import type { FormState } from "./auth";
-import { getT } from "@/i18n/server";
+import { getT, getTFor } from "@/i18n/server";
+import { translateMessage } from "@/lib/messages-i18n";
 
 /** Messages to staff, in the language they chose (admin.msg.*). */
 const msg = async (key: string, vars?: Record<string, string | number>) => (await getT())(`admin.msg.${key}`, vars);
@@ -182,7 +183,7 @@ export async function productTransition(_: FormState, fd: FormData): Promise<For
   if (action === "APPROVE" && fd.get("checked") !== "on") return { error: await msg("confirmChecked") };
   const problems = productProblems({ ...p, categorySlug: p.category.slug, categoryKind: p.category.kind });
   const err = checkProductAction(action, p, { id: s.uid, perms: (perm) => can(s.role, perm) }, problems);
-  if (err) return { error: err };
+  if (err) return { error: translateMessage(await getT(), err) };
   const t = PRODUCT_ACTIONS[action];
   // Guard against a concurrent change: only move the product if its status is still the one we checked.
   const res = await db.product.updateMany({
@@ -206,16 +207,18 @@ export async function productTransition(_: FormState, fd: FormData): Promise<For
 async function notifyRecall(productId: string, name: string) {
   const orders = await db.order.findMany({
     where: { items: { some: { productId } }, status: { notIn: ["CANCELLED"] } },
-    select: { userId: true, email: true, user: { select: { email: true } } },
+    select: { userId: true, email: true, user: { select: { email: true, locale: true } } },
   });
   const seen = new Set<string>();
   for (const o of orders) {
     const email = o.user?.email ?? o.email;
     if (!email || seen.has(email)) continue;
     seen.add(email);
+    // In the buyer's saved language (English for guests). Names the product only.
+    const tr = await getTFor(o.user?.locale);
     await notify({
-      userId: o.userId ?? undefined, email, channel: "EMAIL", subject: "Product recall notice",
-      message: `${name}, which you bought from PARMSUKH, has been recalled. Please stop using it and contact us for a refund or return. You can see your orders by signing in.`,
+      userId: o.userId ?? undefined, email, channel: "EMAIL", subject: tr("messages.email.recallSubject"),
+      message: tr("messages.email.recall", { product: name }), locale: o.user?.locale,
     });
   }
 }
@@ -260,7 +263,7 @@ export async function createCategory(fd: FormData) {
 
 export async function updateOrder(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("orders:manage");
-  const o = await db.order.findUnique({ where: { id: str(fd, "id") } });
+  const o = await db.order.findUnique({ where: { id: str(fd, "id") }, include: { user: { select: { locale: true } } } });
   if (!o) return { error: await msg("orderNotFound") };
   const status = str(fd, "status");
   if (!(ORDER_STATUSES as readonly string[]).includes(status)) return { error: await msg("invalidStatus") };
@@ -279,8 +282,11 @@ export async function updateOrder(_: FormState, fd: FormData): Promise<FormState
       // Returned goods are quarantined, not automatically restocked.
       await db.order.update({ where: { id: o.id }, data: { paymentStatus: o.paymentStatus === "PAID" ? "REFUND_REQUESTED" : o.paymentStatus } });
     }
-    if (status !== o.status && ["DISPATCHED", "DELIVERED"].includes(status))
-      await notify({ mobile: o.mobile, email: o.email ?? undefined, channel: "SMS", subject: `Order ${status.toLowerCase()}`, message: `PARMSUKH: order ${o.number} is ${status.toLowerCase()}.`, template: "ORDER_STATUS", vars: { number: o.number, status: status.toLowerCase() } });
+    if (status !== o.status && ["DISPATCHED", "DELIVERED"].includes(status)) {
+      // Email copy in the customer's saved language (English for guests); the SMS uses the registered template.
+      const tr = await getTFor(o.user?.locale), kind = status === "DISPATCHED" ? "Dispatched" : "Delivered";
+      await notify({ mobile: o.mobile, email: o.email ?? undefined, channel: "SMS", subject: tr(`messages.email.order${kind}Subject`), message: tr(`messages.email.order${kind}`, { number: o.number }), template: "ORDER_STATUS", vars: { number: o.number, status: status.toLowerCase() }, locale: o.user?.locale });
+    }
   }
   await audit(s, "ORDER_UPDATED", "Order", o.id, { status });
   revalidatePath(`/admin/orders/${o.id}`);
@@ -381,9 +387,9 @@ export async function sendTestEmail(_: FormState, __: FormData): Promise<FormSta
   const { notification } = await import("@/lib/email-templates");
   const problems = await checkEmailConfig({ connect: true });
   if (problems.length) return { error: await msg("emailNotReady", { problems: problems.join("; ") }) };
-  const me = await db.user.findUnique({ where: { id: s.uid }, select: { email: true } });
+  const me = await db.user.findUnique({ where: { id: s.uid }, select: { email: true, locale: true } });
   if (!me?.email) return { error: await msg("noEmailForTest") };
-  const r = await sendEmail(me.email, notification("Test email", "This is a test email from PARMSUKH. Email delivery through Resend is working."), { tag: "test" });
+  const r = await sendEmail(me.email, await (async () => { const tr = await getTFor(me.locale); const { emailLang } = await import("@/lib/email"); return notification(tr("messages.email.testSubject"), tr("messages.email.test"), await emailLang(me.locale)); })(), { tag: "test" });
   await audit(s, "EMAIL_TEST", "User", s.uid, { ok: r.ok });
   return r.ok ? { message: await msg("testSent", { email: me.email, id: r.id ?? "" }) } : { error: await msg("sendFailed", { error: String(r.error) }) };
 }

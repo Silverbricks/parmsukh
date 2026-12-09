@@ -5,7 +5,9 @@ import { db } from "@/lib/db";
 import { inr } from "@/lib/format";
 import { MODES, SYSTEM_LABELS } from "@/lib/constants";
 import { isBookable, PRACTICE_TYPES } from "@/lib/practitioners";
-import { getT } from "@/i18n/server";
+import { getLocale, getT } from "@/i18n/server";
+import { LOCALES } from "@/i18n/config";
+import { languageNames } from "@/i18n/format";
 import { EnglishOnlyNote } from "@/components/english-only";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +25,7 @@ export default async function PractitionerProfile({ params }: { params: Promise<
   // Unverified, suspended and inactive practitioners have no public profile.
   if (!d || !isBookable(d)) notFound();
   const t = await getT();
+  const locale = await getLocale();
   const modes = ([d.inPersonAvailable && "IN_PERSON", d.onlineAvailable && "ONLINE", d.phoneAvailable && "PHONE"].filter(Boolean) as (keyof typeof MODES)[]).map((m) => t.label("labels.mode", m, MODES[m]));
   return (
     <div className="container-p grid gap-8 py-12 md:grid-cols-3">
@@ -36,7 +39,7 @@ export default async function PractitionerProfile({ params }: { params: Promise<
           <div><dt className="text-charcoal-500">{t("practitioners.registration")}</dt><dd>{d.registrationNo} ({d.registrationBody})</dd></div>
           {d.specialisations && <div><dt className="text-charcoal-500">{t("practitioners.interests")}</dt><dd>{d.specialisations.split(",").join(", ")}</dd></div>}
           <div><dt className="text-charcoal-500">{t("practitioners.experience")}</dt><dd>{t("practitioners.years", { count: d.experienceYears })}</dd></div>
-          <div><dt className="text-charcoal-500">{t("practitioners.languages")}</dt><dd>{d.languages}</dd></div>
+          <div><dt className="text-charcoal-500">{t("practitioners.languages")}</dt><dd>{languageNames(d.languages, LOCALES[locale].intl)}</dd></div>
           <div><dt className="text-charcoal-500">{t("practitioners.types")}</dt><dd>{modes.join(", ")}</dd></div>
         </dl>
         {d.locations.length > 0 && (

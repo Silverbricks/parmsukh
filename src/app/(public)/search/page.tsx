@@ -8,6 +8,7 @@ import { BOOKABLE_PRACTITIONER } from "@/lib/practitioners";
 import { listProducts } from "@/lib/store";
 import { ProductCard } from "@/components/product-card";
 import { getT } from "@/i18n/server";
+import { contentSelect, localizeRows, translatedMatches } from "@/lib/content-i18n";
 import { Rich } from "@/i18n/rich";
 
 export const dynamic = "force-dynamic";
@@ -27,15 +28,17 @@ export default async function SiteSearch({ searchParams }: { searchParams: Promi
   const live = (f: "libraryEnabled" | "storeEnabled" | "equipmentEnabled") => !!country?.enabled && !!country[f];
   const has = q.length >= 2;
 
+  // Searches the English and, for Hindi/Punjabi visitors, the approved translations too.
+  const [trConditions, trEntries] = has ? await Promise.all([translatedMatches("condition", q), translatedMatches("library", q)]) : [[], []];
   const [conditions, entries, practitioners, natural, equipment] = has ? await Promise.all([
     live("libraryEnabled") ? db.healthCondition.findMany({
-      where: { status: "PUBLISHED", OR: [{ name: { contains: q } }, { altNames: { contains: q } }, { summary: { contains: q } }, { symptoms: { contains: q } }] },
-      select: { slug: true, name: true, category: true, summary: true }, orderBy: { name: "asc" }, take: TAKE,
-    }) : [],
+      where: { status: "PUBLISHED", OR: [{ name: { contains: q } }, { altNames: { contains: q } }, { summary: { contains: q } }, { symptoms: { contains: q } }, { id: { in: trConditions } }] },
+      select: contentSelect("condition", { slug: true, category: true }), orderBy: { name: "asc" }, take: TAKE,
+    }).then((r) => localizeRows("condition", r)) : [],
     live("libraryEnabled") ? db.libraryEntry.findMany({
-      where: { status: "PUBLISHED", OR: [{ title: { contains: q } }, { altNames: { contains: q } }, { summary: { contains: q } }] },
-      select: { slug: true, title: true, system: true, summary: true }, orderBy: { title: "asc" }, take: TAKE,
-    }) : [],
+      where: { status: "PUBLISHED", OR: [{ title: { contains: q } }, { altNames: { contains: q } }, { summary: { contains: q } }, { id: { in: trEntries } }] },
+      select: contentSelect("library", { slug: true, system: true }), orderBy: { title: "asc" }, take: TAKE,
+    }).then((r) => localizeRows("library", r)) : [],
     db.doctor.findMany({
       where: { ...BOOKABLE_PRACTITIONER, OR: [{ user: { name: { contains: q } } }, { qualifications: { contains: q } }, { systems: { contains: q.toUpperCase() } }] },
       select: { slug: true, qualifications: true, user: { select: { name: true } } }, take: TAKE,

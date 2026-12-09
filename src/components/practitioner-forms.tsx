@@ -5,6 +5,7 @@ import { DOCUMENT_KINDS, PRACTITIONER_STATUSES, systemsFor } from "@/lib/practit
 import { fmtDate, fmtDateTime } from "@/lib/format";
 import { getLocale, getT } from "@/i18n/server";
 import { LOCALES } from "@/i18n/config";
+import { translateMessage } from "@/lib/messages-i18n";
 
 /** Forms shared by the practitioner portal and the admin practitioner pages. Actions are passed in. */
 
@@ -115,7 +116,7 @@ export async function StatusPanel({ status, note, submittedAt, reviewedAt, probl
         {reviewedAt && <div>{t("practitioners.form.reviewed", { date: fmtDateTime(reviewedAt, intl) })}</div>}
       </div>
       {note && <p className="text-sm text-charcoal-700">{t("practitioners.form.note", { note })}</p>}
-      {problems.length > 0 && <Notice tone="warn"><b>{t("practitioners.form.stillNeeded")}</b><ul className="mt-1 list-disc pl-5">{problems.map((p) => <li key={p}>{p}</li>)}</ul></Notice>}
+      {problems.length > 0 && <Notice tone="warn"><b>{t("practitioners.form.stillNeeded")}</b><ul className="mt-1 list-disc pl-5">{problems.map((p) => <li key={p}>{translateMessage(t, p)}</li>)}</ul></Notice>}
     </div>
   );
 }

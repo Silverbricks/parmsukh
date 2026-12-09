@@ -6,6 +6,7 @@ import { ProductCard } from "@/components/product-card";
 import { DEFAULT_COUNTRY, featureLive } from "@/lib/countries";
 import { FeatureOff } from "@/components/feature-off";
 import { getT } from "@/i18n/server";
+import { localizeRows } from "@/lib/content-i18n";
 import { Rich } from "@/i18n/rich";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +19,7 @@ export default async function Store({ searchParams }: { searchParams: Promise<{ 
   if (!(await featureLive(DEFAULT_COUNTRY, "storeEnabled"))) return <FeatureOff title={t("store.title")} what={t("store.offWhat")} />;
   const sp = await searchParams;
   const [categories, products] = await Promise.all([
-    db.category.findMany({ where: { kind: "NATURAL" }, orderBy: { sort: "asc" } }),
+    db.category.findMany({ where: { kind: "NATURAL" }, orderBy: { sort: "asc" } }).then((c) => localizeRows("category", c)),
     listProducts({ kind: "NATURAL", category: sp.category, q: sp.q?.slice(0, 80), system: sp.system }),
   ]);
   const active = categories.find((c) => c.slug === sp.category);

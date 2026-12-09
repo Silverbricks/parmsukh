@@ -2,6 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { CLINIC } from "@/lib/constants";
+import { useT } from "@/i18n/client";
 
 export function LotusMark({ className = "h-9 w-9" }: { className?: string }) {
   return (
@@ -18,19 +19,33 @@ export function LotusMark({ className = "h-9 w-9" }: { className?: string }) {
 }
 
 /**
- * The PARMSUKH wordmark ("Natural Cure Centre · Homoeopathy-Ayurveda-Herbal-Natural Wellness").
+ * The PARMSUKH wordmark ("PARMSUKH / Natural Cure Centre"), cropped from the supplied logo artwork at full resolution.
+ * The logo's small bottom line is not used here: at header size it would be unreadable. The brand line
+ * (AYURVEDA · HERBAL · NATURAL WELLNESS · HOMOEOPATHY) is shown as real text where there is room (see BrandBlock).
  * Green on light backgrounds; `light` gives the ivory copy for the dark footer and staff panel.
  */
-export function Logo({ href = "/", light = false, className = "h-9 sm:h-12 lg:h-14" }: { href?: string; sub?: boolean; light?: boolean; className?: string }) {
+export function Logo({ href = "/", light = false, className = "h-6 sm:h-8 lg:h-9" }: { href?: string; light?: boolean; className?: string }) {
   return (
     <Link href={href} className="flex shrink-0 items-center" data-testid="site-logo">
       <Image
-        src={light ? "/brand/parmsukh-logo-light.png" : "/brand/parmsukh-logo.png"}
+        src={light ? "/brand/parmsukh-wordmark-light.png" : "/brand/parmsukh-wordmark.png"}
         alt={`${CLINIC.brand} Natural Cure Centre`}
-        width={1000} height={224} priority
+        width={1970} height={368} priority sizes="(min-width: 1024px) 200px, 180px"
         className={`w-auto ${className}`}
       />
     </Link>
+  );
+}
+
+/** Full brand lock-up for roomy places (footer): wordmark, brand line and tagline. Wording must stay exactly as supplied. */
+export function BrandBlock({ light = false }: { light?: boolean }) {
+  const t = useT();
+  return (
+    <div data-testid="brand-block">
+      <Logo light={light} className="h-11 md:h-12" />
+      <p className={`mt-3 text-xs font-semibold tracking-[0.12em] ${light ? "text-gold-300" : "text-forest-700"}`}>{t("common.brandLine")}</p>
+      <p className={`mt-1 font-serif text-lg italic ${light ? "text-ivory-50" : "text-forest-800"}`}>{t("common.tagline")}</p>
+    </div>
   );
 }
 

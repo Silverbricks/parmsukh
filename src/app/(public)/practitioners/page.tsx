@@ -3,7 +3,9 @@ import { db } from "@/lib/db";
 import { inr } from "@/lib/format";
 import { SYSTEMS, SYSTEM_LABELS } from "@/lib/constants";
 import { BOOKABLE_PRACTITIONER, PRACTICE_TYPES } from "@/lib/practitioners";
-import { getT } from "@/i18n/server";
+import { getLocale, getT } from "@/i18n/server";
+import { LOCALES } from "@/i18n/config";
+import { languageNames } from "@/i18n/format";
 import { Rich } from "@/i18n/rich";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +17,7 @@ export async function generateMetadata() {
 export default async function Practitioners({ searchParams }: { searchParams: Promise<{ type?: string; system?: string }> }) {
   const sp = await searchParams;
   const t = await getT();
+  const locale = await getLocale();
   const type = sp.type === "PHYSIOTHERAPY" || sp.type === "NATURAL" ? sp.type : undefined;
   const system = sp.system && sp.system in SYSTEMS ? sp.system : undefined;
   const all = await db.doctor.findMany({ where: { ...BOOKABLE_PRACTITIONER, ...(type ? { practiceType: type } : {}) }, include: { user: true, locations: { where: { active: true } } }, orderBy: { createdAt: "asc" } });
@@ -40,7 +43,7 @@ export default async function Practitioners({ searchParams }: { searchParams: Pr
               <div className="flex-1">
                 <h2 className="text-2xl font-semibold">{d.user.name}</h2>
                 <div className="text-sm text-charcoal-500">{t.label("labels.practiceType", d.practiceType, PRACTICE_TYPES[d.practiceType as keyof typeof PRACTICE_TYPES])} · {d.systems.split(",").map((s) => t.label("labels.system", s, SYSTEM_LABELS[s] ?? s)).join(" · ")}</div>
-                <div className="mt-1 text-xs text-charcoal-500">{d.qualifications} · {t("practitioners.languages")}: {d.languages}</div>
+                <div className="mt-1 text-xs text-charcoal-500">{d.qualifications} · {t("practitioners.languages")}: {languageNames(d.languages, LOCALES[locale].intl)}</div>
                 {d.locations.length > 0 && <div className="mt-1 text-xs text-charcoal-500">{[...new Set(d.locations.map((l) => l.city))].join(", ")}</div>}
                 <span className="badge mt-2 bg-forest-100 text-forest-800">{t("practitioners.verified")}</span>
               </div>

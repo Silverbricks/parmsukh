@@ -11,13 +11,15 @@ import { FeatureOff } from "@/components/feature-off";
 import { EnglishOnlyNote } from "@/components/english-only";
 import { getLocale, getT } from "@/i18n/server";
 import { DEFAULT_LOCALE, LOCALES } from "@/i18n/config";
+import { contentSelect, localizeRow } from "@/lib/content-i18n";
 
 export const dynamic = "force-dynamic";
 
 // No page-level `alternates`: the root layout sets the canonical and hreflang links for the current language.
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const e = await db.libraryEntry.findUnique({ where: { slug: (await params).slug }, select: { slug: true, title: true, summary: true, status: true } });
-  if (!e || e.status !== "PUBLISHED") return { title: (await getT())("library.entry.notFound") };
+  const found = await db.libraryEntry.findUnique({ where: { slug: (await params).slug }, select: contentSelect("library", { slug: true, status: true }) });
+  if (!found || found.status !== "PUBLISHED") return { title: (await getT())("library.entry.notFound") };
+  const e = await localizeRow("library", found);
   return { title: e.title, description: e.summary.slice(0, 155) };
 }
 
@@ -25,15 +27,16 @@ export default async function EntryPage({ params }: { params: Promise<{ slug: st
   const [t, locale] = await Promise.all([getT(), getLocale()]);
   if (!(await featureLive(DEFAULT_COUNTRY, "libraryEnabled"))) return <FeatureOff title={t("library.title")} what={t("library.featureWhat")} />;
   const { slug } = await params;
-  const e = await db.libraryEntry.findUnique({ where: { slug } });
-  if (!e || e.status !== "PUBLISHED") notFound();
+  const found = await db.libraryEntry.findUnique({ where: { slug } });
+  if (!found || found.status !== "PUBLISHED") notFound();
+  const e = await localizeRow("library", found);
   const intl = LOCALES[locale].intl;
   // English keeps the short system name it always showed; other languages use the translated label.
   const crumb = locale === DEFAULT_LOCALE ? e.system.charAt(0) + e.system.slice(1).toLowerCase() : t.label("labels.librarySystem", e.system, LIBRARY_SYSTEMS[e.system as LibrarySystem] ?? e.system);
   return (
     <div className="container-p max-w-3xl py-10">
       <nav className="mb-4 text-sm text-charcoal-500"><Link href="/library" className="hover:underline">{t("library.title")}</Link> / <Link href={`/library?system=${e.system}`} className="hover:underline">{crumb}</Link></nav>
-      <div className="mb-4"><EnglishOnlyNote /></div>
+      <div className="mb-4"><EnglishOnlyNote translated={e.translated} /></div>
       <LibraryEntryView e={e} />
       <div className="mt-8 flex flex-wrap gap-3">
         <Link href="/guidance" className="btn-outline">{t("library.entry.guidance")}</Link>

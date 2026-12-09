@@ -6,6 +6,7 @@ import { EvidenceBadge } from "@/components/library-entry";
 import { DEFAULT_COUNTRY, featureLive } from "@/lib/countries";
 import { FeatureOff } from "@/components/feature-off";
 import { getT } from "@/i18n/server";
+import { localizeRows, translatedMatches } from "@/lib/content-i18n";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata() {
@@ -19,10 +20,11 @@ export default async function Library({ searchParams }: { searchParams: Promise<
   const sp = await searchParams;
   const system = sp.system && sp.system in LIBRARY_SYSTEMS ? (sp.system as LibrarySystem) : undefined;
   const q = sp.q?.slice(0, 80);
-  const entries = await db.libraryEntry.findMany({
-    where: { status: "PUBLISHED", ...(system ? { system } : {}), ...(q ? { OR: [{ title: { contains: q } }, { altNames: { contains: q } }, { summary: { contains: q } }] } : {}) },
+  const inTranslation = q ? await translatedMatches("library", q) : [];
+  const entries = await localizeRows("library", await db.libraryEntry.findMany({
+    where: { status: "PUBLISHED", ...(system ? { system } : {}), ...(q ? { OR: [{ title: { contains: q } }, { altNames: { contains: q } }, { summary: { contains: q } }, { id: { in: inTranslation } }] } : {}) },
     orderBy: { title: "asc" },
-  });
+  }));
   const sys = (k: string) => t.label("labels.librarySystem", k, LIBRARY_SYSTEMS[k as LibrarySystem]);
   return (
     <div className="container-p py-10">

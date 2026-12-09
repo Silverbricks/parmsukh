@@ -35,3 +35,22 @@ export function richParts<N>(text: string, tags: Record<string, (chunk: string) 
   if (last < text.length) out.push(text.slice(last));
   return out;
 }
+
+/** A country's name in the reader's language (built into the browser and Node), e.g. "IN" → "भारत". */
+export function regionName(code: string, intl: string, fallback: string) {
+  try { return new Intl.DisplayNames([intl], { type: "region" }).of(code) ?? fallback; } catch { return fallback; }
+}
+
+const LANGUAGE_CODES: Record<string, string> = {
+  english: "en", hindi: "hi", punjabi: "pa", gujarati: "gu", marathi: "mr", bengali: "bn", tamil: "ta", telugu: "te",
+  kannada: "kn", malayalam: "ml", urdu: "ur", odia: "or", oriya: "or", assamese: "as", sindhi: "sd", nepali: "ne",
+};
+/** A comma-separated list of language names (as practitioners type them) in the reader's language. Unknown names stay as typed. */
+export function languageNames(list: string, intl: string) {
+  let names: Intl.DisplayNames | null = null;
+  try { names = new Intl.DisplayNames([intl], { type: "language" }); } catch { /* keep as typed */ }
+  return list.split(",").map((s) => s.trim()).filter(Boolean).map((s) => {
+    const code = LANGUAGE_CODES[s.toLowerCase()];
+    return code && names ? names.of(code) ?? s : s;
+  }).join(", ");
+}

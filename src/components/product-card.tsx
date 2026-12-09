@@ -18,7 +18,7 @@ export async function ProductCard({ p, inStock }: { p: { slug: string; name: str
         <span className="font-semibold text-forest-800">{inr(p.price)}</span>
         {off > 0 && <><span className="text-xs text-charcoal-500 line-through">{inr(p.mrp)}</span><span className="text-xs font-medium text-gold-700">{t("store.off", { percent: off })}</span></>}
       </div>
-      <div className="mt-1 flex flex-wrap gap-1 text-[11px]">
+      <div className="mt-1 flex flex-wrap gap-1 text-xs">
         {!inStock && <span className="badge bg-stone-200 text-stone-700">{t("store.outOfStock")}</span>}
       </div>
     </Link>

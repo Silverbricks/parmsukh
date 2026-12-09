@@ -7,6 +7,7 @@ import { familyMemberProblem, MAX_FAMILY_MEMBERS } from "@/lib/practitioners";
 import { istNow, str } from "@/lib/format";
 import type { FormState } from "./auth";
 import { getT } from "@/i18n/server";
+import { translateMessage } from "@/lib/messages-i18n";
 
 /**
  * My Family (SRS v1.2 §5, v1.3 P2): people an account holder books appointments for. Only name, date of birth and
@@ -17,7 +18,7 @@ export async function saveFamilyMember(_: FormState, fd: FormData): Promise<Form
   const t = await getT();
   const data = { firstName: str(fd, "firstName").slice(0, 80), lastName: str(fd, "lastName").slice(0, 80), dob: str(fd, "dob"), relationship: str(fd, "relationship") };
   const problem = familyMemberProblem(data, istNow().date);
-  if (problem) return { error: problem };
+  if (problem) return { error: translateMessage(await getT(), problem) };
   const id = str(fd, "id");
   if (id) {
     const r = await db.familyMember.updateMany({ where: { id, patientId: patient.id, active: true }, data });

@@ -9,6 +9,7 @@ import { AGE_SUITABILITY, HANDLE_TYPES, SUPPORT_LEVELS, isSellable } from "@/lib
 import { ProductArt } from "@/components/brand";
 import { AddToCart } from "./add";
 import { getLocale, getT } from "@/i18n/server";
+import { localizeProducts, localizeRow } from "@/lib/content-i18n";
 import { LOCALES } from "@/i18n/config";
 import { Rich } from "@/i18n/rich";
 import { EnglishOnlyNote } from "@/components/english-only";
@@ -18,16 +19,18 @@ export const dynamic = "force-dynamic";
 const lookup = (m: Record<string, string>, k: string) => (k ? m[k] ?? k : "");
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const p = await db.product.findUnique({ where: { slug: (await params).slug } });
-  if (!p || !isSellable(p)) return { title: (await getT())("store.product.notFound") };
+  const found = await db.product.findUnique({ where: { slug: (await params).slug } });
+  if (!found || !isSellable(found)) return { title: (await getT())("store.product.notFound") };
+  const p = await localizeRow("product", found);
   return { title: p.name, description: `${p.brand} ${p.name}. ${p.description}`.slice(0, 155), alternates: { canonical: `/store/${p.slug}` } };
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const p = await db.product.findUnique({ where: { slug }, include: { category: true, batches: { where: sellableBatchWhere(), orderBy: { expiryDate: "asc" } } } });
+  const found = await db.product.findUnique({ where: { slug }, include: { category: true, batches: { where: sellableBatchWhere(), orderBy: { expiryDate: "asc" } } } });
   // Unpublished, paused, recalled and prescription-only products are not available at all (SRS v1.2).
-  if (!p || !isSellable(p)) notFound();
+  if (!found || !isSellable(found)) notFound();
+  const [p] = await localizeProducts([found]);
   if (!(await liveProductKinds(DEFAULT_COUNTRY)).includes(p.kind)) notFound();
   const [t, locale] = await Promise.all([getT(), getLocale()]);
   const intl = LOCALES[locale].intl;
@@ -52,7 +55,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   ] as [string, string][]).filter(([, v]) => v) : [];
   return (
     <div className="container-p py-10">
-      <EnglishOnlyNote />
+      <EnglishOnlyNote translated={p.translated} />
       <nav className="mb-4 text-sm text-charcoal-500"><Link href={store.href} className="hover:underline">{store.name}</Link> / <Link href={`${store.href}?category=${p.category.slug}`} className="hover:underline">{equipment ? t.label("labels.equipmentCategory", p.category.slug, p.category.name) : p.category.name}</Link></nav>
       <div className="grid gap-8 md:grid-cols-2">
         <ProductArt name={p.name} system={p.system} className="max-w-md" />

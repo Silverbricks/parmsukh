@@ -13,10 +13,14 @@ import { FeatureOff } from "@/components/feature-off";
 import { EnglishOnlyNote } from "@/components/english-only";
 import { getLocale, getT } from "@/i18n/server";
 import { LOCALES } from "@/i18n/config";
+import { contentSelect, localizeRow, localizeRows } from "@/lib/content-i18n";
 
 export const dynamic = "force-dynamic";
 
-const published = (slug: string) => db.healthCondition.findFirst({ where: { slug, status: "PUBLISHED" } });
+const published = async (slug: string) => {
+  const c = await db.healthCondition.findFirst({ where: { slug, status: "PUBLISHED" } });
+  return c ? localizeRow("condition", c) : null;
+};
 
 // No page-level `alternates`: the root layout sets the canonical and hreflang links for the current language.
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -36,7 +40,7 @@ export default async function ConditionPage({ params }: { params: Promise<{ slug
   const [country, practitioners, entries, locale] = await Promise.all([
     db.country.findUnique({ where: { code: DEFAULT_COUNTRY } }),
     systems.length ? db.doctor.findMany({ where: { ...BOOKABLE_PRACTITIONER }, include: { user: { select: { name: true } } }, take: 20 }) : Promise.resolve([]),
-    slugs.length ? db.libraryEntry.findMany({ where: { slug: { in: slugs }, status: "PUBLISHED" }, select: { slug: true, title: true } }) : Promise.resolve([]),
+    slugs.length ? db.libraryEntry.findMany({ where: { slug: { in: slugs }, status: "PUBLISHED" }, select: contentSelect("library", { slug: true }) }).then((r) => localizeRows("library", r)) : Promise.resolve([]),
     getLocale(),
   ]);
   const intl = LOCALES[locale].intl;
@@ -45,12 +49,13 @@ export default async function ConditionPage({ params }: { params: Promise<{ slug
     "@context": "https://schema.org", "@type": "MedicalWebPage", name: c.name, url: `${siteUrl()}/conditions/${c.slug}`,
     description: c.seoDescription || c.summary.slice(0, 155), lastReviewed: (c.publishedAt ?? c.updatedAt).toISOString().slice(0, 10),
     about: { "@type": "MedicalCondition", name: c.name }, audience: { "@type": "Patient" },
+    inLanguage: c.translated ? LOCALES[locale].hreflang : "en",
   };
   return (
     <div className="container-p grid gap-8 py-10 lg:grid-cols-[1fr_300px]">
       <div className="max-w-3xl">
         <Link href={`/conditions?category=${c.category}`} className="text-sm text-forest-700 underline">{t("conditions.page.back")}</Link>
-        <div className="mt-4"><EnglishOnlyNote /></div>
+        <div className="mt-4"><EnglishOnlyNote translated={c.translated} /></div>
         <div className="mt-4"><ConditionView c={c} emergencyNumber={country?.emergencyNumber || "112"} /></div>
         <p className="mt-6 text-xs text-charcoal-500">{t("conditions.page.reviewed", {
           date: fmtDate((c.publishedAt ?? c.updatedAt).toISOString().slice(0, 10), intl),

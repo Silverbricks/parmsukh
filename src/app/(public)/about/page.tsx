@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { BadgeCheck, Scale, ShieldCheck } from "lucide-react";
-import { CLINIC } from "@/lib/constants";
 import { EVIDENCE_LABELS } from "@/lib/library";
 import { getT } from "@/i18n/server";
 
@@ -14,7 +13,7 @@ export default async function About() {
   return (
     <div className="container-p max-w-3xl py-12">
       <h1 className="text-4xl font-semibold">{t("about.title")}</h1>
-      <p className="mt-4 text-charcoal-700">{t("about.intro", { address: CLINIC.address })}</p>
+      <p className="mt-4 text-charcoal-700">{t("about.intro", { address: t("common.address") })}</p>
 
       <h2 id="our-approach" className="mt-10 flex scroll-mt-40 items-center gap-2 text-2xl font-semibold"><ShieldCheck className="text-forest-600" aria-hidden="true" />{t("about.approachTitle")}</h2>
       <ul className="mt-3 list-disc space-y-2 pl-6 text-charcoal-700">

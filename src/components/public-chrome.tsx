@@ -1,14 +1,13 @@
 import Link from "next/link";
 import { CalendarDays, Search, ShieldCheck, ShoppingCart, User } from "lucide-react";
 import { getSession } from "@/lib/auth";
-import { CLINIC } from "@/lib/constants";
 import { db } from "@/lib/db";
 import { DEFAULT_COUNTRY } from "@/lib/countries";
 import { localizeNav, navFor } from "@/lib/navigation";
 import { getT } from "@/i18n/server";
 import { Rich } from "@/i18n/rich";
 import { LanguageMenu, LanguageSuggestion } from "./language-switcher";
-import { Logo } from "./brand";
+import { BrandBlock, Logo } from "./brand";
 import { CartCount } from "./cart";
 import { DesktopNav, MobileNav } from "./main-nav";
 
@@ -59,20 +58,19 @@ export async function PublicFooter() {
     <footer className="mt-16 bg-forest-900 text-ivory-100">
       <div className="container-p grid gap-8 py-12 md:grid-cols-4">
         <div className="md:col-span-2">
-          <Logo light className="h-14 md:h-16" />
-          <p className="mt-4 max-w-md text-sm text-ivory-100/80">{t("common.tagline")}</p>
-          <p className="mt-2 text-sm text-ivory-100/80">{CLINIC.name}<br />{CLINIC.address}</p>
+          <BrandBlock light />
+          <p className="mt-4 text-sm text-ivory-100/90">{t("common.clinicName")}<br />{t("common.address")}</p>
           <div className="mt-4 text-sm" data-testid="footer-language"><LanguageMenu tone="dark" testid="footer-language-menu" /></div>
         </div>
         <div className="text-sm">
           <div className="mb-2 font-semibold text-gold-300">{t("nav.footer.services")}</div>
-          <ul className="space-y-1 text-ivory-100/80">
+          <ul className="space-y-1 text-ivory-100/90">
             {col1.map(([h, k]) => <li key={h}><Link href={h}>{t("nav.footer." + k)}</Link></li>)}
           </ul>
         </div>
         <div className="text-sm">
           <div className="mb-2 font-semibold text-gold-300">{t("nav.footer.practitionersStaff")}</div>
-          <ul className="space-y-1 text-ivory-100/80">
+          <ul className="space-y-1 text-ivory-100/90">
             {col2.map(([h, k]) => <li key={h}><Link href={h}>{t("nav.footer." + k)}</Link></li>)}
             <li><Link href="/privacy-centre" className="inline-flex items-center gap-1.5"><ShieldCheck size={14} aria-hidden="true" /> {t("nav.footer.privacyCentre")}</Link></li>
             <li><Link href="/privacy">{t("nav.footer.privacyPolicy")}</Link></li>
@@ -80,7 +78,7 @@ export async function PublicFooter() {
         </div>
       </div>
       <div className="border-t border-forest-700 py-4">
-        <p className="container-p text-xs leading-relaxed text-ivory-100/60">
+        <p className="container-p text-xs leading-relaxed text-ivory-100/90">
           {t("nav.footer.disclaimer")}{" "}
           <Rich text={t("nav.footer.emergency")} tags={{ b: (c) => <b>{c}</b> }} />
         </p>

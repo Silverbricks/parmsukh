@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { contentSelect, localizeRows } from "@/lib/content-i18n";
 import { requirePatient } from "@/lib/auth";
 import { Empty, PageHeader } from "@/components/ui";
 import { fmtDateTime, parseJson } from "@/lib/format";
@@ -15,7 +16,7 @@ export default async function MyGuidance() {
   const intl = LOCALES[locale].intl;
   const sessions = await db.guidanceSession.findMany({ where: { userId: session.uid }, orderBy: { createdAt: "desc" }, take: 50 });
   const entryIds = [...new Set(sessions.flatMap((g) => parseJson<string[]>(g.entryIds, [])))];
-  const entries = await db.libraryEntry.findMany({ where: { id: { in: entryIds }, status: "PUBLISHED" }, select: { id: true, slug: true, title: true } });
+  const entries = await localizeRows("library", await db.libraryEntry.findMany({ where: { id: { in: entryIds }, status: "PUBLISHED" }, select: contentSelect("library", { slug: true }) }));
   return (
     <div className="space-y-6">
       <PageHeader title={t("dashboard.guidance.title")} sub={t("dashboard.guidance.sub")} actions={<Link href="/guidance" className="btn-primary">{t("dashboard.guidance.new")}</Link>} />
@@ -27,9 +28,8 @@ export default async function MyGuidance() {
                 <b>{t.label("labels.concern", g.concern, CONCERNS[g.concern as ConcernKey] ?? g.concern)}</b>
                 <span className="text-charcoal-500">{fmtDateTime(g.createdAt, intl)}</span>
               </div>
-              {/* Age bands and outcome titles come from lib/guidance (English until that module's text is translated). */}
-              <div className="text-xs text-charcoal-500">{t.label("labels.forWhom", g.forWhom, FOR_WHOM[g.forWhom as keyof typeof FOR_WHOM])} · {AGE_BAND_LABELS[g.ageBand as AgeBand]}</div>
-              <p className="mt-1 text-sm">{OUTCOME_TEXT[g.outcome as Outcome]?.title}</p>
+              <div className="text-xs text-charcoal-500">{t.label("labels.forWhom", g.forWhom, FOR_WHOM[g.forWhom as keyof typeof FOR_WHOM])} · {t.label("messages.ageBand", g.ageBand, AGE_BAND_LABELS[g.ageBand as AgeBand])}</div>
+              <p className="mt-1 text-sm">{t.label("guidance.outcome", `${g.outcome}.title`, OUTCOME_TEXT[g.outcome as Outcome]?.title ?? g.outcome)}</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {parseJson<string[]>(g.entryIds, []).map((id) => entries.find((e) => e.id === id)).filter(Boolean).map((e) => <Link key={e!.id} href={`/library/${e!.slug}`} className="badge bg-ivory-200 text-charcoal-700">{e!.title}</Link>)}
               </div>

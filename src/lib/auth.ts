@@ -30,11 +30,13 @@ export async function startSession(user: { id: string; role: string; name: strin
     httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production",
     path: "/", maxAge: SESSION_HOURS[role] * 3600,
   });
-  // Language follows the user across devices (SRS LANG-005): restore the saved choice, or save this device's choice.
+  // Language (SRS LANG-005; Global Multilingual SRS §6 "do not force users back to English when they sign in"):
+  // a language chosen on this device wins and is saved to the account; on a device with no choice yet, the
+  // account's saved language is restored, so it follows the user across devices.
   const saved = await db.user.findUnique({ where: { id: user.id }, select: { locale: true } });
   const here = c.get(LOCALE_COOKIE)?.value;
-  if (saved?.locale && isLocale(saved.locale)) c.set(LOCALE_COOKIE, saved.locale, { path: "/", maxAge: 365 * 86400, sameSite: "lax" });
-  await db.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date(), ...(!saved?.locale && isLocale(here) ? { locale: here } : {}) } });
+  if (!isLocale(here) && saved?.locale && isLocale(saved.locale)) c.set(LOCALE_COOKIE, saved.locale, { path: "/", maxAge: 365 * 86400, sameSite: "lax" });
+  await db.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date(), ...(isLocale(here) && here !== saved?.locale ? { locale: here } : {}) } });
 }
 
 export async function endSession() {

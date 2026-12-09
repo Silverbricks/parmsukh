@@ -10,7 +10,7 @@ import { evaluateSafety } from "@/lib/safety";
 import { ENQUIRY_LIMIT_PER_HOUR, ENQUIRY_MAX_LENGTH, ENQUIRY_STATUSES, ENQUIRY_TOPICS, enquiryProblem } from "@/lib/enquiries";
 import { str } from "@/lib/format";
 import type { FormState } from "./auth";
-import { getT } from "@/i18n/server";
+import { getLocale, getT } from "@/i18n/server";
 
 /** Translation keys for the English validation text from lib/enquiries (the lib keeps its English). */
 const PROBLEM_KEYS: Record<string, string> = {
@@ -55,8 +55,9 @@ export async function submitEnquiry(_: EnquiryState, fd: FormData): Promise<Enqu
     data: { ref, name: e.name, email: e.email!, mobile: e.mobile, topic: e.topic, message: e.message, callBack: e.topic === "CALL_BACK", patientId: patient?.id ?? null },
   });
   await audit(s, "ENQUIRY_RECEIVED", "Enquiry", row.id, { topic: e.topic });
-  await notify({ channel: "EMAIL", email: e.email!, subject: `We received your enquiry ${ref}`,
-    message: `Dear ${e.name.split(" ")[0]}, thank you for contacting PARMSUKH. Your reference is ${ref}. We usually reply within one working day. We cannot give medical advice by email: for an emergency call 112.` });
+  // In the language the visitor is using the site in. Reference only: never the message itself.
+  await notify({ channel: "EMAIL", email: e.email!, subject: t("messages.email.enquirySubject", { ref }),
+    message: t("messages.email.enquiry", { name: e.name.split(" ")[0], ref }), locale: await getLocale() });
   await notify({ channel: "IN_APP", subject: `New enquiry ${ref}`, message: `Topic: ${ENQUIRY_TOPICS[e.topic as keyof typeof ENQUIRY_TOPICS]}` });
   return { ok: true, ref, emergency };
 }
@@ -65,20 +66,20 @@ export async function submitEnquiry(_: EnquiryState, fd: FormData): Promise<Enqu
 export async function updateEnquiry(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("appointments:manage");
   const id = str(fd, "id"), status = str(fd, "status");
-  if (!(status in ENQUIRY_STATUSES)) return { error: "Choose a status." };
+  if (!(status in ENQUIRY_STATUSES)) return { error: (await getT())("messages.enquiryAdmin.chooseStatus") };
   const r = await db.enquiry.updateMany({ where: { id }, data: { status, staffNote: str(fd, "staffNote").slice(0, 2000), handledBy: s.uid } });
-  if (!r.count) return { error: "Enquiry not found." };
+  if (!r.count) return { error: (await getT())("messages.enquiryAdmin.notFound") };
   await audit(s, "ENQUIRY_UPDATED", "Enquiry", id, { status });
   revalidatePath("/admin/enquiries");
-  return { message: "Saved." };
+  return { message: (await getT())("messages.enquiryAdmin.saved") };
 }
 
 export async function deleteEnquiry(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("appointments:manage");
   const id = str(fd, "id");
   const r = await db.enquiry.deleteMany({ where: { id, status: "CLOSED" } });
-  if (!r.count) return { error: "Only closed enquiries can be deleted." };
+  if (!r.count) return { error: (await getT())("messages.enquiryAdmin.onlyClosed") };
   await audit(s, "ENQUIRY_DELETED", "Enquiry", id);
   revalidatePath("/admin/enquiries");
-  return { message: "Deleted." };
+  return { message: (await getT())("messages.enquiryAdmin.deleted") };
 }

@@ -116,7 +116,7 @@ export function MobileNav({ sections, account }: { sections: NavSection[]; accou
                 <Link href={s.href} className="block px-3 pt-1 text-sm font-medium text-forest-700 underline">{t("nav.header.allOf", { section: s.label })}</Link>
                 {s.groups.map((g) => (
                   <div key={g.title}>
-                    <div className="px-3 text-[11px] font-semibold uppercase tracking-wider text-gold-600">{g.title}</div>
+                    <div className="px-3 text-xs font-semibold uppercase tracking-wider text-gold-600">{g.title}</div>
                     {g.items.map((i) => (
                       <Link key={i.href + i.label} href={i.href} className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-charcoal-700 hover:bg-forest-50">
                         <NavIcon name={i.icon} size={20} className="text-forest-600" />{i.label}

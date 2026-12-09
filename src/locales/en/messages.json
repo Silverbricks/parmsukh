@@ -1,0 +1,114 @@
+{
+ "otp": {
+  "tooMany": "Too many code requests. Please wait a few minutes.",
+  "unavailable": "We can't send verification codes right now. Please call the clinic.",
+  "sendFailed": "We couldn't send the code. Please check the email address and try again.",
+  "expired": "Code expired. Please request a new one.",
+  "attempts": "Too many attempts. Request a new code.",
+  "incorrect": "Incorrect code."
+ },
+ "file": {
+  "choose": "Please choose a file.",
+  "tooLarge": "File is larger than 10 MB.",
+  "type": "Only PDF, JPG, PNG or WEBP files are allowed."
+ },
+ "location": {
+  "required": "Enter the clinic name, address and city.",
+  "pinCode": "PIN code must be 6 digits."
+ },
+ "practitioner": {
+  "unknownAction": "Unknown action.",
+  "cannotTakeAction": "You cannot take this action.",
+  "notPossible": "This practitioner's status is “{status}”, so “{action}” is not possible.",
+  "giveReason": "Please give a reason.",
+  "category": "Choose the practitioner category.",
+  "qualifications": "Add your qualifications.",
+  "registration": "Add your professional registration number and the council or board you are registered with.",
+  "systemsMismatch": "A physiotherapist can offer physiotherapy appointments only, and a natural healthcare practitioner cannot offer physiotherapy.",
+  "fee": "Set an appointment fee.",
+  "slotLength": "Appointment length must be between 10 and 120 minutes.",
+  "oneType": "Offer at least one appointment type (in person, video or phone).",
+  "location": "Add at least one clinic location for in-person appointments.",
+  "availability": "Set your weekly availability.",
+  "qualificationDoc": "Upload a qualification certificate.",
+  "registrationDoc": "Upload your professional registration certificate.",
+  "savedReverify": "Saved. Credentials changed, so the practitioner needs verifying again.",
+  "profileSaved": "Profile saved."
+ },
+ "booking": {
+  "onlyUpcoming": "Only upcoming bookings can be changed.",
+  "cutoff": "Bookings can be changed online up to {hours} hours before the appointment. Please contact the practitioner.",
+  "maxReschedules": "A booking can be rescheduled online at most {max} times. Please cancel and book again."
+ },
+ "family": {
+  "firstName": "First name is required.",
+  "dob": "Enter a valid date of birth.",
+  "relationship": "Choose the relationship."
+ },
+ "ageBand": {
+  "INFANT": "Under 2 years",
+  "CHILD": "2–11 years",
+  "ADOLESCENT": "12–17 years",
+  "ADULT": "18–64 years",
+  "OLDER_ADULT": "65 years and over"
+ },
+ "enquiryAdmin": {
+  "chooseStatus": "Choose a status.",
+  "notFound": "Enquiry not found.",
+  "saved": "Saved.",
+  "onlyClosed": "Only closed enquiries can be deleted.",
+  "deleted": "Deleted."
+ },
+ "translationsAdmin": {
+  "unknownLanguage": "Unknown language.",
+  "unknownKey": "Unknown key: {key}",
+  "empty": "The translation cannot be empty.",
+  "tooLong": "Keep it under {max} characters.",
+  "keepTokens": "Keep these exactly as they are: {tokens}",
+  "none": "(none)",
+  "alreadyPublished": "That is already the published text.",
+  "draftSaved": "Draft saved. Another person must approve it before it appears on the site.",
+  "noDraft": "There is no draft to review.",
+  "rejected": "Draft rejected.",
+  "ownDraft": "You wrote this draft, so another person must approve it.",
+  "draftChanged": "The draft changed while you were reviewing it. Please look again.",
+  "published": "Published.",
+  "unknownTranslation": "Unknown translation.",
+  "nothingToReview": "There is no translation to review yet.",
+  "markedReviewed": "Marked as reviewed.",
+  "chooseLanguage": "Choose Hindi or Punjabi.",
+  "chooseFile": "Choose a JSON file.",
+  "fileTooLarge": "The file is too large (2 MB at most).",
+  "invalidJson": "The file is not valid JSON.",
+  "expectedObject": "Expected an object of \"key\": \"text\" pairs.",
+  "notText": "not text",
+  "imported": "{count} change(s) saved as drafts for approval.",
+  "skipped": "{count} line(s) were skipped: {lines}",
+  "englishAlwaysOn": "English is always on.",
+  "switchedOn": "Language switched on for the public.",
+  "switchedOff": "Language switched off. Visitors who chose it now see English."
+ },
+ "email": {
+  "recallSubject": "Product recall notice",
+  "recall": "{product}, which you bought from PARMSUKH, has been recalled. Please stop using it and contact us for a refund or return. You can see your orders by signing in.",
+  "orderPlacedSubject": "Order placed",
+  "orderPlaced": "PARMSUKH: order {number} confirmed. Track at parmsukh.com/track-order",
+  "orderDispatchedSubject": "Order dispatched",
+  "orderDispatched": "PARMSUKH: order {number} is dispatched.",
+  "orderDeliveredSubject": "Order delivered",
+  "orderDelivered": "PARMSUKH: order {number} is delivered.",
+  "practitionerSubject": "Practitioner account: {action}",
+  "practitionerAPPROVE": "PARMSUKH: your practitioner profile has been verified. Patients can now book appointments with you.",
+  "practitionerREJECT": "PARMSUKH: your practitioner registration needs changes before it can be verified: {note}. Sign in to update it and submit again.",
+  "practitionerSUSPEND": "PARMSUKH: your practitioner account has been suspended and patients cannot book you: {note}. Please contact PARMSUKH.",
+  "practitionerREINSTATE": "PARMSUKH: your practitioner account has been reinstated. Patients can book appointments with you again.",
+  "enquirySubject": "We received your enquiry {ref}",
+  "enquiry": "Dear {name}, thank you for contacting PARMSUKH. Your reference is {ref}. We usually reply within one working day. We cannot give medical advice by email: for an emergency call 112.",
+  "testSubject": "Test email",
+  "test": "This is a test email from PARMSUKH. Email delivery through Resend is working."
+ },
+ "notice": {
+  "accountLink": "Account link email (link not stored).",
+  "accountLinkStaff": "Account access link sent by staff (link not stored)."
+ }
+}

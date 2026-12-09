@@ -15,7 +15,7 @@ export async function ConditionFinder({ category, q, dark = false }: { category?
         <input className="input" name="q" defaultValue={q} maxLength={80} placeholder={t("conditions.finder.placeholder")} aria-label={t("conditions.finder.concern")} />
         <button className="btn-gold">{t("conditions.finder.button")}</button>
       </div>
-      <p className={`text-xs ${dark ? "text-ivory-100/70" : "text-charcoal-500"}`}>{t("conditions.finder.note")}</p>
+      <p className={`text-xs ${dark ? "text-ivory-100/90" : "text-charcoal-500"}`}>{t("conditions.finder.note")}</p>
     </form>
   );
 }

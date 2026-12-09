@@ -1,7 +1,7 @@
 export const CLINIC = {
   brand: "PARMSUKH",
-  name: "PARMSUKH Ayurveda & Homoeopathy Centre",
-  tagline: "Traditional Wisdom. Holistic Wellbeing.",
+  name: "PARMSUKH Natural Cure Centre",
+  tagline: "Healing by Nature. Guided by Tradition.",
   practitioner: "Dr Darshan Bhogal",
   // SRS §2.1: PIN must be verified before it is printed on official documents (Bathinda PINs are 151xxx).
   address: "Bhatti Road, Bathinda, Punjab, India",

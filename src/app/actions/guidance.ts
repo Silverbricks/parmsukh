@@ -1,5 +1,6 @@
 "use server";
 import { db } from "@/lib/db";
+import { localizeRows } from "@/lib/content-i18n";
 import { getSession } from "@/lib/auth";
 import { istNow, str } from "@/lib/format";
 import { DEFAULT_COUNTRY } from "@/lib/countries";
@@ -78,7 +79,7 @@ export async function runGuidance(_: GuidanceState, fd: FormData): Promise<Guida
   }
   const live = country.enabled && country.guidanceEnabled;
   const entries = a!.showLibrary && live && country.libraryEnabled
-    ? selectEntries(await db.libraryEntry.findMany({ where: { status: "PUBLISHED" } }), input, a!.age)
+    ? await localizeRows("library", selectEntries(await db.libraryEntry.findMany({ where: { status: "PUBLISHED" } }), input, a!.age))
     : [];
   const s = await getSession();
   const userId = s?.role === "PATIENT" ? s.uid : null;

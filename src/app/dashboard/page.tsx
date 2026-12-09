@@ -8,6 +8,12 @@ import { getLocale, getT } from "@/i18n/server";
 import { Rich } from "@/i18n/rich";
 import { LOCALES } from "@/i18n/config";
 
+/** Fixed record texts stored in English (no link or token is ever stored), shown in the patient's language. */
+const NOTICE_KEYS: Record<string, string> = {
+  "Account link email (link not stored).": "messages.notice.accountLink",
+  "Account access link sent by staff (link not stored).": "messages.notice.accountLinkStaff",
+};
+
 export default async function PatientHome({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
   const { welcome } = await searchParams;
   const { session, patient } = await requirePatient();
@@ -59,7 +65,7 @@ export default async function PatientHome({ searchParams }: { searchParams: Prom
       <section className="card">
         <h2 className="section-title">{t("dashboard.home.notifications")}</h2>
         <ul className="mt-3 divide-y divide-ivory-100 text-sm">
-          {notifications.map((n) => <li key={n.id} className="py-2"><span className="text-xs text-charcoal-500">{fmtDateTime(n.createdAt, intl)}</span><br />{n.message}</li>)}
+          {notifications.map((n) => <li key={n.id} className="py-2"><span className="text-xs text-charcoal-500">{fmtDateTime(n.createdAt, intl)}</span><br />{NOTICE_KEYS[n.message] ? t(NOTICE_KEYS[n.message]) : n.message}</li>)}
           {!notifications.length && <li className="text-charcoal-500">{t("dashboard.home.noNotifications")}</li>}
         </ul>
       </section>

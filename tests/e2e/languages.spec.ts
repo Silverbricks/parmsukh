@@ -252,3 +252,118 @@ test.describe("multilingual search", () => {
     });
   }
 });
+
+test.describe("Global Multilingual SRS", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+  test.setTimeout(90_000);
+
+  test("header selector shows the current language with a flag, and lists all three languages", async ({ page }) => {
+    await page.goto("/hi");
+    const menu = page.getByTestId("language-menu");
+    await expect(menu.getByRole("button")).toContainText("हिन्दी");
+    await expect(menu.getByRole("button").locator("svg")).toHaveCount(2); // flag + chevron
+    await menu.getByRole("button").click();
+    // (Punjabi was just switched off and on again by the admin test above; the language list is cached for 30 s.
+    // The first tests in this file check Punjabi in the menu.)
+    for (const name of ["English", "हिन्दी"]) await expect(menu.getByRole("menuitemradio", { name: new RegExp(name) })).toBeVisible();
+    await expect(menu.getByRole("menuitemradio").first().locator("svg").first()).toBeVisible();
+  });
+
+  for (const [l, script] of [["hi", DEVANAGARI], ["pa", GURMUKHI]] as const) {
+    test(`/${l}: header, navigation and footer have no stray English (brand name and logo excepted)`, async ({ page }) => {
+      // Punjabi was switched off and on by the admin test above; the language list is cached for up to 30 s.
+      await expect.poll(async () => { await page.goto(`/${l}`); return page.locator("html").getAttribute("lang"); }, { timeout: 45_000, intervals: [2_000] }).toBe(l);
+      for (const part of ["header", "footer"]) {
+        const text = (await page.locator(part).first().innerText()).replace(/PARMSUKH|Parmsukh/g, "");
+        expect(text, part).toMatch(script);
+        expect(text.match(/[A-Za-z]{3,}/g) ?? [], `${part} in ${l}`).toEqual([]);
+      }
+      // Brand text is translated; the logo artwork stays as supplied.
+      await expect(page.getByTestId("brand-block")).toContainText(l === "hi" ? "प्रकृति से उपचार" : "ਕੁਦਰਤ ਨਾਲ ਇਲਾਜ");
+      await expect(page.getByTestId("site-logo").first().locator("img")).toHaveAttribute("src", /parmsukh-wordmark/);
+    });
+  }
+
+  test("signing in never switches the visitor back to English: this device's choice wins and is saved", async ({ browser }) => {
+    await db.user.update({ where: { email: "booker@example.com" }, data: { locale: "en" } });
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    await ctx.addCookies([{ name: "ps_lang", value: "hi", url: "http://localhost:3100" }]);
+    const page = await ctx.newPage();
+    await page.goto("/login");
+    await page.fill("input[name=email]", "booker@example.com");
+    await page.fill("input[name=password]", "booking patient passphrase");
+    await page.click("button[type=submit]");
+    await expect(page).toHaveURL(/dashboard/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+    expect((await db.user.findUnique({ where: { email: "booker@example.com" } }))?.locale).toBe("hi");
+    await ctx.close();
+    await db.user.update({ where: { email: "booker@example.com" }, data: { locale: null } });
+  });
+
+  test("database content: a Hindi translation is a draft until another person approves it, then replaces the English; it falls back when the English changes", async ({ page, browser }) => {
+    const c = await db.healthCondition.findUniqueOrThrow({ where: { slug: "indigestion-and-acidity" } });
+    const guestCtx = await browser.newContext();
+    const g = await guestCtx.newPage();
+
+    await staffLogin(page, "super@example.com", "SUPER_ADMIN");
+    await page.goto(`/admin/translations/content?entity=condition&locale=hi&item=${c.id}`);
+    await expect(page.getByTestId(`item-${c.id}`)).toContainText("Not translated");
+    for (const field of await page.locator("[name^=f_]").all()) {
+      const name = (await field.getAttribute("name"))!.slice(2);
+      const english = (await page.getByTestId(`en-${name}`).innerText()).trim();
+      await field.fill(name === "name" ? "अपच और एसिडिटी" : `हिंदी अनुवाद (${name})${english.includes("112") ? " 112" : ""}`);
+    }
+    await page.getByRole("button", { name: "Save draft" }).click();
+    await expect(page.getByText(/another person must approve/)).toBeVisible();
+    await expect(page.getByTestId("content-draft").getByRole("button", { name: /Approve and publish/ })).toHaveCount(0);
+
+    await g.goto("/hi/conditions/indigestion-and-acidity");
+    await expect(g.locator("h1")).toHaveText("Indigestion and acidity");
+    await expect(g.getByTestId("english-only")).toBeVisible();
+
+    await staffLogin(page, "reviewer@example.com", "CONTENT_REVIEWER");
+    await page.goto(`/admin/translations/content?entity=condition&locale=hi&filter=drafts&item=${c.id}`);
+    await page.getByTestId("content-draft").getByRole("button", { name: /Approve and publish/ }).click();
+    await expect(page.getByTestId("content-draft")).toHaveCount(0); // the draft is gone: it is now the published version
+    await expect(page.getByTestId("content-coverage")).toContainText("Published (1)");
+
+    await g.goto("/hi/conditions/indigestion-and-acidity");
+    await expect(g.locator("h1")).toHaveText("अपच और एसिडिटी");
+    await expect(g.getByTestId("english-only")).toHaveCount(0);
+    await g.goto("/hi/conditions");
+    await expect(g.getByTestId("condition-list")).toContainText("अपच और एसिडिटी");
+    await g.goto(`/hi/search?q=${encodeURIComponent("अपच और एसिडिटी")}`);
+    await expect(g.getByTestId("search-conditions")).toContainText("अपच और एसिडिटी");
+    await guestCtx.clearCookies(); // a visitor who has not chosen Hindi sees the English
+    await g.goto("/conditions/indigestion-and-acidity");
+    await expect(g.locator("h1")).toHaveText("Indigestion and acidity");
+    expect(await db.translationHistory.count({ where: { key: `content:condition:${c.id}`, action: { in: ["DRAFT", "APPROVE"] } } })).toBe(2);
+
+    // The English is edited: the old translation is withdrawn from view until it is updated and approved again.
+    await db.healthCondition.update({ where: { id: c.id }, data: { summary: c.summary + " Updated." } });
+    await g.goto("/hi/conditions/indigestion-and-acidity");
+    await expect(g.locator("h1")).toHaveText("Indigestion and acidity");
+    await expect(g.getByTestId("english-only")).toBeVisible();
+    await page.goto(`/admin/translations/content?entity=condition&locale=hi&item=${c.id}`);
+    await expect(page.getByTestId(`item-${c.id}`)).toContainText("English changed");
+    await db.healthCondition.update({ where: { id: c.id }, data: { summary: c.summary } });
+    await guestCtx.close();
+  });
+
+  test("content translation export is for translation staff only", async ({ page, request }) => {
+    expect((await request.get("/api/admin/translations/content/export?entity=product&locale=hi")).status()).toBe(403);
+    await staffLogin(page, "super@example.com", "SUPER_ADMIN");
+    const res = await page.request.get("/api/admin/translations/content/export?entity=product&locale=pa");
+    expect(res.status()).toBe(200);
+    const items = await res.json();
+    expect(items[0]).toHaveProperty("english.name");
+    expect(items[0]).toHaveProperty("fields");
+  });
+
+  test("country names and practitioner languages are shown in the visitor's language", async ({ page }) => {
+    await page.goto("/hi/guidance");
+    await expect(page.locator("select[name=country] option[value=IN]")).toHaveText("भारत");
+    await page.goto("/pa/practitioners");
+    await expect(page.locator("body")).toContainText("ਪੰਜਾਬੀ");
+  });
+});

@@ -19,7 +19,7 @@ const STORE_CATEGORIES: [string, string][] = [
   ["health-accessories", "Health Accessories"], ["books", "Books & Education"],
 ];
 const CLINIC_SETTINGS: Record<string, string> = {
-  clinic_name: "PARMSUKH Ayurveda & Homoeopathy Centre",
+  clinic_name: "PARMSUKH Natural Cure Centre",
   clinic_address: "Bhatti Road, Bathinda, Punjab, India",
   clinic_phone: "", clinic_email: "care@parmsukh.com",
   opening_hours: "Mon–Fri 10:00–13:00, 16:00–19:00 · Sat 10:00–13:00",

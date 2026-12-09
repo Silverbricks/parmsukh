@@ -14,6 +14,7 @@ import { istNow, optStr, str } from "@/lib/format";
 import type { FormState } from "./auth";
 import { getT } from "@/i18n/server";
 import { translateProblem } from "@/lib/content-problems-i18n";
+import { translateMessage } from "@/lib/messages-i18n";
 
 const M = async (k: string, vars?: Record<string, string | number>) => (await getT())(`practitionerPortal.msg.${k}`, vars);
 
@@ -47,7 +48,7 @@ export async function uploadMyDocument(_: FormState, fd: FormData): Promise<Form
   if (!(kind in DOCUMENT_KINDS)) return { error: await M("chooseDocType") };
   if ((await db.practitionerDocument.count({ where: { doctorId: doctor.id } })) >= 20) return { error: await M("max20") };
   const r = await storeUpload(fd.get("file") as File);
-  if ("error" in r) return { error: r.error };
+  if ("error" in r) return { error: translateMessage(await getT(), r.error) };
   const doc = await db.practitionerDocument.create({
     data: { doctorId: doctor.id, kind, title: str(fd, "title").slice(0, 120) || DOCUMENT_KINDS[kind as keyof typeof DOCUMENT_KINDS], fileName: r.fileName, storedName: r.storedName, mimeType: r.mime, sizeBytes: r.size },
   });
@@ -70,7 +71,7 @@ export async function submitForVerification(_: FormState, __: FormData): Promise
   const { session, doctor } = await requireDoctor();
   const v = await verificationState(doctor.id);
   const err = checkPractitionerAction("SUBMIT", doctor, "PRACTITIONER", v.problems, "");
-  if (err) return { error: err };
+  if (err) return { error: translateMessage(await getT(), err) };
   const r = await db.doctor.updateMany({ where: { id: doctor.id, status: doctor.status }, data: { status: "SUBMITTED", submittedAt: new Date(), statusNote: "" } });
   if (r.count !== 1) return { error: await M("alreadyChanged") };
   await audit(session, "PRACTITIONER_SUBMITTED", "Doctor", doctor.id);
@@ -107,7 +108,7 @@ export async function removeMyLeave(fd: FormData) {
 export async function saveMyLocation(_: FormState, fd: FormData): Promise<FormState> {
   const { session, doctor } = await requireDoctor();
   const r = locationFromForm(fd);
-  if ("error" in r) return { error: r.error };
+  if ("error" in r) return { error: translateMessage(await getT(), r.error) };
   const id = str(fd, "id");
   if (id) {
     const u = await db.practitionerLocation.updateMany({ where: { id, doctorId: doctor.id }, data: { ...r.loc, active: fd.get("active") === "on" } });

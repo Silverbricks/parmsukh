@@ -13,13 +13,14 @@ type Doc = { id: string; name: string; systems: string[]; fee: number; followUpF
 type Member = { id: string; name: string; minor: boolean };
 
 const inr = (n: number) => "₹" + n.toLocaleString("en-IN");
-function nextDays(n: number, intl: string) {
+// Weekday names come from the translation files: browsers do not all carry short weekday names for Punjabi.
+function nextDays(n: number, intl: string, weekdayName: (day: number) => string) {
   const out: { v: string; d: string; w: string }[] = [];
   const now = new Date();
   for (let i = 0; i < n; i++) {
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
     const v = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    out.push({ v, d: d.toLocaleDateString(intl, { day: "numeric", month: "short" }), w: d.toLocaleDateString(intl, { weekday: "short" }) });
+    out.push({ v, d: d.toLocaleDateString(intl, { day: "numeric", month: "short" }), w: weekdayName(d.getDay()) });
   }
   return out;
 }
@@ -66,7 +67,7 @@ export function BookingWizard({ doctors, loggedIn, family, initial }: { doctors:
   const eligible = useMemo(() => doctors.filter((d) => !system || d.systems.includes(system)), [doctors, system]);
   const doctor = doctors.find((d) => d.id === doctorId);
   const fee = doctor ? (service === "FOLLOW_UP" && doctor.followUpFee ? doctor.followUpFee : doctor.fee) : 0;
-  const days = useMemo(() => nextDays(14, intl), [intl]);
+  const days = useMemo(() => nextDays(14, intl, (d) => t(`booking.weekdayShort.${d}`)), [intl, t]);
 
   useEffect(() => {
     setTime(""); setSlots(null);
@@ -80,7 +81,7 @@ export function BookingWizard({ doctors, loggedIn, family, initial }: { doctors:
         <div className="card text-center">
           <div className="text-sm uppercase tracking-wide text-gold-700" data-testid="booking-status">{state.requested ? t("booking.requested") : t("booking.confirmed")}</div>
           <div className="mt-2 font-serif text-4xl font-semibold text-forest-800">{state.ref}</div>
-          <p className="mt-3 text-charcoal-700">{state.doctor} · {state.place}<br />{t("booking.dateAt", { date: locale === "en" ? new Date(state.date + "T00:00:00").toDateString() : new Date(state.date + "T00:00:00").toLocaleDateString(intl, { weekday: "short", day: "numeric", month: "short", year: "numeric" }), time: state.time })}</p>
+          <p className="mt-3 text-charcoal-700">{state.doctor} · {state.place}<br />{t("booking.dateAt", { date: locale === "en" ? new Date(state.date + "T00:00:00").toDateString() : `${t(`booking.weekdayShort.${new Date(state.date + "T00:00:00").getDay()}`)}, ${new Date(state.date + "T00:00:00").toLocaleDateString(intl, { day: "numeric", month: "short", year: "numeric" })}`, time: state.time })}</p>
           <p className="mt-2 text-sm">{t("booking.feePay", { fee: inr(state.total) })}</p>
           {state.requested && <p className="mt-2 text-sm text-charcoal-700">{t("booking.requestNote")}</p>}
           <p className="mt-2 text-xs text-charcoal-500">{t("booking.emailed")}</p>

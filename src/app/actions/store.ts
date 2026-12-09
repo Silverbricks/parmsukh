@@ -1,5 +1,6 @@
 "use server";
 import { db } from "@/lib/db";
+import { localizeRows } from "@/lib/content-i18n";
 import { getSession } from "@/lib/auth";
 import { priceCart, type CartLine } from "@/lib/pricing";
 import { normaliseEmail, normaliseMobile, sendOtp, verifyOtp } from "@/lib/otp";
@@ -7,7 +8,8 @@ import { nextOrderNo } from "@/lib/ids";
 import { notify } from "@/lib/notify";
 import { audit } from "@/lib/audit";
 import { istNow, str } from "@/lib/format";
-import { getT } from "@/i18n/server";
+import { getLocale, getT } from "@/i18n/server";
+import { translateMessage } from "@/lib/messages-i18n";
 
 function parseLines(raw: string): CartLine[] {
   try {
@@ -20,9 +22,11 @@ function parseLines(raw: string): CartLine[] {
 export async function quoteCart(lines: CartLine[], coupon?: string) {
   const s = await getSession();
   const q = await priceCart(lines, coupon);
+  // Product names in the shopper's language (prices and checks always come from the English record).
+  const names = new Map((await localizeRows("product", q.items.map((i) => i.product))).map((p) => [p.id, p.name]));
   return {
     items: q.items.map((i) => ({
-      productId: i.product.id, name: i.product.name, slug: i.product.slug, quantity: i.quantity, stock: i.stock,
+      productId: i.product.id, name: names.get(i.product.id) ?? i.product.name, slug: i.product.slug, quantity: i.quantity, stock: i.stock,
       price: i.product.price, mrp: i.product.mrp, requiresPrescription: i.product.requiresPrescription, restricted: i.product.restricted,
     })),
     subtotal: q.subtotal, mrpTotal: q.mrpTotal, savings: q.savings, discount: q.discount, coupon: q.coupon,
@@ -62,7 +66,7 @@ export async function placeOrder(_: CheckoutState, fd: FormData): Promise<Checko
     if (!mobile) return { error: t("cart.err.mobile") };
     if (!email) return { error: t("cart.err.email") };
     const v = await verifyOtp(email, "GUEST_ORDER", str(fd, "otp"));
-    if (!v.ok) return { error: v.error };
+    if (!v.ok) return { error: translateMessage(await getT(), v.error) };
   }
   // No online payment provider is active until one has been tested end to end (SRS v1.3 §11): cash on delivery only.
   const paymentMethod = "COD";
@@ -96,7 +100,7 @@ export async function placeOrder(_: CheckoutState, fd: FormData): Promise<Checko
       }
       return o;
     });
-    await notify({ mobile: mobile!, email: email ?? undefined, channel: "SMS", subject: "Order placed", message: `PARMSUKH: order ${number} confirmed. Track at parmsukh.com/track-order`, template: "ORDER_PLACED", vars: { number } });
+    await notify({ mobile: mobile!, email: email ?? undefined, channel: "SMS", subject: t("messages.email.orderPlacedSubject"), message: t("messages.email.orderPlaced", { number }), template: "ORDER_PLACED", vars: { number }, locale: await getLocale() });
     await audit(s, "ORDER_PLACED", "Order", order.id, { guest: !isPatient });
     return { ok: true, number, total: q.total, guest: !isPatient };
   } catch (e) {
@@ -113,7 +117,7 @@ export async function requestTrackOtp(number: string, emailRaw: string) {
   // Same response whether or not the order exists, to avoid leaking order data.
   if (!o || o.email?.toLowerCase() !== email) return { ok: true, devOtp: undefined };
   const r = await sendOtp(email, "TRACK_ORDER");
-  return r.ok ? { ok: true, devOtp: r.devOtp } : { ok: false, error: r.error };
+  return r.ok ? { ok: true, devOtp: r.devOtp } : { ok: false, error: translateMessage(await getT(), r.error) };
 }
 
 export async function trackOrder(number: string, emailRaw: string, code: string) {
@@ -121,7 +125,7 @@ export async function trackOrder(number: string, emailRaw: string, code: string)
   const email = normaliseEmail(emailRaw);
   if (!email) return { error: t("cart.err.invalidEmail") };
   const v = await verifyOtp(email, "TRACK_ORDER", code);
-  if (!v.ok) return { error: v.error };
+  if (!v.ok) return { error: translateMessage(await getT(), v.error) };
   const o = await db.order.findUnique({ where: { number: number.trim().toUpperCase() }, include: { items: true, events: { orderBy: { createdAt: "asc" } } } });
   if (!o || o.email?.toLowerCase() !== email) return { error: t("cart.err.notFound") };
   return {

@@ -899,3 +899,25 @@ model TranslationHistory {
 
   @@index([locale, key])
 }
+
+/// Hindi/Punjabi versions of database content (conditions, library entries, products, categories).
+/// `published` is what visitors see; `draft` waits for a second person's approval. Both are JSON objects
+/// of field -> text. `sourceHash` fingerprints the English text the translation was approved against: if the
+/// English changes, visitors see the English (with a note) until the translation is updated and re-approved.
+model ContentTranslation {
+  id           String    @id @default(cuid())
+  entity       String // condition | library | product | category
+  entityId     String
+  locale       String
+  published    String? // JSON
+  draft        String? // JSON
+  draftById    String?
+  draftAt      DateTime?
+  reviewedById String?
+  reviewedAt   DateTime?
+  sourceHash   String?
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([entity, entityId, locale])
+  @@index([entity, locale])
+}

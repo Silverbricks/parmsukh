@@ -54,7 +54,7 @@ export default async function Translations({ searchParams }: { searchParams: Pro
 
   return (
     <div className="space-y-6" data-testid="admin-translations">
-      <PageHeader title={t("i18n.admin.title")} sub={t("i18n.admin.sub")} />
+      <PageHeader title={t("i18n.admin.title")} sub={t("i18n.admin.sub")} actions={<Link href="/admin/translations/content" className="btn-outline btn-sm" data-testid="open-content-translations">{t("contentTr.openContent")}</Link>} />
       <Notice tone="warn">{t("i18n.admin.reviewWarning")}</Notice>
 
       <div className="grid gap-4 md:grid-cols-3">

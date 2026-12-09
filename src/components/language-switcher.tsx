@@ -1,12 +1,36 @@
 "use client";
-// Language selector (SRS LANG-001). Shows each language in its own script. Saves the choice (cookie, and the
-// profile when signed in) and reloads the page in the new language. Flags are not used: a flag is a country, not a language.
+// Language selector (SRS LANG-001, Global Multilingual SRS §2). Shows each language in its own script with a small
+// flag (drawn as SVG: Windows does not render flag emoji). Saves the choice (cookie, and the profile when signed in)
+// and reloads the page in the new language.
 import { useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Check, ChevronDown, Languages } from "lucide-react";
 import { LOCALES, LOCALE_COOKIE, detectLocale, localePath, splitLocalePath, type Locale } from "@/i18n/config";
 import { useActiveLocales, useLocale, useT } from "@/i18n/client";
 import { setLanguage } from "@/app/actions/language";
+
+/** Small flag next to the language name (decorative; the name is the label). */
+export function LanguageFlag({ locale, className = "h-3.5 w-5" }: { locale: Locale; className?: string }) {
+  if (locale === "en") {
+    return (
+      <svg viewBox="0 0 60 30" className={`${className} shrink-0 rounded-[2px] ring-1 ring-black/10`} aria-hidden="true">
+        <rect width="60" height="30" fill="#012169" />
+        <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" strokeWidth="6" />
+        <path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" strokeWidth="2.5" />
+        <path d="M30,0 v30 M0,15 h60" stroke="#fff" strokeWidth="10" />
+        <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" strokeWidth="6" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 30 20" className={`${className} shrink-0 rounded-[2px] ring-1 ring-black/10`} aria-hidden="true">
+      <rect width="30" height="20" fill="#fff" />
+      <rect width="30" height="6.67" fill="#FF9933" />
+      <rect y="13.33" width="30" height="6.67" fill="#138808" />
+      <circle cx="15" cy="10" r="2.6" fill="none" stroke="#000080" strokeWidth="0.8" />
+    </svg>
+  );
+}
 
 function useSwitch() {
   const router = useRouter();
@@ -44,7 +68,7 @@ export function LanguageMenu({ tone = "light", testid = "language-menu" }: { ton
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="true" disabled={pending}
         aria-label={t("i18n.chooseLanguage")}
         className={`flex items-center gap-1.5 rounded-md px-2 py-1 ${tone === "dark" ? "text-gold-300 hover:text-ivory-50" : "text-charcoal-700 hover:bg-forest-50"}`}>
-        <Languages size={16} aria-hidden="true" /><span lang={locale}>{LOCALES[locale].native}</span><ChevronDown size={12} aria-hidden="true" />
+        <LanguageFlag locale={locale} /><span lang={locale}>{LOCALES[locale].native}</span><ChevronDown size={12} aria-hidden="true" />
       </button>
       {open && (
         <ul role="menu" className="absolute right-0 top-full z-50 mt-1 min-w-48 rounded-lg border border-ivory-200 bg-white py-1 text-sm text-charcoal-800 shadow-lg">
@@ -53,7 +77,7 @@ export function LanguageMenu({ tone = "light", testid = "language-menu" }: { ton
               <button type="button" role="menuitemradio" aria-checked={l === locale} lang={l} onClick={() => { setOpen(false); if (l !== locale) go(l); }}
                 className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-forest-50" data-locale={l}>
                 <span className="w-4">{l === locale && <Check size={14} aria-hidden="true" />}</span>
-                <span>{LOCALES[l].native}</span>{l !== "en" && <span className="text-xs text-charcoal-500">– {LOCALES[l].name}</span>}
+                <LanguageFlag locale={l} /><span>{LOCALES[l].native}</span>{l !== "en" && locale === "en" && <span className="text-xs text-charcoal-500">– {LOCALES[l].name}</span>}
               </button>
             </li>
           ))}
@@ -76,8 +100,8 @@ export function LanguageChoices({ testid = "language-choices" }: { testid?: stri
       <div className="flex flex-wrap gap-2">
         {active.map((l) => (
           <button key={l} type="button" lang={l} aria-pressed={l === locale} onClick={() => l !== locale && go(l)} data-locale={l}
-            className={`rounded-full border px-3 py-1.5 text-sm ${l === locale ? "border-forest-700 bg-forest-700 text-white" : "border-ivory-200 bg-white hover:border-forest-500"}`}>
-            {LOCALES[l].native}{l !== "en" && <span className="ml-1 opacity-70">({LOCALES[l].name})</span>}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm ${l === locale ? "border-forest-700 bg-forest-700 text-white" : "border-ivory-200 bg-white hover:border-forest-500"}`}>
+            <LanguageFlag locale={l} />{LOCALES[l].native}{l !== "en" && locale === "en" && <span className="opacity-70">({LOCALES[l].name})</span>}
           </button>
         ))}
       </div>

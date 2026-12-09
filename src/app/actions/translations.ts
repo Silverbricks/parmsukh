@@ -8,10 +8,14 @@ import { audit } from "@/lib/audit";
 import { DEFAULT_LOCALE, isLocale } from "@/i18n/config";
 import { FILE_MESSAGES } from "@/i18n/messages";
 import { translationProblem } from "@/i18n/review";
-import { TRANSLATIONS_TAG } from "@/i18n/server";
+import { TRANSLATIONS_TAG, getT } from "@/i18n/server";
+import { translateMessage } from "@/lib/messages-i18n";
 import type { FormState } from "./auth";
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "");
+/** Message in the staff member's language (messages.translationsAdmin.*). */
+const say = async (key: string, vars?: Record<string, string | number>) => (await getT())(`messages.translationsAdmin.${key}`, vars);
+const problemText = async (p: string) => translateMessage(await getT(), p);
 const done = () => { revalidateTag(TRANSLATIONS_TAG); revalidatePath("/", "layout"); };
 const current = (row: { value: string | null } | null, locale: string, key: string) =>
   row?.value ?? (FILE_MESSAGES as Record<string, Record<string, string>>)[locale]?.[key] ?? null;
@@ -20,9 +24,9 @@ export async function saveTranslationDraft(_: FormState, fd: FormData): Promise<
   const s = await requirePermission("translations:edit");
   const locale = str(fd, "locale"), key = str(fd, "key"), value = str(fd, "value").trim();
   const problem = translationProblem(locale, key, value);
-  if (problem) return { error: problem };
+  if (problem) return { error: await problemText(problem) };
   const row = await db.translationEntry.findUnique({ where: { locale_key: { locale, key } } });
-  if (value === current(row, locale, key)) return { error: "That is already the published text." };
+  if (value === current(row, locale, key)) return { error: await say("alreadyPublished") };
   await db.translationEntry.upsert({
     where: { locale_key: { locale, key } },
     update: { draft: value, draftById: s.uid, draftAt: new Date() },
@@ -31,7 +35,7 @@ export async function saveTranslationDraft(_: FormState, fd: FormData): Promise<
   await db.translationHistory.create({ data: { locale, key, action: "DRAFT", oldValue: current(row, locale, key), newValue: value, userId: s.uid } });
   await audit(s, "TRANSLATION_DRAFT", "Translation", `${locale}:${key}`);
   revalidatePath("/admin/translations");
-  return { message: "Draft saved. Another person must approve it before it appears on the site." };
+  return { message: await say("draftSaved") };
 }
 
 /** Approve (publish) or reject a draft. The person who wrote the draft cannot approve it. */
@@ -39,37 +43,37 @@ export async function reviewTranslationDraft(_: FormState, fd: FormData): Promis
   const s = await requirePermission("translations:edit");
   const locale = str(fd, "locale"), key = str(fd, "key"), decision = str(fd, "decision");
   const row = await db.translationEntry.findUnique({ where: { locale_key: { locale, key } } });
-  if (!row?.draft) return { error: "There is no draft to review." };
+  if (!row?.draft) return { error: await say("noDraft") };
   if (decision === "REJECT") {
     await db.translationEntry.update({ where: { id: row.id }, data: { draft: null, draftById: null, draftAt: null } });
     await db.translationHistory.create({ data: { locale, key, action: "REJECT", oldValue: row.draft, userId: s.uid } });
     await audit(s, "TRANSLATION_REJECT", "Translation", `${locale}:${key}`);
     revalidatePath("/admin/translations");
-    return { message: "Draft rejected." };
+    return { message: await say("rejected") };
   }
-  if (row.draftById === s.uid) return { error: "You wrote this draft, so another person must approve it." };
+  if (row.draftById === s.uid) return { error: await say("ownDraft") };
   const problem = translationProblem(locale, key, row.draft);
-  if (problem) return { error: problem };
+  if (problem) return { error: await problemText(problem) };
   // Guarded update: only publish the draft we reviewed (another person may have changed it meanwhile).
   const r = await db.translationEntry.updateMany({
     where: { id: row.id, draft: row.draft },
     data: { value: row.draft, draft: null, draftById: null, draftAt: null, reviewedValue: row.draft, reviewedById: s.uid, reviewedAt: new Date() },
   });
-  if (!r.count) return { error: "The draft changed while you were reviewing it. Please look again." };
+  if (!r.count) return { error: await say("draftChanged") };
   await db.translationHistory.create({ data: { locale, key, action: "APPROVE", oldValue: current(row, locale, key), newValue: row.draft, userId: s.uid } });
   await audit(s, "TRANSLATION_PUBLISH", "Translation", `${locale}:${key}`);
   done();
-  return { message: "Published." };
+  return { message: await say("published") };
 }
 
 /** A person confirms the current text (from the file or a published edit) is a correct translation. */
 export async function markTranslationReviewed(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("translations:edit");
   const locale = str(fd, "locale"), key = str(fd, "key");
-  if (!isLocale(locale) || locale === DEFAULT_LOCALE || !(key in FILE_MESSAGES.en)) return { error: "Unknown translation." };
+  if (!isLocale(locale) || locale === DEFAULT_LOCALE || !(key in FILE_MESSAGES.en)) return { error: await say("unknownTranslation") };
   const row = await db.translationEntry.findUnique({ where: { locale_key: { locale, key } } });
   const text = current(row, locale, key);
-  if (!text) return { error: "There is no translation to review yet." };
+  if (!text) return { error: await say("nothingToReview") };
   await db.translationEntry.upsert({
     where: { locale_key: { locale, key } },
     update: { reviewedValue: text, reviewedById: s.uid, reviewedAt: new Date() },
@@ -78,28 +82,28 @@ export async function markTranslationReviewed(_: FormState, fd: FormData): Promi
   await db.translationHistory.create({ data: { locale, key, action: "MARK_REVIEWED", newValue: text, userId: s.uid } });
   await audit(s, "TRANSLATION_REVIEWED", "Translation", `${locale}:${key}`);
   revalidatePath("/admin/translations");
-  return { message: "Marked as reviewed." };
+  return { message: await say("markedReviewed") };
 }
 
 /** Import a JSON file of { "key": "text" } for one language. Changed keys become drafts; nothing is published. */
 export async function importTranslations(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("translations:edit");
   const locale = str(fd, "locale");
-  if (!isLocale(locale) || locale === DEFAULT_LOCALE) return { error: "Choose Hindi or Punjabi." };
+  if (!isLocale(locale) || locale === DEFAULT_LOCALE) return { error: await say("chooseLanguage") };
   const file = fd.get("file");
-  if (!(file instanceof File) || file.size === 0) return { error: "Choose a JSON file." };
-  if (file.size > 2_000_000) return { error: "The file is too large (2 MB at most)." };
+  if (!(file instanceof File) || file.size === 0) return { error: await say("chooseFile") };
+  if (file.size > 2_000_000) return { error: await say("fileTooLarge") };
   let data: unknown;
-  try { data = JSON.parse(await file.text()); } catch { return { error: "The file is not valid JSON." }; }
-  if (!data || typeof data !== "object" || Array.isArray(data)) return { error: "Expected an object of \"key\": \"text\" pairs." };
+  try { data = JSON.parse(await file.text()); } catch { return { error: await say("invalidJson") }; }
+  if (!data || typeof data !== "object" || Array.isArray(data)) return { error: await say("expectedObject") };
   const rows = await db.translationEntry.findMany({ where: { locale } });
   const byKey = new Map(rows.map((r) => [r.key, r]));
   let drafted = 0; const problems: string[] = [];
   for (const [key, raw] of Object.entries(data as Record<string, unknown>)) {
-    if (typeof raw !== "string") { problems.push(`${key}: not text`); continue; }
+    if (typeof raw !== "string") { problems.push(`${key}: ${await say("notText")}`); continue; }
     const value = raw.trim();
     const p = translationProblem(locale, key, value);
-    if (p) { problems.push(`${key}: ${p}`); continue; }
+    if (p) { problems.push(`${key}: ${await problemText(p)}`); continue; }
     const row = byKey.get(key) ?? null;
     if (value === current(row, locale, key) || value === row?.draft) continue;
     await db.translationEntry.upsert({
@@ -112,18 +116,18 @@ export async function importTranslations(_: FormState, fd: FormData): Promise<Fo
   }
   await audit(s, "TRANSLATION_IMPORT", "Translation", locale, { drafted, rejected: problems.length });
   revalidatePath("/admin/translations");
-  const msg = `${drafted} change(s) saved as drafts for approval.`;
-  return problems.length ? { error: `${msg} ${problems.length} line(s) were skipped: ${problems.slice(0, 5).join("; ")}${problems.length > 5 ? "…" : ""}` } : { message: msg };
+  const msg = await say("imported", { count: drafted });
+  return problems.length ? { error: `${msg} ${await say("skipped", { count: problems.length, lines: problems.slice(0, 5).join("; ") + (problems.length > 5 ? "…" : "") })}` } : { message: msg };
 }
 
 /** Switch a language on or off for the public. English cannot be switched off. */
 export async function setLanguageActive(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("languages:manage");
   const code = str(fd, "code");
-  if (!isLocale(code) || code === DEFAULT_LOCALE) return { error: "English is always on." };
+  if (!isLocale(code) || code === DEFAULT_LOCALE) return { error: await say("englishAlwaysOn") };
   const active = fd.get("active") === "on";
   await db.language.upsert({ where: { code }, update: { active }, create: { code, active } });
   await audit(s, active ? "LANGUAGE_ON" : "LANGUAGE_OFF", "Language", code);
   done();
-  return { message: active ? "Language switched on for the public." : "Language switched off. Visitors who chose it now see English." };
+  return { message: await say(active ? "switchedOn" : "switchedOff") };
 }

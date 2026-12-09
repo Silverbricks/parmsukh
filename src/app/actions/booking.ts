@@ -15,6 +15,7 @@ import { MODES, SERVICES, SYSTEMS } from "@/lib/constants";
 import { istNow, str } from "@/lib/format";
 import type { FormState } from "./auth";
 import { getT } from "@/i18n/server";
+import { translateMessage } from "@/lib/messages-i18n";
 
 /**
  * Appointment booking (SRS v1.3): natural healthcare practitioners and physiotherapists, booking only.
@@ -82,7 +83,7 @@ export async function bookAppointment(_: BookingState, fd: FormData): Promise<Bo
     if (!mobile) return { error: (await getT())("booking.err.mobile") };
     if (!email) return { error: (await getT())("booking.err.email") };
     const v = await verifyOtp(email, "GUEST_BOOKING", str(fd, "otp"));
-    if (!v.ok) return { error: v.error };
+    if (!v.ok) return { error: translateMessage(await getT(), v.error) };
     guestMobile = mobile; guestEmail = email; emailVerified = true;
   }
 
@@ -126,7 +127,7 @@ export async function cancelMyAppointment(_: FormState, fd: FormData): Promise<F
   const { session, a } = await myAppointment(str(fd, "id"));
   if (!a) return { error: (await getT())("booking.err.notFound") };
   const problem = patientChangeProblem(a, istNow(), "CANCEL");
-  if (problem) return { error: problem };
+  if (problem) return { error: translateMessage(await getT(), problem) };
   const r = await db.appointment.updateMany({
     where: { id: a.id, status: { in: ["REQUESTED", "CONFIRMED"] } },
     data: { status: "CANCELLED", slotKey: null, cancelReason: "Cancelled by patient", paymentStatus: a.paymentStatus === "PAID" ? "REFUND_REQUESTED" : a.paymentStatus },
@@ -142,7 +143,7 @@ export async function rescheduleMyAppointment(_: FormState, fd: FormData): Promi
   const { session, a } = await myAppointment(str(fd, "id"));
   if (!a) return { error: (await getT())("booking.err.notFound") };
   const problem = patientChangeProblem(a, istNow(), "RESCHEDULE");
-  if (problem) return { error: problem };
+  if (problem) return { error: translateMessage(await getT(), problem) };
   const date = str(fd, "date"), time = str(fd, "time");
   if (!(await availableSlots(a.doctorId, date)).includes(time)) return { error: (await getT())("booking.err.timeNotAvailable") };
   try {

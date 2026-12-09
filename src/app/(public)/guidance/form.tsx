@@ -3,8 +3,9 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { runGuidance, type GuidanceResult, type GuidanceState } from "@/app/actions/guidance";
 import { Submit } from "@/components/submit";
-import { useT } from "@/i18n/client";
-import type { T } from "@/i18n/format";
+import { useLocale, useT } from "@/i18n/client";
+import { regionName, type T } from "@/i18n/format";
+import { LOCALES } from "@/i18n/config";
 import { CONCERNS, EVIDENCE_LABELS, LIBRARY_SYSTEMS, type EvidenceLabel, type LibrarySystem } from "@/lib/library";
 import { DURATIONS, EMERGENCY_QUESTIONS, FOR_WHOM, PREFERENCES, PREGNANCY, SEVERITIES } from "@/lib/guidance";
 
@@ -26,6 +27,7 @@ function Radio({ name, options, defaultValue, required = true }: { name: string;
 }
 
 export function GuidanceForm({ countries, defaultCountry }: { countries: Country[]; defaultCountry: string }) {
+  const locale = useLocale();
   const t = useT();
   const [state, action] = useActionState<GuidanceState, FormData>(runGuidance, null);
   const [key, setKey] = useState(0);
@@ -47,7 +49,7 @@ export function GuidanceForm({ countries, defaultCountry }: { countries: Country
         <h2 className="section-title md:col-span-2">{t("guidance.form.s2")}</h2>
         <label className="block"><span className="label">{t("guidance.form.dob")} <span className="text-red-600">*</span></span><input className="input" type="date" name="dob" required /></label>
         <label className="block"><span className="label">{t("guidance.form.country")} <span className="text-red-600">*</span></span>
-          <select className="input" name="country" value={country} onChange={(e) => setCountry(e.target.value)}>{countries.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}</select></label>
+          <select className="input" name="country" value={country} onChange={(e) => setCountry(e.target.value)}>{countries.map((c) => <option key={c.code} value={c.code}>{regionName(c.code, LOCALES[locale].intl, c.name)}</option>)}</select></label>
         <label className="flex items-start gap-2 text-sm md:col-span-2"><input type="checkbox" name="guardianConfirmed" className="mt-1" /> {t("guidance.form.guardian")}</label>
       </section>
       <section className="card space-y-3">

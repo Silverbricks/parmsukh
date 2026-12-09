@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { listProducts } from "@/lib/store";
-import { CLINIC, SYSTEM_LABELS } from "@/lib/constants";
+import { contentSelect, localizeRows } from "@/lib/content-i18n";
+import { SYSTEM_LABELS } from "@/lib/constants";
 import { BOOKABLE_PRACTITIONER } from "@/lib/practitioners";
 import { inr } from "@/lib/format";
 import { ProductCard } from "@/components/product-card";
@@ -25,22 +26,23 @@ export default async function Home() {
     db.doctor.findMany({ where: BOOKABLE_PRACTITIONER, include: { user: true }, take: 3 }),
     listProducts(),
     // Daily wellness: the latest published General Wellness Education entries.
-    db.libraryEntry.findMany({ where: { status: "PUBLISHED", system: "EDUCATION" }, orderBy: { publishedAt: "desc" }, take: 3, select: { slug: true, title: true, summary: true } }),
+    db.libraryEntry.findMany({ where: { status: "PUBLISHED", system: "EDUCATION" }, orderBy: { publishedAt: "desc" }, take: 3, select: contentSelect("library", { slug: true }) }).then((r) => localizeRows("library", r)),
   ]);
   return (
     <>
       <section className="relative overflow-hidden bg-gradient-to-br from-forest-800 via-forest-700 to-forest-900 text-ivory-50">
         <div className="container-p grid items-center gap-10 py-16 md:grid-cols-2 md:py-24">
           <div>
-            <p className="text-sm uppercase tracking-[0.25em] text-gold-300">{CLINIC.name}</p>
-            <h1 className="mt-4 font-serif text-5xl font-semibold leading-tight text-ivory-50 md:text-6xl">{t("common.tagline")}</h1>
-            <p className="mt-5 max-w-lg text-ivory-100/85">{t("home.heroText")}</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-gold-300">{t("common.clinicName")}</p>
+            <h1 className="mt-4 font-serif text-4xl font-semibold leading-tight text-ivory-50 sm:text-5xl lg:text-[3.25rem]">{t("common.tagline")}</h1>
+            <p className="mt-3 text-xs font-semibold tracking-[0.12em] text-gold-300">{t("common.brandLine")}</p>
+            <p className="mt-5 max-w-lg text-lg text-ivory-50">{t("home.heroText")}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/book" className="btn-gold px-6 py-3 text-base">{t("home.ctaBook")}</Link>
               <Link href="/guidance" className="btn border border-ivory-100/40 px-6 py-3 text-base text-ivory-50 hover:bg-forest-600">{t("home.ctaGuidance")}</Link>
               <Link href="/store" className="btn border border-ivory-100/40 px-6 py-3 text-base text-ivory-50 hover:bg-forest-600">{t("home.ctaStore")}</Link>
             </div>
-            <p className="mt-4 text-xs text-ivory-100/70">{t("home.guestNote")}</p>
+            <p className="mt-4 text-xs text-ivory-100/90">{t("home.guestNote")}</p>
           </div>
           <div className="hidden justify-center md:flex"><LotusMark className="h-72 w-72 opacity-90" /></div>
         </div>
@@ -60,7 +62,7 @@ export default async function Home() {
         <div className="card space-y-6 bg-forest-800 p-6 text-ivory-50 sm:p-8" data-testid="home-health-hub">
           <div>
             <div className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-300">{t("home.hub.eyebrow")}</div>
-            <p className="mt-1 text-sm text-ivory-100/80">{t("home.hub.text")}</p>
+            <p className="mt-1 text-sm text-ivory-100/90">{t("home.hub.text")}</p>
           </div>
           <ConditionFinder dark />
           <HealthHubGrid dark />

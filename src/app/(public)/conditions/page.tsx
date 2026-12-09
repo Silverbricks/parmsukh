@@ -6,6 +6,7 @@ import { ConditionFinder } from "@/components/condition-finder";
 import { HealthHubGrid } from "@/components/health-hub-grid";
 import { CONDITION_CATEGORIES, type ConditionCategory } from "@/lib/conditions";
 import { getT } from "@/i18n/server";
+import { contentSelect, localizeRows, translatedMatches } from "@/lib/content-i18n";
 import { Rich } from "@/i18n/rich";
 
 export const dynamic = "force-dynamic";
@@ -22,11 +23,12 @@ export default async function Conditions({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const category = sp.category && sp.category in CONDITION_CATEGORIES ? (sp.category as ConditionCategory) : undefined;
   const q = sp.q?.trim().slice(0, 80);
-  const rows = await db.healthCondition.findMany({
-    where: { status: "PUBLISHED", ...(category ? { category } : {}), ...(q ? { OR: [{ name: { contains: q } }, { altNames: { contains: q } }, { summary: { contains: q } }, { symptoms: { contains: q } }] } : {}) },
-    select: { slug: true, name: true, category: true, summary: true },
+  const inTranslation = q ? await translatedMatches("condition", q) : [];
+  const rows = await localizeRows("condition", await db.healthCondition.findMany({
+    where: { status: "PUBLISHED", ...(category ? { category } : {}), ...(q ? { OR: [{ name: { contains: q } }, { altNames: { contains: q } }, { summary: { contains: q } }, { symptoms: { contains: q } }, { id: { in: inTranslation } }] } : {}) },
+    select: contentSelect("condition", { slug: true, category: true }),
     orderBy: { name: "asc" },
-  });
+  }));
   const cat = (k: string) => t.label("labels.conditionCategory", k, CONDITION_CATEGORIES[k as ConditionCategory]);
   return (
     <div className="container-p py-10">

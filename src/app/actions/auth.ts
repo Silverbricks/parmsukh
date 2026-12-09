@@ -7,6 +7,7 @@ import { normaliseEmail, sendOtp } from "@/lib/otp";
 import { audit } from "@/lib/audit";
 import { str } from "@/lib/format";
 import { getT } from "@/i18n/server";
+import { translateMessage } from "@/lib/messages-i18n";
 
 // Email codes are for guests only (no account). Patient accounts use email + password (see account.ts).
 const PURPOSES = ["GUEST_BOOKING", "GUEST_ORDER"];
@@ -17,7 +18,7 @@ export async function requestOtp(emailRaw: string, purpose: string) {
   if (!email) return { ok: false, error: t("auth.msg.emailInvalid") };
   if (!PURPOSES.includes(purpose)) return { ok: false, error: t("auth.msg.invalidRequest") };
   const r = await sendOtp(email, purpose);
-  return r.ok ? { ok: true, devOtp: r.devOtp } : { ok: false, error: r.error };
+  return r.ok ? { ok: true, devOtp: r.devOtp } : { ok: false, error: translateMessage(t, r.error) };
 }
 
 export type FormState = { error?: string; ok?: boolean; message?: string } | null;
