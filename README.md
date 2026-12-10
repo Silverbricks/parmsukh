@@ -1,114 +1,215 @@
-# PARMSUKH – Patient, Doctor & E-Commerce Platform (SRS v3.0)
+# PARMSUKH – Natural Cure Centre
 
-PARMSUKH Ayurveda & Homoeopathy Centre · *Traditional Wisdom. Holistic Wellbeing.*
+**AYURVEDA · HERBAL · NATURAL WELLNESS · HOMOEOPATHY** · *Healing by Nature. Guided by Tradition.*
 
-One Next.js 15 app (TypeScript, Prisma, Tailwind) with four portals on a shared backend:
+Live site: **https://www.parmsukh.com**
 
-| Portal | Route | Who |
+A natural-healthcare platform (SRS v1.3): Homoeopathy, Ayurveda, herbal and natural-wellness information, practitioner and physiotherapy appointment booking, a natural-products store and a non-prescription equipment store. It does **not** diagnose, prescribe or dose. It is one Next.js 15 app (TypeScript, Prisma, SQLite, Tailwind) in English, Hindi and Punjabi.
+
+## Website addresses
+
+Every public page also exists in Hindi and Punjabi by adding `/hi` or `/pa` in front, for example https://www.parmsukh.com/hi/conditions or https://www.parmsukh.com/pa/book. Those addresses work only while the language is switched on (see [Languages](#languages-english-hindi-punjabi)); otherwise they show the English page.
+
+### Public website (everyone, guests included)
+
+| Page | Address |
+|---|---|
+| Home | https://www.parmsukh.com/ |
+| Health Hub (conditions A–Z, Problem Finder) | https://www.parmsukh.com/conditions |
+| A condition page | https://www.parmsukh.com/conditions/{slug} (e.g. `/conditions/poor-sleep`) |
+| Health guidance (plain-language helper, emergency screening first) | https://www.parmsukh.com/guidance |
+| Knowledge library | https://www.parmsukh.com/library |
+| A library entry | https://www.parmsukh.com/library/{slug} |
+| Homoeopathy | https://www.parmsukh.com/homoeopathy |
+| Ayurveda | https://www.parmsukh.com/ayurveda |
+| Physiotherapy | https://www.parmsukh.com/physiotherapy |
+| Find a practitioner | https://www.parmsukh.com/practitioners |
+| A practitioner's profile | https://www.parmsukh.com/practitioners/{slug} |
+| Book an appointment | https://www.parmsukh.com/book |
+| Natural products store | https://www.parmsukh.com/store |
+| A product | https://www.parmsukh.com/store/{slug} |
+| Equipment store | https://www.parmsukh.com/equipment |
+| Cart | https://www.parmsukh.com/cart |
+| Checkout | https://www.parmsukh.com/checkout |
+| Track an order | https://www.parmsukh.com/track-order |
+| Ask PARMSUKH (non-clinical enquiry) | https://www.parmsukh.com/ask |
+| Site search | https://www.parmsukh.com/search?q={words} |
+| About us | https://www.parmsukh.com/about |
+| Contact | https://www.parmsukh.com/contact |
+| FAQs | https://www.parmsukh.com/faqs |
+| Privacy Centre | https://www.parmsukh.com/privacy-centre |
+| Privacy policy | https://www.parmsukh.com/privacy |
+| Join as a practitioner | https://www.parmsukh.com/practitioner-signup |
+| Sitemap (for search engines) | https://www.parmsukh.com/sitemap.xml |
+| Robots file | https://www.parmsukh.com/robots.txt |
+
+### Patient accounts
+
+| Page | Address |
+|---|---|
+| Sign in | https://www.parmsukh.com/login |
+| Create an account | https://www.parmsukh.com/register |
+| Confirm email (resend the link) | https://www.parmsukh.com/verify-email |
+| Forgotten password | https://www.parmsukh.com/forgot-password |
+| Dashboard | https://www.parmsukh.com/dashboard |
+| My appointments | https://www.parmsukh.com/dashboard/appointments |
+| My orders | https://www.parmsukh.com/dashboard/orders |
+| My family | https://www.parmsukh.com/dashboard/family |
+| My health guidance | https://www.parmsukh.com/dashboard/guidance |
+| My profile (including language) | https://www.parmsukh.com/dashboard/profile |
+| Privacy & settings (data download, delete account) | https://www.parmsukh.com/dashboard/privacy |
+
+These open from links in emails and are single-use, expiring after 30 minutes: `/verify-email/{token}`, `/reset-password/{token}` and `/confirm-email-change/{token}`.
+
+### Practitioner portal
+
+Practitioners sign in at https://www.parmsukh.com/staff-login.
+
+| Page | Address |
+|---|---|
+| Dashboard | https://www.parmsukh.com/practitioner |
+| Appointments | https://www.parmsukh.com/practitioner/appointments |
+| Availability (hours and leave) | https://www.parmsukh.com/practitioner/availability |
+| Clinic locations | https://www.parmsukh.com/practitioner/locations |
+| Profile and verification documents | https://www.parmsukh.com/practitioner/profile |
+
+### Admin panel (staff)
+
+Staff sign in at **https://www.parmsukh.com/staff-login**. Each staff role sees only the sections it has permission for (`src/lib/rbac.ts`).
+
+| Section | Address | Who |
 |---|---|---|
-| Public website & store | `/`, `/store`, `/book-consultation`, `/track-order` | Everyone, guests included |
-| Patient portal | `/login`, `/register`, `/dashboard/*` | Registered patients (email code) |
-| Doctor Panel | `/doctor/*` (or `doctor.<domain>`) | Practitioners |
-| Doctor Admin | `/admin/*` (or `admin.<domain>`) | Super Admin, Doctor Admin, Receptionist, Store Manager, Order Manager |
+| Dashboard | https://www.parmsukh.com/admin | All staff |
+| Appointments | https://www.parmsukh.com/admin/appointments | Super Admin, Clinic Admin, Receptionist |
+| Enquiries (Ask PARMSUKH) | https://www.parmsukh.com/admin/enquiries | Super Admin, Clinic Admin, Receptionist |
+| Patient registry | https://www.parmsukh.com/admin/patients | Super Admin, Clinic Admin, Receptionist |
+| Practitioners (approve, verify, add) | https://www.parmsukh.com/admin/practitioners | Super Admin, Clinic Admin |
+| Staff & permissions | https://www.parmsukh.com/admin/staff | Super Admin, Clinic Admin |
+| Review queue (products and content) | https://www.parmsukh.com/admin/approvals | Content Reviewer, Super Admin, Clinic Admin |
+| Knowledge library | https://www.parmsukh.com/admin/library | Content Reviewer, Super Admin, Clinic Admin |
+| Health conditions | https://www.parmsukh.com/admin/conditions | Content Reviewer, Super Admin, Clinic Admin |
+| Products & equipment | https://www.parmsukh.com/admin/products | Store Manager, Super Admin, Clinic Admin |
+| Inventory & expiry | https://www.parmsukh.com/admin/inventory | Store Manager, Super Admin, Clinic Admin |
+| Coupons | https://www.parmsukh.com/admin/coupons | Store Manager, Super Admin, Clinic Admin |
+| Orders & payments | https://www.parmsukh.com/admin/orders | Order Manager, Super Admin, Clinic Admin |
+| Reports & analytics | https://www.parmsukh.com/admin/reports | Super Admin, Clinic Admin |
+| Audit logs | https://www.parmsukh.com/admin/audit | Super Admin only |
+| Countries (features per country, emergency numbers) | https://www.parmsukh.com/admin/countries | Super Admin only |
+| Languages & translations (interface text) | https://www.parmsukh.com/admin/translations | Content Reviewer, Super Admin, Clinic Admin; switching a language on or off is Super Admin only |
+| Content translations (conditions, library, products, categories) | https://www.parmsukh.com/admin/translations/content | Content Reviewer, Super Admin, Clinic Admin |
+| Clinic settings (including the email check) | https://www.parmsukh.com/admin/settings | Super Admin, Clinic Admin |
+
+### Download addresses (signed-in users only)
+
+| What | Address | Who |
+|---|---|---|
+| My data (JSON) | `/api/me/export` | The signed-in patient |
+| Interface translations (JSON) | `/api/admin/translations/export?locale=hi` (or `pa`) | Translation staff |
+| Content translations (JSON) | `/api/admin/translations/content/export?entity=condition&locale=hi` (`entity`: `condition`, `library`, `product` or `category`) | Translation staff |
+| Uploaded documents | `/api/documents/{id}`, `/api/practitioner-documents/{id}` | Only the people allowed to see them |
 
 ## Run locally
 
 ```bash
 npm install
-npx prisma db push      # creates prisma/dev.db (SQLite)
+npx prisma db push      # creates the SQLite database
 npm run db:seed         # demo data
 npm run dev             # http://localhost:3000
 ```
 
-`npm run db:reset` wipes the database and re-seeds it.
+`npm run db:reset` wipes the local database and re-seeds it. The same addresses as above work on `http://localhost:3000`.
 
-### Demo accounts (password `Parmsukh@123`, login at `/staff-login`)
+### Demo accounts (local only)
 
-| Email | Role |
-|---|---|
-| dr.darshan@parmsukh.com | Doctor (Dr Darshan Bhogal) |
-| admin@parmsukh.com | Doctor Admin |
-| superadmin@parmsukh.com | Super Admin |
-| reception@parmsukh.com | Receptionist |
-| store@parmsukh.com | Pharmacy / Store Manager |
-| orders@parmsukh.com | Order Manager |
+The demo seed creates these accounts. **Production has none of them:** it creates only the Super Admin set by `SEED_SUPERADMIN_EMAIL` / `SEED_SUPERADMIN_PASSWORD`.
 
-Demo patient: **aman.singh@example.com** at `/login` (same demo password). With `DEV_SHOW_OTP=true` verification links and guest codes are shown on screen, so no email service is needed in development.
+All demo accounts use the password `Parmsukh@123`.
+
+| Email | Role | Sign in at |
+|---|---|---|
+| superadmin@parmsukh.com | Super Admin | `/staff-login` |
+| admin@parmsukh.com | Clinic Admin | `/staff-login` |
+| reviewer@parmsukh.com | Clinical / Content Reviewer | `/staff-login` |
+| reception@parmsukh.com | Receptionist | `/staff-login` |
+| store@parmsukh.com | Store Manager | `/staff-login` |
+| orders@parmsukh.com | Order Manager | `/staff-login` |
+| dr.darshan@parmsukh.com | Practitioner | `/staff-login` |
+| physio@parmsukh.com | Practitioner (physiotherapy) | `/staff-login` |
+| aman.singh@example.com | Patient | `/login` |
+
+With `DEV_SHOW_OTP=true`, verification links and guest codes are shown on screen, so no email service is needed in development.
 
 ## Tests
 
 ```bash
-npm test            # library tests: links, Resend delivery/retries, guest codes, record matching (fake Resend API)
-npm run test:e2e    # browser tests on the production build (needs Microsoft Edge); runs next build first
+npm test            # unit tests (fake Resend API)
+npm run typecheck
+npm run test:e2e    # builds the site, then runs the browser tests in Microsoft Edge
 ```
 
-Both use throwaway databases and a local fake Resend API – no real email is sent and dev/production data is never touched.
+Both use throwaway databases and a local fake Resend API, so no real email is sent and no real data is touched. Stop `npm run dev` before running `test:e2e`, because both use the `.next` folder.
 
-## What's implemented
+## Languages (English, Hindi, Punjabi)
 
-- **Roles & security:** RBAC per role (`src/lib/rbac.ts`). The Doctor Admin has no clinical access. A doctor can open a patient's clinical record only if they have an appointment or consultation with that patient. Sensitive categories need explicit consent. Every login, clinical-record view, change and order is audit-logged. Sessions are httpOnly JWT cookies with role-based timeouts, re-checked against the database on every request (deactivated accounts, unverified patients and signed-out-everywhere sessions are refused), and verification codes and links are rate-limited. Uploads are type-checked by file content and stored outside the web root, with authorised download only.
-- **Patient accounts:** email + password. The email must be confirmed through a single-use link (30 minutes) before login; resend is rate limited and answers never reveal whether an email is registered. Forgot password, change password and change email (link to the new address, notice to the old one) all use single-use 30-minute links; only SHA-256 hashes of link tokens are stored. Links open a page with a Confirm button so email scanners cannot use them up. A password reset signs out every device; failed logins are throttled.
-- **Guest flows:** booking and checkout with an email verified by one-time code, and order tracking by order number plus a code sent to the order's email. When a guest registers with the same email, their earlier bookings and orders link to the account, with no duplicate patient records.
-- **Booking:** real-time slots from doctor hours, leave and clinic holidays. Double-booking is blocked by a database unique key. Includes coupons, a test payment option, cancel and reschedule, and a video-link field.
-- **Patient portal:** dashboard, profile and addresses, case history (medical history, category questionnaires, timeline), consultations, approved summaries (printable), prescriptions, report uploads, follow-up progress, orders and payments, consent management, data export and correction requests.
-- **Doctor Panel:** dashboard, appointments (day/week/month), patient directory and registration, a full patient record, and a 7-step consultation workspace. The workspace covers SOAP notes, the dedicated Homoeopathy and Ayurveda case records, safety screening and referral, private notes, prescriptions (clinical prescriptions kept separate from wellness recommendations) and practitioner approval, follow-up and progress status, and a branded printable report.
-- **Safety engine** (`src/lib/safety.ts`): red-flag questionnaire answers and free-text keywords trigger emergency, urgent or prompt referral advice (112, Tele-MANAS 14416). A consultation can't be completed until safety screening is done and any referral is documented.
-- **Store & inventory:** categories, search, product detail with batch and expiry, cart, server-side pricing (GST-inclusive, coupons, shipping). Stock is allocated first-expiry-first-out, and expired batches are excluded from sale automatically. Prescription-only and restricted products need a logged-in patient with a valid approved prescription. Cancelling an order restocks it.
-- **Admin:** dashboard KPIs, doctor management (profile, fees, modes, hours, leave, verification), staff and permissions, patient registry (demographics only), reception bookings, products, batches and stock adjustments, coupons, orders (status, tracking, refunds, printable invoice), reports and analytics, audit log (Super Admin only), and clinic settings.
+- **Translation files:** interface text lives in `src/locales/{en,hi,pa}/<section>.json`, one file per section, registered in `src/i18n/messages.ts`. Any text missing in Hindi or Punjabi falls back to English. A unit test checks that every key exists in all three languages, with the same placeholders and the right script.
+- **Choosing a language:** visitors use the selector in the header, the footer or the mobile menu. The choice is saved in a cookie and, for signed-in users, on their account.
+  - Signing in never switches anyone back to English: this device's choice is kept and saved to the account.
+  - On a device with no choice yet, the account's saved language is used.
+- **Switched off by default:** Hindi and Punjabi start **off** in production. A Super Admin switches each one on in **Admin › Languages & translations** after a fluent speaker has checked the wording, starting with the **Safety** filter.
+- **Every edit is reviewed:** changes to interface text and to database content are drafts until a **different person** approves them. Every change is kept in the translation history and the audit log.
+- **Database content** (conditions, library entries, products and categories) is translated in **Admin › Languages & translations › Content**:
+  - A translation can be published only when every section has a translation and the emergency number 112 is kept.
+  - It is shown only while the English it was approved against is unchanged. After the English is edited, visitors see the English with a note until the translation is updated and approved again.
+- **Fonts:** Lora for headings and Inter for body text. Hindi uses Noto Sans Devanagari and Punjabi uses Noto Sans Gurmukhi.
 
-## Not yet connected / before go-live
+## Deploying (production server)
 
-- **Payment gateway** (Razorpay/PayU): currently a test option. **SMS/WhatsApp:** messages queue in the `Notification` table (email is sent through Resend). **Video consultations:** the doctor pastes a meeting link.
-- **2FA for doctors and admins** is required by SRS §12 and is **not yet implemented**. Patients log in with email + password (no 2FA).
-- PDFs come from the browser's print-to-PDF on branded print layouts; there's no server-side PDF generation.
-- Production setup: switch the Prisma provider to `postgresql`, set a strong `AUTH_SECRET`, set `DEV_SHOW_OTP=false`, put encrypted storage behind `STORAGE_DIR` (or a private bucket), and configure HTTPS and backups.
-- Legal and compliance review (DPDP Act 2023, AYUSH and drug advertising rules, pharmacy licensing). The privacy policy is a draft. Verify the clinic's PIN code and the doctor's registration before they appear on official documents.
+The live site runs with Docker Compose on the VPS, behind the server's shared nginx, which also serves other sites. **Never stop nginx.** The compose file on the server (`docker-compose.vps.yml`) and the `.env` file are not in this repository.
 
-## Deploying (Coolify)
+To update the site, on the server:
 
-The production server runs Coolify. In Coolify go to **+ New → Private Repository → `parmsukh`**, then:
+```bash
+cd /opt/parmsukh && git pull && docker compose -f docker-compose.vps.yml up -d --build
+```
 
-1. **Build Pack:** Docker Compose, with compose file `/docker-compose.prod.yml`.
-2. **Domain:** on the `parmsukh` service, set e.g. `https://www.parmsukh.com,https://parmsukh.com`.
-3. **Environment variables:** add `SEED_SUPERADMIN_EMAIL` and `SEED_SUPERADMIN_PASSWORD` (8+ characters), `APP_URL` (e.g. `https://parmsukh.com`), `RESEND_API_KEY` (mark it as a secret) and `RESEND_FROM_EMAIL` (`Parmsukh <noreply@parmsukh.com>`). Coolify generates `AUTH_SECRET` automatically.
-4. **Deploy,** then sign in at `/staff-login`. After that, delete `SEED_SUPERADMIN_PASSWORD` from Coolify.
-5. **Check email:** the start-up log prints `[config] Email configuration OK` or lists what is missing. In **Admin › Clinic settings › Email delivery**, click *Check connection & send test email* – a delivered test email confirms the key and that `parmsukh.com` is verified in Resend.
+- At start-up the container runs `prisma db push`, which adds new tables and columns. Back up the data volume before any update that changes `prisma/schema.prisma`.
+- Database and uploads live in the `parmsukh_parmsukh-data` Docker volume (`/data/parmsukh.db` and `/data/storage`). Set up regular backups of it.
+- Production seeds no demo accounts and never shows verification codes on screen.
 
-What runs in production:
+### Environment variables
 
-- **Data:** the database (SQLite) and uploaded reports live in the `parmsukh-data` volume. Back it up through Coolify or the Hostinger VPS backups.
-- **Production mode:** it seeds no demo accounts and never shows verification codes on screen.
-- **Patient login** needs email (Resend) – without it patients cannot register, confirm their email or reset passwords.
-- **Existing patient accounts** (from before email verification) have no password: they use *Forgot password* to set one, which also confirms their email. Patients with no email on file get access through **Admin › Patients › Patient account access** (staff check identity, the patient receives a set-password link).
+Copy `.env.example` and fill it in **on the server only**. Never commit real values.
+
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | SQLite file, e.g. `file:/data/parmsukh.db` in production. |
+| `STORAGE_DIR` | Where uploads are stored (outside the web root), e.g. `/data/storage`. |
+| `AUTH_SECRET` | Signs session cookies. A long random value. |
+| `DEV_SHOW_OTP` | `true` only in local development (shows codes on screen). Leave empty in production. |
+| `REMINDER_INTERVAL_MINUTES` | How often appointment reminders are checked. |
+| `APP_URL` | `https://www.parmsukh.com` – used to build links in emails. |
+| `RESEND_API_KEY` | Resend key with sending access only. Secret. |
+| `RESEND_FROM_EMAIL` | `Parmsukh <noreply@parmsukh.com>` (the domain must be verified in Resend). |
+| `SEED_SUPERADMIN_EMAIL`, `SEED_SUPERADMIN_PASSWORD` | Create the first Super Admin. Remove the password after the first sign-in. |
+| `MSG91_AUTHKEY`, `MSG91_TEMPLATE_*` | Optional SMS (DLT-registered templates). |
 
 ## Email (Resend)
 
-All email goes through the [Resend](https://resend.com) API: registration confirmation, resend, password reset, email-change confirmation, security notices, welcome email, guest codes and booking/order confirmations.
-
-| Variable | Value |
-|---|---|
-| `RESEND_API_KEY` | A Resend API key with **sending access only**. Store it as a secret in Coolify; never commit it. |
-| `RESEND_FROM_EMAIL` | `Parmsukh <noreply@parmsukh.com>` – the domain must be verified in Resend (SPF/DKIM DNS records). |
-| `APP_URL` | `https://parmsukh.com` – used to build links in emails. |
-
-- **Validation:** at start-up the server checks these values and asks Resend whether the key is accepted (without sending anything); problems are logged as `[config] Email is NOT ready…`. The admin email check sends a real test email.
-- **Reliability:** rate limits (429), server errors and network failures are retried up to 3 times with backoff. Every email carries an idempotency key, so a retry can never deliver it twice. Permanent errors (invalid key, unverified domain) are not retried.
-- **Logs and outbox:** each email logs its status and Resend message id with a masked address. The `Notification` outbox stores status and `providerMessageId`, never links or tokens. API keys, tokens and passwords are never logged.
-- **Failures:** if the confirmation email cannot be sent, registration is rolled back (no unconfirmed account is left behind); an undelivered link is revoked. A failed booking/order email never blocks the booking or order.
-- **Content:** emails contain no medical information.
-
-If a guest's mobile number matches an existing patient whose email is different, nothing is merged automatically: registration asks them to contact the clinic, and the doctor sees a warning with an "I have confirmed it is the same person" button (recorded in the audit log).
+- **What is sent:** every email goes through the [Resend](https://resend.com) API: account confirmation, password reset, email-change confirmation, security notices, guest codes, booking and order messages, recall notices, practitioner decisions and Ask PARMSUKH acknowledgements.
+- **Language:** emails go out in the recipient's language when it is known.
+- **Content:** emails never contain medical information.
+- **Checks:** at start-up the server checks the email settings. **Admin › Clinic settings › Email delivery** sends a real test email.
+- **Retries:** temporary failures are retried up to 3 times. An idempotency key stops a retry from sending the same email twice.
+- **Logging:** API keys, tokens and passwords are never logged.
 
 ## SMS (MSG91, optional)
 
-Booking and order updates can also be sent as text messages. India requires DLT-registered templates: create one per message in MSG91 and set `MSG91_AUTHKEY` plus the template IDs you have:
+Booking and order updates can also be sent by text message. India requires DLT-registered templates: create one per message in MSG91 and set `MSG91_AUTHKEY` plus the template IDs (`MSG91_TEMPLATE_BOOKING_CONFIRMED`, `MSG91_TEMPLATE_BOOKING_CANCELLED`, `MSG91_TEMPLATE_ORDER_PLACED`, `MSG91_TEMPLATE_ORDER_STATUS`). A text whose template is not set stays queued.
 
-| Variable | Template text example (variables as `##name##`) |
-|---|---|
-| `MSG91_TEMPLATE_BOOKING_CONFIRMED` | `PARMSUKH: consultation ##ref## confirmed for ##date## at ##time##.` |
-| `MSG91_TEMPLATE_BOOKING_CANCELLED` | `PARMSUKH: booking ##ref## has been cancelled. Please call us to rebook.` |
-| `MSG91_TEMPLATE_ORDER_PLACED` | `PARMSUKH: order ##number## confirmed. Track at parmsukh.com/track-order` |
-| `MSG91_TEMPLATE_ORDER_STATUS` | `PARMSUKH: order ##number## is ##status##.` |
-| `MSG91_TEMPLATE_REPORT_AVAILABLE` | `PARMSUKH: your consultation summary is now available in your patient dashboard.` |
+## Before relying on it in production
 
-A text whose template is not set stays `QUEUED` in the outbox.
+- **Payments:** no payment gateway is connected yet. Razorpay or Cashfree is recommended for India. Keys go in the server's `.env` only.
+- **Translations:** Hindi and Punjabi need review by fluent speakers before they are switched on.
+- **Health content:** the sample condition and library content must be replaced with reviewed content.
+- **Legal review:** the privacy policy needs review under the DPDP Act 2023, AYUSH and drug-advertising rules. There is no Terms & Conditions page yet.
+- **Sign-in security:** two-factor sign-in for staff is not implemented.
