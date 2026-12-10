@@ -15,7 +15,40 @@ export function systemChrome(system: KnowledgeSystem, t: T): { root?: Crumb[]; a
       otherSystems: <OtherSystems t={t} />,
     };
   }
+  if (system === "PHYSIOTHERAPY") {
+    return {
+      root: [{ name: t("physio.title"), href: "/physiotherapy" }],
+      askHref: "/knowledge-centre/ask-parmsukh?topic=PHYSIOTHERAPY",
+      safetyKey: "physio.safetyBanner",
+      otherSystems: <FindPhysioCard t={t} />,
+    };
+  }
   return { askHref: "/knowledge-centre/ask-parmsukh", otherSystems: null };
+}
+
+/**
+ * Emergency number(s) for the safety line. Physiotherapy serves several countries, so it lists every country the
+ * platform is switched on in (e.g. "112 (India), 000 (Australia)") instead of one number for everyone.
+ */
+export function emergencyFor(system: string, countries: { code: string; name: string; emergency: string; enabled?: boolean }[]) {
+  const india = countries.find((c) => c.code === "IN")?.emergency ?? "112";
+  if (system !== "PHYSIOTHERAPY") return india;
+  const on = countries.filter((c) => c.enabled);
+  return on.length ? on.map((c) => `${c.emergency} (${c.name})`).join(", ") : india;
+}
+
+/** Physiotherapy pages end with the way to a verified physiotherapist. */
+export function FindPhysioCard({ t }: { t: T }) {
+  return (
+    <aside className="no-print mt-6 rounded-xl bg-forest-50 p-4 text-sm" data-testid="find-physio">
+      <h2 className="font-semibold text-forest-900">{t("physio.findTitle")}</h2>
+      <p className="mt-1 text-charcoal-700">{t("physio.findText")}</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Link href="/practitioners?type=PHYSIOTHERAPY" className="btn-primary">{t("systems.physio.find")}</Link>
+        <Link href="/book?system=PHYSIOTHERAPY" className="btn-outline">{t("systems.physio.book")}</Link>
+      </div>
+    </aside>
+  );
 }
 
 /** Links to the other systems. Each one is a separate body of knowledge, so they are linked, never mixed. */

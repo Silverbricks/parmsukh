@@ -74,14 +74,17 @@
   "practitioner-standards": "Practitioner standards",
   "contact-us": "Contact us",
   "privacy-centre": "Privacy Centre",
-  "privacy-policy": "Privacy policy"
+  "privacy-policy": "Privacy policy",
+  "physiotherapy-conditions": "Physiotherapy conditions",
+  "exercise-library": "Exercise library"
  },
  "note": {
   "health-guidance": "Find the right kind of care",
   "treatment-information-evidence": "How we label traditional use and evidence",
   "ask-parmsukh": "Online enquiry – bookings, orders, accounts",
   "privacy-centre": "Your health is personal",
-  "homoeopathy-knowledge-centre": "Understand Homoeopathy: safety, evidence and medicines"
+  "homoeopathy-knowledge-centre": "Understand Homoeopathy: safety, evidence and medicines",
+  "physiotherapy-conditions": "Body explorer, conditions and rehabilitation"
  },
  "header": {
   "mainNav": "Main",

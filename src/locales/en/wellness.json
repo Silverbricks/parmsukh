@@ -47,5 +47,9 @@
   "metaDescription": "A guided breathing exercise and a private daily wellness checklist that stays on your device.",
   "title": "Wellness tools",
   "intro": "Simple tools to help you practise. They are not medical tests and do not give medical advice."
+ },
+ "disclaimer": {
+  "p1": "Natural wellness information on PARMSUKH is general education about everyday habits. It is not medical advice, diagnosis or treatment, and it does not replace care from your doctor.",
+  "p2": "Talk to a qualified health professional before making big changes if you have a health condition, are pregnant or take medicines. Seek urgent help for serious or worrying symptoms."
  }
 }

@@ -52,7 +52,7 @@ export default async function WellnessCategory({ params }: P) {
         </ul>
       )}
       <Link href={knowledgeHref("WELLNESS")} className="btn-outline mt-8">{t("wellness.backToTopics")}</Link>
-      <div className="mt-8"><KnowledgeDisclaimer t={t} /></div>
+      <div className="mt-8"><KnowledgeDisclaimer t={t} system="WELLNESS" /></div>
     </div>
   );
 }

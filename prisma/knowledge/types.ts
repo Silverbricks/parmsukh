@@ -7,6 +7,12 @@ export type WellnessCategorySlug =
   | "introduction" | "nutrition" | "physical-wellness" | "mental-wellness" | "sleep-and-rest" | "hydration-and-body-care"
   | "yoga-and-breathing" | "environmental-wellness" | "healthy-ageing" | "personal-care" | "family-and-community" | "daily-planning";
 
+export type PhysioCategorySlug =
+  | "physio-about" | "physio-types"
+  | "physio-neck" | "physio-shoulder" | "physio-back" | "physio-elbow-wrist-hand" | "physio-hip-pelvis" | "physio-knee" | "physio-ankle-foot" | "physio-other-conditions"
+  | "physio-ex-neck-shoulder" | "physio-ex-back-core" | "physio-ex-hip-knee" | "physio-ex-ankle-foot" | "physio-ex-hand-wrist" | "physio-ex-balance-mobility"
+  | "physio-rehabilitation" | "physio-posture" | "physio-techniques" | "physio-age-groups" | "physio-safety";
+
 export type SeedArticle<C extends string = KnowledgeCategorySlug> = {
   slug: string;                     // URL: <system base>/<slug>, unique across all systems
   category: C;
@@ -18,6 +24,7 @@ export type SeedArticle<C extends string = KnowledgeCategorySlug> = {
   body: string;                     // markdown-lite
   references: string;               // one per line: "Title – Publisher, Year. https://…" (https only)
   related: string[];                // other article slugs
+  facts?: string;                   // optional "At a glance" lines "Label: value"
 };
 
 export type SeedFaq<C extends string = KnowledgeCategorySlug> = {
@@ -29,7 +36,7 @@ export type SeedFaq<C extends string = KnowledgeCategorySlug> = {
   article?: string;                 // slug of the article that explains more
 };
 
-export type SeedCategory<C extends string = KnowledgeCategorySlug> = { slug: C; name: string; description: string; sort: number };
+export type SeedCategory<C extends string = KnowledgeCategorySlug> = { slug: C; name: string; description: string; sort: number; section?: string; bodyParts?: string };
 
 /**
  * Draft translation of the seeded content for one language. Loaded as ContentTranslation DRAFTS only: a person who

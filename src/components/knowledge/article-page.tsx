@@ -11,8 +11,8 @@ import { ArticleBody, KnowledgeDisclaimer } from "@/components/knowledge/article
 import { Breadcrumbs, SafetyBanner, jsonLdScript } from "@/components/knowledge/chrome";
 import { EnglishOnlyNote } from "@/components/english-only";
 import { PrintButton } from "@/components/print-button";
-import { knowledgeCategoryHref, knowledgeHref, type KnowledgeSystem } from "@/lib/knowledge-systems";
-import { systemChrome } from "./system-chrome";
+import { knowledgeCategoryHref, knowledgeHref, parseFacts, type KnowledgeSystem } from "@/lib/knowledge-systems";
+import { emergencyFor, systemChrome } from "./system-chrome";
 
 /** Metadata for an article page of any knowledge system. */
 export async function knowledgeArticleMetadata(system: KnowledgeSystem, slug: string): Promise<Metadata> {
@@ -39,10 +39,11 @@ export async function KnowledgeArticleView({ system, slug }: { system: Knowledge
   const refs = referenceList(a.references);
   const date = (d: Date | null) => (d ? new Intl.DateTimeFormat(intl, { dateStyle: "long", timeZone: "Asia/Kolkata" }).format(d) : null);
   const base = siteUrl();
-  const emergency = countries.find((c) => c.code === "IN")?.emergency ?? "112";
+  const emergency = emergencyFor(system, countries);
+  const facts = parseFacts(a.facts ?? "");
   const jsonLd = {
     "@context": "https://schema.org", "@type": "MedicalWebPage", headline: a.title, name: a.title, description: a.seoDescription || a.summary,
-    url: `${base}${knowledgeHref(system, a.slug)}`, inLanguage: LOCALES[a.translated ? locale : "en"].hreflang,
+    url: `${base}${knowledgeHref(system, a.slug, a.category.section)}`, inLanguage: LOCALES[a.translated ? locale : "en"].hreflang,
     datePublished: a.publishedAt?.toISOString(), dateModified: a.updatedAt.toISOString(), lastReviewed: a.reviewedAt?.toISOString(),
     author: { "@type": "Organization", name: "PARMSUKH Natural Cure Centre" },
     ...(a.reviewerName ? { reviewedBy: { "@type": "Person", name: a.reviewerName } } : {}),
@@ -53,7 +54,7 @@ export async function KnowledgeArticleView({ system, slug }: { system: Knowledge
   return (
     <div className="container-p max-w-6xl py-8">
       {jsonLdScript(jsonLd)}
-      <Breadcrumbs t={t} base={base} root={chrome.root} items={[{ name: a.category.name, href: knowledgeCategoryHref(system, a.category.slug) }, { name: a.title }]} />
+      <Breadcrumbs t={t} base={base} root={chrome.root} items={[{ name: a.category.name, href: knowledgeCategoryHref(system, a.category.slug, a.category.section) }, { name: a.title }]} />
       <div className="grid gap-8 lg:grid-cols-[1fr_17rem]">
         <article className="min-w-0" data-testid="knowledge-article">
           <EnglishOnlyNote translated={a.translated} />
@@ -78,6 +79,14 @@ export async function KnowledgeArticleView({ system, slug }: { system: Knowledge
               <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm">{toc.map((h) => <li key={h.id}><a href={`#${h.id}`} className="text-forest-700 hover:underline">{h.text}</a></li>)}</ol>
             </nav>
           )}
+          {facts.length > 0 && (
+            <section className="mt-6 rounded-xl border border-forest-200 bg-forest-50 p-4" aria-labelledby="at-a-glance" data-testid="at-a-glance">
+              <h2 id="at-a-glance" className="font-semibold text-forest-900">{t("knowledge.article.atAGlance")}</h2>
+              <dl className="mt-2 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
+                {facts.map((f, i) => f.label ? <div key={i} className="contents"><dt className="font-medium text-charcoal-800">{f.label}</dt><dd className="text-charcoal-700">{f.value}</dd></div> : <dd key={i} className="sm:col-span-2">{f.value}</dd>)}
+              </dl>
+            </section>
+          )}
           <div className="mt-6"><ArticleBody blocks={blocks} t={t} countries={countries} /></div>
 
           {refs.length > 0 && (
@@ -93,7 +102,7 @@ export async function KnowledgeArticleView({ system, slug }: { system: Knowledge
             <Link href={chrome.askHref} className="btn-outline">{t("knowledge.article.ask")}</Link>
             <Link href="/contact" className="btn-primary">{t("knowledge.article.contact")}</Link>
           </div>
-          <div className="mt-8"><KnowledgeDisclaimer t={t} /></div>
+          <div className="mt-8"><KnowledgeDisclaimer t={t} system={system} /></div>
           {chrome.otherSystems}
         </article>
 
@@ -109,7 +118,7 @@ export async function KnowledgeArticleView({ system, slug }: { system: Knowledge
               <h2 className="font-semibold">{t("knowledge.article.related")}</h2>
               <ul className="mt-2 space-y-3">
                 {related.map((r) => (
-                  <li key={r.id}><Link href={knowledgeHref(system, r.slug)} className="block text-sm font-medium text-forest-700 hover:underline">{r.title}</Link>
+                  <li key={r.id}><Link href={knowledgeHref(system, r.slug, r.category.section)} className="block text-sm font-medium text-forest-700 hover:underline">{r.title}</Link>
                     <p className="text-xs text-charcoal-600">{r.summary.length > 110 ? `${r.summary.slice(0, 110)}…` : r.summary}</p></li>
                 ))}
               </ul>

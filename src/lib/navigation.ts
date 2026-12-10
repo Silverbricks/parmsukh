@@ -69,6 +69,8 @@ export const NAV_SECTIONS: NavSection[] = [
       { title: "Read", items: [
         { label: "Homoeopathy Knowledge Centre", href: "/knowledge-centre", icon: "book-open", note: "Understand Homoeopathy: safety, evidence and medicines" },
         { label: "Natural wellness", href: "/library/natural-wellness", icon: "sparkles" },
+        { label: "Physiotherapy conditions", href: "/physiotherapy/conditions", icon: "person-standing", note: "Body explorer, conditions and rehabilitation" },
+        { label: "Exercise library", href: "/physiotherapy/exercises", icon: "dumbbell" },
         { label: "Health library", href: "/library", icon: "book-open", needs: "libraryEnabled" },
         { label: "Conditions A–Z", href: "/conditions", icon: "file-text", needs: "libraryEnabled" },
         { label: "Daily wellness articles", href: "/library?system=EDUCATION", icon: "sprout", needs: "libraryEnabled" },

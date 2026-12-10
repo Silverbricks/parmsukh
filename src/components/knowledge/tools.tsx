@@ -126,7 +126,7 @@ export function LabelTool() {
   );
 }
 
-export type HelpCountry = { code: string; name: string; emergency: string };
+export type HelpCountry = { code: string; name: string; emergency: string; enabled?: boolean };
 const HELP_LINKS: Record<string, { key: string; href: string }[]> = {
   IN: [{ key: "knowledge.help.book", href: "/book" }],
   AU: [{ key: "knowledge.help.healthdirect", href: "https://www.healthdirect.gov.au/" }],

@@ -151,7 +151,7 @@ export default async function NaturalWellnessHub({ searchParams }: { searchParam
       )}
 
       <OtherSystems t={t} />
-      <div className="mt-8"><KnowledgeDisclaimer t={t} /></div>
+      <div className="mt-8"><KnowledgeDisclaimer t={t} system="WELLNESS" /></div>
     </div>
   );
 }

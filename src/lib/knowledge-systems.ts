@@ -2,30 +2,47 @@
  * One knowledge engine, several independent educational systems. Each system has its own categories, articles,
  * FAQs and public address, but they share the same database tables, review workflow, translations and admin.
  * Pure module (no server-only imports) so seeds and tests can use it.
+ *
+ * Systems with `sections` use two-level addresses: a category belongs to a section and its articles live at
+ * <base>/<section>/<slug> (e.g. /physiotherapy/conditions/back-pain). Other systems use <base>/<slug>.
  */
+export const PHYSIO_SECTIONS = ["about", "types", "conditions", "exercises", "rehabilitation", "posture", "treatment-techniques", "age-groups", "safety"] as const;
+export type PhysioSection = (typeof PHYSIO_SECTIONS)[number];
+
 export const KNOWLEDGE_SYSTEMS = {
-  HOMOEOPATHY: { base: "/knowledge-centre" },
-  WELLNESS: { base: "/library/natural-wellness" },
+  HOMOEOPATHY: { base: "/knowledge-centre", sections: [] as readonly string[] },
+  WELLNESS: { base: "/library/natural-wellness", sections: [] as readonly string[] },
+  PHYSIOTHERAPY: { base: "/physiotherapy", sections: PHYSIO_SECTIONS as readonly string[] },
 } as const;
 
 export type KnowledgeSystem = keyof typeof KNOWLEDGE_SYSTEMS;
 export const KNOWLEDGE_SYSTEM_KEYS = Object.keys(KNOWLEDGE_SYSTEMS) as KnowledgeSystem[];
 
 export const isKnowledgeSystem = (s: unknown): s is KnowledgeSystem => typeof s === "string" && s in KNOWLEDGE_SYSTEMS;
+export const systemSections = (system: string): readonly string[] => (isKnowledgeSystem(system) ? KNOWLEDGE_SYSTEMS[system].sections : []);
 
-/** Public address of a system's hub, or of one of its articles. */
-export function knowledgeHref(system: string, slug?: string) {
+/**
+ * Public address of a system's hub, or of one of its articles. For sectioned systems pass the category's section;
+ * without it the address is <base>/<slug>, which redirects to the article's proper address.
+ */
+export function knowledgeHref(system: string, slug?: string, section?: string) {
   const base = isKnowledgeSystem(system) ? KNOWLEDGE_SYSTEMS[system].base : KNOWLEDGE_SYSTEMS.HOMOEOPATHY.base;
-  return slug ? `${base}/${slug}` : base;
+  if (!slug) return base;
+  return section && systemSections(system).includes(section) ? `${base}/${section}/${slug}` : `${base}/${slug}`;
 }
 
 /** Category listing address. The Homoeopathy centre lists categories on its hub page. */
-export function knowledgeCategoryHref(system: string, slug: string) {
-  return system === "HOMOEOPATHY" ? `/knowledge-centre#topic-${slug}` : `${knowledgeHref(system)}/categories/${slug}`;
+export function knowledgeCategoryHref(system: string, slug: string, section?: string) {
+  if (system === "HOMOEOPATHY") return `/knowledge-centre#topic-${slug}`;
+  if (systemSections(system).length) return section && systemSections(system).includes(section) ? `${knowledgeHref(system)}/${section}#cat-${slug}` : knowledgeHref(system);
+  return `${knowledgeHref(system)}/categories/${slug}`;
 }
 
 /** Article slugs are unique across all systems and may not shadow a fixed page in any system. */
-export const RESERVED_SLUGS = new Set(["faqs", "ask-parmsukh", "understand-your-medicine-label", "categories", "tools", "search", "research"]);
+export const RESERVED_SLUGS = new Set([
+  "faqs", "faq", "ask-parmsukh", "understand-your-medicine-label", "categories", "tools", "search", "research",
+  "body-parts", "find-physiotherapist", "videos", "ask", ...PHYSIO_SECTIONS,
+]);
 
 /**
  * Per-claim evidence labels, shared by every system. Written in an article as a line such as
@@ -33,3 +50,19 @@ export const RESERVED_SLUGS = new Set(["faqs", "ask-parmsukh", "understand-your-
  */
 export const EVIDENCE_LEVELS = ["strong", "moderate", "limited", "traditional", "none"] as const;
 export type EvidenceLevel = (typeof EVIDENCE_LEVELS)[number];
+
+/** Body regions of the Physiotherapy body explorer. Categories list the regions they cover (KnowledgeCategory.bodyParts). */
+export const BODY_PARTS = {
+  front: ["head-neck", "shoulder", "chest", "arm-elbow", "wrist-hand", "abdomen", "hip", "knee", "ankle-foot"],
+  back: ["head-neck", "upper-back", "shoulder", "lower-back", "glutes", "hamstrings", "knee", "calf"],
+} as const;
+export const ALL_BODY_PARTS = [...new Set([...BODY_PARTS.front, ...BODY_PARTS.back])];
+export const splitBodyParts = (s: string) => s.split(",").map((x) => x.trim()).filter((x) => (ALL_BODY_PARTS as string[]).includes(x));
+
+/** "Label: value" lines of an article's "At a glance" box. */
+export function parseFacts(s: string): { label: string; value: string }[] {
+  return s.replace(/\r\n/g, "\n").split("\n").map((l) => l.trim()).filter(Boolean).map((l) => {
+    const i = l.indexOf(":");
+    return i > 0 ? { label: l.slice(0, i).trim(), value: l.slice(i + 1).trim() } : { label: "", value: l };
+  }).filter((f) => f.value);
+}

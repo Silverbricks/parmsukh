@@ -7,10 +7,11 @@ import { nextReviewFrom } from "../src/lib/knowledge";
 import type { SeedArticle, SeedCategory, SeedFaq, SeedTranslation } from "./knowledge/types";
 import { ARTICLES_PART1 } from "./knowledge/homoeopathy-en-part1";
 import { ARTICLES_PART2, CATEGORIES, FAQS } from "./knowledge/homoeopathy-en-part2";
+import { PHYSIO_CATEGORIES, PHYSIO_CATEGORIES_HI, PHYSIO_CATEGORIES_PA } from "./knowledge/physio-categories";
 import { WELLNESS_CATEGORIES, WELLNESS_CATEGORIES_HI, WELLNESS_CATEGORIES_PA } from "./knowledge/wellness-categories";
 
 /**
- * Loads the starter content of every knowledge system (Homoeopathy Knowledge Centre, Natural Wellness). Idempotent: an item that already exists is never
+ * Loads the starter content of every knowledge system (Homoeopathy Knowledge Centre, Natural Wellness, Physiotherapy). Idempotent: an item that already exists is never
  * changed, so edits made in Admin → Knowledge Centre survive every restart.
  *
  * - production (publish: false): articles and FAQs go to IN_REVIEW for a Content Reviewer; Hindi and Punjabi
@@ -56,6 +57,15 @@ async function packs(): Promise<Pack[]> {
         ["pa", mergeTr([WELLNESS_CATEGORIES_PA, await loadTranslation("wellness-pa.ts", "WELLNESS_PA")])],
       ],
     },
+    {
+      system: "PHYSIOTHERAPY", faqKey: "physio-faq", categories: PHYSIO_CATEGORIES,
+      articles: await list<SeedArticle<string>>([
+        ["physio-en-about.ts", "PHYSIO_ARTICLES_ABOUT"], ["physio-en-conditions-a.ts", "PHYSIO_CONDITIONS_A"], ["physio-en-conditions-b.ts", "PHYSIO_CONDITIONS_B"],
+        ["physio-en-exercises.ts", "PHYSIO_EXERCISES"], ["physio-en-exercises.ts", "PHYSIO_POSTURE"], ["physio-en-techniques.ts", "PHYSIO_TECHNIQUES"],
+      ]),
+      faqs: await list<SeedFaq<string>>([["physio-en-techniques.ts", "PHYSIO_FAQS"]]),
+      translations: [["hi", mergeTr([PHYSIO_CATEGORIES_HI])], ["pa", mergeTr([PHYSIO_CATEGORIES_PA])]],
+    },
   ];
 }
 
@@ -87,7 +97,7 @@ async function seedPack(db: PrismaClient, pack: Pack, opts: { publish: boolean; 
   const catIds = new Map<string, string>();
   for (const c of pack.categories) {
     let row = await db.knowledgeCategory.findUnique({ where: { slug: c.slug } });
-    if (!row) { row = await db.knowledgeCategory.create({ data: { slug: c.slug, system, name: c.name, description: c.description, sort: c.sort } }); created.categories++; }
+    if (!row) { row = await db.knowledgeCategory.create({ data: { slug: c.slug, system, name: c.name, description: c.description, sort: c.sort, section: c.section ?? "", bodyParts: c.bodyParts ?? "" } }); created.categories++; }
     catIds.set(c.slug, row.id);
   }
 
@@ -99,7 +109,7 @@ async function seedPack(db: PrismaClient, pack: Pack, opts: { publish: boolean; 
       row = await db.knowledgeArticle.create({
         data: {
           slug: a.slug, system, categoryId: catIds.get(a.category)!, title: a.title, summary: a.summary, body: a.body, seoTitle: a.seoTitle,
-          seoDescription: a.seoDescription, references: a.references, related: a.related.join(","), sort: a.sort,
+          seoDescription: a.seoDescription, references: a.references, related: a.related.join(","), sort: a.sort, facts: a.facts ?? "",
           authorName: SEED_AUTHOR, ...pub, ...(opts.publish ? { reviewDue: nextReviewFrom(now) } : {}),
         },
       });

@@ -50,7 +50,8 @@
   "ask": "Ask a question",
   "safetyBanner": "Educational information only. In an emergency call {number}. Do not stop or change prescribed medicines without talking to your doctor.",
   "inCategory": "More in {category}",
-  "imageCredit": "Illustration"
+  "imageCredit": "Illustration",
+  "atAGlance": "At a glance"
  },
  "box": {
   "warning": "Important",

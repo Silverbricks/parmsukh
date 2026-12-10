@@ -937,6 +937,8 @@ model KnowledgeCategory {
   system      String             @default("HOMOEOPATHY")
   name        String
   description String             @default("")
+  section     String             @default("") // URL section for systems with sections, e.g. Physiotherapy "conditions" → /physiotherapy/conditions/<slug>
+  bodyParts   String             @default("") // comma-separated body-part keys for the Physiotherapy body explorer
   sort        Int                @default(0)
   active      Boolean            @default(true)
   updatedAt   DateTime           @updatedAt
@@ -958,6 +960,7 @@ model KnowledgeArticle {
   seoTitle       String            @default("")
   seoDescription String            @default("")
   references     String            @default("") // one per line: "Title – Publisher, Year. https://…"
+  facts          String            @default("") // "At a glance" lines "Label: value", e.g. "Difficulty: Beginner" (exercises, herbs)
   related        String            @default("") // comma-separated article slugs
   imageName      String? // stored upload (public once the article is published)
   imageAlt       String            @default("")

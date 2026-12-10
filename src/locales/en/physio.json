@@ -1,0 +1,129 @@
+{
+ "title": "Physiotherapy",
+ "tagline": "Understand your body. Improve movement. Support recovery.",
+ "heroTitle": "Move better. Live better.",
+ "heroText": "Learn about physiotherapy, movement, rehabilitation and recovery in plain language, and book a physiotherapist whose registration PARMSUKH has checked when you need one.",
+ "metaTitle": "Physiotherapy – conditions, exercises, rehabilitation and verified physiotherapists | PARMSUKH",
+ "metaDescription": "Plain-language physiotherapy education: conditions by body part, exercise safety, posture, treatment techniques and rehabilitation, plus booking with verified physiotherapists.",
+ "exploreConditions": "Explore conditions",
+ "searchLabel": "Search physiotherapy information",
+ "searchPlaceholder": "Search, for example: back pain, knee, posture",
+ "searchButton": "Search",
+ "resultsFor": "Results for “{q}”",
+ "clearSearch": "Clear search",
+ "noResults": "Nothing found for “{q}”. Try a shorter or different word.",
+ "safetyBanner": "General education only, not a diagnosis or a treatment plan. In an emergency call {number}, or your local emergency number.",
+ "bodyPartsTitle": "Explore by body part",
+ "bodyPartsIntro": "Choose where you feel the problem to find related conditions and exercise information. Your physiotherapist or doctor is the one who works out what is causing it.",
+ "bodyPartsMetaTitle": "Body explorer – physiotherapy information by body part | PARMSUKH",
+ "openExplorer": "Open the interactive body explorer",
+ "commonTitle": "Common conditions",
+ "learnTitle": "Learn about physiotherapy",
+ "pages": "Pages: {n}",
+ "comingSoon": "Pages for this section are being written and reviewed by physiotherapists.",
+ "findTitle": "Find a qualified physiotherapist",
+ "findText": "Information on this site cannot assess you. A physiotherapist whose registration we have checked can examine you and plan treatment that suits you.",
+ "redFlagsTitle": "Get urgent help – do not wait for physiotherapy",
+ "redFlags": {
+  "1": "New loss of bladder or bowel control with back pain",
+  "2": "Numbness around the groin or saddle area",
+  "3": "New or worsening weakness in an arm or leg",
+  "4": "Serious injury after a fall or accident, or a possible broken bone",
+  "5": "Sudden chest pain or difficulty breathing",
+  "6": "Sudden face drooping, arm weakness or difficulty speaking"
+ },
+ "redFlagsCall": "Call {number} or your local emergency number straight away.",
+ "readSafety": "Read about warning signs and exercising safely",
+ "askTitle": "Ask PARMSUKH",
+ "askText": "Have a general question about physiotherapy? Ask our team. We do not diagnose or give personal exercise plans by message.",
+ "askButton": "Ask a question",
+ "faqTitle": "Physiotherapy questions",
+ "faqIntro": "Short answers to common questions about physiotherapy, injuries and recovery. General information only.",
+ "faqMetaTitle": "Physiotherapy FAQs | PARMSUKH",
+ "faqMetaDescription": "Answers to common questions about back pain, stiffness, sports injuries, posture and what happens at a physiotherapy appointment.",
+ "sectionMeta": "{name} – Physiotherapy | PARMSUKH",
+ "exerciseNote": "These pages explain how exercises are done safely. They are not a programme for you: repetitions, holds, weights and how often are decided by your own physiotherapist after assessing you.",
+ "difficulty": "Difficulty",
+ "level": {
+  "all": "All levels",
+  "Beginner": "Beginner",
+  "Intermediate": "Intermediate",
+  "Advanced": "Advanced"
+ },
+ "section": {
+  "about": {
+   "title": "About physiotherapy",
+   "intro": "What physiotherapy is, how the body moves, what happens at an appointment, and what physiotherapy can and cannot do."
+  },
+  "types": {
+   "title": "Types of physiotherapy",
+   "intro": "Musculoskeletal, sports, neurological, women's health, children's, older people's and other areas of physiotherapy."
+  },
+  "conditions": {
+   "title": "Conditions and problems",
+   "intro": "Common muscle, joint and movement problems by body part: what they are, how they are assessed and how physiotherapy may help."
+  },
+  "exercises": {
+   "title": "Exercises and movement",
+   "intro": "How common physiotherapy exercises are done, with safety points and mistakes to avoid."
+  },
+  "rehabilitation": {
+   "title": "Rehabilitation",
+   "intro": "How recovery after injury, surgery or illness is usually planned, stage by stage."
+  },
+  "posture": {
+   "title": "Posture and ergonomics",
+   "intro": "Sitting, standing, phones and laptops, lifting, and farm and factory work: practical ways to move more comfortably."
+  },
+  "treatment-techniques": {
+   "title": "Treatment techniques",
+   "intro": "Manual therapy, exercise therapy, TENS, ultrasound, dry needling, taping and more: what they are and what the evidence says."
+  },
+  "age-groups": {
+   "title": "Physiotherapy at every age",
+   "intro": "What physiotherapy focuses on for children, teenagers, adults, women, men and older people."
+  },
+  "safety": {
+   "title": "Safety and warning signs",
+   "intro": "Warning signs that need urgent medical help, and how to exercise safely."
+  }
+ },
+ "nav": {
+  "bodyParts": "Body parts"
+ },
+ "explorer": {
+  "view": "Body view",
+  "front": "Front",
+  "back": "Back",
+  "searchLabel": "Search body parts and conditions",
+  "searchPlaceholder": "For example: knee, shoulder, sciatica",
+  "textAlt": "Body parts",
+  "choose": "Choose a body part on the figure or from the list.",
+  "noneYet": "Pages for this body part are being written and reviewed.",
+  "kind": {
+   "condition": "Conditions",
+   "exercise": "Exercises",
+   "other": "Other information"
+  }
+ },
+ "part": {
+  "head-neck": "Head and neck",
+  "shoulder": "Shoulder",
+  "chest": "Chest",
+  "arm-elbow": "Arm and elbow",
+  "wrist-hand": "Wrist and hand",
+  "abdomen": "Abdomen and core",
+  "hip": "Hip and pelvis",
+  "knee": "Knee",
+  "ankle-foot": "Ankle and foot",
+  "upper-back": "Upper back",
+  "lower-back": "Lower back",
+  "glutes": "Buttocks (glutes)",
+  "hamstrings": "Back of the thigh",
+  "calf": "Calf"
+ },
+ "disclaimer": {
+  "p1": "Physiotherapy information on PARMSUKH is provided for general educational purposes only. It is not a medical diagnosis or personalised treatment recommendation. Exercises and rehabilitation programmes may not be suitable for everyone.",
+  "p2": "Always consult an appropriately qualified healthcare professional before starting a treatment or exercise programme. Seek urgent medical attention for serious or concerning symptoms."
+ }
+}

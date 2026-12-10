@@ -12,13 +12,13 @@ const visibleWhere = () => ({ status: "PUBLISHED", OR: [{ publishAt: null }, { p
 const ARTICLE_LIST = {
   id: true, slug: true, title: true, summary: true, body: true, seoTitle: true, seoDescription: true, imageAlt: true,
   imageName: true, sort: true, related: true, updatedAt: true, publishedAt: true,
-  category: { select: { id: true, slug: true, name: true, description: true, sort: true } },
+  category: { select: { id: true, slug: true, name: true, description: true, sort: true, section: true, bodyParts: true } },
 } as const;
 
 export async function listKnowledgeCategories(system: KnowledgeSystem = "HOMOEOPATHY") {
   const cats = await db.knowledgeCategory.findMany({
     where: { active: true, system }, orderBy: { sort: "asc" },
-    select: { id: true, slug: true, name: true, description: true, sort: true, _count: { select: { articles: { where: visibleWhere() } } } },
+    select: { id: true, slug: true, name: true, description: true, sort: true, section: true, bodyParts: true, _count: { select: { articles: { where: visibleWhere() } } } },
   });
   return localizeRows("kcategory", cats);
 }
@@ -38,7 +38,7 @@ export async function listKnowledgeArticles(opts: { system?: KnowledgeSystem; ca
 export async function getKnowledgeArticle(slug: string, system: KnowledgeSystem = "HOMOEOPATHY") {
   const row = await db.knowledgeArticle.findFirst({
     where: { slug, system, ...visibleWhere(), category: { active: true, system } },
-    select: { ...ARTICLE_LIST, references: true, authorName: true, reviewerName: true, reviewedAt: true, reviewDue: true, createdAt: true },
+    select: { ...ARTICLE_LIST, references: true, facts: true, authorName: true, reviewerName: true, reviewedAt: true, reviewDue: true, createdAt: true },
   });
   if (!row) return null;
   const [a] = await localizeRows("article", [row]);
@@ -71,9 +71,27 @@ export async function searchKnowledge(q: string, system: KnowledgeSystem = "HOMO
   };
 }
 
+/** Where an article lives (for redirecting <base>/<slug> to <base>/<section>/<slug>). */
+export async function knowledgeArticleSection(slug: string, system: KnowledgeSystem) {
+  const row = await db.knowledgeArticle.findFirst({ where: { slug, system, ...visibleWhere(), category: { active: true, system } }, select: { category: { select: { section: true } } } });
+  return row ? row.category.section : null;
+}
+
 /** Countries for the Find Medical Help panel, with names in the reader's language. */
 export async function helpCountries(intl: string) {
   const { regionName } = await import("@/i18n/format");
-  const rows = await db.country.findMany({ orderBy: [{ enabled: "desc" }, { name: "asc" }], select: { code: true, name: true, emergencyNumber: true } });
-  return rows.map((c) => ({ code: c.code, name: regionName(c.code, intl, c.name), emergency: c.emergencyNumber || "112" }));
+  const rows = await db.country.findMany({ orderBy: [{ enabled: "desc" }, { name: "asc" }], select: { code: true, name: true, emergencyNumber: true, enabled: true } });
+  return rows.map((c) => ({ code: c.code, name: regionName(c.code, intl, c.name), emergency: c.emergencyNumber || "112", enabled: c.enabled }));
+}
+
+/** Body explorer index: for each body region, the visible pages of the categories that cover it. */
+export async function bodyPartIndex(system: KnowledgeSystem) {
+  const { knowledgeHref, splitBodyParts } = await import("./knowledge-systems");
+  const articles = await listKnowledgeArticles({ system });
+  const out: Record<string, { title: string; href: string; kind: "condition" | "exercise" | "other" }[]> = {};
+  for (const a of articles) {
+    const kind = a.category.section === "conditions" ? "condition" : a.category.section === "exercises" ? "exercise" : "other";
+    for (const p of splitBodyParts(a.category.bodyParts)) (out[p] ??= []).push({ title: a.title, href: knowledgeHref(system, a.slug, a.category.section), kind });
+  }
+  return out;
 }

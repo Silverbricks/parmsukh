@@ -9,7 +9,7 @@ import { str } from "@/lib/format";
 import { getT } from "@/i18n/server";
 import { KNOWLEDGE_ACTIONS, MAX_BODY, articleProblems, knowledgeActionProblem, nextReviewFrom, type KnowledgeAction } from "@/lib/knowledge";
 import type { FormState } from "./auth";
-import { KNOWLEDGE_SYSTEM_KEYS, RESERVED_SLUGS, isKnowledgeSystem, knowledgeHref } from "@/lib/knowledge-systems";
+import { KNOWLEDGE_SYSTEM_KEYS, RESERVED_SLUGS, isKnowledgeSystem, knowledgeHref, splitBodyParts, systemSections } from "@/lib/knowledge-systems";
 
 /**
  * Admin → Knowledge Centre. Articles and FAQs follow the medical-content rules: only drafts are edited, a reviewer
@@ -44,7 +44,7 @@ export async function saveArticle(_: FormState, fd: FormData): Promise<FormState
   const data = {
     title: str(fd, "title").slice(0, 160), summary: str(fd, "summary").slice(0, 600), body: String(fd.get("body") ?? "").replace(/\r\n/g, "\n").trim().slice(0, MAX_BODY + 1),
     seoTitle: str(fd, "seoTitle").slice(0, 120), seoDescription: str(fd, "seoDescription").slice(0, 300), references: String(fd.get("references") ?? "").replace(/\r\n/g, "\n").trim().slice(0, 6000),
-    imageAlt: str(fd, "imageAlt").slice(0, 200), related: fd.getAll("related").map(String).filter((x) => SLUG.test(x)).slice(0, 8).join(","),
+    imageAlt: str(fd, "imageAlt").slice(0, 200), facts: String(fd.get("facts") ?? "").replace(/\r\n/g, "\n").trim().slice(0, 2000), related: fd.getAll("related").map(String).filter((x) => SLUG.test(x)).slice(0, 8).join(","),
     sort: Math.max(0, Math.min(999, Math.round(Number(str(fd, "sort")) || 0))), publishAt: parsePublishAt(str(fd, "publishAt")),
   };
   const categoryId = str(fd, "categoryId");
@@ -146,8 +146,15 @@ export async function saveKnowledgeCategory(_: FormState, fd: FormData): Promise
   const id = str(fd, "id");
   const data = { name: str(fd, "name").slice(0, 80), description: str(fd, "description").slice(0, 300), sort: Math.round(Number(str(fd, "sort")) || 0), active: fd.get("active") === "on" };
   if (!data.name) return { error: t("adminKnowledge.required") };
+  // Physiotherapy places each category in a section (conditions, exercises, …) and on parts of the body explorer.
+  const placement = (system: string) => {
+    const section = str(fd, "section");
+    return { section: systemSections(system).includes(section) ? section : "", bodyParts: splitBodyParts(fd.getAll("bodyParts").map(String).join(",")).join(",") };
+  };
   if (id) {
-    await db.knowledgeCategory.update({ where: { id }, data });
+    const cur = await db.knowledgeCategory.findUnique({ where: { id }, select: { system: true } });
+    if (!cur) return { error: t("adminKnowledge.categoryRequired") };
+    await db.knowledgeCategory.update({ where: { id }, data: { ...data, ...(systemSections(cur.system).length ? placement(cur.system) : {}) } });
     await audit(s, "KNOWLEDGE_CATEGORY_UPDATED", "KnowledgeCategory", id, { active: data.active });
   } else {
     const slug = str(fd, "slug").toLowerCase();
@@ -155,7 +162,7 @@ export async function saveKnowledgeCategory(_: FormState, fd: FormData): Promise
     if (!SLUG.test(slug)) return { error: t("adminKnowledge.slugBad") };
     if (!isKnowledgeSystem(system)) return { error: t("adminKnowledge.systemRequired") };
     if (await db.knowledgeCategory.findUnique({ where: { slug } })) return { error: t("adminKnowledge.slugTaken") };
-    const c = await db.knowledgeCategory.create({ data: { ...data, slug, system } });
+    const c = await db.knowledgeCategory.create({ data: { ...data, ...placement(system), slug, system } });
     await audit(s, "KNOWLEDGE_CATEGORY_CREATED", "KnowledgeCategory", c.id);
   }
   revalidatePath("/admin/knowledge/categories");

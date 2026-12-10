@@ -84,5 +84,22 @@
   "note": "Note: {note}",
   "stillNeeded": "Still needed:",
   "noDocs": "No documents uploaded yet."
+ },
+ "filter": {
+  "q": "Name or specialisation",
+  "qHint": "e.g. sports, back pain",
+  "city": "City",
+  "language": "Language",
+  "mode": "Consultation",
+  "any": "Any",
+  "modes": {
+   "online": "Online (video)",
+   "in-person": "In person",
+   "phone": "Phone"
+  },
+  "apply": "Search",
+  "clear": "Clear search",
+  "count": "{n} matching practitioner(s)",
+  "noMatch": "No verified practitioner matches this search. Try fewer filters."
  }
 }

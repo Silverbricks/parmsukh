@@ -9,7 +9,7 @@ import { ArticleBody, KnowledgeDisclaimer } from "./article-body";
 import { Breadcrumbs, SafetyBanner, jsonLdScript } from "./chrome";
 import { FaqList } from "./faq-list";
 import { knowledgeHref, type KnowledgeSystem } from "@/lib/knowledge-systems";
-import { systemChrome } from "./system-chrome";
+import { emergencyFor, systemChrome } from "./system-chrome";
 
 /** FAQ page shared by every knowledge system. intro/title keys let each system word its own page. */
 export async function KnowledgeFaqView({ system, titleKey = "knowledge.faqs.title", introKey = "knowledge.faqs.intro" }: { system: KnowledgeSystem; titleKey?: string; introKey?: string }) {
@@ -37,14 +37,14 @@ export async function KnowledgeFaqView({ system, titleKey = "knowledge.faqs.titl
       <Breadcrumbs t={t} base={siteUrl()} root={chrome.root} items={[{ name: t(titleKey) }]} />
       <h1 className="text-4xl font-semibold">{t(titleKey)}</h1>
       <p className="mt-2 text-charcoal-700">{t(introKey)}</p>
-      <div className="mt-4"><SafetyBanner t={t} number={countries.find((c) => c.code === "IN")?.emergency ?? "112"} textKey={chrome.safetyKey} /></div>
+      <div className="mt-4"><SafetyBanner t={t} number={emergencyFor(system, countries)} textKey={chrome.safetyKey} /></div>
       <div className="mt-6"><FaqList items={items} /></div>
       <div className="mt-8 rounded-xl bg-forest-50 p-4">
         <div className="font-semibold">{t("knowledge.hub.askTitle")}</div>
         <p className="mt-1 text-sm text-charcoal-700">{t("knowledge.hub.askText")}</p>
         <Link href={chrome.askHref} className="btn-primary mt-3">{t("knowledge.hub.askButton")}</Link>
       </div>
-      <div className="mt-8"><KnowledgeDisclaimer t={t} /></div>
+      <div className="mt-8"><KnowledgeDisclaimer t={t} system={system} /></div>
       {chrome.otherSystems}
     </div>
   );

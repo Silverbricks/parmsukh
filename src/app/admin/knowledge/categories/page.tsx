@@ -5,6 +5,30 @@ import { Field, PageHeader } from "@/components/ui";
 import { KnowledgeTabs, adminSystem } from "@/components/knowledge/admin-tabs";
 import { saveKnowledgeCategory } from "@/app/actions/knowledge";
 import { getT } from "@/i18n/server";
+import { ALL_BODY_PARTS, systemSections } from "@/lib/knowledge-systems";
+import type { T } from "@/i18n/format";
+
+/** Physiotherapy: which section a category lists under, and which body-explorer areas it appears on. */
+function Placement({ t, system, section = "", bodyParts = "" }: { t: T; system: string; section?: string; bodyParts?: string }) {
+  const sections = systemSections(system);
+  if (!sections.length) return null;
+  const on = new Set(bodyParts.split(",").filter(Boolean));
+  return (
+    <>
+      <label className="block text-sm"><span className="label">{t("adminKnowledge.f.section")}</span>
+        <select name="section" defaultValue={section} className="input mt-1 w-full">
+          <option value="">{t("adminKnowledge.f.noSection")}</option>
+          {sections.map((x) => <option key={x} value={x}>{t(`physio.section.${x}.title`)}</option>)}
+        </select>
+      </label>
+      <fieldset className="rounded-lg border border-ivory-200 p-3"><legend className="px-1 text-sm font-medium">{t("adminKnowledge.f.bodyParts")}</legend>
+        <div className="flex flex-wrap gap-x-4 gap-y-1">
+          {ALL_BODY_PARTS.map((p) => <label key={p} className="flex items-center gap-1 text-sm"><input type="checkbox" name="bodyParts" value={p} defaultChecked={on.has(p)} /> {t(`physio.part.${p}`)}</label>)}
+        </div>
+      </fieldset>
+    </>
+  );
+}
 
 export default async function KnowledgeCategories({ searchParams }: { searchParams: Promise<{ system?: string }> }) {
   await requirePermission("content:edit");
@@ -22,6 +46,7 @@ export default async function KnowledgeCategories({ searchParams }: { searchPara
               <input type="hidden" name="id" value={c.id} />
               <Field label={t("adminKnowledge.f.name")} name="name" required defaultValue={c.name} />
               <Field label={t("adminKnowledge.f.description")} name="description" defaultValue={c.description} />
+              <Placement t={t} system={c.system} section={c.section} bodyParts={c.bodyParts} />
               <div className="flex items-end gap-4">
                 <Field label={t("adminKnowledge.f.sort")} name="sort" type="number" defaultValue={c.sort} className="w-28" />
                 <label className="flex items-center gap-2 pb-2 text-sm"><input type="checkbox" name="active" defaultChecked={c.active} /> {t("adminKnowledge.f.active")}</label>
@@ -36,6 +61,7 @@ export default async function KnowledgeCategories({ searchParams }: { searchPara
             <Field label={t("adminKnowledge.f.slug")} name="slug" required placeholder="safety" />
             <Field label={t("adminKnowledge.f.name")} name="name" required />
             <Field label={t("adminKnowledge.f.description")} name="description" />
+            <Placement t={t} system={system} />
             <input type="hidden" name="active" value="on" />
             <Field label={t("adminKnowledge.f.sort")} name="sort" type="number" defaultValue={cats.length + 1} className="w-28" />
           </ActionForm>

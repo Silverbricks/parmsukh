@@ -7,7 +7,7 @@ export const CONTENT_FIELDS = {
   product: ["name", "description", "ingredients", "packSize", "usage", "warnings", "permittedClaims", "intendedUse"],
   category: ["name"],
   // Natural Health Knowledge Centre
-  article: ["title", "summary", "body", "seoTitle", "seoDescription", "imageAlt"],
+  article: ["title", "summary", "body", "seoTitle", "seoDescription", "imageAlt", "facts"],
   faq: ["question", "answer"],
   kcategory: ["name", "description"],
 } as const;
@@ -15,15 +15,21 @@ export type ContentEntity = keyof typeof CONTENT_FIELDS;
 export const CONTENT_ENTITIES = Object.keys(CONTENT_FIELDS) as ContentEntity[];
 export const isContentEntity = (x: unknown): x is ContentEntity => typeof x === "string" && x in CONTENT_FIELDS;
 /** Fields shown as several lines (textarea) in the editor. */
-export const LONG_FIELDS = new Set(["body", "answer", "summary", "causes", "symptoms", "selfCare", "naturalApproaches", "evidenceNote", "precautions", "seekHelp", "emergencySigns", "traditional", "safety", "description", "ingredients", "usage", "warnings", "permittedClaims", "intendedUse", "seoDescription"]);
+export const LONG_FIELDS = new Set(["body", "facts", "answer", "summary", "causes", "symptoms", "selfCare", "naturalApproaches", "evidenceNote", "precautions", "seekHelp", "emergencySigns", "traditional", "safety", "description", "ingredients", "usage", "warnings", "permittedClaims", "intendedUse", "seoDescription"]);
 export const MAX_CONTENT_FIELD = 40000; // article bodies
 
 export type Fields = Record<string, string>;
+const ADDED_LATER = new Set(["facts"]);
 
 /** The English text of the translatable fields. */
 export function sourceFields(entity: ContentEntity, row: Record<string, unknown>): Fields {
   const out: Fields = {};
-  for (const f of CONTENT_FIELDS[entity]) out[f] = typeof row[f] === "string" ? (row[f] as string) : "";
+  for (const f of CONTENT_FIELDS[entity]) {
+    const v = typeof row[f] === "string" ? (row[f] as string) : "";
+    // Fields added later are left out while empty, so adding one does not mark existing translations out of date.
+    if (!v && ADDED_LATER.has(f)) continue;
+    out[f] = v;
+  }
   return out;
 }
 

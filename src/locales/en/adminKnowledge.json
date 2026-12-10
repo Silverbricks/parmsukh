@@ -57,7 +57,12 @@
   "noArticle": "None",
   "name": "Name",
   "description": "Description",
-  "active": "Shown on the website"
+  "active": "Shown on the website",
+  "facts": "At a glance (one fact per line)",
+  "factsHint": "Label: value on each line, e.g. Body part: Knee · Difficulty: Beginner · Equipment: None. Shown as a box at the top of the page. Never put repetitions, sets or doses here.",
+  "section": "Section",
+  "noSection": "No section (listed on the main page)",
+  "bodyParts": "Body-explorer areas"
  },
  "save": "Save draft",
  "create": "Create draft",

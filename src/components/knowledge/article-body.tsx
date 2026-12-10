@@ -78,13 +78,19 @@ export function ArticleBody({ body, t, countries, blocks }: { body?: string; blo
 }
 
 /** Official SRS §16 medical disclaimer, shown on every Knowledge Centre page. */
-export function KnowledgeDisclaimer({ t, compact = false }: { t: T; compact?: boolean }) {
+/** Disclaimer paragraphs per system; the Homoeopathy text is the SRS §16 wording. */
+const DISCLAIMER: Record<string, string[]> = {
+  HOMOEOPATHY: ["knowledge.disclaimer.p1", "knowledge.disclaimer.p2", "knowledge.disclaimer.p3"],
+  WELLNESS: ["wellness.disclaimer.p1", "wellness.disclaimer.p2"],
+  PHYSIOTHERAPY: ["physio.disclaimer.p1", "physio.disclaimer.p2"],
+};
+
+export function KnowledgeDisclaimer({ t, compact = false, system = "HOMOEOPATHY" }: { t: T; compact?: boolean; system?: string }) {
+  const paras = DISCLAIMER[system] ?? DISCLAIMER.HOMOEOPATHY;
   return (
     <aside className={`rounded-xl border border-ivory-200 bg-ivory-50 ${compact ? "p-3 text-xs" : "p-4 text-sm"} text-charcoal-700`} data-testid="medical-disclaimer" aria-label={t("knowledge.disclaimer.title")}>
       <div className="mb-1 font-semibold text-charcoal-900">{t("knowledge.disclaimer.title")}</div>
-      <p>{t("knowledge.disclaimer.p1")}</p>
-      <p className="mt-2 font-medium">{t("knowledge.disclaimer.p2")}</p>
-      <p className="mt-2">{t("knowledge.disclaimer.p3")}</p>
+      {paras.map((k, i) => <p key={k} className={i === 0 ? "" : i === 1 && system === "HOMOEOPATHY" ? "mt-2 font-medium" : "mt-2"}>{t(k)}</p>)}
       <Link href="/medical-disclaimer" className="mt-2 inline-block text-forest-700 underline no-print">{t("knowledge.disclaimer.full")}</Link>
     </aside>
   );

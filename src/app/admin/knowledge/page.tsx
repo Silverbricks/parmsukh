@@ -26,7 +26,7 @@ export default async function AdminKnowledge({ searchParams }: { searchParams: P
         ...(sp.q ? { OR: [{ title: { contains: sp.q } }, { body: { contains: sp.q } }, { slug: { contains: sp.q } }] } : {}),
       },
       orderBy: [{ category: { sort: "asc" } }, { sort: "asc" }],
-      select: { id: true, slug: true, title: true, status: true, publishAt: true, reviewDue: true, updatedAt: true, category: { select: { name: true } } },
+      select: { id: true, slug: true, title: true, status: true, publishAt: true, reviewDue: true, updatedAt: true, category: { select: { name: true, section: true } } },
     }),
     db.knowledgeArticle.count({ where: { status: "IN_REVIEW", system } }),
   ]);
@@ -48,7 +48,7 @@ export default async function AdminKnowledge({ searchParams }: { searchParams: P
             <thead><tr><th>{t("adminKnowledge.colTitle")}</th><th>{t("adminKnowledge.colCategory")}</th><th>{t("adminKnowledge.colStatus")}</th><th>{t("adminKnowledge.colReviewDue")}</th><th>{t("adminKnowledge.colUpdated")}</th><th /></tr></thead>
             <tbody>{rows.map((a) => { const st = kStatus(a); return (
               <tr key={a.id}>
-                <td>{a.title}<div className="text-xs text-charcoal-500">{knowledgeHref(system, a.slug)}</div></td>
+                <td>{a.title}<div className="text-xs text-charcoal-500">{knowledgeHref(system, a.slug, a.category.section)}</div></td>
                 <td className="text-xs">{a.category.name}</td>
                 <td><Badge s={KSTATUS_BADGE[st] ?? "PENDING"} text={t(`adminKnowledge.status.${st}`)} /></td>
                 <td className={`text-xs ${a.reviewDue && a.reviewDue < today ? "font-semibold text-red-700" : ""}`}>{a.reviewDue ? fmtDate(a.reviewDue, intl) : "—"}{a.reviewDue && a.reviewDue < today && <div>{t("adminKnowledge.overdue")}</div>}</td>

@@ -14,7 +14,7 @@ export const kStatus = (a: { status: string; publishAt?: Date | null }) => (a.st
 type Cat = { id: string; name: string };
 type Art = {
   id: string; slug: string; categoryId: string; title: string; summary: string; body: string; seoTitle: string; seoDescription: string;
-  references: string; related: string; imageAlt: string; sort: number; publishAt: Date | null;
+  references: string; related: string; imageAlt: string; sort: number; publishAt: Date | null; facts?: string;
 };
 
 const toLocalInput = (d: Date | null) => (d ? new Date(d.getTime() + 330 * 60000).toISOString().slice(0, 16) : "");
@@ -39,6 +39,10 @@ export function ArticleForm({ t, a, cats, others, base }: { t: T; a?: Art; cats:
       <div>
         <Area label={t("adminKnowledge.f.references")} name="references" rows={5} defaultValue={a?.references} />
         <p className="mt-1 text-xs text-charcoal-500">{t("adminKnowledge.f.referencesHint")}</p>
+      </div>
+      <div>
+        <Area label={t("adminKnowledge.f.facts")} name="facts" rows={4} defaultValue={a?.facts} className="font-mono text-sm" />
+        <p className="mt-1 text-xs text-charcoal-500">{t("adminKnowledge.f.factsHint")}</p>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
         <Field label={t("adminKnowledge.f.seoTitle")} name="seoTitle" defaultValue={a?.seoTitle} />

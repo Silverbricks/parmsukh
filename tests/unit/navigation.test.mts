@@ -6,12 +6,16 @@ import fs from "node:fs";
 import path from "node:path";
 
 const nav = await import("../../src/lib/navigation.ts");
+const { PHYSIO_SECTIONS } = await import("../../src/lib/knowledge-systems.ts");
 const iconSrc = fs.readFileSync(path.resolve("src/components/nav-icon.tsx"), "utf8");
 const all = nav.NAV_SECTIONS.flatMap((s) => [{ href: s.href, icon: s.icon, label: s.label }, ...s.groups.flatMap((g) => g.items)]);
 
 function pageExists(href: string) {
   const p = href.split(/[?#]/)[0].replace(/^\//, "");
   const candidates = [path.join("src/app/(public)", p, "page.tsx"), path.join("src/app", p, "page.tsx")];
+  // Physiotherapy sections are one dynamic route: /physiotherapy/<section>.
+  const [root, section, ...rest] = p.split("/");
+  if (root === "physiotherapy" && section && !rest.length && (PHYSIO_SECTIONS as readonly string[]).includes(section)) candidates.push(path.join("src/app/(public)/physiotherapy/[section]/page.tsx"));
   return candidates.some((c) => fs.existsSync(path.resolve(c)));
 }
 

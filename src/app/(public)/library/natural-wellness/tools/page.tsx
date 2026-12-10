@@ -21,7 +21,7 @@ export default async function WellnessTools() {
       <p className="mt-2 text-charcoal-700">{t("wellness.tools.intro")}</p>
       <BreathingGuide />
       <DailyChecklist />
-      <div className="mt-8"><KnowledgeDisclaimer t={t} /></div>
+      <div className="mt-8"><KnowledgeDisclaimer t={t} system="WELLNESS" /></div>
     </div>
   );
 }
