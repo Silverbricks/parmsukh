@@ -19,8 +19,21 @@
  "view": "View page",
  "pendingReview": "{n} waiting for review",
  "overdue": "Review overdue",
- "status": { "DRAFT": "Draft", "IN_REVIEW": "In review", "PUBLISHED": "Published", "ARCHIVED": "Archived", "SCHEDULED": "Scheduled" },
- "action": { "SUBMIT": "Submit for review", "APPROVE": "Approve and publish", "REJECT": "Send back to author", "ARCHIVE": "Archive", "RESTORE": "Restore as draft", "REVISE": "Take down to edit" },
+ "status": {
+  "DRAFT": "Draft",
+  "IN_REVIEW": "In review",
+  "PUBLISHED": "Published",
+  "ARCHIVED": "Archived",
+  "SCHEDULED": "Scheduled"
+ },
+ "action": {
+  "SUBMIT": "Submit for review",
+  "APPROVE": "Approve and publish",
+  "REJECT": "Send back to author",
+  "ARCHIVE": "Archive",
+  "RESTORE": "Restore as draft",
+  "REVISE": "Take down to edit"
+ },
  "done": "{action}: done.",
  "f": {
   "title": "Title (H1)",
@@ -29,7 +42,7 @@
   "category": "Category",
   "summary": "Short summary (cards and search results, max 400 characters)",
   "body": "Article text",
-  "bodyHint": "## Heading · ### Sub-heading · - list · 1. numbered · **bold** · [link](/knowledge-centre/…) · Boxes: !> important, E> emergency, i> good to know, T> traditional belief, S> what science says · Timeline: ~ 1796 | text · Tools: [[diagram:preparation]] [[diagram:dilution]] [[tool:potency]] [[tool:label]] [[find-help]]",
+  "bodyHint": "## Heading · ### Sub-heading · - list · 1. numbered · **bold** · [link](/knowledge-centre/…) · Boxes: !> important, E> emergency, i> good to know, T> traditional belief, S> what science says · Timeline: ~ 1796 | text · Tools: [[diagram:preparation]] [[diagram:dilution]] [[tool:potency]] [[tool:label]] [[find-help]] [[tool:breathing]] [[tool:checklist]] · Evidence per claim: [evidence:strong|moderate|limited|traditional|none] claim text",
   "references": "References (one per line, with https link)",
   "referencesHint": "Title – Publisher, Year. https://…  Required before publishing.",
   "related": "Related articles",
@@ -74,17 +87,39 @@
  "history": "History",
  "preview": "Preview",
  "problem": {
-  "titleRequired": "Add a title.", "summaryRequired": "Add a summary.", "summaryTooLong": "Summary is longer than 400 characters.",
-  "bodyTooLong": "Text is too long.", "bodyTooShort": "Text is too short to publish.", "referencesRequired": "Add at least one reference.",
-  "seoDescriptionTooLong": "Search description is longer than 160 characters.", "forbiddenClaim": "Remove cure or guarantee claims (for example “cures”, “guaranteed”, “miracle”).",
-  "referenceUrl": "Every reference link must start with https://.", "wrongStatus": "Not possible in the current status.",
-  "reviewerOnly": "Only a Content Reviewer can do this.", "ownWork": "You cannot approve your own work.", "unknownAction": "Unknown action."
+  "titleRequired": "Add a title.",
+  "summaryRequired": "Add a summary.",
+  "summaryTooLong": "Summary is longer than 400 characters.",
+  "bodyTooLong": "Text is too long.",
+  "bodyTooShort": "Text is too short to publish.",
+  "referencesRequired": "Add at least one reference.",
+  "seoDescriptionTooLong": "Search description is longer than 160 characters.",
+  "forbiddenClaim": "Remove cure or guarantee claims (for example “cures”, “guaranteed”, “miracle”).",
+  "referenceUrl": "Every reference link must start with https://.",
+  "wrongStatus": "Not possible in the current status.",
+  "reviewerOnly": "Only a Content Reviewer can do this.",
+  "ownWork": "You cannot approve your own work.",
+  "unknownAction": "Unknown action."
  },
  "categoriesSub": "Topic groups on the Knowledge Centre page. Turning a category off hides its articles.",
  "categorySaved": "Category saved.",
  "newCategory": "Add category",
  "enquiries": {
-  "source": "Source", "knowledge": "Knowledge Centre", "ask": "Ask PARMSUKH", "country": "Country", "language": "Reply language",
-  "medicine": "Medicine", "label": "Label photo", "download": "Open photo", "export": "Export CSV", "category": "Category"
+  "source": "Source",
+  "knowledge": "Knowledge Centre",
+  "ask": "Ask PARMSUKH",
+  "country": "Country",
+  "language": "Reply language",
+  "medicine": "Medicine",
+  "label": "Label photo",
+  "download": "Open photo",
+  "export": "Export CSV",
+  "category": "Category"
+ },
+ "systemLabel": "Knowledge system",
+ "systemRequired": "Choose which knowledge system this category belongs to.",
+ "system": {
+  "HOMOEOPATHY": "Homoeopathy Knowledge Centre",
+  "WELLNESS": "Natural Wellness"
  }
 }

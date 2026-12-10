@@ -11,6 +11,7 @@ import type { FormState } from "./auth";
 import { getT } from "@/i18n/server";
 import { translateProblem } from "@/lib/content-problems-i18n";
 
+const RESERVED_LIBRARY_SLUGS = new Set(["natural-wellness", "herbal"]);
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 60);
 
 function entryData(fd: FormData) {
@@ -48,7 +49,8 @@ export async function saveEntry(_: FormState, fd: FormData): Promise<FormState> 
     return { message: problems.length ? t("adminContent.common.draftSavedBut", { problem: translateProblem(t, problems[0]) }) : t("adminContent.common.draftSaved") };
   }
   let slug = slugify(data.title) || "entry";
-  if (await db.libraryEntry.findUnique({ where: { slug } })) slug = `${slug}-${Math.random().toString(36).slice(2, 6)}`;
+  // /library/natural-wellness and /library/herbal are knowledge-centre pages, so entries may not use those addresses.
+  if (RESERVED_LIBRARY_SLUGS.has(slug) || await db.libraryEntry.findUnique({ where: { slug } })) slug = `${slug}-${Math.random().toString(36).slice(2, 6)}`;
   const e = await db.libraryEntry.create({ data: { ...data, slug, authorId: s.uid } });
   await audit(s, "LIBRARY_ENTRY_CREATED", "LibraryEntry", e.id);
   redirect(`/admin/library/${e.id}`);

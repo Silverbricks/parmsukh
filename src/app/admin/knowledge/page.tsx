@@ -2,22 +2,25 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { Badge, Empty, PageHeader } from "@/components/ui";
-import { KnowledgeTabs } from "@/components/knowledge/admin-tabs";
+import { KnowledgeTabs, adminSystem } from "@/components/knowledge/admin-tabs";
+import { knowledgeHref } from "@/lib/knowledge-systems";
 import { KSTATUS_BADGE, kStatus } from "@/components/knowledge/admin-forms";
 import { KNOWLEDGE_STATUSES } from "@/lib/knowledge";
 import { fmtDate } from "@/lib/format";
 import { LOCALES } from "@/i18n/config";
 import { getLocale, getT } from "@/i18n/server";
 
-export default async function AdminKnowledge({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; category?: string }> }) {
+export default async function AdminKnowledge({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; category?: string; system?: string }> }) {
   await requirePermission("content:edit");
   const [t, locale, sp] = await Promise.all([getT(), getLocale(), searchParams]);
   const intl = LOCALES[locale].intl;
   const today = new Date().toISOString().slice(0, 10);
+  const system = adminSystem(sp.system);
   const [cats, rows, pending] = await Promise.all([
-    db.knowledgeCategory.findMany({ orderBy: { sort: "asc" } }),
+    db.knowledgeCategory.findMany({ where: { system }, orderBy: { sort: "asc" } }),
     db.knowledgeArticle.findMany({
       where: {
+        system,
         ...(sp.status && (KNOWLEDGE_STATUSES as readonly string[]).includes(sp.status) ? { status: sp.status } : {}),
         ...(sp.category ? { categoryId: sp.category } : {}),
         ...(sp.q ? { OR: [{ title: { contains: sp.q } }, { body: { contains: sp.q } }, { slug: { contains: sp.q } }] } : {}),
@@ -25,14 +28,15 @@ export default async function AdminKnowledge({ searchParams }: { searchParams: P
       orderBy: [{ category: { sort: "asc" } }, { sort: "asc" }],
       select: { id: true, slug: true, title: true, status: true, publishAt: true, reviewDue: true, updatedAt: true, category: { select: { name: true } } },
     }),
-    db.knowledgeArticle.count({ where: { status: "IN_REVIEW" } }),
+    db.knowledgeArticle.count({ where: { status: "IN_REVIEW", system } }),
   ]);
   return (
     <div className="space-y-6">
-      <PageHeader title={t("adminKnowledge.title")} sub={t("adminKnowledge.sub")} actions={<Link href="/admin/knowledge/new" className="btn-primary">{t("adminKnowledge.newArticle")}</Link>} />
-      <KnowledgeTabs t={t} active="articles" />
-      {pending > 0 && <p className="text-sm font-medium text-forest-800"><Link href="/admin/knowledge?status=IN_REVIEW" className="underline">{t("adminKnowledge.pendingReview", { n: pending })}</Link></p>}
+      <PageHeader title={t("adminKnowledge.title")} sub={t("adminKnowledge.sub")} actions={<Link href={`/admin/knowledge/new?system=${system}`} className="btn-primary">{t("adminKnowledge.newArticle")}</Link>} />
+      <KnowledgeTabs t={t} active="articles" system={system} />
+      {pending > 0 && <p className="text-sm font-medium text-forest-800"><Link href={`/admin/knowledge?system=${system}&status=IN_REVIEW`} className="underline">{t("adminKnowledge.pendingReview", { n: pending })}</Link></p>}
       <form className="card flex flex-wrap gap-2">
+        <input type="hidden" name="system" value={system} />
         <input className="input max-w-xs" name="q" defaultValue={sp.q} placeholder={t("adminKnowledge.search")} />
         <select className="input w-56" name="category" defaultValue={sp.category ?? ""}><option value="">{t("adminKnowledge.anyCategory")}</option>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
         <select className="input w-40" name="status" defaultValue={sp.status ?? ""}><option value="">{t("adminContent.common.anyStatus")}</option>{KNOWLEDGE_STATUSES.map((k) => <option key={k} value={k}>{t(`adminKnowledge.status.${k}`)}</option>)}</select>
@@ -44,7 +48,7 @@ export default async function AdminKnowledge({ searchParams }: { searchParams: P
             <thead><tr><th>{t("adminKnowledge.colTitle")}</th><th>{t("adminKnowledge.colCategory")}</th><th>{t("adminKnowledge.colStatus")}</th><th>{t("adminKnowledge.colReviewDue")}</th><th>{t("adminKnowledge.colUpdated")}</th><th /></tr></thead>
             <tbody>{rows.map((a) => { const st = kStatus(a); return (
               <tr key={a.id}>
-                <td>{a.title}<div className="text-xs text-charcoal-500">/knowledge-centre/{a.slug}</div></td>
+                <td>{a.title}<div className="text-xs text-charcoal-500">{knowledgeHref(system, a.slug)}</div></td>
                 <td className="text-xs">{a.category.name}</td>
                 <td><Badge s={KSTATUS_BADGE[st] ?? "PENDING"} text={t(`adminKnowledge.status.${st}`)} /></td>
                 <td className={`text-xs ${a.reviewDue && a.reviewDue < today ? "font-semibold text-red-700" : ""}`}>{a.reviewDue ? fmtDate(a.reviewDue, intl) : "—"}{a.reviewDue && a.reviewDue < today && <div>{t("adminKnowledge.overdue")}</div>}</td>

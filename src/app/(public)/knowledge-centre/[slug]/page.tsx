@@ -1,124 +1,12 @@
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import { getLocale, getT } from "@/i18n/server";
-import { LOCALES } from "@/i18n/config";
-import { siteUrl } from "@/lib/site";
-import { getKnowledgeArticle, helpCountries, listKnowledgeArticles } from "@/lib/knowledge-data";
-import { outline, parseBody } from "@/lib/knowledge-markup";
-import { referenceList } from "@/lib/knowledge";
-import { ArticleBody, KnowledgeDisclaimer } from "@/components/knowledge/article-body";
-import { Breadcrumbs, SafetyBanner, jsonLdScript } from "@/components/knowledge/chrome";
-import { EnglishOnlyNote } from "@/components/english-only";
-import { PrintButton } from "@/components/print-button";
+import { KnowledgeArticleView, knowledgeArticleMetadata } from "@/components/knowledge/article-page";
 
 export const dynamic = "force-dynamic";
 type P = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: P) {
-  const a = await getKnowledgeArticle((await params).slug);
-  if (!a) return {};
-  return {
-    title: a.seoTitle || a.title, description: a.seoDescription || a.summary.slice(0, 160),
-    openGraph: { type: "article", title: a.seoTitle || a.title, description: a.seoDescription || a.summary.slice(0, 160) },
-  };
+  return knowledgeArticleMetadata("HOMOEOPATHY", (await params).slug);
 }
 
 export default async function KnowledgeArticlePage({ params }: P) {
-  const { slug } = await params;
-  const [t, a, locale] = await Promise.all([getT(), getKnowledgeArticle(slug), getLocale()]);
-  if (!a) notFound();
-  const intl = LOCALES[locale].intl;
-  const [countries, all] = await Promise.all([helpCountries(intl), listKnowledgeArticles()]);
-  const blocks = parseBody(a.body);
-  const toc = outline(blocks);
-  const relatedSlugs = a.related.split(",").map((s) => s.trim()).filter(Boolean);
-  const related = [...relatedSlugs.map((s) => all.find((x) => x.slug === s)), ...all.filter((x) => x.category.id === a.category.id && x.slug !== a.slug && !relatedSlugs.includes(x.slug))]
-    .filter((x): x is (typeof all)[number] => !!x && x.slug !== a.slug).slice(0, 4);
-  const refs = referenceList(a.references);
-  const date = (d: Date | null) => (d ? new Intl.DateTimeFormat(intl, { dateStyle: "long", timeZone: "Asia/Kolkata" }).format(d) : null);
-  const base = siteUrl();
-  const emergency = countries.find((c) => c.code === "IN")?.emergency ?? "112";
-  const jsonLd = {
-    "@context": "https://schema.org", "@type": "MedicalWebPage", headline: a.title, name: a.title, description: a.seoDescription || a.summary,
-    url: `${base}/knowledge-centre/${a.slug}`, inLanguage: LOCALES[a.translated ? locale : "en"].hreflang,
-    datePublished: a.publishedAt?.toISOString(), dateModified: a.updatedAt.toISOString(), lastReviewed: a.reviewedAt?.toISOString(),
-    author: { "@type": "Organization", name: "PARMSUKH Natural Cure Centre" },
-    ...(a.reviewerName ? { reviewedBy: { "@type": "Person", name: a.reviewerName } } : {}),
-    publisher: { "@type": "Organization", name: "PARMSUKH Natural Cure Centre", url: base },
-    citation: refs.map((r) => r.text),
-  };
-
-  return (
-    <div className="container-p max-w-6xl py-8">
-      {jsonLdScript(jsonLd)}
-      <Breadcrumbs t={t} base={base} items={[{ name: a.category.name, href: `/knowledge-centre#topic-${a.category.slug}` }, { name: a.title }]} />
-      <div className="grid gap-8 lg:grid-cols-[1fr_17rem]">
-        <article className="min-w-0" data-testid="knowledge-article">
-          <EnglishOnlyNote translated={a.translated} />
-          <div className="text-sm font-medium uppercase tracking-wide text-gold-600">{a.category.name}</div>
-          <h1 className="mt-1 text-4xl font-semibold text-forest-900">{a.title}</h1>
-          <p className="mt-3 text-lg text-charcoal-700">{a.summary}</p>
-          <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm text-charcoal-600" data-testid="article-meta">
-            <div><dt className="inline">{t("knowledge.article.writtenBy")}: </dt><dd className="inline font-medium">{a.authorName || "PARMSUKH"}</dd></div>
-            <div><dt className="inline">{t("knowledge.article.reviewedBy")}: </dt><dd className="inline font-medium">{a.reviewerName || t("knowledge.article.notReviewed")}</dd></div>
-            {a.publishedAt && <div><dt className="inline">{t("knowledge.article.published")}: </dt><dd className="inline">{date(a.publishedAt)}</dd></div>}
-            <div><dt className="inline">{t("knowledge.article.updated")}: </dt><dd className="inline">{date(a.updatedAt)}</dd></div>
-            {a.reviewDue && <div><dt className="inline">{t("knowledge.article.nextReview")}: </dt><dd className="inline">{date(new Date(`${a.reviewDue}T12:00:00Z`))}</dd></div>}
-          </dl>
-          <div className="mt-4"><SafetyBanner t={t} number={emergency} /></div>
-          {a.imageName && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={`/api/knowledge/image/${a.imageName}`} alt={a.imageAlt} className="mt-6 w-full rounded-xl object-cover" loading="lazy" />
-          )}
-          {toc.length > 2 && (
-            <nav aria-label={t("knowledge.article.onThisPage")} className="no-print mt-6 rounded-xl border border-ivory-200 bg-ivory-50 p-4 lg:hidden">
-              <div className="font-semibold">{t("knowledge.article.onThisPage")}</div>
-              <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm">{toc.map((h) => <li key={h.id}><a href={`#${h.id}`} className="text-forest-700 hover:underline">{h.text}</a></li>)}</ol>
-            </nav>
-          )}
-          <div className="mt-6"><ArticleBody blocks={blocks} t={t} countries={countries} /></div>
-
-          {refs.length > 0 && (
-            <section className="mt-10" aria-labelledby="refs">
-              <h2 id="refs" className="text-xl font-semibold">{t("knowledge.article.references")}</h2>
-              <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-charcoal-700" data-testid="references">
-                {refs.map((r, i) => <li key={i} className="break-words">{r.text}{r.url && <> <a href={r.url} target="_blank" rel="noopener noreferrer" className="text-forest-700 underline">{r.url}</a></>}</li>)}
-              </ol>
-            </section>
-          )}
-          <div className="no-print mt-8 flex flex-wrap gap-2">
-            <PrintButton label={t("knowledge.article.print")} />
-            <Link href="/knowledge-centre/ask-parmsukh" className="btn-outline">{t("knowledge.article.ask")}</Link>
-            <Link href="/contact" className="btn-primary">{t("knowledge.article.contact")}</Link>
-          </div>
-          <div className="mt-8"><KnowledgeDisclaimer t={t} /></div>
-        </article>
-
-        <aside className="no-print space-y-6 lg:sticky lg:top-24 lg:self-start">
-          {toc.length > 2 && (
-            <nav aria-label={t("knowledge.article.onThisPage")} className="hidden rounded-xl border border-ivory-200 bg-white p-4 lg:block">
-              <div className="font-semibold">{t("knowledge.article.onThisPage")}</div>
-              <ol className="mt-2 space-y-1 text-sm">{toc.map((h) => <li key={h.id}><a href={`#${h.id}`} className="text-forest-700 hover:underline">{h.text}</a></li>)}</ol>
-            </nav>
-          )}
-          {related.length > 0 && (
-            <section className="rounded-xl border border-ivory-200 bg-white p-4" data-testid="related">
-              <h2 className="font-semibold">{t("knowledge.article.related")}</h2>
-              <ul className="mt-2 space-y-3">
-                {related.map((r) => (
-                  <li key={r.id}><Link href={`/knowledge-centre/${r.slug}`} className="block text-sm font-medium text-forest-700 hover:underline">{r.title}</Link>
-                    <p className="text-xs text-charcoal-600">{r.summary.length > 110 ? `${r.summary.slice(0, 110)}…` : r.summary}</p></li>
-                ))}
-              </ul>
-            </section>
-          )}
-          <div className="rounded-xl bg-forest-50 p-4 text-sm">
-            <div className="font-semibold text-forest-900">{t("knowledge.hub.askTitle")}</div>
-            <p className="mt-1 text-charcoal-700">{t("knowledge.hub.askText")}</p>
-            <Link href="/knowledge-centre/ask-parmsukh" className="btn-primary mt-3">{t("knowledge.hub.askButton")}</Link>
-          </div>
-        </aside>
-      </div>
-    </div>
-  );
+  return <KnowledgeArticleView system="HOMOEOPATHY" slug={(await params).slug} />;
 }

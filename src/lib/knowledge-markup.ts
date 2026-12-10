@@ -3,6 +3,7 @@
  * Produces plain data; React rendering is in src/components/knowledge/article-body.tsx. No HTML is ever
  * passed through: every character of text ends up as a React text node.
  */
+import { EVIDENCE_LEVELS, type EvidenceLevel } from "./knowledge-systems";
 
 export type Inline = { t: "text"; v: string } | { t: "b"; v: string } | { t: "link"; v: string; href: string };
 export type BoxKind = "warning" | "emergency" | "note" | "traditional" | "science";
@@ -14,10 +15,13 @@ export type Block =
   | { t: "ol"; items: Inline[][] }
   | { t: "box"; kind: BoxKind; inl: Inline[] }
   | { t: "timeline"; items: { when: string; inl: Inline[] }[] }
-  | { t: "widget"; name: string };
+  | { t: "widget"; name: string }
+  | { t: "evidence"; level: EvidenceLevel; inl: Inline[] };
 
+/** "[evidence:moderate] claim text" marks one claim with how strong its evidence is. */
+const EVIDENCE_LINE = /^\[evidence:([a-z]+)\]\s+(.+)$/;
 const BOXES: Record<string, BoxKind> = { "!>": "warning", "E>": "emergency", "i>": "note", "T>": "traditional", "S>": "science" };
-export const WIDGETS = ["diagram:preparation", "diagram:dilution", "tool:label", "tool:potency", "find-help"] as const;
+export const WIDGETS = ["diagram:preparation", "diagram:dilution", "tool:label", "tool:potency", "find-help", "tool:breathing", "tool:checklist"] as const;
 
 /** Only site-relative links and https links are allowed. */
 export function safeHref(href: string): string | null {
@@ -63,6 +67,14 @@ export function parseBody(body: string): Block[] {
     if (!line) { flush(); continue; }
     const widget = line.match(/^\[\[([a-z:-]+)\]\]$/);
     if (widget) { flush(); if ((WIDGETS as readonly string[]).includes(widget[1])) blocks.push({ t: "widget", name: widget[1] }); continue; }
+    const ev = line.match(EVIDENCE_LINE);
+    if (ev && (EVIDENCE_LEVELS as readonly string[]).includes(ev[1])) {
+      flush();
+      const text = [ev[2]];
+      while (i + 1 < lines.length && lines[i + 1].trim() && !isBlockStart(lines[i + 1].trim())) text.push(lines[++i].trim());
+      blocks.push({ t: "evidence", level: ev[1] as EvidenceLevel, inl: parseInline(text.join(" ")) });
+      continue;
+    }
     if (line.startsWith("### ")) { flush(); const text = line.slice(4).trim(); blocks.push({ t: "h3", id: slugId(text, used), text }); continue; }
     if (line.startsWith("## ")) { flush(); const text = line.slice(3).trim(); blocks.push({ t: "h2", id: slugId(text, used), text }); continue; }
     const box = BOXES[line.slice(0, 2)];
@@ -110,7 +122,7 @@ export function parseBody(body: string): Block[] {
 }
 
 function isBlockStart(l: string) {
-  return /^(#{2,3} |[-*] |\d+\. |~ |\[\[)/.test(l) || (!!BOXES[l.slice(0, 2)] && l[2] === " ");
+  return /^(#{2,3} |[-*] |\d+\. |~ |\[\[|\[evidence:)/.test(l) || (!!BOXES[l.slice(0, 2)] && l[2] === " ");
 }
 
 /** "On this page" entries. */
@@ -122,7 +134,7 @@ export function plainText(body: string) {
     const inl = (x: Inline[]) => x.map((i) => i.v).join("");
     switch (b.t) {
       case "h2": case "h3": return b.text;
-      case "p": case "box": return inl(b.inl);
+      case "p": case "box": case "evidence": return inl(b.inl);
       case "ul": case "ol": return b.items.map(inl).join(" ");
       case "timeline": return b.items.map((i) => `${i.when} ${inl(i.inl)}`).join(" ");
       default: return "";

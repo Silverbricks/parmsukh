@@ -3,7 +3,8 @@ import { AlertTriangle, BookOpen, FlaskConical, Info, Siren } from "lucide-react
 import type { T } from "@/i18n/format";
 import { parseBody, type Block, type BoxKind, type Inline } from "@/lib/knowledge-markup";
 import { DilutionDiagram, PreparationDiagram } from "./diagrams";
-import { FindHelp, LabelTool, PotencyTool, type HelpCountry } from "./tools";
+import { BreathingGuide, DailyChecklist, FindHelp, LabelTool, PotencyTool, type HelpCountry } from "./tools";
+import { EvidenceBadge } from "./evidence";
 
 const BOX: Record<BoxKind, { cls: string; icon: typeof Info; role?: string }> = {
   warning: { cls: "border-amber-300 bg-amber-50 text-amber-950", icon: AlertTriangle, role: "note" },
@@ -42,6 +43,13 @@ export function ArticleBody({ body, t, countries, blocks }: { body?: string; blo
               </aside>
             );
           }
+          case "evidence":
+            return (
+              <div key={n} className="rounded-lg border-l-4 border-forest-300 bg-white py-1 pl-3" data-evidence={b.level}>
+                <EvidenceBadge t={t} level={b.level} />
+                <p className="mt-1"><Inl items={b.inl} /></p>
+              </div>
+            );
           case "timeline":
             return (
               <ol key={n} className="relative ml-2 space-y-4 border-l-2 border-forest-200 pl-6" data-testid="timeline">
@@ -60,6 +68,8 @@ export function ArticleBody({ body, t, countries, blocks }: { body?: string; blo
             if (b.name === "tool:potency") return <PotencyTool key={n} />;
             if (b.name === "tool:label") return <LabelTool key={n} />;
             if (b.name === "find-help") return <FindHelp key={n} countries={countries} />;
+            if (b.name === "tool:breathing") return <BreathingGuide key={n} />;
+            if (b.name === "tool:checklist") return <DailyChecklist key={n} />;
             return null;
         }
       })}

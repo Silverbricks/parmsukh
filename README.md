@@ -26,6 +26,11 @@ Every public page also exists in Hindi and Punjabi by adding `/hi` or `/pa` in f
 | Knowledge Centre FAQs | https://www.parmsukh.com/knowledge-centre/faqs |
 | Ask PARMSUKH (Homoeopathy questions) | https://www.parmsukh.com/knowledge-centre/ask-parmsukh |
 | Understand your medicine label | https://www.parmsukh.com/knowledge-centre/understand-your-medicine-label |
+| Natural Wellness (12 topics, search, evidence labels) | https://www.parmsukh.com/library/natural-wellness (also reached from /library?system=WELLNESS) |
+| A Natural Wellness article | https://www.parmsukh.com/library/natural-wellness/{slug} (e.g. healthy-sleep-habits, staying-active-every-day) |
+| A Natural Wellness topic | https://www.parmsukh.com/library/natural-wellness/categories/{slug} (e.g. nutrition, sleep-and-rest) |
+| Natural Wellness FAQs | https://www.parmsukh.com/library/natural-wellness/faqs |
+| Wellness tools (breathing guide, daily checklist) | https://www.parmsukh.com/library/natural-wellness/tools |
 | Medical disclaimer | https://www.parmsukh.com/medical-disclaimer |
 | Ayurveda | https://www.parmsukh.com/ayurveda |
 | Physiotherapy | https://www.parmsukh.com/physiotherapy |
@@ -92,7 +97,7 @@ Staff sign in at **https://www.parmsukh.com/staff-login**. Each staff role sees 
 | Practitioners (approve, verify, add) | https://www.parmsukh.com/admin/practitioners | Super Admin, Clinic Admin |
 | Staff & permissions | https://www.parmsukh.com/admin/staff | Super Admin, Clinic Admin |
 | Review queue (products and content) | https://www.parmsukh.com/admin/approvals | Content Reviewer, Super Admin, Clinic Admin |
-| Knowledge Centre (articles, FAQs, categories, review) | https://www.parmsukh.com/admin/knowledge | Content Reviewer, Super Admin, Clinic Admin |
+| Knowledge Centre and Natural Wellness (articles, FAQs, categories, review; switch system at the top) | https://www.parmsukh.com/admin/knowledge (Wellness: ?system=WELLNESS) | Content Reviewer, Super Admin, Clinic Admin |
 | Knowledge library | https://www.parmsukh.com/admin/library | Content Reviewer, Super Admin, Clinic Admin |
 | Health conditions | https://www.parmsukh.com/admin/conditions | Content Reviewer, Super Admin, Clinic Admin |
 | Products & equipment | https://www.parmsukh.com/admin/products | Store Manager, Super Admin, Clinic Admin |

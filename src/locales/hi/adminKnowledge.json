@@ -19,8 +19,21 @@
  "view": "पेज देखें",
  "pendingReview": "{n} समीक्षा की प्रतीक्षा में",
  "overdue": "समीक्षा का समय बीत चुका",
- "status": { "DRAFT": "ड्राफ़्ट", "IN_REVIEW": "समीक्षा में", "PUBLISHED": "प्रकाशित", "ARCHIVED": "संग्रहित", "SCHEDULED": "निर्धारित" },
- "action": { "SUBMIT": "समीक्षा के लिए भेजें", "APPROVE": "स्वीकृत करें और प्रकाशित करें", "REJECT": "लेखक को वापस भेजें", "ARCHIVE": "संग्रहित करें", "RESTORE": "ड्राफ़्ट के रूप में बहाल करें", "REVISE": "संपादन के लिए हटाएँ" },
+ "status": {
+  "DRAFT": "ड्राफ़्ट",
+  "IN_REVIEW": "समीक्षा में",
+  "PUBLISHED": "प्रकाशित",
+  "ARCHIVED": "संग्रहित",
+  "SCHEDULED": "निर्धारित"
+ },
+ "action": {
+  "SUBMIT": "समीक्षा के लिए भेजें",
+  "APPROVE": "स्वीकृत करें और प्रकाशित करें",
+  "REJECT": "लेखक को वापस भेजें",
+  "ARCHIVE": "संग्रहित करें",
+  "RESTORE": "ड्राफ़्ट के रूप में बहाल करें",
+  "REVISE": "संपादन के लिए हटाएँ"
+ },
  "done": "{action}: हो गया।",
  "f": {
   "title": "शीर्षक (H1)",
@@ -29,7 +42,7 @@
   "category": "श्रेणी",
   "summary": "छोटा सारांश (कार्ड और खोज परिणाम, अधिकतम 400 अक्षर)",
   "body": "लेख का पाठ",
-  "bodyHint": "## शीर्षक · ### उप-शीर्षक · - सूची · 1. क्रमांकित · **बोल्ड** · [link](/knowledge-centre/…) · बॉक्स: !> महत्वपूर्ण, E> आपातकाल, i> जानने योग्य, T> पारंपरिक मान्यता, S> विज्ञान क्या कहता है · समयरेखा: ~ 1796 | पाठ · उपकरण: [[diagram:preparation]] [[diagram:dilution]] [[tool:potency]] [[tool:label]] [[find-help]]",
+  "bodyHint": "## शीर्षक · ### उप-शीर्षक · - सूची · 1. क्रमांकित · **बोल्ड** · [link](/knowledge-centre/…) · बॉक्स: !> महत्वपूर्ण, E> आपातकाल, i> जानने योग्य, T> पारंपरिक मान्यता, S> विज्ञान क्या कहता है · समयरेखा: ~ 1796 | पाठ · उपकरण: [[diagram:preparation]] [[diagram:dilution]] [[tool:potency]] [[tool:label]] [[find-help]] [[tool:breathing]] [[tool:checklist]] · हर दावे का प्रमाण: [evidence:strong|moderate|limited|traditional|none] दावे का पाठ",
   "references": "संदर्भ (हर पंक्ति में एक, https लिंक के साथ)",
   "referencesHint": "शीर्षक – प्रकाशक, वर्ष। https://…  प्रकाशन से पहले आवश्यक।",
   "related": "संबंधित लेख",
@@ -74,17 +87,39 @@
  "history": "इतिहास",
  "preview": "पूर्वावलोकन",
  "problem": {
-  "titleRequired": "शीर्षक जोड़ें।", "summaryRequired": "सारांश जोड़ें।", "summaryTooLong": "सारांश 400 अक्षरों से लंबा है।",
-  "bodyTooLong": "पाठ बहुत लंबा है।", "bodyTooShort": "प्रकाशित करने के लिए पाठ बहुत छोटा है।", "referencesRequired": "कम से कम एक संदर्भ जोड़ें।",
-  "seoDescriptionTooLong": "खोज विवरण 160 अक्षरों से लंबा है।", "forbiddenClaim": "इलाज या गारंटी के दावे हटाएँ (उदाहरण के लिए “इलाज करता है”, “गारंटीड”, “चमत्कार”)।",
-  "referenceUrl": "हर संदर्भ लिंक https:// से शुरू होना चाहिए।", "wrongStatus": "वर्तमान स्थिति में यह संभव नहीं है।",
-  "reviewerOnly": "यह केवल सामग्री समीक्षक कर सकता है।", "ownWork": "आप अपना काम स्वयं स्वीकृत नहीं कर सकते।", "unknownAction": "अज्ञात कार्रवाई।"
+  "titleRequired": "शीर्षक जोड़ें।",
+  "summaryRequired": "सारांश जोड़ें।",
+  "summaryTooLong": "सारांश 400 अक्षरों से लंबा है।",
+  "bodyTooLong": "पाठ बहुत लंबा है।",
+  "bodyTooShort": "प्रकाशित करने के लिए पाठ बहुत छोटा है।",
+  "referencesRequired": "कम से कम एक संदर्भ जोड़ें।",
+  "seoDescriptionTooLong": "खोज विवरण 160 अक्षरों से लंबा है।",
+  "forbiddenClaim": "इलाज या गारंटी के दावे हटाएँ (उदाहरण के लिए “इलाज करता है”, “गारंटीड”, “चमत्कार”)।",
+  "referenceUrl": "हर संदर्भ लिंक https:// से शुरू होना चाहिए।",
+  "wrongStatus": "वर्तमान स्थिति में यह संभव नहीं है।",
+  "reviewerOnly": "यह केवल सामग्री समीक्षक कर सकता है।",
+  "ownWork": "आप अपना काम स्वयं स्वीकृत नहीं कर सकते।",
+  "unknownAction": "अज्ञात कार्रवाई।"
  },
  "categoriesSub": "ज्ञान केंद्र पेज पर विषय समूह। किसी श्रेणी को बंद करने से उसके लेख छिप जाते हैं।",
  "categorySaved": "श्रेणी सहेजी गई।",
  "newCategory": "श्रेणी जोड़ें",
  "enquiries": {
-  "source": "स्रोत", "knowledge": "ज्ञान केंद्र", "ask": "Parmsukh से पूछें", "country": "देश", "language": "उत्तर की भाषा",
-  "medicine": "दवा", "label": "लेबल की फ़ोटो", "download": "फ़ोटो खोलें", "export": "CSV निर्यात करें", "category": "श्रेणी"
+  "source": "स्रोत",
+  "knowledge": "ज्ञान केंद्र",
+  "ask": "Parmsukh से पूछें",
+  "country": "देश",
+  "language": "उत्तर की भाषा",
+  "medicine": "दवा",
+  "label": "लेबल की फ़ोटो",
+  "download": "फ़ोटो खोलें",
+  "export": "CSV निर्यात करें",
+  "category": "श्रेणी"
+ },
+ "systemLabel": "ज्ञान पद्धति",
+ "systemRequired": "चुनें कि यह श्रेणी किस ज्ञान पद्धति की है।",
+ "system": {
+  "HOMOEOPATHY": "होम्योपैथी ज्ञान केंद्र",
+  "WELLNESS": "प्राकृतिक स्वास्थ्य"
  }
 }

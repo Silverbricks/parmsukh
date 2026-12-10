@@ -191,5 +191,55 @@
  "pages": {
   "termsTitle": "Terms and Conditions",
   "disclaimerTitle": "Medical Disclaimer"
+ },
+ "evidence": {
+  "strong": "Strong evidence",
+  "moderate": "Moderate or emerging evidence",
+  "limited": "Limited evidence",
+  "traditional": "Traditional practice",
+  "none": "Not established"
+ },
+ "evidenceText": {
+  "strong": "Supported by consistent results from good-quality studies in people, and by major health bodies.",
+  "moderate": "Several studies in people point the same way, but more or better research is needed.",
+  "limited": "Only small, early or mixed studies. Treat it as a possibility, not a fact.",
+  "traditional": "Used or recommended in a tradition for a long time. Long use is not proof that it works or is safe.",
+  "none": "There is no reliable evidence either way, or the evidence shows it does not work."
+ },
+ "breathing": {
+  "title": "Breathing guide",
+  "intro": "Follow the circle: breathe in as it grows and out as it shrinks. Breathe gently through your nose if you can. A few minutes is enough.",
+  "pattern": "Breathing pattern",
+  "p": {
+   "equal": "Equal breathing (4 in, 4 out)",
+   "longer": "Longer out-breath (4 in, 6 out)",
+   "box": "Box breathing (4 in, hold 4, 4 out, hold 4)"
+  },
+  "in": "Breathe in",
+  "holdIn": "Hold gently",
+  "out": "Breathe out",
+  "holdOut": "Pause",
+  "rounds": "Rounds completed: {n}",
+  "start": "Start",
+  "stop": "Stop",
+  "safety": "Stop if you feel dizzy, light-headed or short of breath, and breathe normally. Skip the holds if you are pregnant or have a heart or lung condition. Never practise while driving or in water. Breathing exercises do not treat breathing problems: if you are struggling to breathe, call your emergency number."
+ },
+ "checklist": {
+  "title": "Daily wellness checklist",
+  "intro": "Tick the small habits you managed today. There is no score to beat: any tick is a good day.",
+  "h": {
+   "water": "Drank water regularly through the day",
+   "move": "Moved my body for at least 20–30 minutes",
+   "plants": "Ate vegetables, fruit, pulses or whole grains",
+   "outside": "Spent some time outdoors in daylight",
+   "screens": "Took breaks from screens",
+   "connect": "Talked with a friend or family member",
+   "relax": "Took a few minutes to relax or breathe slowly",
+   "sleep": "Kept a regular bedtime"
+  },
+  "count": "Today: {n} of {total}",
+  "week": "Last 7 days",
+  "clear": "Clear my ticks",
+  "privacy": "Your ticks stay only in this browser on this device. PARMSUKH never receives them."
  }
 }

@@ -3,8 +3,10 @@ import { ChevronRight } from "lucide-react";
 import type { T } from "@/i18n/format";
 
 /** Breadcrumb trail (Home › Knowledge Centre › …) with BreadcrumbList structured data. */
-export function Breadcrumbs({ t, items, base }: { t: T; items: { name: string; href?: string }[]; base: string }) {
-  const all = [{ name: t("knowledge.article.home"), href: "/" }, { name: t("knowledge.centre"), href: "/knowledge-centre" }, ...items];
+type Crumb = { name: string; href?: string };
+/** root replaces the default "Knowledge Centre" step, e.g. Library › Natural Wellness. */
+export function Breadcrumbs({ t, items, base, root }: { t: T; items: Crumb[]; base: string; root?: Crumb[] }) {
+  const all = [{ name: t("knowledge.article.home"), href: "/" }, ...(root ?? [{ name: t("knowledge.centre"), href: "/knowledge-centre" }]), ...items];
   const jsonLd = {
     "@context": "https://schema.org", "@type": "BreadcrumbList",
     itemListElement: all.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, ...(c.href ? { item: `${base}${c.href === "/" ? "" : c.href}` } : {}) })),
@@ -25,10 +27,10 @@ export function Breadcrumbs({ t, items, base }: { t: T; items: { name: string; h
 }
 
 /** "Safety Before Everything" banner: emergency number and the never-stop-prescribed-medicines warning. */
-export function SafetyBanner({ t, number = "112" }: { t: T; number?: string }) {
+export function SafetyBanner({ t, number = "112", textKey = "knowledge.article.safetyBanner" }: { t: T; number?: string; textKey?: string }) {
   return (
     <p role="note" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900" data-testid="safety-banner">
-      {t("knowledge.article.safetyBanner", { number })}
+      {t(textKey, { number })}
     </p>
   );
 }

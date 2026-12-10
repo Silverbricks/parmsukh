@@ -3,9 +3,13 @@
 
 export type KnowledgeCategorySlug = "understanding" | "medicines" | "evidence" | "safety" | "life-stages" | "getting-help";
 
-export type SeedArticle = {
-  slug: string;                     // URL: /knowledge-centre/<slug>
-  category: KnowledgeCategorySlug;
+export type WellnessCategorySlug =
+  | "introduction" | "nutrition" | "physical-wellness" | "mental-wellness" | "sleep-and-rest" | "hydration-and-body-care"
+  | "yoga-and-breathing" | "environmental-wellness" | "healthy-ageing" | "personal-care" | "family-and-community" | "daily-planning";
+
+export type SeedArticle<C extends string = KnowledgeCategorySlug> = {
+  slug: string;                     // URL: <system base>/<slug>, unique across all systems
+  category: C;
   sort: number;                     // order within the category
   title: string;                    // H1; plain language
   summary: string;                  // 1–2 sentences, under 400 characters (cards and meta fallback)
@@ -16,23 +20,23 @@ export type SeedArticle = {
   related: string[];                // other article slugs
 };
 
-export type SeedFaq = {
+export type SeedFaq<C extends string = KnowledgeCategorySlug> = {
   sort: number;                     // 1–25 in the SRS order
-  category: KnowledgeCategorySlug;
+  category: C;
   question: string;
   answer: string;                   // markdown-lite, short (2–6 sentences), may link to articles
   references: string;               // one per line as above (may be empty if the answer only links to an article that has them)
   article?: string;                 // slug of the article that explains more
 };
 
-export type SeedCategory = { slug: KnowledgeCategorySlug; name: string; description: string; sort: number };
+export type SeedCategory<C extends string = KnowledgeCategorySlug> = { slug: C; name: string; description: string; sort: number };
 
 /**
  * Draft translation of the seeded content for one language. Loaded as ContentTranslation DRAFTS only: a person who
  * reads the language must review and approve each one before it is shown (no unreviewed machine translation).
  */
-export type SeedTranslation = {
-  categories: Record<KnowledgeCategorySlug, { name: string; description: string }>;
+export type SeedTranslation<C extends string = KnowledgeCategorySlug> = {
+  categories: Record<C, { name: string; description: string }>;
   articles: Record<string, { title: string; summary: string; body: string; seoTitle: string; seoDescription: string }>;
   faqs: Record<number, { question: string; answer: string }>;   // keyed by SeedFaq.sort
 };

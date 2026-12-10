@@ -10,7 +10,7 @@ import { Rich, useLocale, useT } from "@/i18n/client";
 type Country = { code: string; name: string; emergency: string };
 
 /** Knowledge Centre "Ask PARMSUKH" form (SRS §11). General questions only; emergencies are answered on screen at once. */
-export function KnowledgeAskForm({ name, email, countries }: { name?: string; email?: string; countries: Country[] }) {
+export function KnowledgeAskForm({ name, email, countries, topic }: { name?: string; email?: string; countries: Country[]; topic?: string }) {
   const t = useT();
   const locale = useLocale();
   const [state, action] = useActionState<EnquiryState, FormData>(submitEnquiry, null);
@@ -45,7 +45,7 @@ export function KnowledgeAskForm({ name, email, countries }: { name?: string; em
             {(["en", "hi", "pa"] as const).map((l) => <option key={l} value={l}>{LOCALES[l].native}</option>)}
           </select></label>
         <label className="block"><span className="label">{t("ask.k.category")} *</span>
-          <select className="input" name="topic" required defaultValue="">
+          <select className="input" name="topic" required defaultValue={topic ?? ""}>
             <option value="" disabled>{t("ask.choose")}</option>
             {Object.entries(KNOWLEDGE_TOPICS).map(([k, v]) => <option key={k} value={k}>{t.label("labels.knowledgeTopic", k, v)}</option>)}
           </select></label>

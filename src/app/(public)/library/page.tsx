@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { LIBRARY_SYSTEMS, type LibrarySystem } from "@/lib/library";
 import { EvidenceBadge } from "@/components/library-entry";
@@ -20,6 +21,8 @@ export default async function Library({ searchParams }: { searchParams: Promise<
   const sp = await searchParams;
   const system = sp.system && sp.system in LIBRARY_SYSTEMS ? (sp.system as LibrarySystem) : undefined;
   const q = sp.q?.slice(0, 80);
+  // Natural Wellness has its own reviewed knowledge centre (which also lists its library entries).
+  if (system === "WELLNESS") redirect(q ? `/library/natural-wellness?q=${encodeURIComponent(q)}` : "/library/natural-wellness");
   const inTranslation = q ? await translatedMatches("library", q) : [];
   const entries = await localizeRows("library", await db.libraryEntry.findMany({
     where: { status: "PUBLISHED", ...(system ? { system } : {}), ...(q ? { OR: [{ title: { contains: q } }, { altNames: { contains: q } }, { summary: { contains: q } }, { id: { in: inTranslation } }] } : {}) },
@@ -33,7 +36,7 @@ export default async function Library({ searchParams }: { searchParams: Promise<
       <div className="mt-6 flex flex-wrap items-center gap-2">
         <Link href="/library" className={`rounded-full px-4 py-1.5 text-sm ${!system ? "bg-forest-700 text-white" : "bg-ivory-200 hover:bg-forest-50"}`}>{t("library.all")}</Link>
         {Object.keys(LIBRARY_SYSTEMS).map((k) => (
-          <Link key={k} href={`/library?system=${k}`} className={`rounded-full px-4 py-1.5 text-sm ${system === k ? "bg-forest-700 text-white" : "bg-ivory-200 hover:bg-forest-50"}`}>{sys(k)}</Link>
+          <Link key={k} href={k === "WELLNESS" ? "/library/natural-wellness" : `/library?system=${k}`} className={`rounded-full px-4 py-1.5 text-sm ${system === k ? "bg-forest-700 text-white" : "bg-ivory-200 hover:bg-forest-50"}`}>{sys(k)}</Link>
         ))}
         <form action="/library" className="ml-auto flex gap-2">
           {system && <input type="hidden" name="system" value={system} />}

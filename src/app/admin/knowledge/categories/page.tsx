@@ -2,17 +2,18 @@ import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { ActionForm } from "@/components/action-form";
 import { Field, PageHeader } from "@/components/ui";
-import { KnowledgeTabs } from "@/components/knowledge/admin-tabs";
+import { KnowledgeTabs, adminSystem } from "@/components/knowledge/admin-tabs";
 import { saveKnowledgeCategory } from "@/app/actions/knowledge";
 import { getT } from "@/i18n/server";
 
-export default async function KnowledgeCategories() {
+export default async function KnowledgeCategories({ searchParams }: { searchParams: Promise<{ system?: string }> }) {
   await requirePermission("content:edit");
-  const [t, cats] = await Promise.all([getT(), db.knowledgeCategory.findMany({ orderBy: { sort: "asc" }, include: { _count: { select: { articles: true } } } })]);
+  const system = adminSystem((await searchParams).system);
+  const [t, cats] = await Promise.all([getT(), db.knowledgeCategory.findMany({ where: { system }, orderBy: { sort: "asc" }, include: { _count: { select: { articles: true } } } })]);
   return (
     <div className="space-y-6">
       <PageHeader title={t("adminKnowledge.title")} sub={t("adminKnowledge.categoriesSub")} />
-      <KnowledgeTabs t={t} active="categories" />
+      <KnowledgeTabs t={t} active="categories" system={system} />
       <div className="grid gap-4 lg:grid-cols-2">
         {cats.map((c) => (
           <div key={c.id} className="card">
@@ -31,6 +32,7 @@ export default async function KnowledgeCategories() {
         <div className="card">
           <h2 className="section-title mb-2">{t("adminKnowledge.newCategory")}</h2>
           <ActionForm action={saveKnowledgeCategory} className="space-y-3" resetOnSuccess>
+            <input type="hidden" name="system" value={system} />
             <Field label={t("adminKnowledge.f.slug")} name="slug" required placeholder="safety" />
             <Field label={t("adminKnowledge.f.name")} name="name" required />
             <Field label={t("adminKnowledge.f.description")} name="description" />

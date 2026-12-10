@@ -1,6 +1,7 @@
 import { db } from "./db";
 import { localizeRows } from "./content-i18n";
 import { plainText } from "./knowledge-markup";
+import type { KnowledgeSystem } from "./knowledge-systems";
 
 /**
  * Public reads for the Knowledge Centre. Only PUBLISHED items whose publishAt has passed are shown, and text is
@@ -14,17 +15,18 @@ const ARTICLE_LIST = {
   category: { select: { id: true, slug: true, name: true, description: true, sort: true } },
 } as const;
 
-export async function listKnowledgeCategories() {
+export async function listKnowledgeCategories(system: KnowledgeSystem = "HOMOEOPATHY") {
   const cats = await db.knowledgeCategory.findMany({
-    where: { active: true }, orderBy: { sort: "asc" },
+    where: { active: true, system }, orderBy: { sort: "asc" },
     select: { id: true, slug: true, name: true, description: true, sort: true, _count: { select: { articles: { where: visibleWhere() } } } },
   });
   return localizeRows("kcategory", cats);
 }
 
-export async function listKnowledgeArticles(opts: { categorySlug?: string } = {}) {
+export async function listKnowledgeArticles(opts: { system?: KnowledgeSystem; categorySlug?: string } = {}) {
+  const system = opts.system ?? "HOMOEOPATHY";
   const rows = await db.knowledgeArticle.findMany({
-    where: { ...visibleWhere(), category: { active: true, ...(opts.categorySlug ? { slug: opts.categorySlug } : {}) } },
+    where: { ...visibleWhere(), system, category: { active: true, system, ...(opts.categorySlug ? { slug: opts.categorySlug } : {}) } },
     orderBy: [{ category: { sort: "asc" } }, { sort: "asc" }, { title: "asc" }],
     select: ARTICLE_LIST,
   });
@@ -33,9 +35,9 @@ export async function listKnowledgeArticles(opts: { categorySlug?: string } = {}
   return loc.map((a) => ({ ...a, category: cats.get(a.category.id) ?? a.category }));
 }
 
-export async function getKnowledgeArticle(slug: string) {
+export async function getKnowledgeArticle(slug: string, system: KnowledgeSystem = "HOMOEOPATHY") {
   const row = await db.knowledgeArticle.findFirst({
-    where: { slug, ...visibleWhere(), category: { active: true } },
+    where: { slug, system, ...visibleWhere(), category: { active: true, system } },
     select: { ...ARTICLE_LIST, references: true, authorName: true, reviewerName: true, reviewedAt: true, reviewDue: true, createdAt: true },
   });
   if (!row) return null;
@@ -44,19 +46,19 @@ export async function getKnowledgeArticle(slug: string) {
   return { ...a, category };
 }
 
-export async function listKnowledgeFaqs() {
+export async function listKnowledgeFaqs(system: KnowledgeSystem = "HOMOEOPATHY") {
   const rows = await db.knowledgeFaq.findMany({
-    where: { status: "PUBLISHED" }, orderBy: { sort: "asc" },
+    where: { status: "PUBLISHED", system }, orderBy: { sort: "asc" },
     select: { id: true, question: true, answer: true, references: true, articleSlug: true, sort: true, category: { select: { slug: true } } },
   });
   return localizeRows("faq", rows);
 }
 
 /** Simple in-memory search over the (localised) visible articles and FAQs. The centre is small, so this is fast. */
-export async function searchKnowledge(q: string) {
+export async function searchKnowledge(q: string, system: KnowledgeSystem = "HOMOEOPATHY") {
   const words = q.toLocaleLowerCase().split(/\s+/).map((w) => w.trim()).filter((w) => w.length >= 2).slice(0, 8);
   if (!words.length) return { articles: [], faqs: [] };
-  const [articles, faqs] = await Promise.all([listKnowledgeArticles(), listKnowledgeFaqs()]);
+  const [articles, faqs] = await Promise.all([listKnowledgeArticles({ system }), listKnowledgeFaqs(system)]);
   const score = (title: string, rest: string) => {
     const tl = title.toLocaleLowerCase(), rl = rest.toLocaleLowerCase();
     let s = 0;

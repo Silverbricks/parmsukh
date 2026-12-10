@@ -8,6 +8,7 @@ import { Breadcrumbs } from "@/components/knowledge/chrome";
 import { KnowledgeDisclaimer } from "@/components/knowledge/article-body";
 import { PrivacyNote } from "@/components/privacy-note";
 import { KnowledgeAskForm } from "./form";
+import { KNOWLEDGE_TOPICS } from "@/lib/enquiries";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata() {
@@ -15,8 +16,9 @@ export async function generateMetadata() {
   return { title: t("knowledge.ask.metaTitle"), description: t("knowledge.ask.metaDescription") };
 }
 
-export default async function AskParmsukh() {
-  const [t, s, locale] = await Promise.all([getT(), getSession(), getLocale()]);
+export default async function AskParmsukh({ searchParams }: { searchParams: Promise<{ topic?: string }> }) {
+  const [t, s, locale, sp] = await Promise.all([getT(), getSession(), getLocale(), searchParams]);
+  const topic = sp.topic && sp.topic in KNOWLEDGE_TOPICS ? sp.topic : undefined;
   const countries = await helpCountries(LOCALES[locale].intl);
   const p = s?.role === "PATIENT" ? await db.patient.findUnique({ where: { userId: s.uid }, select: { firstName: true, lastName: true, email: true } }) : null;
   const emergency = countries.find((c) => c.code === "IN")?.emergency ?? "112";
@@ -30,7 +32,7 @@ export default async function AskParmsukh() {
         <p className="font-semibold">{t("knowledge.help.emergency", { number: emergency })}</p>
         <p className="mt-1">{t("knowledge.ask.limits")}</p>
       </div>
-      <div className="card mt-6"><KnowledgeAskForm countries={countries} name={p ? `${p.firstName} ${p.lastName}`.trim() : undefined} email={p?.email ?? undefined} /></div>
+      <div className="card mt-6"><KnowledgeAskForm topic={topic} countries={countries} name={p ? `${p.firstName} ${p.lastName}`.trim() : undefined} email={p?.email ?? undefined} /></div>
       <div className="mt-4"><PrivacyNote /></div>
       <div className="mt-6"><KnowledgeDisclaimer t={t} compact /></div>
     </div>

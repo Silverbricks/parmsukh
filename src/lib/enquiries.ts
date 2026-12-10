@@ -21,6 +21,7 @@ export const KNOWLEDGE_TOPICS = {
   PRODUCT_INFO: "Product information",
   AYURVEDA: "Ayurveda",
   HERBAL: "Herbal medicine",
+  WELLNESS: "Natural wellness",
   APPOINTMENTS: "Appointments",
   OTHER_QUESTION: "Other questions",
 } as const;

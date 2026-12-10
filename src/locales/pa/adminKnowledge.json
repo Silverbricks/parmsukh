@@ -19,8 +19,21 @@
  "view": "ਪੰਨਾ ਵੇਖੋ",
  "pendingReview": "{n} ਸਮੀਖਿਆ ਦੀ ਉਡੀਕ ਵਿੱਚ",
  "overdue": "ਸਮੀਖਿਆ ਦਾ ਸਮਾਂ ਲੰਘ ਗਿਆ",
- "status": { "DRAFT": "ਡਰਾਫ਼ਟ", "IN_REVIEW": "ਸਮੀਖਿਆ ਵਿੱਚ", "PUBLISHED": "ਪ੍ਰਕਾਸ਼ਿਤ", "ARCHIVED": "ਸੰਗ੍ਰਹਿਤ", "SCHEDULED": "ਨਿਰਧਾਰਿਤ" },
- "action": { "SUBMIT": "ਸਮੀਖਿਆ ਲਈ ਭੇਜੋ", "APPROVE": "ਮਨਜ਼ੂਰ ਕਰੋ ਅਤੇ ਪ੍ਰਕਾਸ਼ਿਤ ਕਰੋ", "REJECT": "ਲੇਖਕ ਨੂੰ ਵਾਪਸ ਭੇਜੋ", "ARCHIVE": "ਸੰਗ੍ਰਹਿਤ ਕਰੋ", "RESTORE": "ਡਰਾਫ਼ਟ ਵਜੋਂ ਬਹਾਲ ਕਰੋ", "REVISE": "ਸੋਧਣ ਲਈ ਹਟਾਓ" },
+ "status": {
+  "DRAFT": "ਡਰਾਫ਼ਟ",
+  "IN_REVIEW": "ਸਮੀਖਿਆ ਵਿੱਚ",
+  "PUBLISHED": "ਪ੍ਰਕਾਸ਼ਿਤ",
+  "ARCHIVED": "ਸੰਗ੍ਰਹਿਤ",
+  "SCHEDULED": "ਨਿਰਧਾਰਿਤ"
+ },
+ "action": {
+  "SUBMIT": "ਸਮੀਖਿਆ ਲਈ ਭੇਜੋ",
+  "APPROVE": "ਮਨਜ਼ੂਰ ਕਰੋ ਅਤੇ ਪ੍ਰਕਾਸ਼ਿਤ ਕਰੋ",
+  "REJECT": "ਲੇਖਕ ਨੂੰ ਵਾਪਸ ਭੇਜੋ",
+  "ARCHIVE": "ਸੰਗ੍ਰਹਿਤ ਕਰੋ",
+  "RESTORE": "ਡਰਾਫ਼ਟ ਵਜੋਂ ਬਹਾਲ ਕਰੋ",
+  "REVISE": "ਸੋਧਣ ਲਈ ਹਟਾਓ"
+ },
  "done": "{action}: ਹੋ ਗਿਆ।",
  "f": {
   "title": "ਸਿਰਲੇਖ (H1)",
@@ -29,7 +42,7 @@
   "category": "ਸ਼੍ਰੇਣੀ",
   "summary": "ਛੋਟਾ ਸਾਰ (ਕਾਰਡ ਅਤੇ ਖੋਜ ਨਤੀਜੇ, ਵੱਧ ਤੋਂ ਵੱਧ 400 ਅੱਖਰ)",
   "body": "ਲੇਖ ਦੀ ਲਿਖਤ",
-  "bodyHint": "## ਸਿਰਲੇਖ · ### ਉਪ-ਸਿਰਲੇਖ · - ਸੂਚੀ · 1. ਕ੍ਰਮਵਾਰ · **ਬੋਲਡ** · [link](/knowledge-centre/…) · ਬਕਸੇ: !> ਮਹੱਤਵਪੂਰਨ, E> ਐਮਰਜੈਂਸੀ, i> ਜਾਣਨ ਯੋਗ, T> ਰਵਾਇਤੀ ਮਾਨਤਾ, S> ਵਿਗਿਆਨ ਕੀ ਕਹਿੰਦਾ ਹੈ · ਸਮਾਂ-ਰੇਖਾ: ~ 1796 | ਲਿਖਤ · ਟੂਲ: [[diagram:preparation]] [[diagram:dilution]] [[tool:potency]] [[tool:label]] [[find-help]]",
+  "bodyHint": "## ਸਿਰਲੇਖ · ### ਉਪ-ਸਿਰਲੇਖ · - ਸੂਚੀ · 1. ਕ੍ਰਮਵਾਰ · **ਬੋਲਡ** · [link](/knowledge-centre/…) · ਬਕਸੇ: !> ਮਹੱਤਵਪੂਰਨ, E> ਐਮਰਜੈਂਸੀ, i> ਜਾਣਨ ਯੋਗ, T> ਰਵਾਇਤੀ ਮਾਨਤਾ, S> ਵਿਗਿਆਨ ਕੀ ਕਹਿੰਦਾ ਹੈ · ਸਮਾਂ-ਰੇਖਾ: ~ 1796 | ਲਿਖਤ · ਟੂਲ: [[diagram:preparation]] [[diagram:dilution]] [[tool:potency]] [[tool:label]] [[find-help]] [[tool:breathing]] [[tool:checklist]] · ਹਰ ਦਾਅਵੇ ਦਾ ਸਬੂਤ: [evidence:strong|moderate|limited|traditional|none] ਦਾਅਵੇ ਦੀ ਲਿਖਤ",
   "references": "ਹਵਾਲੇ (ਹਰ ਲਾਈਨ ਵਿੱਚ ਇੱਕ, https ਲਿੰਕ ਨਾਲ)",
   "referencesHint": "ਸਿਰਲੇਖ – ਪ੍ਰਕਾਸ਼ਕ, ਸਾਲ। https://…  ਪ੍ਰਕਾਸ਼ਨ ਤੋਂ ਪਹਿਲਾਂ ਲਾਜ਼ਮੀ।",
   "related": "ਸੰਬੰਧਿਤ ਲੇਖ",
@@ -74,17 +87,39 @@
  "history": "ਇਤਿਹਾਸ",
  "preview": "ਝਲਕ",
  "problem": {
-  "titleRequired": "ਸਿਰਲੇਖ ਜੋੜੋ।", "summaryRequired": "ਸਾਰ ਜੋੜੋ।", "summaryTooLong": "ਸਾਰ 400 ਅੱਖਰਾਂ ਤੋਂ ਲੰਮਾ ਹੈ।",
-  "bodyTooLong": "ਲਿਖਤ ਬਹੁਤ ਲੰਮੀ ਹੈ।", "bodyTooShort": "ਪ੍ਰਕਾਸ਼ਿਤ ਕਰਨ ਲਈ ਲਿਖਤ ਬਹੁਤ ਛੋਟੀ ਹੈ।", "referencesRequired": "ਘੱਟੋ-ਘੱਟ ਇੱਕ ਹਵਾਲਾ ਜੋੜੋ।",
-  "seoDescriptionTooLong": "ਖੋਜ ਵਰਣਨ 160 ਅੱਖਰਾਂ ਤੋਂ ਲੰਮਾ ਹੈ।", "forbiddenClaim": "ਇਲਾਜ ਜਾਂ ਗਾਰੰਟੀ ਦੇ ਦਾਅਵੇ ਹਟਾਓ (ਉਦਾਹਰਨ ਲਈ “ਇਲਾਜ ਕਰਦਾ ਹੈ”, “ਗਾਰੰਟੀਸ਼ੁਦਾ”, “ਚਮਤਕਾਰ”)।",
-  "referenceUrl": "ਹਰ ਹਵਾਲਾ ਲਿੰਕ https:// ਨਾਲ ਸ਼ੁਰੂ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ।", "wrongStatus": "ਮੌਜੂਦਾ ਸਥਿਤੀ ਵਿੱਚ ਇਹ ਸੰਭਵ ਨਹੀਂ ਹੈ।",
-  "reviewerOnly": "ਇਹ ਸਿਰਫ਼ ਸਮੱਗਰੀ ਸਮੀਖਿਅਕ ਕਰ ਸਕਦਾ ਹੈ।", "ownWork": "ਤੁਸੀਂ ਆਪਣਾ ਕੰਮ ਖੁਦ ਮਨਜ਼ੂਰ ਨਹੀਂ ਕਰ ਸਕਦੇ।", "unknownAction": "ਅਣਜਾਣ ਕਾਰਵਾਈ।"
+  "titleRequired": "ਸਿਰਲੇਖ ਜੋੜੋ।",
+  "summaryRequired": "ਸਾਰ ਜੋੜੋ।",
+  "summaryTooLong": "ਸਾਰ 400 ਅੱਖਰਾਂ ਤੋਂ ਲੰਮਾ ਹੈ।",
+  "bodyTooLong": "ਲਿਖਤ ਬਹੁਤ ਲੰਮੀ ਹੈ।",
+  "bodyTooShort": "ਪ੍ਰਕਾਸ਼ਿਤ ਕਰਨ ਲਈ ਲਿਖਤ ਬਹੁਤ ਛੋਟੀ ਹੈ।",
+  "referencesRequired": "ਘੱਟੋ-ਘੱਟ ਇੱਕ ਹਵਾਲਾ ਜੋੜੋ।",
+  "seoDescriptionTooLong": "ਖੋਜ ਵਰਣਨ 160 ਅੱਖਰਾਂ ਤੋਂ ਲੰਮਾ ਹੈ।",
+  "forbiddenClaim": "ਇਲਾਜ ਜਾਂ ਗਾਰੰਟੀ ਦੇ ਦਾਅਵੇ ਹਟਾਓ (ਉਦਾਹਰਨ ਲਈ “ਇਲਾਜ ਕਰਦਾ ਹੈ”, “ਗਾਰੰਟੀਸ਼ੁਦਾ”, “ਚਮਤਕਾਰ”)।",
+  "referenceUrl": "ਹਰ ਹਵਾਲਾ ਲਿੰਕ https:// ਨਾਲ ਸ਼ੁਰੂ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ।",
+  "wrongStatus": "ਮੌਜੂਦਾ ਸਥਿਤੀ ਵਿੱਚ ਇਹ ਸੰਭਵ ਨਹੀਂ ਹੈ।",
+  "reviewerOnly": "ਇਹ ਸਿਰਫ਼ ਸਮੱਗਰੀ ਸਮੀਖਿਅਕ ਕਰ ਸਕਦਾ ਹੈ।",
+  "ownWork": "ਤੁਸੀਂ ਆਪਣਾ ਕੰਮ ਖੁਦ ਮਨਜ਼ੂਰ ਨਹੀਂ ਕਰ ਸਕਦੇ।",
+  "unknownAction": "ਅਣਜਾਣ ਕਾਰਵਾਈ।"
  },
  "categoriesSub": "ਗਿਆਨ ਕੇਂਦਰ ਪੰਨੇ 'ਤੇ ਵਿਸ਼ਾ ਸਮੂਹ। ਕਿਸੇ ਸ਼੍ਰੇਣੀ ਨੂੰ ਬੰਦ ਕਰਨ ਨਾਲ ਉਸਦੇ ਲੇਖ ਲੁਕ ਜਾਂਦੇ ਹਨ।",
  "categorySaved": "ਸ਼੍ਰੇਣੀ ਸੰਭਾਲੀ ਗਈ।",
  "newCategory": "ਸ਼੍ਰੇਣੀ ਜੋੜੋ",
  "enquiries": {
-  "source": "ਸਰੋਤ", "knowledge": "ਗਿਆਨ ਕੇਂਦਰ", "ask": "Parmsukh ਨੂੰ ਪੁੱਛੋ", "country": "ਦੇਸ਼", "language": "ਜਵਾਬ ਦੀ ਭਾਸ਼ਾ",
-  "medicine": "ਦਵਾਈ", "label": "ਲੇਬਲ ਦੀ ਫ਼ੋਟੋ", "download": "ਫ਼ੋਟੋ ਖੋਲ੍ਹੋ", "export": "CSV ਨਿਰਯਾਤ ਕਰੋ", "category": "ਸ਼੍ਰੇਣੀ"
+  "source": "ਸਰੋਤ",
+  "knowledge": "ਗਿਆਨ ਕੇਂਦਰ",
+  "ask": "Parmsukh ਨੂੰ ਪੁੱਛੋ",
+  "country": "ਦੇਸ਼",
+  "language": "ਜਵਾਬ ਦੀ ਭਾਸ਼ਾ",
+  "medicine": "ਦਵਾਈ",
+  "label": "ਲੇਬਲ ਦੀ ਫ਼ੋਟੋ",
+  "download": "ਫ਼ੋਟੋ ਖੋਲ੍ਹੋ",
+  "export": "CSV ਨਿਰਯਾਤ ਕਰੋ",
+  "category": "ਸ਼੍ਰੇਣੀ"
+ },
+ "systemLabel": "ਗਿਆਨ ਪ੍ਰਣਾਲੀ",
+ "systemRequired": "ਚੁਣੋ ਕਿ ਇਹ ਸ਼੍ਰੇਣੀ ਕਿਸ ਗਿਆਨ ਪ੍ਰਣਾਲੀ ਦੀ ਹੈ।",
+ "system": {
+  "HOMOEOPATHY": "ਹੋਮਿਓਪੈਥੀ ਗਿਆਨ ਕੇਂਦਰ",
+  "WELLNESS": "ਕੁਦਰਤੀ ਤੰਦਰੁਸਤੀ"
  }
 }

@@ -9,6 +9,7 @@ import { str } from "@/lib/format";
 import { getT } from "@/i18n/server";
 import { KNOWLEDGE_ACTIONS, MAX_BODY, articleProblems, knowledgeActionProblem, nextReviewFrom, type KnowledgeAction } from "@/lib/knowledge";
 import type { FormState } from "./auth";
+import { KNOWLEDGE_SYSTEM_KEYS, RESERVED_SLUGS, isKnowledgeSystem, knowledgeHref } from "@/lib/knowledge-systems";
 
 /**
  * Admin → Knowledge Centre. Articles and FAQs follow the medical-content rules: only drafts are edited, a reviewer
@@ -16,13 +17,12 @@ import type { FormState } from "./auth";
  * same person can never write and approve the same text.
  */
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const RESERVED = new Set(["faqs", "ask-parmsukh", "understand-your-medicine-label"]);
-
-function revalidateKnowledge(slug?: string) {
-  revalidatePath("/knowledge-centre");
-  revalidatePath("/knowledge-centre/faqs");
-  revalidatePath("/homoeopathy");
-  if (slug) revalidatePath(`/knowledge-centre/${slug}`);
+function revalidateKnowledge(system: string, slug?: string) {
+  const base = knowledgeHref(system);
+  revalidatePath(base);
+  revalidatePath(`${base}/faqs`);
+  if (system === "HOMOEOPATHY") revalidatePath("/homoeopathy");
+  if (slug) revalidatePath(knowledgeHref(system, slug));
 }
 
 function parsePublishAt(v: string): Date | null {
@@ -48,7 +48,10 @@ export async function saveArticle(_: FormState, fd: FormData): Promise<FormState
     sort: Math.max(0, Math.min(999, Math.round(Number(str(fd, "sort")) || 0))), publishAt: parsePublishAt(str(fd, "publishAt")),
   };
   const categoryId = str(fd, "categoryId");
-  if (!categoryId || !(await db.knowledgeCategory.findUnique({ where: { id: categoryId } }))) return { error: t("adminKnowledge.categoryRequired") };
+  const category = categoryId ? await db.knowledgeCategory.findUnique({ where: { id: categoryId } }) : null;
+  if (!category) return { error: t("adminKnowledge.categoryRequired") };
+  // An article belongs to its category's system (Homoeopathy, Natural Wellness, …).
+  const system = category.system;
   if (!data.title || !data.summary || !data.body) return { error: t("adminKnowledge.required") };
   const author = { authorId: s.uid, authorName: await editorName(s.uid) };
   const problems = articleProblems(data, { forPublish: true });
@@ -57,16 +60,16 @@ export async function saveArticle(_: FormState, fd: FormData): Promise<FormState
     const a = await db.knowledgeArticle.findUnique({ where: { id } });
     if (!a) return { error: t("adminKnowledge.notFound") };
     if (a.status !== "DRAFT") return { error: t("adminKnowledge.onlyDrafts") };
-    const r = await db.knowledgeArticle.updateMany({ where: { id, status: "DRAFT", updatedAt: a.updatedAt }, data: { ...data, categoryId, ...author } });
+    const r = await db.knowledgeArticle.updateMany({ where: { id, status: "DRAFT", updatedAt: a.updatedAt }, data: { ...data, categoryId, system, ...author } });
     if (!r.count) return { error: t("adminKnowledge.changed") };
     await audit(s, "KNOWLEDGE_ARTICLE_UPDATED", "KnowledgeArticle", id);
     revalidatePath(`/admin/knowledge/${id}`);
     return { message: msg };
   }
   const slug = str(fd, "slug").toLowerCase();
-  if (!SLUG.test(slug) || slug.length > 80 || RESERVED.has(slug)) return { error: t("adminKnowledge.slugBad") };
+  if (!SLUG.test(slug) || slug.length > 80 || RESERVED_SLUGS.has(slug)) return { error: t("adminKnowledge.slugBad") };
   if (await db.knowledgeArticle.findUnique({ where: { slug } })) return { error: t("adminKnowledge.slugTaken") };
-  const a = await db.knowledgeArticle.create({ data: { ...data, slug, categoryId, ...author } });
+  const a = await db.knowledgeArticle.create({ data: { ...data, slug, categoryId, system, ...author } });
   await audit(s, "KNOWLEDGE_ARTICLE_CREATED", "KnowledgeArticle", a.id, { slug });
   redirect(`/admin/knowledge/${a.id}`);
 }
@@ -99,7 +102,7 @@ async function transition(kind: "article" | "faq", fd: FormData): Promise<FormSt
   if (!r.count) return { error: t("adminKnowledge.changed") };
   await audit(s, `KNOWLEDGE_${kind.toUpperCase()}_${action}`, kind === "article" ? "KnowledgeArticle" : "KnowledgeFaq", id, { from: item.status, to, ...(note ? { note } : {}) });
   revalidatePath(kind === "article" ? `/admin/knowledge/${id}` : `/admin/knowledge/faqs/${id}`);
-  revalidateKnowledge("slug" in item ? item.slug : undefined);
+  revalidateKnowledge(item.system, "slug" in item ? item.slug : undefined);
   return { message: t("adminKnowledge.done", { action: t(`adminKnowledge.action.${action}`) }) };
 }
 
@@ -111,10 +114,14 @@ export async function saveFaq(_: FormState, fd: FormData): Promise<FormState> {
   const t = await getT();
   const id = str(fd, "id");
   const categoryId = str(fd, "categoryId") || null;
+  const category = categoryId ? await db.knowledgeCategory.findUnique({ where: { id: categoryId } }) : null;
+  if (categoryId && !category) return { error: t("adminKnowledge.categoryRequired") };
+  const formSystem = str(fd, "system");
+  const system = category?.system ?? (isKnowledgeSystem(formSystem) ? formSystem : "HOMOEOPATHY");
   const data = {
     question: str(fd, "question").slice(0, 300), answer: String(fd.get("answer") ?? "").replace(/\r\n/g, "\n").trim().slice(0, 4000),
     references: String(fd.get("references") ?? "").replace(/\r\n/g, "\n").trim().slice(0, 3000), articleSlug: SLUG.test(str(fd, "articleSlug")) ? str(fd, "articleSlug") : "",
-    sort: Math.max(0, Math.min(999, Math.round(Number(str(fd, "sort")) || 0))), categoryId,
+    sort: Math.max(0, Math.min(999, Math.round(Number(str(fd, "sort")) || 0))), categoryId, system,
   };
   if (!data.question || !data.answer) return { error: t("adminKnowledge.faqRequired") };
   const author = { authorId: s.uid, authorName: await editorName(s.uid) };
@@ -144,12 +151,14 @@ export async function saveKnowledgeCategory(_: FormState, fd: FormData): Promise
     await audit(s, "KNOWLEDGE_CATEGORY_UPDATED", "KnowledgeCategory", id, { active: data.active });
   } else {
     const slug = str(fd, "slug").toLowerCase();
+    const system = str(fd, "system");
     if (!SLUG.test(slug)) return { error: t("adminKnowledge.slugBad") };
+    if (!isKnowledgeSystem(system)) return { error: t("adminKnowledge.systemRequired") };
     if (await db.knowledgeCategory.findUnique({ where: { slug } })) return { error: t("adminKnowledge.slugTaken") };
-    const c = await db.knowledgeCategory.create({ data: { ...data, slug } });
+    const c = await db.knowledgeCategory.create({ data: { ...data, slug, system } });
     await audit(s, "KNOWLEDGE_CATEGORY_CREATED", "KnowledgeCategory", c.id);
   }
   revalidatePath("/admin/knowledge/categories");
-  revalidateKnowledge();
+  for (const sys of KNOWLEDGE_SYSTEM_KEYS) revalidateKnowledge(sys);
   return { message: t("adminKnowledge.categorySaved") };
 }

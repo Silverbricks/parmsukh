@@ -4,12 +4,13 @@ import { pathToFileURL } from "node:url";
 import type { PrismaClient } from "@prisma/client";
 import { sourceHash } from "../src/lib/content-fields";
 import { nextReviewFrom } from "../src/lib/knowledge";
-import type { SeedArticle, SeedFaq, SeedTranslation } from "./knowledge/types";
+import type { SeedArticle, SeedCategory, SeedFaq, SeedTranslation } from "./knowledge/types";
 import { ARTICLES_PART1 } from "./knowledge/homoeopathy-en-part1";
 import { ARTICLES_PART2, CATEGORIES, FAQS } from "./knowledge/homoeopathy-en-part2";
+import { WELLNESS_CATEGORIES, WELLNESS_CATEGORIES_HI, WELLNESS_CATEGORIES_PA } from "./knowledge/wellness-categories";
 
 /**
- * Loads the Homoeopathy Knowledge Centre starter content. Idempotent: an item that already exists is never
+ * Loads the starter content of every knowledge system (Homoeopathy Knowledge Centre, Natural Wellness). Idempotent: an item that already exists is never
  * changed, so edits made in Admin → Knowledge Centre survive every restart.
  *
  * - production (publish: false): articles and FAQs go to IN_REVIEW for a Content Reviewer; Hindi and Punjabi
@@ -18,15 +19,49 @@ import { ARTICLES_PART2, CATEGORIES, FAQS } from "./knowledge/homoeopathy-en-par
  */
 export const SEED_AUTHOR = "PARMSUKH Content Team (AI-assisted draft)";
 
-async function loadTranslation(file: string, name: string): Promise<Partial<SeedTranslation> | null> {
+/** Content files are optional: a pack loads whatever parts exist. */
+async function loadExport<X>(file: string, name: string): Promise<X | null> {
   const full = path.join(__dirname, "knowledge", file);
   if (!existsSync(full)) return null;
   const mod = await import(pathToFileURL(full).href);
-  return (mod[name] ?? mod.default?.[name] ?? null) as Partial<SeedTranslation> | null;
+  return (mod[name] ?? mod.default?.[name] ?? null) as X | null;
+}
+const loadTranslation = (file: string, name: string) => loadExport<Partial<SeedTranslation>>(file, name);
+
+type Pack = {
+  system: string;
+  faqKey: string;                            // seedKey prefix, e.g. "homoeopathy-faq"
+  categories: SeedCategory<string>[];
+  articles: SeedArticle<string>[];
+  faqs: SeedFaq<string>[];
+  translations: [string, AnyTranslation][];
+};
+
+async function packs(): Promise<Pack[]> {
+  const list = async <X>(parts: [string, string][]) => (await Promise.all(parts.map(([f, n]) => loadExport<X[]>(f, n)))).flatMap((x) => x ?? []);
+  return [
+    {
+      system: "HOMOEOPATHY", faqKey: "homoeopathy-faq", categories: CATEGORIES, articles: [...ARTICLES_PART1, ...ARTICLES_PART2], faqs: FAQS,
+      translations: [
+        ["hi", mergeTr([await loadTranslation("homoeopathy-hi-part1.ts", "HI_PART1"), await loadTranslation("homoeopathy-hi-part2.ts", "HI_PART2")])],
+        ["pa", mergeTr([await loadTranslation("homoeopathy-pa-part1.ts", "PA_PART1"), await loadTranslation("homoeopathy-pa-part2.ts", "PA_PART2")])],
+      ],
+    },
+    {
+      system: "WELLNESS", faqKey: "wellness-faq", categories: WELLNESS_CATEGORIES,
+      articles: await list<SeedArticle<string>>([["wellness-en-part1.ts", "WELLNESS_ARTICLES_PART1"], ["wellness-en-part2.ts", "WELLNESS_ARTICLES_PART2"], ["wellness-en-part3.ts", "WELLNESS_ARTICLES_PART3"]]),
+      faqs: await list<SeedFaq<string>>([["wellness-en-faqs.ts", "WELLNESS_FAQS"]]),
+      translations: [
+        ["hi", mergeTr([WELLNESS_CATEGORIES_HI, await loadTranslation("wellness-hi.ts", "WELLNESS_HI")])],
+        ["pa", mergeTr([WELLNESS_CATEGORIES_PA, await loadTranslation("wellness-pa.ts", "WELLNESS_PA")])],
+      ],
+    },
+  ];
 }
 
-function mergeTr(parts: (Partial<SeedTranslation> | null)[]): SeedTranslation {
-  const out: SeedTranslation = { categories: {} as SeedTranslation["categories"], articles: {}, faqs: {} };
+type AnyTranslation = SeedTranslation<string>;
+function mergeTr(parts: (Partial<AnyTranslation> | null)[]): AnyTranslation {
+  const out: AnyTranslation = { categories: {}, articles: {}, faqs: {} };
   for (const p of parts) {
     if (!p) continue;
     Object.assign(out.categories, p.categories ?? {});
@@ -42,21 +77,28 @@ export async function seedKnowledge(db: PrismaClient, opts: { publish: boolean; 
     ? { status: "PUBLISHED", publishedAt: now, reviewedAt: now, reviewerId: opts.reviewerId ?? null, reviewerName: opts.reviewerName ?? "Demo Reviewer" }
     : { status: "IN_REVIEW" };
 
+  const created = { categories: 0, articles: 0, faqs: 0, translations: 0 };
+  for (const pack of await packs()) await seedPack(db, pack, opts, pub, now, created);
+  return created;
+}
+
+async function seedPack(db: PrismaClient, pack: Pack, opts: { publish: boolean; reviewerId?: string }, pub: Record<string, unknown>, now: Date, created: { categories: number; articles: number; faqs: number; translations: number }) {
+  const { system } = pack;
   const catIds = new Map<string, string>();
-  for (const c of CATEGORIES) {
-    const row = await db.knowledgeCategory.upsert({ where: { slug: c.slug }, update: {}, create: { slug: c.slug, name: c.name, description: c.description, sort: c.sort } });
+  for (const c of pack.categories) {
+    let row = await db.knowledgeCategory.findUnique({ where: { slug: c.slug } });
+    if (!row) { row = await db.knowledgeCategory.create({ data: { slug: c.slug, system, name: c.name, description: c.description, sort: c.sort } }); created.categories++; }
     catIds.set(c.slug, row.id);
   }
 
-  const created = { articles: 0, faqs: 0, translations: 0 };
-  const articles: SeedArticle[] = [...ARTICLES_PART1, ...ARTICLES_PART2];
+  const articles = pack.articles;
   const articleRows: { id: string; slug: string; row: Record<string, unknown> }[] = [];
   for (const a of articles) {
     let row = await db.knowledgeArticle.findUnique({ where: { slug: a.slug } });
     if (!row) {
       row = await db.knowledgeArticle.create({
         data: {
-          slug: a.slug, categoryId: catIds.get(a.category)!, title: a.title, summary: a.summary, body: a.body, seoTitle: a.seoTitle,
+          slug: a.slug, system, categoryId: catIds.get(a.category)!, title: a.title, summary: a.summary, body: a.body, seoTitle: a.seoTitle,
           seoDescription: a.seoDescription, references: a.references, related: a.related.join(","), sort: a.sort,
           authorName: SEED_AUTHOR, ...pub, ...(opts.publish ? { reviewDue: nextReviewFrom(now) } : {}),
         },
@@ -67,12 +109,12 @@ export async function seedKnowledge(db: PrismaClient, opts: { publish: boolean; 
   }
 
   const faqRows: { id: string; sort: number; row: Record<string, unknown> }[] = [];
-  for (const f of FAQS as SeedFaq[]) {
-    const seedKey = `homoeopathy-faq-${f.sort}`;
+  for (const f of pack.faqs) {
+    const seedKey = `${pack.faqKey}-${f.sort}`;
     let row = await db.knowledgeFaq.findUnique({ where: { seedKey } });
     if (!row) {
       row = await db.knowledgeFaq.create({
-        data: { seedKey, categoryId: catIds.get(f.category) ?? null, question: f.question, answer: f.answer, references: f.references, articleSlug: f.article ?? "", sort: f.sort, authorName: SEED_AUTHOR, ...pub },
+        data: { seedKey, system, categoryId: catIds.get(f.category) ?? null, question: f.question, answer: f.answer, references: f.references, articleSlug: f.article ?? "", sort: f.sort, authorName: SEED_AUTHOR, ...pub },
       });
       created.faqs++;
     }
@@ -80,12 +122,8 @@ export async function seedKnowledge(db: PrismaClient, opts: { publish: boolean; 
   }
 
   // Draft translations (never overwrite an existing translation, whatever its state).
-  const langs: [string, SeedTranslation][] = [
-    ["hi", mergeTr([await loadTranslation("homoeopathy-hi-part1.ts", "HI_PART1"), await loadTranslation("homoeopathy-hi-part2.ts", "HI_PART2")])],
-    ["pa", mergeTr([await loadTranslation("homoeopathy-pa-part1.ts", "PA_PART1"), await loadTranslation("homoeopathy-pa-part2.ts", "PA_PART2")])],
-  ];
-  const cats = await db.knowledgeCategory.findMany({ where: { slug: { in: CATEGORIES.map((c) => c.slug) } } });
-  for (const [locale, tr] of langs) {
+  const cats = await db.knowledgeCategory.findMany({ where: { slug: { in: pack.categories.map((c) => c.slug) } } });
+  for (const [locale, tr] of pack.translations) {
     const put = async (entity: "article" | "faq" | "kcategory", entityId: string, english: Record<string, unknown>, fields: Record<string, string> | undefined) => {
       if (!fields) return;
       if (await db.contentTranslation.findUnique({ where: { entity_entityId_locale: { entity, entityId, locale } } })) return;
@@ -98,9 +136,8 @@ export async function seedKnowledge(db: PrismaClient, opts: { publish: boolean; 
       });
       created.translations++;
     };
-    for (const c of cats) await put("kcategory", c.id, c, tr.categories[c.slug as keyof SeedTranslation["categories"]]);
+    for (const c of cats) await put("kcategory", c.id, c, tr.categories[c.slug]);
     for (const a of articleRows) await put("article", a.id, a.row, tr.articles[a.slug]);
     for (const f of faqRows) await put("faq", f.id, f.row, tr.faqs[f.sort]);
   }
-  return created;
 }

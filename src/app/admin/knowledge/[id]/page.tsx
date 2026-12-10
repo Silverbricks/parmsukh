@@ -10,6 +10,7 @@ import { articleProblems } from "@/lib/knowledge";
 import { helpCountries } from "@/lib/knowledge-data";
 import { LOCALES } from "@/i18n/config";
 import { getLocale, getT } from "@/i18n/server";
+import { knowledgeHref } from "@/lib/knowledge-systems";
 
 export default async function KnowledgeArticleAdmin({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -19,17 +20,17 @@ export default async function KnowledgeArticleAdmin({ params }: { params: Promis
   const a = await db.knowledgeArticle.findUnique({ where: { id } });
   if (!a) notFound();
   const [cats, others, history, countries] = await Promise.all([
-    db.knowledgeCategory.findMany({ orderBy: { sort: "asc" }, select: { id: true, name: true } }),
-    db.knowledgeArticle.findMany({ where: { id: { not: id } }, orderBy: { title: "asc" }, select: { slug: true, title: true } }),
+    db.knowledgeCategory.findMany({ where: { system: a.system }, orderBy: { sort: "asc" }, select: { id: true, name: true } }),
+    db.knowledgeArticle.findMany({ where: { id: { not: id }, system: a.system }, orderBy: { title: "asc" }, select: { slug: true, title: true } }),
     can(s.role, "audit:view") || can(s.role, "content:review") ? db.auditLog.findMany({ where: { entity: "KnowledgeArticle", entityId: id }, orderBy: { createdAt: "desc" }, take: 20, include: { user: { select: { name: true } } } }) : [],
     helpCountries(intl),
   ]);
   const editable = a.status === "DRAFT";
   return (
     <div className="space-y-6">
-      <PageHeader title={a.title} sub={`/knowledge-centre/${a.slug}`} actions={a.status === "PUBLISHED" ? <Link href={`/knowledge-centre/${a.slug}`} className="btn-outline" target="_blank">{t("adminKnowledge.view")}</Link> : undefined} />
+      <PageHeader title={a.title} sub={knowledgeHref(a.system, a.slug)} actions={a.status === "PUBLISHED" ? <Link href={knowledgeHref(a.system, a.slug)} className="btn-outline" target="_blank">{t("adminKnowledge.view")}</Link> : undefined} />
       <Workflow t={t} kind="article" s={s} intl={intl} item={a} problems={articleProblems(a, { forPublish: true })} />
-      {editable && <div className="card"><ArticleForm t={t} a={a} cats={cats} others={others} /></div>}
+      {editable && <div className="card"><ArticleForm t={t} a={a} cats={cats} others={others} base={knowledgeHref(a.system)} /></div>}
       <section className="card" data-testid="article-preview">
         <h2 className="section-title mb-3">{t("adminKnowledge.preview")}</h2>
         <h1 className="text-3xl font-semibold">{a.title}</h1>

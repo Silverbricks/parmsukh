@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { LifeBuoy, Phone } from "lucide-react";
 import { useT } from "@/i18n/client";
@@ -171,6 +171,127 @@ export function FindHelp({ countries, defaultCountry = "IN" }: { countries: Help
           </div>
         </div>
       )}
+    </section>
+  );
+}
+
+const PATTERNS = { equal: [4, 0, 4, 0], longer: [4, 0, 6, 0], box: [4, 4, 4, 4] } as const;
+type Pattern = keyof typeof PATTERNS;
+const PHASES = ["in", "holdIn", "out", "holdOut"] as const;
+
+/** Paced breathing guide. Runs only in the browser; nothing is recorded. */
+export function BreathingGuide() {
+  const t = useT();
+  const [pattern, setPattern] = useState<Pattern>("equal");
+  const [running, setRunning] = useState(false);
+  const [phase, setPhase] = useState(0);
+  const [left, setLeft] = useState(0);
+  const [rounds, setRounds] = useState(0);
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    if (!running) return;
+    const steps = PATTERNS[pattern];
+    let p = 0;
+    let remaining: number = steps[0];
+    setPhase(0); setLeft(remaining); setRounds(0);
+    timer.current = setInterval(() => {
+      remaining -= 1;
+      if (remaining <= 0) {
+        do { p = (p + 1) % 4; if (p === 0) setRounds((r) => r + 1); } while (steps[p] === 0);
+        remaining = steps[p];
+        setPhase(p);
+      }
+      setLeft(remaining);
+    }, 1000);
+    return () => { if (timer.current) clearInterval(timer.current); };
+  }, [running, pattern]);
+
+  const steps = PATTERNS[pattern];
+  const name = PHASES[phase];
+  const big = name === "in" || name === "holdIn";
+  return (
+    <section className="my-6 rounded-xl border border-forest-200 bg-forest-50 p-4" data-testid="breathing-guide" aria-labelledby="breathing-title">
+      <h3 id="breathing-title" className="font-semibold text-forest-900">{t("knowledge.breathing.title")}</h3>
+      <p className="mt-1 text-sm text-charcoal-700">{t("knowledge.breathing.intro")}</p>
+      <fieldset className="mt-3 flex flex-wrap gap-3 text-sm" disabled={running}>
+        <legend className="sr-only">{t("knowledge.breathing.pattern")}</legend>
+        {(Object.keys(PATTERNS) as Pattern[]).map((k) => (
+          <label key={k} className="flex items-center gap-2">
+            <input type="radio" name="breathing-pattern" value={k} checked={pattern === k} onChange={() => setPattern(k)} />
+            {t(`knowledge.breathing.p.${k}`)}
+          </label>
+        ))}
+      </fieldset>
+      <div className="mt-4 flex flex-col items-center gap-3">
+        <div aria-hidden="true" className={`flex items-center justify-center rounded-full bg-forest-600 text-white transition-all ease-in-out motion-reduce:transition-none ${running && big ? "h-40 w-40" : "h-24 w-24"}`}
+          style={{ transitionDuration: running ? `${steps[phase] * 1000}ms` : "300ms" }}>
+          {running && <span className="text-2xl font-semibold">{left}</span>}
+        </div>
+        <p className="min-h-[1.5rem] text-lg font-medium text-forest-900" role="status" aria-live="polite" data-testid="breathing-phase">
+          {running ? t(`knowledge.breathing.${name}`) : ""}
+        </p>
+        {running && <p className="text-xs text-charcoal-600">{t("knowledge.breathing.rounds", { n: rounds })}</p>}
+        <button type="button" className="btn-primary" onClick={() => setRunning((r) => !r)}>{running ? t("knowledge.breathing.stop") : t("knowledge.breathing.start")}</button>
+      </div>
+      <p className="mt-3 text-xs text-charcoal-700">{t("knowledge.breathing.safety")}</p>
+    </section>
+  );
+}
+
+const HABITS = ["water", "move", "plants", "outside", "screens", "connect", "relax", "sleep"] as const;
+const STORE_KEY = "parmsukh.wellness.checklist.v1";
+const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+/** Daily wellness checklist. Ticks are kept only in this browser (localStorage); they are never sent to PARMSUKH. */
+export function DailyChecklist() {
+  const t = useT();
+  const [data, setData] = useState<Record<string, string[]>>({});
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    try { const raw = localStorage.getItem(STORE_KEY); if (raw) setData(JSON.parse(raw)); } catch { /* storage unavailable */ }
+    setReady(true);
+  }, []);
+  const today = dayKey(new Date());
+  const done = new Set(data[today] ?? []);
+  const save = (next: Record<string, string[]>) => {
+    // Keep only the last 30 days.
+    const keep = Object.keys(next).sort().slice(-30);
+    const trimmed = Object.fromEntries(keep.map((k) => [k, next[k]]));
+    setData(trimmed);
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(trimmed)); } catch { /* storage unavailable */ }
+  };
+  const toggle = (h: string) => {
+    const s = new Set(done);
+    if (s.has(h)) s.delete(h); else s.add(h);
+    save({ ...data, [today]: [...s] });
+  };
+  const week = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); return { k: dayKey(d), n: (data[dayKey(d)] ?? []).length }; });
+  return (
+    <section className="my-6 rounded-xl border border-gold-300 bg-ivory-50 p-4" data-testid="daily-checklist" aria-labelledby="checklist-title">
+      <h3 id="checklist-title" className="font-semibold text-forest-900">{t("knowledge.checklist.title")}</h3>
+      <p className="mt-1 text-sm text-charcoal-700">{t("knowledge.checklist.intro")}</p>
+      <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+        {HABITS.map((h) => (
+          <li key={h}>
+            <label className="flex cursor-pointer items-start gap-2 rounded-lg bg-white p-2 text-sm">
+              <input type="checkbox" className="mt-1" checked={done.has(h)} onChange={() => toggle(h)} disabled={!ready} data-habit={h} />
+              <span>{t(`knowledge.checklist.h.${h}`)}</span>
+            </label>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-sm font-medium text-forest-900" role="status" data-testid="checklist-count">{t("knowledge.checklist.count", { n: done.size, total: HABITS.length })}</p>
+      <div className="mt-2" aria-label={t("knowledge.checklist.week")}>
+        <div className="text-xs text-charcoal-600">{t("knowledge.checklist.week")}</div>
+        <ol className="mt-1 flex gap-1">
+          {week.map((d) => <li key={d.k} title={`${d.k}: ${d.n}/${HABITS.length}`} className="flex h-8 w-8 items-center justify-center rounded bg-white text-xs" style={{ background: d.n ? `rgba(47,107,69,${0.15 + 0.85 * d.n / HABITS.length})` : undefined, color: d.n > HABITS.length / 2 ? "white" : undefined }}>{d.n}</li>)}
+        </ol>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <button type="button" className="btn-outline text-sm" onClick={() => save({})}>{t("knowledge.checklist.clear")}</button>
+        <span className="text-xs text-charcoal-600">{t("knowledge.checklist.privacy")}</span>
+      </div>
     </section>
   );
 }

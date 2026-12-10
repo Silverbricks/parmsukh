@@ -39,7 +39,7 @@ export const NAV_SECTIONS: NavSection[] = [
         { label: "Homoeopathy", href: "/homoeopathy", icon: "flower" },
         { label: "Ayurveda", href: "/ayurveda", icon: "leaf" },
         { label: "Herbal care", href: "/library?system=HERBAL", icon: "sprout", needs: "libraryEnabled" },
-        { label: "Natural wellness", href: "/library?system=WELLNESS", icon: "sparkles", needs: "libraryEnabled" },
+        { label: "Natural wellness", href: "/library/natural-wellness", icon: "sparkles" },
         { label: "Physiotherapy", href: "/physiotherapy", icon: "person-standing", needs: "physioEnabled" },
       ] },
       { title: "Understand the evidence", items: [
@@ -68,6 +68,7 @@ export const NAV_SECTIONS: NavSection[] = [
     groups: [
       { title: "Read", items: [
         { label: "Homoeopathy Knowledge Centre", href: "/knowledge-centre", icon: "book-open", note: "Understand Homoeopathy: safety, evidence and medicines" },
+        { label: "Natural wellness", href: "/library/natural-wellness", icon: "sparkles" },
         { label: "Health library", href: "/library", icon: "book-open", needs: "libraryEnabled" },
         { label: "Conditions A–Z", href: "/conditions", icon: "file-text", needs: "libraryEnabled" },
         { label: "Daily wellness articles", href: "/library?system=EDUCATION", icon: "sprout", needs: "libraryEnabled" },

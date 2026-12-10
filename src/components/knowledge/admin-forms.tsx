@@ -19,7 +19,7 @@ type Art = {
 
 const toLocalInput = (d: Date | null) => (d ? new Date(d.getTime() + 330 * 60000).toISOString().slice(0, 16) : "");
 
-export function ArticleForm({ t, a, cats, others }: { t: T; a?: Art; cats: Cat[]; others: { slug: string; title: string }[] }) {
+export function ArticleForm({ t, a, cats, others, base }: { t: T; a?: Art; cats: Cat[]; others: { slug: string; title: string }[]; base: string }) {
   const rel = new Set((a?.related ?? "").split(",").filter(Boolean));
   return (
     <ActionForm action={saveArticle} submit={a ? t("adminKnowledge.save") : t("adminKnowledge.create")}>
@@ -27,7 +27,7 @@ export function ArticleForm({ t, a, cats, others }: { t: T; a?: Art; cats: Cat[]
       <div className="grid gap-4 md:grid-cols-3">
         <Field label={t("adminKnowledge.f.title")} name="title" required defaultValue={a?.title} className="md:col-span-2" />
         <Select label={t("adminKnowledge.f.category")} name="categoryId" required options={cats.map((c) => [c.id, c.name] as [string, string])} defaultValue={a?.categoryId} />
-        {a ? <div className="text-sm md:col-span-2"><span className="label">{t("adminKnowledge.f.slug")}</span><code>/knowledge-centre/{a.slug}</code></div>
+        {a ? <div className="text-sm md:col-span-2"><span className="label">{t("adminKnowledge.f.slug")}</span><code>{base}/{a.slug}</code></div>
           : <Field label={t("adminKnowledge.f.slug")} name="slug" required placeholder="about-homoeopathy" hint={t("adminKnowledge.f.slugHint")} className="md:col-span-2" />}
         <Field label={t("adminKnowledge.f.sort")} name="sort" type="number" min={0} max={999} defaultValue={a?.sort ?? 0} />
       </div>
@@ -59,9 +59,10 @@ export function ArticleForm({ t, a, cats, others }: { t: T; a?: Art; cats: Cat[]
 }
 
 type Faq = { id: string; question: string; answer: string; references: string; articleSlug: string; sort: number; categoryId: string | null };
-export function FaqForm({ t, f, cats, articles }: { t: T; f?: Faq; cats: Cat[]; articles: { slug: string; title: string }[] }) {
+export function FaqForm({ t, f, cats, articles, system }: { t: T; f?: Faq; cats: Cat[]; articles: { slug: string; title: string }[]; system: string }) {
   return (
     <ActionForm action={saveFaq} submit={f ? t("adminKnowledge.save") : t("adminKnowledge.create")}>
+      <input type="hidden" name="system" value={system} />
       {f && <input type="hidden" name="id" value={f.id} />}
       <Field label={t("adminKnowledge.f.question")} name="question" required defaultValue={f?.question} />
       <Area label={t("adminKnowledge.f.answer")} name="answer" rows={6} defaultValue={f?.answer} />

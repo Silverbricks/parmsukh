@@ -12,7 +12,7 @@ const NAV = [
   { href: "/library?system=HOMOEOPATHY", key: "homoeopathy" },
   { href: "/library?system=AYURVEDA", key: "ayurveda" },
   { href: "/library?system=HERBAL", key: "herbal" },
-  { href: "/library?system=WELLNESS", key: "wellness" },
+  { href: "/library/natural-wellness", key: "wellness" },
   { href: "/practitioners", key: "practitioners" },
   { href: "/physiotherapy", key: "physiotherapy" },
   { href: "/dashboard/appointments", key: "appointments" },
