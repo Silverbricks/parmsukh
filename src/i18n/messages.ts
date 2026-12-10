@@ -30,6 +30,8 @@ import en_practitionerPortal from "@/locales/en/practitionerPortal.json";
 import en_i18n from "@/locales/en/i18n.json";
 import en_contentTr from "@/locales/en/contentTr.json";
 import en_messages from "@/locales/en/messages.json";
+import en_knowledge from "@/locales/en/knowledge.json";
+import en_adminKnowledge from "@/locales/en/adminKnowledge.json";
 import hi_common from "@/locales/hi/common.json";
 import hi_nav from "@/locales/hi/nav.json";
 import hi_labels from "@/locales/hi/labels.json";
@@ -60,6 +62,8 @@ import hi_practitionerPortal from "@/locales/hi/practitionerPortal.json";
 import hi_i18n from "@/locales/hi/i18n.json";
 import hi_contentTr from "@/locales/hi/contentTr.json";
 import hi_messages from "@/locales/hi/messages.json";
+import hi_knowledge from "@/locales/hi/knowledge.json";
+import hi_adminKnowledge from "@/locales/hi/adminKnowledge.json";
 import pa_common from "@/locales/pa/common.json";
 import pa_nav from "@/locales/pa/nav.json";
 import pa_labels from "@/locales/pa/labels.json";
@@ -90,17 +94,19 @@ import pa_practitionerPortal from "@/locales/pa/practitionerPortal.json";
 import pa_i18n from "@/locales/pa/i18n.json";
 import pa_contentTr from "@/locales/pa/contentTr.json";
 import pa_messages from "@/locales/pa/messages.json";
+import pa_knowledge from "@/locales/pa/knowledge.json";
+import pa_adminKnowledge from "@/locales/pa/adminKnowledge.json";
 import type { Locale } from "./config";
 import type { Messages } from "./format";
 
-export const NAMESPACES = ["common","nav","labels","home","about","faqs","legal","contact","systems","conditions","library","search","store","cart","booking","practitioners","guidance","ask","signup","auth","account","dashboard","emails","notifications","admin","adminContent","practitionerPortal","i18n","contentTr","messages"] as const;
+export const NAMESPACES = ["common","nav","labels","home","about","faqs","legal","contact","systems","conditions","library","search","store","cart","booking","practitioners","guidance","ask","signup","auth","account","dashboard","emails","notifications","admin","adminContent","practitionerPortal","i18n","contentTr","messages","knowledge","adminKnowledge"] as const;
 export type Namespace = (typeof NAMESPACES)[number];
 
 type Tree = { [k: string]: string | Tree };
 const RAW: Record<Locale, Record<Namespace, Tree>> = {
-  en: { common: en_common, nav: en_nav, labels: en_labels, home: en_home, about: en_about, faqs: en_faqs, legal: en_legal, contact: en_contact, systems: en_systems, conditions: en_conditions, library: en_library, search: en_search, store: en_store, cart: en_cart, booking: en_booking, practitioners: en_practitioners, guidance: en_guidance, ask: en_ask, signup: en_signup, auth: en_auth, account: en_account, dashboard: en_dashboard, emails: en_emails, notifications: en_notifications, admin: en_admin, adminContent: en_adminContent, practitionerPortal: en_practitionerPortal, i18n: en_i18n, contentTr: en_contentTr, messages: en_messages },
-  hi: { common: hi_common, nav: hi_nav, labels: hi_labels, home: hi_home, about: hi_about, faqs: hi_faqs, legal: hi_legal, contact: hi_contact, systems: hi_systems, conditions: hi_conditions, library: hi_library, search: hi_search, store: hi_store, cart: hi_cart, booking: hi_booking, practitioners: hi_practitioners, guidance: hi_guidance, ask: hi_ask, signup: hi_signup, auth: hi_auth, account: hi_account, dashboard: hi_dashboard, emails: hi_emails, notifications: hi_notifications, admin: hi_admin, adminContent: hi_adminContent, practitionerPortal: hi_practitionerPortal, i18n: hi_i18n, contentTr: hi_contentTr, messages: hi_messages },
-  pa: { common: pa_common, nav: pa_nav, labels: pa_labels, home: pa_home, about: pa_about, faqs: pa_faqs, legal: pa_legal, contact: pa_contact, systems: pa_systems, conditions: pa_conditions, library: pa_library, search: pa_search, store: pa_store, cart: pa_cart, booking: pa_booking, practitioners: pa_practitioners, guidance: pa_guidance, ask: pa_ask, signup: pa_signup, auth: pa_auth, account: pa_account, dashboard: pa_dashboard, emails: pa_emails, notifications: pa_notifications, admin: pa_admin, adminContent: pa_adminContent, practitionerPortal: pa_practitionerPortal, i18n: pa_i18n, contentTr: pa_contentTr, messages: pa_messages },
+  en: { common: en_common, nav: en_nav, labels: en_labels, home: en_home, about: en_about, faqs: en_faqs, legal: en_legal, contact: en_contact, systems: en_systems, conditions: en_conditions, library: en_library, search: en_search, store: en_store, cart: en_cart, booking: en_booking, practitioners: en_practitioners, guidance: en_guidance, ask: en_ask, signup: en_signup, auth: en_auth, account: en_account, dashboard: en_dashboard, emails: en_emails, notifications: en_notifications, admin: en_admin, adminContent: en_adminContent, practitionerPortal: en_practitionerPortal, i18n: en_i18n, contentTr: en_contentTr, messages: en_messages, knowledge: en_knowledge, adminKnowledge: en_adminKnowledge },
+  hi: { common: hi_common, nav: hi_nav, labels: hi_labels, home: hi_home, about: hi_about, faqs: hi_faqs, legal: hi_legal, contact: hi_contact, systems: hi_systems, conditions: hi_conditions, library: hi_library, search: hi_search, store: hi_store, cart: hi_cart, booking: hi_booking, practitioners: hi_practitioners, guidance: hi_guidance, ask: hi_ask, signup: hi_signup, auth: hi_auth, account: hi_account, dashboard: hi_dashboard, emails: hi_emails, notifications: hi_notifications, admin: hi_admin, adminContent: hi_adminContent, practitionerPortal: hi_practitionerPortal, i18n: hi_i18n, contentTr: hi_contentTr, messages: hi_messages, knowledge: hi_knowledge, adminKnowledge: hi_adminKnowledge },
+  pa: { common: pa_common, nav: pa_nav, labels: pa_labels, home: pa_home, about: pa_about, faqs: pa_faqs, legal: pa_legal, contact: pa_contact, systems: pa_systems, conditions: pa_conditions, library: pa_library, search: pa_search, store: pa_store, cart: pa_cart, booking: pa_booking, practitioners: pa_practitioners, guidance: pa_guidance, ask: pa_ask, signup: pa_signup, auth: pa_auth, account: pa_account, dashboard: pa_dashboard, emails: pa_emails, notifications: pa_notifications, admin: pa_admin, adminContent: pa_adminContent, practitionerPortal: pa_practitionerPortal, i18n: pa_i18n, contentTr: pa_contentTr, messages: pa_messages, knowledge: pa_knowledge, adminKnowledge: pa_adminKnowledge },
 };
 
 function flatten(tree: Tree, prefix: string, out: Messages) {

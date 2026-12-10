@@ -1,0 +1,77 @@
+import { db } from "./db";
+import { localizeRows } from "./content-i18n";
+import { plainText } from "./knowledge-markup";
+
+/**
+ * Public reads for the Knowledge Centre. Only PUBLISHED items whose publishAt has passed are shown, and text is
+ * replaced by an approved, up-to-date translation when the visitor chose Hindi or Punjabi (otherwise English).
+ */
+const visibleWhere = () => ({ status: "PUBLISHED", OR: [{ publishAt: null }, { publishAt: { lte: new Date() } }] });
+
+const ARTICLE_LIST = {
+  id: true, slug: true, title: true, summary: true, body: true, seoTitle: true, seoDescription: true, imageAlt: true,
+  imageName: true, sort: true, related: true, updatedAt: true, publishedAt: true,
+  category: { select: { id: true, slug: true, name: true, description: true, sort: true } },
+} as const;
+
+export async function listKnowledgeCategories() {
+  const cats = await db.knowledgeCategory.findMany({
+    where: { active: true }, orderBy: { sort: "asc" },
+    select: { id: true, slug: true, name: true, description: true, sort: true, _count: { select: { articles: { where: visibleWhere() } } } },
+  });
+  return localizeRows("kcategory", cats);
+}
+
+export async function listKnowledgeArticles(opts: { categorySlug?: string } = {}) {
+  const rows = await db.knowledgeArticle.findMany({
+    where: { ...visibleWhere(), category: { active: true, ...(opts.categorySlug ? { slug: opts.categorySlug } : {}) } },
+    orderBy: [{ category: { sort: "asc" } }, { sort: "asc" }, { title: "asc" }],
+    select: ARTICLE_LIST,
+  });
+  const loc = await localizeRows("article", rows);
+  const cats = new Map((await localizeRows("kcategory", [...new Map(rows.map((r) => [r.category.id, r.category])).values()])).map((c) => [c.id, c]));
+  return loc.map((a) => ({ ...a, category: cats.get(a.category.id) ?? a.category }));
+}
+
+export async function getKnowledgeArticle(slug: string) {
+  const row = await db.knowledgeArticle.findFirst({
+    where: { slug, ...visibleWhere(), category: { active: true } },
+    select: { ...ARTICLE_LIST, references: true, authorName: true, reviewerName: true, reviewedAt: true, reviewDue: true, createdAt: true },
+  });
+  if (!row) return null;
+  const [a] = await localizeRows("article", [row]);
+  const [category] = await localizeRows("kcategory", [row.category]);
+  return { ...a, category };
+}
+
+export async function listKnowledgeFaqs() {
+  const rows = await db.knowledgeFaq.findMany({
+    where: { status: "PUBLISHED" }, orderBy: { sort: "asc" },
+    select: { id: true, question: true, answer: true, references: true, articleSlug: true, sort: true, category: { select: { slug: true } } },
+  });
+  return localizeRows("faq", rows);
+}
+
+/** Simple in-memory search over the (localised) visible articles and FAQs. The centre is small, so this is fast. */
+export async function searchKnowledge(q: string) {
+  const words = q.toLocaleLowerCase().split(/\s+/).map((w) => w.trim()).filter((w) => w.length >= 2).slice(0, 8);
+  if (!words.length) return { articles: [], faqs: [] };
+  const [articles, faqs] = await Promise.all([listKnowledgeArticles(), listKnowledgeFaqs()]);
+  const score = (title: string, rest: string) => {
+    const tl = title.toLocaleLowerCase(), rl = rest.toLocaleLowerCase();
+    let s = 0;
+    for (const w of words) { if (tl.includes(w)) s += 5; else if (rl.includes(w)) s += 1; else return 0; }
+    return s;
+  };
+  return {
+    articles: articles.map((a) => ({ a, s: score(a.title, `${a.summary} ${plainText(a.body)}`) })).filter((x) => x.s > 0).sort((x, y) => y.s - x.s).map((x) => x.a),
+    faqs: faqs.map((f) => ({ f, s: score(f.question, plainText(f.answer)) })).filter((x) => x.s > 0).sort((x, y) => y.s - x.s).map((x) => x.f),
+  };
+}
+
+/** Countries for the Find Medical Help panel, with names in the reader's language. */
+export async function helpCountries(intl: string) {
+  const { regionName } = await import("@/i18n/format");
+  const rows = await db.country.findMany({ orderBy: [{ enabled: "desc" }, { name: "asc" }], select: { code: true, name: true, emergencyNumber: true } });
+  return rows.map((c) => ({ code: c.code, name: regionName(c.code, intl, c.name), emergency: c.emergencyNumber || "112" }));
+}

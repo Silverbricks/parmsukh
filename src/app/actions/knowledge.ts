@@ -1,0 +1,155 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { db } from "@/lib/db";
+import { requirePermission } from "@/lib/auth";
+import { audit } from "@/lib/audit";
+import { can } from "@/lib/rbac";
+import { str } from "@/lib/format";
+import { getT } from "@/i18n/server";
+import { KNOWLEDGE_ACTIONS, MAX_BODY, articleProblems, knowledgeActionProblem, nextReviewFrom, type KnowledgeAction } from "@/lib/knowledge";
+import type { FormState } from "./auth";
+
+/**
+ * Admin → Knowledge Centre. Articles and FAQs follow the medical-content rules: only drafts are edited, a reviewer
+ * who is not the author approves, and every change is audited. Whoever edits a draft becomes its author, so the
+ * same person can never write and approve the same text.
+ */
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const RESERVED = new Set(["faqs", "ask-parmsukh", "understand-your-medicine-label"]);
+
+function revalidateKnowledge(slug?: string) {
+  revalidatePath("/knowledge-centre");
+  revalidatePath("/knowledge-centre/faqs");
+  revalidatePath("/homoeopathy");
+  if (slug) revalidatePath(`/knowledge-centre/${slug}`);
+}
+
+function parsePublishAt(v: string): Date | null {
+  if (!v) return null;
+  // <input type="datetime-local"> sends "2026-12-20T10:30" in the admin's India time.
+  if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(v)) return null;
+  const d = new Date(`${v}:00+05:30`);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+async function editorName(uid: string) {
+  return (await db.user.findUnique({ where: { id: uid }, select: { name: true } }))?.name ?? "";
+}
+
+export async function saveArticle(_: FormState, fd: FormData): Promise<FormState> {
+  const s = await requirePermission("content:edit");
+  const t = await getT();
+  const id = str(fd, "id");
+  const data = {
+    title: str(fd, "title").slice(0, 160), summary: str(fd, "summary").slice(0, 600), body: String(fd.get("body") ?? "").replace(/\r\n/g, "\n").trim().slice(0, MAX_BODY + 1),
+    seoTitle: str(fd, "seoTitle").slice(0, 120), seoDescription: str(fd, "seoDescription").slice(0, 300), references: String(fd.get("references") ?? "").replace(/\r\n/g, "\n").trim().slice(0, 6000),
+    imageAlt: str(fd, "imageAlt").slice(0, 200), related: fd.getAll("related").map(String).filter((x) => SLUG.test(x)).slice(0, 8).join(","),
+    sort: Math.max(0, Math.min(999, Math.round(Number(str(fd, "sort")) || 0))), publishAt: parsePublishAt(str(fd, "publishAt")),
+  };
+  const categoryId = str(fd, "categoryId");
+  if (!categoryId || !(await db.knowledgeCategory.findUnique({ where: { id: categoryId } }))) return { error: t("adminKnowledge.categoryRequired") };
+  if (!data.title || !data.summary || !data.body) return { error: t("adminKnowledge.required") };
+  const author = { authorId: s.uid, authorName: await editorName(s.uid) };
+  const problems = articleProblems(data, { forPublish: true });
+  const msg = problems.length ? t("adminKnowledge.savedBut", { problem: t.label("adminKnowledge.problem", problems[0], problems[0]) }) : t("adminKnowledge.saved");
+  if (id) {
+    const a = await db.knowledgeArticle.findUnique({ where: { id } });
+    if (!a) return { error: t("adminKnowledge.notFound") };
+    if (a.status !== "DRAFT") return { error: t("adminKnowledge.onlyDrafts") };
+    const r = await db.knowledgeArticle.updateMany({ where: { id, status: "DRAFT", updatedAt: a.updatedAt }, data: { ...data, categoryId, ...author } });
+    if (!r.count) return { error: t("adminKnowledge.changed") };
+    await audit(s, "KNOWLEDGE_ARTICLE_UPDATED", "KnowledgeArticle", id);
+    revalidatePath(`/admin/knowledge/${id}`);
+    return { message: msg };
+  }
+  const slug = str(fd, "slug").toLowerCase();
+  if (!SLUG.test(slug) || slug.length > 80 || RESERVED.has(slug)) return { error: t("adminKnowledge.slugBad") };
+  if (await db.knowledgeArticle.findUnique({ where: { slug } })) return { error: t("adminKnowledge.slugTaken") };
+  const a = await db.knowledgeArticle.create({ data: { ...data, slug, categoryId, ...author } });
+  await audit(s, "KNOWLEDGE_ARTICLE_CREATED", "KnowledgeArticle", a.id, { slug });
+  redirect(`/admin/knowledge/${a.id}`);
+}
+
+async function transition(kind: "article" | "faq", fd: FormData): Promise<FormState> {
+  const s = await requirePermission("content:edit");
+  const t = await getT();
+  const id = str(fd, "id"), action = str(fd, "action") as KnowledgeAction, note = str(fd, "note").slice(0, 1000);
+  if (!(action in KNOWLEDGE_ACTIONS)) return { error: t("adminKnowledge.problem.unknownAction") };
+  const item = kind === "article"
+    ? await db.knowledgeArticle.findUnique({ where: { id } })
+    : await db.knowledgeFaq.findUnique({ where: { id } });
+  if (!item) return { error: t("adminKnowledge.notFound") };
+  const err = knowledgeActionProblem(action, item, { uid: s.uid, canReview: can(s.role, "content:review") });
+  if (err) return { error: t.label("adminKnowledge.problem", err, err) };
+  if (action === "REJECT" && !note) return { error: t("adminKnowledge.giveReason") };
+  if ((action === "SUBMIT" || action === "APPROVE") && kind === "article") {
+    const problems = articleProblems(item as Parameters<typeof articleProblems>[0], { forPublish: true });
+    if (problems.length) return { error: t.label("adminKnowledge.problem", problems[0], problems[0]) };
+  }
+  const now = new Date();
+  const to = KNOWLEDGE_ACTIONS[action].to;
+  const data: Record<string, unknown> = { status: to };
+  if (action === "SUBMIT") data.reviewNote = "";
+  if (action === "APPROVE") Object.assign(data, { reviewerId: s.uid, reviewerName: await editorName(s.uid), reviewedAt: now, publishedAt: now, reviewNote: note, ...(kind === "article" ? { reviewDue: nextReviewFrom(now) } : {}) });
+  if (action === "REJECT") Object.assign(data, { reviewNote: note, reviewerId: s.uid });
+  if (action === "REVISE") Object.assign(data, { version: { increment: 1 }, reviewerId: null, reviewerName: "", reviewedAt: null });
+  const where = { id, status: item.status, updatedAt: item.updatedAt };
+  const r = kind === "article" ? await db.knowledgeArticle.updateMany({ where, data }) : await db.knowledgeFaq.updateMany({ where, data });
+  if (!r.count) return { error: t("adminKnowledge.changed") };
+  await audit(s, `KNOWLEDGE_${kind.toUpperCase()}_${action}`, kind === "article" ? "KnowledgeArticle" : "KnowledgeFaq", id, { from: item.status, to, ...(note ? { note } : {}) });
+  revalidatePath(kind === "article" ? `/admin/knowledge/${id}` : `/admin/knowledge/faqs/${id}`);
+  revalidateKnowledge("slug" in item ? item.slug : undefined);
+  return { message: t("adminKnowledge.done", { action: t(`adminKnowledge.action.${action}`) }) };
+}
+
+export async function articleTransition(_: FormState, fd: FormData) { return transition("article", fd); }
+export async function faqTransition(_: FormState, fd: FormData) { return transition("faq", fd); }
+
+export async function saveFaq(_: FormState, fd: FormData): Promise<FormState> {
+  const s = await requirePermission("content:edit");
+  const t = await getT();
+  const id = str(fd, "id");
+  const categoryId = str(fd, "categoryId") || null;
+  const data = {
+    question: str(fd, "question").slice(0, 300), answer: String(fd.get("answer") ?? "").replace(/\r\n/g, "\n").trim().slice(0, 4000),
+    references: String(fd.get("references") ?? "").replace(/\r\n/g, "\n").trim().slice(0, 3000), articleSlug: SLUG.test(str(fd, "articleSlug")) ? str(fd, "articleSlug") : "",
+    sort: Math.max(0, Math.min(999, Math.round(Number(str(fd, "sort")) || 0))), categoryId,
+  };
+  if (!data.question || !data.answer) return { error: t("adminKnowledge.faqRequired") };
+  const author = { authorId: s.uid, authorName: await editorName(s.uid) };
+  if (id) {
+    const f = await db.knowledgeFaq.findUnique({ where: { id } });
+    if (!f) return { error: t("adminKnowledge.notFound") };
+    if (f.status !== "DRAFT") return { error: t("adminKnowledge.onlyDrafts") };
+    await db.knowledgeFaq.update({ where: { id }, data: { ...data, ...author } });
+    await audit(s, "KNOWLEDGE_FAQ_UPDATED", "KnowledgeFaq", id);
+    revalidatePath(`/admin/knowledge/faqs/${id}`);
+    return { message: t("adminKnowledge.saved") };
+  }
+  const f = await db.knowledgeFaq.create({ data: { ...data, ...author } });
+  await audit(s, "KNOWLEDGE_FAQ_CREATED", "KnowledgeFaq", f.id);
+  redirect(`/admin/knowledge/faqs/${f.id}`);
+}
+
+/** Categories are labels, not medical content: content editors may change them directly. */
+export async function saveKnowledgeCategory(_: FormState, fd: FormData): Promise<FormState> {
+  const s = await requirePermission("content:edit");
+  const t = await getT();
+  const id = str(fd, "id");
+  const data = { name: str(fd, "name").slice(0, 80), description: str(fd, "description").slice(0, 300), sort: Math.round(Number(str(fd, "sort")) || 0), active: fd.get("active") === "on" };
+  if (!data.name) return { error: t("adminKnowledge.required") };
+  if (id) {
+    await db.knowledgeCategory.update({ where: { id }, data });
+    await audit(s, "KNOWLEDGE_CATEGORY_UPDATED", "KnowledgeCategory", id, { active: data.active });
+  } else {
+    const slug = str(fd, "slug").toLowerCase();
+    if (!SLUG.test(slug)) return { error: t("adminKnowledge.slugBad") };
+    if (await db.knowledgeCategory.findUnique({ where: { slug } })) return { error: t("adminKnowledge.slugTaken") };
+    const c = await db.knowledgeCategory.create({ data: { ...data, slug } });
+    await audit(s, "KNOWLEDGE_CATEGORY_CREATED", "KnowledgeCategory", c.id);
+  }
+  revalidatePath("/admin/knowledge/categories");
+  revalidateKnowledge();
+  return { message: t("adminKnowledge.categorySaved") };
+}

@@ -5,16 +5,8 @@ import { getSession } from "@/lib/auth";
 import { can } from "@/lib/rbac";
 import { DEFAULT_LOCALE, isLocale } from "@/i18n/config";
 import { db } from "@/lib/db";
-import { CONTENT_FIELDS, isContentEntity, parseFields, sourceFields, type ContentEntity } from "@/lib/content-i18n";
-
-async function rows(entity: ContentEntity): Promise<Record<string, unknown>[]> {
-  switch (entity) {
-    case "condition": return db.healthCondition.findMany({ where: { status: { not: "WITHDRAWN" } }, orderBy: { name: "asc" } });
-    case "library": return db.libraryEntry.findMany({ where: { status: { not: "WITHDRAWN" } }, orderBy: { title: "asc" } });
-    case "product": return db.product.findMany({ where: { status: { not: "RECALLED" } }, orderBy: { name: "asc" } });
-    case "category": return db.category.findMany({ orderBy: { sort: "asc" } });
-  }
-}
+import { contentItems } from "@/lib/content-sources";
+import { CONTENT_FIELDS, isContentEntity, parseFields, sourceFields } from "@/lib/content-i18n";
 
 export async function GET(req: Request) {
   const s = await getSession();
@@ -23,7 +15,7 @@ export async function GET(req: Request) {
   const entity = sp.get("entity"), locale = sp.get("locale");
   if (!isContentEntity(entity) || !isLocale(locale) || locale === DEFAULT_LOCALE) return NextResponse.json({ error: "Unknown type or language" }, { status: 400 });
   const trs = new Map((await db.contentTranslation.findMany({ where: { entity, locale } })).map((r) => [r.entityId, r]));
-  const out = (await rows(entity)).map((r) => {
+  const out = (await contentItems(entity)).map(({ row: r }) => {
     const id = r.id as string;
     const tr = trs.get(id);
     const current = parseFields(tr?.draft ?? tr?.published);

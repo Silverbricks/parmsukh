@@ -9,21 +9,14 @@ import { getT } from "@/i18n/server";
 import {
   CONTENT_ENTITIES, CONTENT_FIELDS, LONG_FIELDS, isContentEntity, parseFields, sourceFields, sourceHash, type ContentEntity,
 } from "@/lib/content-i18n";
+import { contentItems } from "@/lib/content-sources";
 import { importContentTranslations, reviewContentTranslation, saveContentTranslation } from "@/app/actions/content-translations";
 
 export const dynamic = "force-dynamic";
 const FILTERS = ["all", "missing", "drafts", "outdated", "published"] as const;
 type Filter = (typeof FILTERS)[number];
 
-/** Every item of a content type, with the fields the translation covers. */
-async function items(entity: ContentEntity): Promise<{ id: string; label: string; status: string; row: Record<string, unknown> }[]> {
-  switch (entity) {
-    case "condition": return (await db.healthCondition.findMany({ where: { status: { not: "WITHDRAWN" } }, orderBy: { name: "asc" } })).map((r) => ({ id: r.id, label: r.name, status: r.status, row: r }));
-    case "library": return (await db.libraryEntry.findMany({ where: { status: { not: "WITHDRAWN" } }, orderBy: { title: "asc" } })).map((r) => ({ id: r.id, label: r.title, status: r.status, row: r }));
-    case "product": return (await db.product.findMany({ where: { status: { not: "RECALLED" } }, orderBy: { name: "asc" } })).map((r) => ({ id: r.id, label: `${r.name} (${r.sku})`, status: r.status, row: r }));
-    case "category": return (await db.category.findMany({ orderBy: [{ kind: "asc" }, { sort: "asc" }] })).map((r) => ({ id: r.id, label: r.name, status: r.kind, row: r }));
-  }
-}
+const items = contentItems;
 
 export default async function ContentTranslations({ searchParams }: { searchParams: Promise<{ entity?: string; locale?: string; filter?: string; item?: string }> }) {
   const s = await requirePermission("translations:edit");

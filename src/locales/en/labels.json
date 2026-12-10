@@ -180,5 +180,17 @@
   "support-products": "Eligible knee, ankle and back supports",
   "basic-wellness-devices": "Eligible thermometers and simple monitoring devices",
   "daily-living-aids": "Reachers and everyday support products"
+ },
+ "knowledgeTopic": {
+  "HOMOEOPATHY_INFO": "General Homoeopathy information",
+  "INGREDIENTS": "Medicine ingredients",
+  "POTENCY": "Understanding potency",
+  "MEDICINE_SAFETY": "Medicine safety",
+  "SIDE_EFFECTS": "Side effects",
+  "PRODUCT_INFO": "Product information",
+  "AYURVEDA": "Ayurveda",
+  "HERBAL": "Herbal medicine",
+  "APPOINTMENTS": "Appointments",
+  "OTHER_QUESTION": "Other questions"
  }
 }

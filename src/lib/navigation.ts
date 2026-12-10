@@ -67,12 +67,14 @@ export const NAV_SECTIONS: NavSection[] = [
     key: "knowledge", label: "Knowledge", icon: "book-open", href: "/library",
     groups: [
       { title: "Read", items: [
+        { label: "Homoeopathy Knowledge Centre", href: "/knowledge-centre", icon: "book-open", note: "Understand Homoeopathy: safety, evidence and medicines" },
         { label: "Health library", href: "/library", icon: "book-open", needs: "libraryEnabled" },
         { label: "Conditions A–Z", href: "/conditions", icon: "file-text", needs: "libraryEnabled" },
         { label: "Daily wellness articles", href: "/library?system=EDUCATION", icon: "sprout", needs: "libraryEnabled" },
       ] },
       { title: "Help", items: [
         { label: "Evidence labels explained", href: "/about#evidence", icon: "scale" },
+        { label: "Understand your medicine label", href: "/knowledge-centre/understand-your-medicine-label", icon: "file-text" },
         { label: "FAQs", href: "/faqs", icon: "circle-help" },
       ] },
     ],

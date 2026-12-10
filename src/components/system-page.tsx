@@ -4,7 +4,7 @@ import { getT } from "@/i18n/server";
 import { ProductCard } from "./product-card";
 
 /** Shared page for a treatment system. All text comes from systems.<SYSTEM>.* and systems.disclaimer. */
-export async function SystemPage({ system }: { system: "AYURVEDA" | "HOMOEOPATHY" }) {
+export async function SystemPage({ system, children }: { system: "AYURVEDA" | "HOMOEOPATHY"; children?: React.ReactNode }) {
   const [t, products] = await Promise.all([getT(), listProducts({ system }).then((p) => p.slice(0, 4))]);
   const k = (key: string) => t(`systems.${system}.${key}`);
   const points = [k("p1"), k("p2"), k("p3")];
@@ -21,6 +21,7 @@ export async function SystemPage({ system }: { system: "AYURVEDA" | "HOMOEOPATHY
         <Link href={`/store?system=${system}`} className="btn-outline">{k("browse")}</Link>
       </div>
       <p className="mt-6 max-w-3xl text-xs text-charcoal-500">{t("systems.disclaimer")}</p>
+      {children}
       {products.length > 0 && (
         <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">
           {products.map((p) => <ProductCard key={p.id} p={p} inStock={p.stock > 0} />)}

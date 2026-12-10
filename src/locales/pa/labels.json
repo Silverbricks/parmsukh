@@ -1,12 +1,36 @@
 {
  "conditionCategory": {
-  "GENERAL": "ਆਮ ਸਿਹਤ", "DIGESTIVE": "ਪਾਚਨ ਸਿਹਤ", "JOINTS": "ਹੱਡੀਆਂ, ਜੋੜ ਅਤੇ ਮਾਸਪੇਸ਼ੀਆਂ", "SKIN_HAIR": "ਚਮੜੀ ਅਤੇ ਵਾਲ",
-  "STRESS_SLEEP": "ਤਣਾਅ, ਨੀਂਦ ਅਤੇ ਰਿਸ਼ਤੇ", "WOMENS": "ਔਰਤਾਂ ਦੀ ਸਿਹਤ", "MENS": "ਮਰਦਾਂ ਦੀ ਸਿਹਤ", "SEXUAL": "ਜਿਨਸੀ ਅਤੇ ਪ੍ਰਜਨਨ ਸਿਹਤ",
-  "PREGNANCY": "ਗਰਭ ਅਵਸਥਾ ਅਤੇ ਪ੍ਰਜਨਨ ਯੋਗਤਾ", "CHILDREN": "ਬੱਚਿਆਂ ਦੀ ਸਿਹਤ", "SENIOR": "ਸਿਹਤਮੰਦ ਬੁਢਾਪਾ"
+  "GENERAL": "ਆਮ ਸਿਹਤ",
+  "DIGESTIVE": "ਪਾਚਨ ਸਿਹਤ",
+  "JOINTS": "ਹੱਡੀਆਂ, ਜੋੜ ਅਤੇ ਮਾਸਪੇਸ਼ੀਆਂ",
+  "SKIN_HAIR": "ਚਮੜੀ ਅਤੇ ਵਾਲ",
+  "STRESS_SLEEP": "ਤਣਾਅ, ਨੀਂਦ ਅਤੇ ਰਿਸ਼ਤੇ",
+  "WOMENS": "ਔਰਤਾਂ ਦੀ ਸਿਹਤ",
+  "MENS": "ਮਰਦਾਂ ਦੀ ਸਿਹਤ",
+  "SEXUAL": "ਜਿਨਸੀ ਅਤੇ ਪ੍ਰਜਨਨ ਸਿਹਤ",
+  "PREGNANCY": "ਗਰਭ ਅਵਸਥਾ ਅਤੇ ਪ੍ਰਜਨਨ ਯੋਗਤਾ",
+  "CHILDREN": "ਬੱਚਿਆਂ ਦੀ ਸਿਹਤ",
+  "SENIOR": "ਸਿਹਤਮੰਦ ਬੁਢਾਪਾ"
  },
- "system": { "HOMOEOPATHY": "ਹੋਮਿਓਪੈਥੀ", "AYURVEDA": "ਆਯੁਰਵੇਦ", "HERBAL": "ਜੜੀ-ਬੂਟੀ ਅਤੇ ਕੁਦਰਤੀ", "WELLNESS": "ਕੁਦਰਤੀ ਤੰਦਰੁਸਤੀ", "PHYSIOTHERAPY": "ਫਿਜ਼ੀਓਥੈਰੇਪੀ", "GENERAL": "ਆਮ (ਹੁਣ ਉਪਲਬਧ ਨਹੀਂ)" },
- "service": { "INITIAL": "ਪਹਿਲੀ ਅਪਾਇੰਟਮੈਂਟ", "FOLLOW_UP": "ਫਾਲੋ-ਅੱਪ ਅਪਾਇੰਟਮੈਂਟ", "WELLNESS": "ਤੰਦਰੁਸਤੀ ਸੈਸ਼ਨ", "REPORT_REVIEW": "ਰਿਪੋਰਟ ਸਮੀਖਿਆ (ਹੁਣ ਉਪਲਬਧ ਨਹੀਂ)" },
- "mode": { "IN_PERSON": "ਆਹਮੋ-ਸਾਹਮਣੇ", "ONLINE": "ਆਨਲਾਈਨ (ਵੀਡੀਓ)", "PHONE": "ਟੈਲੀਫ਼ੋਨ" },
+ "system": {
+  "HOMOEOPATHY": "ਹੋਮਿਓਪੈਥੀ",
+  "AYURVEDA": "ਆਯੁਰਵੇਦ",
+  "HERBAL": "ਜੜੀ-ਬੂਟੀ ਅਤੇ ਕੁਦਰਤੀ",
+  "WELLNESS": "ਕੁਦਰਤੀ ਤੰਦਰੁਸਤੀ",
+  "PHYSIOTHERAPY": "ਫਿਜ਼ੀਓਥੈਰੇਪੀ",
+  "GENERAL": "ਆਮ (ਹੁਣ ਉਪਲਬਧ ਨਹੀਂ)"
+ },
+ "service": {
+  "INITIAL": "ਪਹਿਲੀ ਅਪਾਇੰਟਮੈਂਟ",
+  "FOLLOW_UP": "ਫਾਲੋ-ਅੱਪ ਅਪਾਇੰਟਮੈਂਟ",
+  "WELLNESS": "ਤੰਦਰੁਸਤੀ ਸੈਸ਼ਨ",
+  "REPORT_REVIEW": "ਰਿਪੋਰਟ ਸਮੀਖਿਆ (ਹੁਣ ਉਪਲਬਧ ਨਹੀਂ)"
+ },
+ "mode": {
+  "IN_PERSON": "ਆਹਮੋ-ਸਾਹਮਣੇ",
+  "ONLINE": "ਆਨਲਾਈਨ (ਵੀਡੀਓ)",
+  "PHONE": "ਟੈਲੀਫ਼ੋਨ"
+ },
  "consent": {
   "PRIVACY_POLICY": "ਮੈਂ ਪਰਦੇਦਾਰੀ ਨੀਤੀ ਪੜ੍ਹ ਲਈ ਹੈ ਅਤੇ ਸਵੀਕਾਰ ਕਰਦਾ/ਕਰਦੀ ਹਾਂ",
   "HEALTH_DATA": "ਮੈਂ ਆਪਣੀ ਦੇਖਭਾਲ ਲਈ PARMSUKH ਵੱਲੋਂ ਮੇਰੀ ਸਿਹਤ ਜਾਣਕਾਰੀ ਇਕੱਠੀ ਕਰਨ ਅਤੇ ਵਰਤਣ ਦੀ ਸਹਿਮਤੀ ਦਿੰਦਾ/ਦਿੰਦੀ ਹਾਂ",
@@ -14,17 +38,65 @@
   "MARKETING": "ਮੈਂ ਸਿਹਤ ਸੁਝਾਅ ਅਤੇ ਪੇਸ਼ਕਸ਼ਾਂ ਪ੍ਰਾਪਤ ਕਰਨਾ ਚਾਹੁੰਦਾ/ਚਾਹੁੰਦੀ ਹਾਂ (ਵਿਕਲਪਿਕ)"
  },
  "enquiryTopic": {
-  "BOOKING": "ਅਪਾਇੰਟਮੈਂਟ ਬੁੱਕ ਕਰਨਾ ਜਾਂ ਬਦਲਣਾ", "PRACTITIONER": "ਸਹੀ ਪ੍ਰੈਕਟੀਸ਼ਨਰ ਲੱਭਣਾ", "CALL_BACK": "ਕਿਰਪਾ ਕਰਕੇ ਅਪਾਇੰਟਮੈਂਟ ਬਾਰੇ ਮੈਨੂੰ ਵਾਪਸ ਕਾਲ ਕਰੋ",
-  "ORDER": "ਕੋਈ ਆਰਡਰ ਜਾਂ ਉਤਪਾਦ", "ACCOUNT": "ਮੇਰਾ ਖਾਤਾ", "FEEDBACK": "ਸਾਡੀ ਸੇਵਾ ਬਾਰੇ ਫੀਡਬੈਕ ਜਾਂ ਸ਼ਿਕਾਇਤ", "OTHER": "ਕੁਝ ਹੋਰ"
+  "BOOKING": "ਅਪਾਇੰਟਮੈਂਟ ਬੁੱਕ ਕਰਨਾ ਜਾਂ ਬਦਲਣਾ",
+  "PRACTITIONER": "ਸਹੀ ਪ੍ਰੈਕਟੀਸ਼ਨਰ ਲੱਭਣਾ",
+  "CALL_BACK": "ਕਿਰਪਾ ਕਰਕੇ ਅਪਾਇੰਟਮੈਂਟ ਬਾਰੇ ਮੈਨੂੰ ਵਾਪਸ ਕਾਲ ਕਰੋ",
+  "ORDER": "ਕੋਈ ਆਰਡਰ ਜਾਂ ਉਤਪਾਦ",
+  "ACCOUNT": "ਮੇਰਾ ਖਾਤਾ",
+  "FEEDBACK": "ਸਾਡੀ ਸੇਵਾ ਬਾਰੇ ਫੀਡਬੈਕ ਜਾਂ ਸ਼ਿਕਾਇਤ",
+  "OTHER": "ਕੁਝ ਹੋਰ"
  },
- "enquiryStatus": { "NEW": "ਨਵਾਂ", "IN_PROGRESS": "ਕਾਰਵਾਈ ਜਾਰੀ", "CLOSED": "ਬੰਦ" },
- "forWhom": { "SELF": "ਆਪਣੇ ਲਈ", "SOMEONE_ELSE": "ਕਿਸੇ ਹੋਰ ਲਈ", "CHILD": "ਆਪਣੇ ਬੱਚੇ ਲਈ", "ELDERLY": "ਪਰਿਵਾਰ ਦੇ ਕਿਸੇ ਬਜ਼ੁਰਗ ਮੈਂਬਰ ਲਈ", "DEPENDANT": "ਪਰਿਵਾਰ ਦੇ ਕਿਸੇ ਹੋਰ ਮੈਂਬਰ ਜਾਂ ਆਸ਼ਰਿਤ ਲਈ" },
- "duration": { "LT_24H": "24 ਘੰਟਿਆਂ ਤੋਂ ਘੱਟ", "DAYS_1_7": "1–7 ਦਿਨ", "WEEKS_1_4": "1–4 ਹਫ਼ਤੇ", "MONTHS_1_6": "1–6 ਮਹੀਨੇ", "GT_6M": "6 ਮਹੀਨਿਆਂ ਤੋਂ ਵੱਧ" },
- "severity": { "MILD": "ਹਲਕਾ", "MODERATE": "ਦਰਮਿਆਨਾ", "SEVERE": "ਗੰਭੀਰ", "UNSURE": "ਪੱਕਾ ਨਹੀਂ" },
- "preference": { "UNSURE": "ਸਾਰੇ ਢੁਕਵੇਂ ਵਿਕਲਪ ਦਿਖਾਓ", "HOMOEOPATHY": "ਹੋਮਿਓਪੈਥੀ", "AYURVEDA": "ਆਯੁਰਵੇਦ", "HERBAL": "ਜੜੀ-ਬੂਟੀ ਅਤੇ ਕੁਦਰਤੀ", "WELLNESS": "ਆਮ ਤੰਦਰੁਸਤੀ" },
- "pregnancy": { "NA": "ਲਾਗੂ ਨਹੀਂ", "NO": "ਨਹੀਂ", "YES": "ਹਾਂ, ਗਰਭਵਤੀ ਹਾਂ ਜਾਂ ਦੁੱਧ ਚੁੰਘਾ ਰਹੀ ਹਾਂ", "UNSURE": "ਪੱਕਾ ਨਹੀਂ" },
- "librarySystem": { "HOMOEOPATHY": "ਹੋਮਿਓਪੈਥੀ", "AYURVEDA": "ਆਯੁਰਵੇਦ", "HERBAL": "ਜੜੀ-ਬੂਟੀ ਇਲਾਜ", "WELLNESS": "ਕੁਦਰਤੀ ਤੰਦਰੁਸਤੀ", "EDUCATION": "ਆਮ ਤੰਦਰੁਸਤੀ ਸਿੱਖਿਆ" },
- "evidence": { "ESTABLISHED": "ਸਥਾਪਿਤ ਸਬੂਤ", "LIMITED": "ਸੀਮਤ ਸਬੂਤ", "TRADITIONAL": "ਰਵਾਇਤੀ ਵਰਤੋਂ", "INSUFFICIENT": "ਨਾਕਾਫ਼ੀ ਸਬੂਤ" },
+ "enquiryStatus": {
+  "NEW": "ਨਵਾਂ",
+  "IN_PROGRESS": "ਕਾਰਵਾਈ ਜਾਰੀ",
+  "CLOSED": "ਬੰਦ"
+ },
+ "forWhom": {
+  "SELF": "ਆਪਣੇ ਲਈ",
+  "SOMEONE_ELSE": "ਕਿਸੇ ਹੋਰ ਲਈ",
+  "CHILD": "ਆਪਣੇ ਬੱਚੇ ਲਈ",
+  "ELDERLY": "ਪਰਿਵਾਰ ਦੇ ਕਿਸੇ ਬਜ਼ੁਰਗ ਮੈਂਬਰ ਲਈ",
+  "DEPENDANT": "ਪਰਿਵਾਰ ਦੇ ਕਿਸੇ ਹੋਰ ਮੈਂਬਰ ਜਾਂ ਆਸ਼ਰਿਤ ਲਈ"
+ },
+ "duration": {
+  "LT_24H": "24 ਘੰਟਿਆਂ ਤੋਂ ਘੱਟ",
+  "DAYS_1_7": "1–7 ਦਿਨ",
+  "WEEKS_1_4": "1–4 ਹਫ਼ਤੇ",
+  "MONTHS_1_6": "1–6 ਮਹੀਨੇ",
+  "GT_6M": "6 ਮਹੀਨਿਆਂ ਤੋਂ ਵੱਧ"
+ },
+ "severity": {
+  "MILD": "ਹਲਕਾ",
+  "MODERATE": "ਦਰਮਿਆਨਾ",
+  "SEVERE": "ਗੰਭੀਰ",
+  "UNSURE": "ਪੱਕਾ ਨਹੀਂ"
+ },
+ "preference": {
+  "UNSURE": "ਸਾਰੇ ਢੁਕਵੇਂ ਵਿਕਲਪ ਦਿਖਾਓ",
+  "HOMOEOPATHY": "ਹੋਮਿਓਪੈਥੀ",
+  "AYURVEDA": "ਆਯੁਰਵੇਦ",
+  "HERBAL": "ਜੜੀ-ਬੂਟੀ ਅਤੇ ਕੁਦਰਤੀ",
+  "WELLNESS": "ਆਮ ਤੰਦਰੁਸਤੀ"
+ },
+ "pregnancy": {
+  "NA": "ਲਾਗੂ ਨਹੀਂ",
+  "NO": "ਨਹੀਂ",
+  "YES": "ਹਾਂ, ਗਰਭਵਤੀ ਹਾਂ ਜਾਂ ਦੁੱਧ ਚੁੰਘਾ ਰਹੀ ਹਾਂ",
+  "UNSURE": "ਪੱਕਾ ਨਹੀਂ"
+ },
+ "librarySystem": {
+  "HOMOEOPATHY": "ਹੋਮਿਓਪੈਥੀ",
+  "AYURVEDA": "ਆਯੁਰਵੇਦ",
+  "HERBAL": "ਜੜੀ-ਬੂਟੀ ਇਲਾਜ",
+  "WELLNESS": "ਕੁਦਰਤੀ ਤੰਦਰੁਸਤੀ",
+  "EDUCATION": "ਆਮ ਤੰਦਰੁਸਤੀ ਸਿੱਖਿਆ"
+ },
+ "evidence": {
+  "ESTABLISHED": "ਸਥਾਪਿਤ ਸਬੂਤ",
+  "LIMITED": "ਸੀਮਤ ਸਬੂਤ",
+  "TRADITIONAL": "ਰਵਾਇਤੀ ਵਰਤੋਂ",
+  "INSUFFICIENT": "ਨਾਕਾਫ਼ੀ ਸਬੂਤ"
+ },
  "evidenceText": {
   "ESTABLISHED": "ਇਸ ਵਰਤੋਂ ਲਈ ਯੋਜਨਾਬੱਧ ਸਮੀਖਿਆਵਾਂ ਜਾਂ ਰੈਗੂਲੇਟਰ ਦੀ ਮਨਜ਼ੂਰੀ ਦਾ ਸਮਰਥਨ ਹੈ।",
   "LIMITED": "ਕੁਝ ਅਧਿਐਨ ਹਨ; ਲਾਭ ਅਨਿਸ਼ਚਿਤ ਹੈ।",
@@ -32,25 +104,93 @@
   "INSUFFICIENT": "ਦਾਅਵੇ ਹਨ, ਪਰ ਉਨ੍ਹਾਂ ਦਾ ਭਰੋਸੇਯੋਗ ਸਮਰਥਨ ਨਹੀਂ ਹੈ।"
  },
  "concern": {
-  "GENERAL_WELLBEING": "ਆਮ ਤੰਦਰੁਸਤੀ", "DIGESTION": "ਪਾਚਨ ਅਤੇ ਪੇਟ ਦਾ ਆਰਾਮ", "SLEEP_STRESS": "ਨੀਂਦ ਅਤੇ ਤਣਾਅ", "SKIN_HAIR": "ਚਮੜੀ ਅਤੇ ਵਾਲਾਂ ਦੀ ਦੇਖਭਾਲ",
-  "JOINT_MUSCLE": "ਜੋੜਾਂ ਅਤੇ ਮਾਸਪੇਸ਼ੀਆਂ ਦੀ ਤਕਲੀਫ਼", "BACK_NECK": "ਪਿੱਠ, ਗਰਦਨ ਅਤੇ ਮੋਢੇ ਦੀ ਤਕਲੀਫ਼", "MOBILITY": "ਤੁਰਨ-ਫਿਰਨ ਅਤੇ ਸੰਤੁਲਨ ਵਿੱਚ ਸਹਾਇਤਾ",
-  "SEASONAL": "ਮੌਸਮੀ ਤੰਦਰੁਸਤੀ", "WOMENS": "ਔਰਤਾਂ ਦੀ ਤੰਦਰੁਸਤੀ", "MENS": "ਮਰਦਾਂ ਦੀ ਤੰਦਰੁਸਤੀ", "CHILDRENS": "ਬੱਚਿਆਂ ਦੀ ਆਮ ਤੰਦਰੁਸਤੀ",
-  "ELDERLY_LIVING": "ਬਜ਼ੁਰਗਾਂ ਦੀ ਦੇਖਭਾਲ ਅਤੇ ਰੋਜ਼ਾਨਾ ਜੀਵਨ", "OTHER": "ਕੁਝ ਹੋਰ"
+  "GENERAL_WELLBEING": "ਆਮ ਤੰਦਰੁਸਤੀ",
+  "DIGESTION": "ਪਾਚਨ ਅਤੇ ਪੇਟ ਦਾ ਆਰਾਮ",
+  "SLEEP_STRESS": "ਨੀਂਦ ਅਤੇ ਤਣਾਅ",
+  "SKIN_HAIR": "ਚਮੜੀ ਅਤੇ ਵਾਲਾਂ ਦੀ ਦੇਖਭਾਲ",
+  "JOINT_MUSCLE": "ਜੋੜਾਂ ਅਤੇ ਮਾਸਪੇਸ਼ੀਆਂ ਦੀ ਤਕਲੀਫ਼",
+  "BACK_NECK": "ਪਿੱਠ, ਗਰਦਨ ਅਤੇ ਮੋਢੇ ਦੀ ਤਕਲੀਫ਼",
+  "MOBILITY": "ਤੁਰਨ-ਫਿਰਨ ਅਤੇ ਸੰਤੁਲਨ ਵਿੱਚ ਸਹਾਇਤਾ",
+  "SEASONAL": "ਮੌਸਮੀ ਤੰਦਰੁਸਤੀ",
+  "WOMENS": "ਔਰਤਾਂ ਦੀ ਤੰਦਰੁਸਤੀ",
+  "MENS": "ਮਰਦਾਂ ਦੀ ਤੰਦਰੁਸਤੀ",
+  "CHILDRENS": "ਬੱਚਿਆਂ ਦੀ ਆਮ ਤੰਦਰੁਸਤੀ",
+  "ELDERLY_LIVING": "ਬਜ਼ੁਰਗਾਂ ਦੀ ਦੇਖਭਾਲ ਅਤੇ ਰੋਜ਼ਾਨਾ ਜੀਵਨ",
+  "OTHER": "ਕੁਝ ਹੋਰ"
  },
- "practiceType": { "NATURAL": "ਕੁਦਰਤੀ ਸਿਹਤ ਪ੍ਰੈਕਟੀਸ਼ਨਰ", "PHYSIOTHERAPY": "ਫਿਜ਼ੀਓਥੈਰੇਪਿਸਟ" },
- "practitionerStatus": { "DRAFT": "ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਜਾਰੀ ਹੈ", "SUBMITTED": "ਤਸਦੀਕ ਦੀ ਉਡੀਕ", "APPROVED": "ਤਸਦੀਕਸ਼ੁਦਾ", "REJECTED": "ਬਦਲਾਅ ਲੋੜੀਂਦੇ", "SUSPENDED": "ਮੁਅੱਤਲ" },
- "documentKind": { "QUALIFICATION": "ਯੋਗਤਾ ਸਰਟੀਫਿਕੇਟ", "REGISTRATION": "ਪੇਸ਼ੇਵਰ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਸਰਟੀਫਿਕੇਟ", "IDENTITY": "ਫ਼ੋਟੋ ਪਛਾਣ ਪੱਤਰ", "OTHER": "ਹੋਰ ਸਹਾਇਕ ਦਸਤਾਵੇਜ਼" },
- "relationship": { "CHILD": "ਬੱਚਾ", "PARENT": "ਮਾਤਾ-ਪਿਤਾ", "SPOUSE": "ਪਤੀ/ਪਤਨੀ / ਸਾਥੀ", "SIBLING": "ਭਰਾ ਜਾਂ ਭੈਣ", "GRANDPARENT": "ਦਾਦਾ-ਦਾਦੀ / ਨਾਨਾ-ਨਾਨੀ", "OTHER": "ਹੋਰ ਆਸ਼ਰਿਤ" },
- "supportLevel": { "LIGHT": "ਹਲਕਾ ਸੰਤੁਲਨ ਸਹਾਰਾ", "PARTIAL": "ਅੰਸ਼ਕ ਭਾਰ ਸਹਾਰਾ", "FULL": "ਪੂਰਾ ਸਹਾਰਾ (ਦੋਵੇਂ ਹੱਥਾਂ ਨਾਲ)" },
- "handleType": { "T_HANDLE": "T-ਹੈਂਡਲ", "DERBY": "ਡਰਬੀ", "ERGONOMIC": "ਐਰਗੋਨੋਮਿਕ / ਹੱਥ ਦੇ ਆਕਾਰ ਦਾ", "OFFSET": "ਆਫ਼ਸੈੱਟ", "CROOK": "ਮੁੜਿਆ ਹੋਇਆ (ਕ੍ਰੁੱਕ)", "NONE": "ਲਾਗੂ ਨਹੀਂ" },
- "ageSuitability": { "ALL": "ਸਾਰੀਆਂ ਉਮਰਾਂ", "12_PLUS": "12 ਸਾਲ ਅਤੇ ਵੱਧ", "ADULTS": "ਸਿਰਫ਼ ਬਾਲਗ (18+)" },
+ "practiceType": {
+  "NATURAL": "ਕੁਦਰਤੀ ਸਿਹਤ ਪ੍ਰੈਕਟੀਸ਼ਨਰ",
+  "PHYSIOTHERAPY": "ਫਿਜ਼ੀਓਥੈਰੇਪਿਸਟ"
+ },
+ "practitionerStatus": {
+  "DRAFT": "ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਜਾਰੀ ਹੈ",
+  "SUBMITTED": "ਤਸਦੀਕ ਦੀ ਉਡੀਕ",
+  "APPROVED": "ਤਸਦੀਕਸ਼ੁਦਾ",
+  "REJECTED": "ਬਦਲਾਅ ਲੋੜੀਂਦੇ",
+  "SUSPENDED": "ਮੁਅੱਤਲ"
+ },
+ "documentKind": {
+  "QUALIFICATION": "ਯੋਗਤਾ ਸਰਟੀਫਿਕੇਟ",
+  "REGISTRATION": "ਪੇਸ਼ੇਵਰ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਸਰਟੀਫਿਕੇਟ",
+  "IDENTITY": "ਫ਼ੋਟੋ ਪਛਾਣ ਪੱਤਰ",
+  "OTHER": "ਹੋਰ ਸਹਾਇਕ ਦਸਤਾਵੇਜ਼"
+ },
+ "relationship": {
+  "CHILD": "ਬੱਚਾ",
+  "PARENT": "ਮਾਤਾ-ਪਿਤਾ",
+  "SPOUSE": "ਪਤੀ/ਪਤਨੀ / ਸਾਥੀ",
+  "SIBLING": "ਭਰਾ ਜਾਂ ਭੈਣ",
+  "GRANDPARENT": "ਦਾਦਾ-ਦਾਦੀ / ਨਾਨਾ-ਨਾਨੀ",
+  "OTHER": "ਹੋਰ ਆਸ਼ਰਿਤ"
+ },
+ "supportLevel": {
+  "LIGHT": "ਹਲਕਾ ਸੰਤੁਲਨ ਸਹਾਰਾ",
+  "PARTIAL": "ਅੰਸ਼ਕ ਭਾਰ ਸਹਾਰਾ",
+  "FULL": "ਪੂਰਾ ਸਹਾਰਾ (ਦੋਵੇਂ ਹੱਥਾਂ ਨਾਲ)"
+ },
+ "handleType": {
+  "T_HANDLE": "T-ਹੈਂਡਲ",
+  "DERBY": "ਡਰਬੀ",
+  "ERGONOMIC": "ਐਰਗੋਨੋਮਿਕ / ਹੱਥ ਦੇ ਆਕਾਰ ਦਾ",
+  "OFFSET": "ਆਫ਼ਸੈੱਟ",
+  "CROOK": "ਮੁੜਿਆ ਹੋਇਆ (ਕ੍ਰੁੱਕ)",
+  "NONE": "ਲਾਗੂ ਨਹੀਂ"
+ },
+ "ageSuitability": {
+  "ALL": "ਸਾਰੀਆਂ ਉਮਰਾਂ",
+  "12_PLUS": "12 ਸਾਲ ਅਤੇ ਵੱਧ",
+  "ADULTS": "ਸਿਰਫ਼ ਬਾਲਗ (18+)"
+ },
  "equipmentCategory": {
-  "walking-sticks": "ਤੁਰਨ ਵਾਲੀਆਂ ਸੋਟੀਆਂ", "walking-frames": "ਵਾਕਿੰਗ ਫ੍ਰੇਮ", "crutches": "ਫੌੜੀਆਂ", "bathroom-aids": "ਬਾਥਰੂਮ ਸਹਾਇਕ ਸਾਮਾਨ",
-  "exercise-equipment": "ਕਸਰਤ ਦਾ ਸਾਮਾਨ", "support-products": "ਸਪੋਰਟ ਉਤਪਾਦ", "basic-wellness-devices": "ਬੁਨਿਆਦੀ ਤੰਦਰੁਸਤੀ ਉਪਕਰਣ", "daily-living-aids": "ਰੋਜ਼ਾਨਾ ਜੀਵਨ ਸਹਾਇਕ ਸਾਮਾਨ"
+  "walking-sticks": "ਤੁਰਨ ਵਾਲੀਆਂ ਸੋਟੀਆਂ",
+  "walking-frames": "ਵਾਕਿੰਗ ਫ੍ਰੇਮ",
+  "crutches": "ਫੌੜੀਆਂ",
+  "bathroom-aids": "ਬਾਥਰੂਮ ਸਹਾਇਕ ਸਾਮਾਨ",
+  "exercise-equipment": "ਕਸਰਤ ਦਾ ਸਾਮਾਨ",
+  "support-products": "ਸਪੋਰਟ ਉਤਪਾਦ",
+  "basic-wellness-devices": "ਬੁਨਿਆਦੀ ਤੰਦਰੁਸਤੀ ਉਪਕਰਣ",
+  "daily-living-aids": "ਰੋਜ਼ਾਨਾ ਜੀਵਨ ਸਹਾਇਕ ਸਾਮਾਨ"
  },
  "equipmentCategoryText": {
-  "walking-sticks": "ਅਡਜਸਟ ਹੋਣ ਵਾਲੀਆਂ, ਮੁੜਨ ਵਾਲੀਆਂ ਅਤੇ ਐਰਗੋਨੋਮਿਕ ਸੋਟੀਆਂ", "walking-frames": "ਸਧਾਰਨ ਅਤੇ ਮੁੜਨ ਵਾਲੇ ਵਾਕਿੰਗ ਫ੍ਰੇਮ", "crutches": "ਰੋਜ਼ਾਨਾ ਤੁਰਨ-ਫਿਰਨ ਲਈ ਢੁਕਵਾਂ ਸਹਾਰਾ",
-  "bathroom-aids": "ਸ਼ਾਵਰ ਕੁਰਸੀਆਂ ਅਤੇ ਫੜਨ ਵਾਲੀਆਂ ਰੇਲਿੰਗਾਂ", "exercise-equipment": "ਰੈਜ਼ਿਸਟੈਂਸ ਬੈਂਡ ਅਤੇ ਕਸਰਤ ਵਾਲੀਆਂ ਗੇਂਦਾਂ", "support-products": "ਗੋਡੇ, ਗਿੱਟੇ ਅਤੇ ਪਿੱਠ ਲਈ ਢੁਕਵੇਂ ਸਪੋਰਟ",
-  "basic-wellness-devices": "ਢੁਕਵੇਂ ਥਰਮਾਮੀਟਰ ਅਤੇ ਸਧਾਰਨ ਨਿਗਰਾਨੀ ਉਪਕਰਣ", "daily-living-aids": "ਰੀਚਰ ਅਤੇ ਰੋਜ਼ਾਨਾ ਸਹਾਇਕ ਉਤਪਾਦ"
+  "walking-sticks": "ਅਡਜਸਟ ਹੋਣ ਵਾਲੀਆਂ, ਮੁੜਨ ਵਾਲੀਆਂ ਅਤੇ ਐਰਗੋਨੋਮਿਕ ਸੋਟੀਆਂ",
+  "walking-frames": "ਸਧਾਰਨ ਅਤੇ ਮੁੜਨ ਵਾਲੇ ਵਾਕਿੰਗ ਫ੍ਰੇਮ",
+  "crutches": "ਰੋਜ਼ਾਨਾ ਤੁਰਨ-ਫਿਰਨ ਲਈ ਢੁਕਵਾਂ ਸਹਾਰਾ",
+  "bathroom-aids": "ਸ਼ਾਵਰ ਕੁਰਸੀਆਂ ਅਤੇ ਫੜਨ ਵਾਲੀਆਂ ਰੇਲਿੰਗਾਂ",
+  "exercise-equipment": "ਰੈਜ਼ਿਸਟੈਂਸ ਬੈਂਡ ਅਤੇ ਕਸਰਤ ਵਾਲੀਆਂ ਗੇਂਦਾਂ",
+  "support-products": "ਗੋਡੇ, ਗਿੱਟੇ ਅਤੇ ਪਿੱਠ ਲਈ ਢੁਕਵੇਂ ਸਪੋਰਟ",
+  "basic-wellness-devices": "ਢੁਕਵੇਂ ਥਰਮਾਮੀਟਰ ਅਤੇ ਸਧਾਰਨ ਨਿਗਰਾਨੀ ਉਪਕਰਣ",
+  "daily-living-aids": "ਰੀਚਰ ਅਤੇ ਰੋਜ਼ਾਨਾ ਸਹਾਇਕ ਉਤਪਾਦ"
+ },
+ "knowledgeTopic": {
+  "HOMOEOPATHY_INFO": "ਹੋਮਿਓਪੈਥੀ ਦੀ ਆਮ ਜਾਣਕਾਰੀ",
+  "INGREDIENTS": "ਦਵਾਈ ਦੇ ਤੱਤ",
+  "POTENCY": "ਪੋਟੈਂਸੀ ਨੂੰ ਸਮਝਣਾ",
+  "MEDICINE_SAFETY": "ਦਵਾਈ ਦੀ ਸੁਰੱਖਿਆ",
+  "SIDE_EFFECTS": "ਮਾੜੇ ਪ੍ਰਭਾਵ",
+  "PRODUCT_INFO": "ਉਤਪਾਦ ਦੀ ਜਾਣਕਾਰੀ",
+  "AYURVEDA": "ਆਯੁਰਵੇਦ",
+  "HERBAL": "ਹਰਬਲ ਦਵਾਈ",
+  "APPOINTMENTS": "ਮੁਲਾਕਾਤ (ਅਪੌਇੰਟਮੈਂਟ)",
+  "OTHER_QUESTION": "ਹੋਰ ਸਵਾਲ"
  }
 }

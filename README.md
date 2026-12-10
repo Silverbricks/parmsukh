@@ -21,6 +21,12 @@ Every public page also exists in Hindi and Punjabi by adding `/hi` or `/pa` in f
 | Knowledge library | https://www.parmsukh.com/library |
 | A library entry | https://www.parmsukh.com/library/{slug} |
 | Homoeopathy | https://www.parmsukh.com/homoeopathy |
+| Homoeopathy Knowledge Centre (search, topics) | https://www.parmsukh.com/knowledge-centre |
+| A Knowledge Centre article | https://www.parmsukh.com/knowledge-centre/{slug} (e.g. about-homoeopathy, potencies-explained, when-to-contact-a-doctor) |
+| Knowledge Centre FAQs | https://www.parmsukh.com/knowledge-centre/faqs |
+| Ask PARMSUKH (Homoeopathy questions) | https://www.parmsukh.com/knowledge-centre/ask-parmsukh |
+| Understand your medicine label | https://www.parmsukh.com/knowledge-centre/understand-your-medicine-label |
+| Medical disclaimer | https://www.parmsukh.com/medical-disclaimer |
 | Ayurveda | https://www.parmsukh.com/ayurveda |
 | Physiotherapy | https://www.parmsukh.com/physiotherapy |
 | Find a practitioner | https://www.parmsukh.com/practitioners |
@@ -86,6 +92,7 @@ Staff sign in at **https://www.parmsukh.com/staff-login**. Each staff role sees 
 | Practitioners (approve, verify, add) | https://www.parmsukh.com/admin/practitioners | Super Admin, Clinic Admin |
 | Staff & permissions | https://www.parmsukh.com/admin/staff | Super Admin, Clinic Admin |
 | Review queue (products and content) | https://www.parmsukh.com/admin/approvals | Content Reviewer, Super Admin, Clinic Admin |
+| Knowledge Centre (articles, FAQs, categories, review) | https://www.parmsukh.com/admin/knowledge | Content Reviewer, Super Admin, Clinic Admin |
 | Knowledge library | https://www.parmsukh.com/admin/library | Content Reviewer, Super Admin, Clinic Admin |
 | Health conditions | https://www.parmsukh.com/admin/conditions | Content Reviewer, Super Admin, Clinic Admin |
 | Products & equipment | https://www.parmsukh.com/admin/products | Store Manager, Super Admin, Clinic Admin |
@@ -105,8 +112,9 @@ Staff sign in at **https://www.parmsukh.com/staff-login**. Each staff role sees 
 |---|---|---|
 | My data (JSON) | `/api/me/export` | The signed-in patient |
 | Interface translations (JSON) | `/api/admin/translations/export?locale=hi` (or `pa`) | Translation staff |
-| Content translations (JSON) | `/api/admin/translations/content/export?entity=condition&locale=hi` (`entity`: `condition`, `library`, `product` or `category`) | Translation staff |
+| Content translations (JSON) | `/api/admin/translations/content/export?entity=condition&locale=hi` (`entity`: `condition`, `library`, `product`, `category`, `article`, `faq` or `kcategory`) | Translation staff |
 | Uploaded documents | `/api/documents/{id}`, `/api/practitioner-documents/{id}` | Only the people allowed to see them |
+| Enquiry export (CSV) and label photos | `/api/admin/enquiries/export`, `/api/admin/enquiries/{id}/label` | Staff who handle enquiries |
 
 ## Run locally
 

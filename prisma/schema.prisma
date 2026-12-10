@@ -839,20 +839,28 @@ model HealthCondition {
 // "Ask Parmsukh" enquiries: booking, practitioner, order and general questions. Visitors are asked not to include
 // medical details; the reply email carries only the reference.
 model Enquiry {
-  id         String   @id @default(cuid())
-  ref        String   @unique
-  name       String
-  email      String
-  mobile     String   @default("")
-  topic      String // see ENQUIRY_TOPICS in src/lib/enquiries.ts
-  message    String
-  callBack   Boolean  @default(false)
-  patientId  String?
-  status     String   @default("NEW") // NEW | IN_PROGRESS | CLOSED
-  staffNote  String   @default("")
-  handledBy  String?
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id           String   @id @default(cuid())
+  ref          String   @unique
+  name         String
+  email        String
+  mobile       String   @default("")
+  topic        String // see ENQUIRY_TOPICS in src/lib/enquiries.ts
+  message      String
+  callBack     Boolean  @default(false)
+  // Knowledge Centre enquiries (SRS §11): where the visitor is, the language to reply in, an optional medicine
+  // name and label photo (private upload, staff only). source: "ask" (general) or "knowledge".
+  country      String   @default("IN")
+  language     String   @default("en")
+  medicineName String   @default("")
+  labelFile    String?
+  labelMime    String?
+  source       String   @default("ask")
+  patientId    String?
+  status       String   @default("NEW") // NEW | IN_PROGRESS | CLOSED
+  staffNote    String   @default("")
+  handledBy    String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   @@index([status, createdAt])
   @@index([email, createdAt])
@@ -920,4 +928,80 @@ model ContentTranslation {
 
   @@unique([entity, entityId, locale])
   @@index([entity, locale])
+}
+
+/// Natural Health Knowledge Centre (Homoeopathy Education & Patient Safety SRS). Topic groups for articles and FAQs.
+model KnowledgeCategory {
+  id          String             @id @default(cuid())
+  slug        String             @unique
+  system      String             @default("HOMOEOPATHY")
+  name        String
+  description String             @default("")
+  sort        Int                @default(0)
+  active      Boolean            @default(true)
+  updatedAt   DateTime           @updatedAt
+  articles    KnowledgeArticle[]
+  faqs        KnowledgeFaq[]
+}
+
+/// Educational article. Body is "markdown-lite" (see src/lib/knowledge.ts). Medical content is published only after
+/// review by a different person; publishAt schedules it. Translations: ContentTranslation entity "article".
+model KnowledgeArticle {
+  id             String            @id @default(cuid())
+  slug           String            @unique
+  system         String            @default("HOMOEOPATHY")
+  categoryId     String
+  category       KnowledgeCategory @relation(fields: [categoryId], references: [id])
+  title          String
+  summary        String
+  body           String
+  seoTitle       String            @default("")
+  seoDescription String            @default("")
+  references     String            @default("") // one per line: "Title – Publisher, Year. https://…"
+  related        String            @default("") // comma-separated article slugs
+  imageName      String? // stored upload (public once the article is published)
+  imageAlt       String            @default("")
+  authorId       String?
+  authorName     String            @default("")
+  reviewerId     String?
+  reviewerName   String            @default("")
+  status         String            @default("DRAFT") // DRAFT | IN_REVIEW | PUBLISHED | ARCHIVED
+  version        Int               @default(1)
+  sort           Int               @default(0)
+  publishAt      DateTime?
+  publishedAt    DateTime?
+  reviewedAt     DateTime?
+  reviewDue      String? // YYYY-MM-DD
+  reviewNote     String            @default("")
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@index([status, categoryId])
+}
+
+/// Frequently asked question (same review rules as articles). Translations: ContentTranslation entity "faq".
+model KnowledgeFaq {
+  id           String             @id @default(cuid())
+  seedKey      String?            @unique // set on content loaded by prisma/seed-knowledge.ts, so re-seeding never duplicates
+  system       String             @default("HOMOEOPATHY")
+  categoryId   String?
+  category     KnowledgeCategory? @relation(fields: [categoryId], references: [id])
+  question     String
+  answer       String
+  references   String             @default("")
+  articleSlug  String             @default("")
+  sort         Int                @default(0)
+  status       String             @default("DRAFT")
+  version      Int                @default(1)
+  authorId     String?
+  authorName   String             @default("")
+  reviewerId   String?
+  reviewerName String             @default("")
+  reviewedAt   DateTime?
+  publishedAt  DateTime?
+  reviewNote   String             @default("")
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  @@index([status, sort])
 }

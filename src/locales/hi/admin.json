@@ -19,7 +19,8 @@
   "audit": "ऑडिट लॉग",
   "countries": "देश",
   "translations": "भाषाएँ और अनुवाद",
-  "settings": "क्लिनिक सेटिंग्स"
+  "settings": "क्लिनिक सेटिंग्स",
+  "knowledge": "ज्ञान केंद्र"
  },
  "role": {
   "SUPER_ADMIN": "सुपर एडमिन",

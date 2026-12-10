@@ -19,7 +19,8 @@
   "audit": "Audit logs",
   "countries": "Countries",
   "translations": "Languages & translations",
-  "settings": "Clinic settings"
+  "settings": "Clinic settings",
+  "knowledge": "Knowledge Centre"
  },
  "role": {
   "SUPER_ADMIN": "Super Admin",

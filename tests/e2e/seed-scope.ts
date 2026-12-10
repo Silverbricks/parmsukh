@@ -3,6 +3,7 @@ import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { seedDemoV41, seedReferenceData } from "../../prisma/seed-v41";
 import { seedDemoHealthHub } from "../../prisma/seed-health-hub";
+import { seedKnowledge } from "../../prisma/seed-knowledge";
 
 const db = new PrismaClient({ datasources: { db: { url: process.env.DATABASE_URL! } } });
 const staff = async (role: string, name: string, email: string) =>
@@ -14,6 +15,7 @@ const admin = await staff("SUPER_ADMIN", "Super Admin", "super@example.com");
 const reviewer = await staff("CONTENT_REVIEWER", "Content Reviewer", "reviewer@example.com");
 await staff("STORE_MANAGER", "Store Manager", "store@example.com");
 await seedDemoV41(db, admin.id, reviewer.id);
+await seedKnowledge(db, { publish: true, reviewerId: reviewer.id, reviewerName: reviewer.name });
 await seedDemoHealthHub(db, admin.id, reviewer.id);
 // Demo and test databases: all languages switched on (production starts with Hindi and Punjabi off).
 for (const code of ["en", "hi", "pa"]) await db.language.upsert({ where: { code }, update: { active: true }, create: { code, active: true } });

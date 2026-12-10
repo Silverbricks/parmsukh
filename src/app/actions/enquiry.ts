@@ -7,7 +7,9 @@ import { audit } from "@/lib/audit";
 import { notify } from "@/lib/notify";
 import { normaliseEmail, normaliseMobile } from "@/lib/otp";
 import { evaluateSafety } from "@/lib/safety";
-import { ENQUIRY_LIMIT_PER_HOUR, ENQUIRY_MAX_LENGTH, ENQUIRY_STATUSES, ENQUIRY_TOPICS, enquiryProblem } from "@/lib/enquiries";
+import { ALL_ENQUIRY_TOPICS, ENQUIRY_LANGUAGES, ENQUIRY_LIMIT_PER_HOUR, ENQUIRY_MAX_LENGTH, ENQUIRY_STATUSES, enquiryProblem } from "@/lib/enquiries";
+import { COUNTRY_PACKS } from "@/lib/country-packs";
+import { removeUpload, storeImageUpload } from "@/lib/files";
 import { str } from "@/lib/format";
 import type { FormState } from "./auth";
 import { getLocale, getT } from "@/i18n/server";
@@ -20,20 +22,32 @@ const PROBLEM_KEYS: Record<string, string> = {
   "Choose what your enquiry is about.": "ask.err.topic",
   "Please write a little more about your enquiry.": "ask.err.short",
   "Please agree that we may use your details to reply.": "ask.err.consent",
+  "Enter a phone number with 7 to 15 digits, including the country code.": "ask.err.intlPhone",
 };
 
 const ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const enquiryRef = () => `ENQ-${Array.from({ length: 6 }, () => ALPHA[randomInt(ALPHA.length)]).join("")}`;
 
-export type EnquiryState = null | { error: string; emergency?: boolean } | { ok: true; ref: string; emergency: boolean };
+export type EnquiryState = null | { error: string; emergency?: boolean } | { ok: true; ref: string; emergency: boolean; source?: string };
 
-/** Public "Ask Parmsukh" form. Guests welcome. The acknowledgement email carries only the reference, never the message. */
+/**
+ * Public "Ask Parmsukh" form (source "ask") and the Knowledge Centre form (source "knowledge", with country, reply
+ * language, optional medicine name and label photo). Guests welcome. The acknowledgement email carries only the
+ * reference, never the message.
+ */
 export async function submitEnquiry(_: EnquiryState, fd: FormData): Promise<EnquiryState> {
   if (str(fd, "website")) return { ok: true, ref: "ENQ-000000", emergency: false }; // honeypot: bots fill hidden fields
   const s = await getSession();
   const rawMobile = str(fd, "mobile");
+  const source = str(fd, "source") === "knowledge" ? "knowledge" : "ask";
+  const countryRaw = str(fd, "country");
+  const country = COUNTRY_PACKS.some((c) => c.code === countryRaw) || countryRaw === "OTHER" ? countryRaw : "IN";
+  const langRaw = str(fd, "language");
+  const language = (ENQUIRY_LANGUAGES as readonly string[]).includes(langRaw) ? langRaw : await getLocale();
   const e = {
-    name: str(fd, "name").slice(0, 120), email: normaliseEmail(str(fd, "email")), mobile: rawMobile ? normaliseMobile(rawMobile) ?? rawMobile : "",
+    name: str(fd, "name").slice(0, 120), email: normaliseEmail(str(fd, "email")),
+    mobile: !rawMobile ? "" : country === "IN" ? normaliseMobile(rawMobile) ?? rawMobile : rawMobile.replace(/[\s\-()]/g, "").slice(0, 16),
+    country, source,
     topic: str(fd, "topic"), message: str(fd, "message").slice(0, ENQUIRY_MAX_LENGTH + 1), consent: fd.get("consent") === "on",
   };
   const t = await getT();
@@ -49,17 +63,29 @@ export async function submitEnquiry(_: EnquiryState, fd: FormData): Promise<Enqu
   const since = new Date(Date.now() - 3_600_000);
   if ((await db.enquiry.count({ where: { email: e.email!, createdAt: { gte: since } } })) >= ENQUIRY_LIMIT_PER_HOUR)
     return { error: t("ask.err.limit") };
+  // Optional label photo: images only, identifying metadata removed, stored privately (staff-only download).
+  let label: { storedName: string; mime: string } | null = null;
+  const photo = source === "knowledge" ? fd.get("labelPhoto") : null;
+  if (photo instanceof File && photo.size > 0) {
+    const up = await storeImageUpload(photo);
+    if ("error" in up) return { error: t("ask.err.photo") };
+    label = { storedName: up.storedName, mime: up.mime };
+  }
   const patient = s?.role === "PATIENT" ? await db.patient.findUnique({ where: { userId: s.uid }, select: { id: true } }) : null;
   const ref = enquiryRef();
   const row = await db.enquiry.create({
-    data: { ref, name: e.name, email: e.email!, mobile: e.mobile, topic: e.topic, message: e.message, callBack: e.topic === "CALL_BACK", patientId: patient?.id ?? null },
+    data: {
+      ref, name: e.name, email: e.email!, mobile: e.mobile, topic: e.topic, message: e.message, callBack: e.topic === "CALL_BACK", patientId: patient?.id ?? null,
+      source, country, language, medicineName: source === "knowledge" ? str(fd, "medicineName").slice(0, 120) : "",
+      labelFile: label?.storedName ?? null, labelMime: label?.mime ?? null,
+    },
   });
-  await audit(s, "ENQUIRY_RECEIVED", "Enquiry", row.id, { topic: e.topic });
+  await audit(s, "ENQUIRY_RECEIVED", "Enquiry", row.id, { topic: e.topic, source });
   // In the language the visitor is using the site in. Reference only: never the message itself.
   await notify({ channel: "EMAIL", email: e.email!, subject: t("messages.email.enquirySubject", { ref }),
-    message: t("messages.email.enquiry", { name: e.name.split(" ")[0], ref }), locale: await getLocale() });
-  await notify({ channel: "IN_APP", subject: `New enquiry ${ref}`, message: `Topic: ${ENQUIRY_TOPICS[e.topic as keyof typeof ENQUIRY_TOPICS]}` });
-  return { ok: true, ref, emergency };
+    message: t("messages.email.enquiry", { name: e.name.split(" ")[0], ref }), locale: language });
+  await notify({ channel: "IN_APP", subject: `New enquiry ${ref}`, message: `Topic: ${ALL_ENQUIRY_TOPICS[e.topic as keyof typeof ALL_ENQUIRY_TOPICS]}` });
+  return { ok: true, ref, emergency, source };
 }
 
 /** Staff: update status and add an internal note. Closed enquiries can be deleted (data minimisation). */
@@ -77,7 +103,9 @@ export async function updateEnquiry(_: FormState, fd: FormData): Promise<FormSta
 export async function deleteEnquiry(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("appointments:manage");
   const id = str(fd, "id");
+  const e = await db.enquiry.findFirst({ where: { id, status: "CLOSED" }, select: { labelFile: true } });
   const r = await db.enquiry.deleteMany({ where: { id, status: "CLOSED" } });
+  if (r.count) await removeUpload(e?.labelFile);
   if (!r.count) return { error: (await getT())("messages.enquiryAdmin.onlyClosed") };
   await audit(s, "ENQUIRY_DELETED", "Enquiry", id);
   revalidatePath("/admin/enquiries");

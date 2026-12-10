@@ -28,6 +28,26 @@
   "long": "Please keep your message under {max} characters.",
   "consent": "Please agree that we may use your details to reply.",
   "emergency": "Your message sounds like it may be an emergency. If so, call 112 now. Tick the box below only if it is not an emergency.",
-  "limit": "You have sent several enquiries in the last hour. We will reply to those first."
+  "limit": "You have sent several enquiries in the last hour. We will reply to those first.",
+  "intlPhone": "Enter a phone number with 7 to 15 digits, including the country code.",
+  "photo": "The label photo must be a JPG, PNG or WEBP image under 5 MB."
+ },
+ "k": {
+  "country": "Country",
+  "otherCountry": "Another country",
+  "language": "Preferred language for our reply",
+  "category": "Enquiry category",
+  "question": "Your question",
+  "questionPlaceholder": "For example: What does 30C on my medicine label mean?",
+  "medicineName": "Medicine name (optional)",
+  "labelPhoto": "Photo of the medicine label (optional)",
+  "labelPhotoHint": "JPG, PNG or WEBP, up to 5 MB. Only our team can see it. Location data is removed from the photo.",
+  "phone": "Phone number (optional)",
+  "phoneHint": "Include the country code if you are outside India.",
+  "send": "Send My Question",
+  "sending": "Sending…",
+  "done": "Thank you for contacting Parmsukh. Your enquiry has been received. Our team will review your question and respond using your selected contact details.",
+  "ref": "Your reference is <ref>{ref}</ref>.",
+  "noMedical": "Please do not include detailed medical history, test results or other sensitive information."
  }
 }

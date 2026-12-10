@@ -12,19 +12,13 @@ import {
   CONTENT_FIELDS, contentTranslationProblems, isContentEntity, parseFields, sourceFields, sourceHash,
   type ContentEntity,
 } from "@/lib/content-i18n";
+import { contentSource } from "@/lib/content-sources";
 import type { FormState } from "./auth";
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "");
 const historyKey = (entity: string, id: string) => `content:${entity}:${id}`;
 
-async function source(entity: ContentEntity, id: string): Promise<Record<string, unknown> | null> {
-  switch (entity) {
-    case "condition": return db.healthCondition.findUnique({ where: { id } });
-    case "library": return db.libraryEntry.findUnique({ where: { id } });
-    case "product": return db.product.findUnique({ where: { id } });
-    case "category": return db.category.findUnique({ where: { id } });
-  }
-}
+const source = contentSource;
 
 type Tr = Awaited<ReturnType<typeof getT>>;
 const problemText = (t: Tr, p: string) => {

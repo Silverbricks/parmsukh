@@ -1,5 +1,4 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { db } from "./db";
 import { DEFAULT_LOCALE } from "@/i18n/config";
 
@@ -9,20 +8,9 @@ import { DEFAULT_LOCALE } from "@/i18n/config";
  * otherwise visitors see the English with the "English only" note. IDs, slugs, SKUs, prices and brand
  * names are never translated.
  */
-export const CONTENT_FIELDS = {
-  condition: ["name", "altNames", "summary", "causes", "symptoms", "selfCare", "naturalApproaches", "evidenceNote", "precautions", "seekHelp", "emergencySigns", "seoTitle", "seoDescription"],
-  library: ["title", "altNames", "summary", "traditional", "evidenceNote", "safety", "forms"],
-  product: ["name", "description", "ingredients", "packSize", "usage", "warnings", "permittedClaims", "intendedUse"],
-  category: ["name"],
-} as const;
-export type ContentEntity = keyof typeof CONTENT_FIELDS;
-export const CONTENT_ENTITIES = Object.keys(CONTENT_FIELDS) as ContentEntity[];
-export const isContentEntity = (x: unknown): x is ContentEntity => typeof x === "string" && x in CONTENT_FIELDS;
-/** Fields shown as several lines (textarea) in the editor. */
-export const LONG_FIELDS = new Set(["summary", "causes", "symptoms", "selfCare", "naturalApproaches", "evidenceNote", "precautions", "seekHelp", "emergencySigns", "traditional", "safety", "description", "ingredients", "usage", "warnings", "permittedClaims", "intendedUse", "seoDescription"]);
-export const MAX_CONTENT_FIELD = 8000;
+export * from "./content-fields";
+import { CONTENT_FIELDS, parseFields, sourceHash, type ContentEntity } from "./content-fields";
 
-type Fields = Record<string, string>;
 /**
  * The visitor's language. Loaded on use, and English outside a web request (scripts and unit tests call the
  * store helpers directly), so this module never breaks code that runs without a visitor.
@@ -36,48 +24,6 @@ const currentLocale = async (): Promise<string> => {
 };
 export type SourceRow = { id: string } & Record<string, unknown>;
 
-/** The English text of the translatable fields. */
-export function sourceFields(entity: ContentEntity, row: Record<string, unknown>): Fields {
-  const out: Fields = {};
-  for (const f of CONTENT_FIELDS[entity]) out[f] = typeof row[f] === "string" ? (row[f] as string) : "";
-  return out;
-}
-
-/** Fingerprint of the English the translation was made from. */
-export function sourceHash(entity: ContentEntity, row: Record<string, unknown>) {
-  return createHash("sha256").update(JSON.stringify(sourceFields(entity, row))).digest("hex").slice(0, 32);
-}
-
-export function parseFields(json: string | null | undefined): Fields {
-  if (!json) return {};
-  try {
-    const v = JSON.parse(json);
-    if (!v || typeof v !== "object" || Array.isArray(v)) return {};
-    const out: Fields = {};
-    for (const [k, s] of Object.entries(v)) if (typeof s === "string") out[k] = s;
-    return out;
-  } catch { return {}; }
-}
-
-/**
- * Problems that stop a translation being saved or published. Every field that has English text needs a
- * translation (a half-translated safety section is worse than English with a note), placeholders such as
- * links must be kept, and nothing may exceed the length limit.
- */
-export function contentTranslationProblems(entity: ContentEntity, english: Fields, tr: Fields, opts: { complete: boolean }): string[] {
-  const problems: string[] = [];
-  for (const f of CONTENT_FIELDS[entity]) {
-    const en = (english[f] ?? "").trim();
-    const v = (tr[f] ?? "").trim();
-    if (v.length > MAX_CONTENT_FIELD) problems.push(`tooLong:${f}`);
-    if (opts.complete && en && !v) problems.push(`missing:${f}`);
-    // URLs in the English (e.g. in sources or notes) must be carried over unchanged.
-    for (const url of en.match(/https?:\/\/\S+/g) ?? []) if (v && !v.includes(url)) problems.push(`url:${f}`);
-    // Emergency number must not be lost in translation.
-    if (/\b112\b/.test(en) && v && !/112/.test(v)) problems.push(`emergency:${f}`);
-  }
-  return [...new Set(problems)];
-}
 
 /**
  * Overlay published, up-to-date translations onto rows. `translated` tells the page whether to show the

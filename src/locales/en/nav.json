@@ -80,7 +80,8 @@
   "health-guidance": "Find the right kind of care",
   "treatment-information-evidence": "How we label traditional use and evidence",
   "ask-parmsukh": "Online enquiry – bookings, orders, accounts",
-  "privacy-centre": "Your health is personal"
+  "privacy-centre": "Your health is personal",
+  "homoeopathy-knowledge-centre": "Understand Homoeopathy: safety, evidence and medicines"
  },
  "header": {
   "mainNav": "Main",
@@ -122,5 +123,7 @@
   "privacyPolicy": "Privacy policy",
   "disclaimer": "PARMSUKH is a natural healthcare and wellness platform for Homoeopathy, Ayurveda, herbal and natural wellness, with non-prescription equipment and physiotherapy appointment booking. It is not a modern medicine or prescription service: it does not diagnose, prescribe or guarantee outcomes, and traditional use is not the same as scientific evidence.",
   "emergency": "Complementary therapies must not delay necessary medical treatment. In an emergency call <b>112</b>."
- }
+ },
+ "homoeopathy-knowledge-centre": "Homoeopathy Knowledge Centre",
+ "understand-your-medicine-label": "Understand your medicine label"
 }

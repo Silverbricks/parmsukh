@@ -2,6 +2,7 @@ import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { seedDemoV41, seedReferenceData } from "./seed-v41";
 import { seedDemoHealthHub } from "./seed-health-hub";
+import { seedKnowledge } from "./seed-knowledge";
 
 const db = new PrismaClient();
 const PASSWORD = "Parmsukh@123";
@@ -42,6 +43,9 @@ async function seedProduction() {
     await db.clinicSetting.upsert({ where: { key }, update: {}, create: { key, value } });
   }
   await seedReferenceData(db);
+  // Knowledge Centre starter content goes to the review queue (IN_REVIEW); translations are drafts only.
+  const k = await seedKnowledge(db, { publish: false });
+  if (k.articles + k.faqs + k.translations) console.log(`Knowledge Centre: ${k.articles} articles, ${k.faqs} FAQs and ${k.translations} translation drafts added for review.`);
   console.log(`Production seed complete: super admin ${email}, ${STORE_CATEGORIES.length} store categories, clinic settings. No demo data.`);
 }
 
@@ -160,6 +164,7 @@ async function main() {
   const reviewer = await db.user.findUniqueOrThrow({ where: { email: "reviewer@parmsukh.com" } });
   await seedDemoV41(db, author.id, reviewer.id);
   await seedDemoHealthHub(db, author.id, reviewer.id);
+  await seedKnowledge(db, { publish: true, reviewerId: reviewer.id, reviewerName: reviewer.name });
   // Demo and test databases: all languages switched on (production starts with Hindi and Punjabi off).
   for (const code of ["en", "hi", "pa"]) await db.language.upsert({ where: { code }, update: { active: true }, create: { code, active: true } });
 
