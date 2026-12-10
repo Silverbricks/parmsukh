@@ -1,5 +1,5 @@
 import "server-only";
-import { LOCALE_COOKIE, isLocale } from "@/i18n/config";
+import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale } from "@/i18n/config";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -30,13 +30,15 @@ export async function startSession(user: { id: string; role: string; name: strin
     httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production",
     path: "/", maxAge: SESSION_HOURS[role] * 3600,
   });
-  // Language (SRS LANG-005; Global Multilingual SRS §6 "do not force users back to English when they sign in"):
-  // a language chosen on this device wins and is saved to the account; on a device with no choice yet, the
-  // account's saved language is restored, so it follows the user across devices.
-  const saved = await db.user.findUnique({ where: { id: user.id }, select: { locale: true } });
-  const here = c.get(LOCALE_COOKIE)?.value;
-  if (!isLocale(here) && saved?.locale && isLocale(saved.locale)) c.set(LOCALE_COOKIE, saved.locale, { path: "/", maxAge: 365 * 86400, sameSite: "lax" });
-  await db.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date(), ...(isLocale(here) && here !== saved?.locale ? { locale: here } : {}) } });
+  // Language (SRS "Language Preference & Default Settings" §5): the account's saved language wins at sign-in and
+  // follows the user across devices; an account with none saved yet is English. A switch in the header changes only
+  // this browser until the user saves it on their profile. A language the admin has switched off falls back to English
+  // for display, without changing what the user saved.
+  const saved = (await db.user.findUnique({ where: { id: user.id }, select: { locale: true } }))?.locale;
+  const preferred = isLocale(saved) ? saved : DEFAULT_LOCALE;
+  const shown = preferred === DEFAULT_LOCALE || (await db.language.findFirst({ where: { code: preferred, active: true } })) ? preferred : DEFAULT_LOCALE;
+  c.set(LOCALE_COOKIE, shown, { path: "/", maxAge: 365 * 86400, sameSite: "lax" });
+  await db.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date(), ...(isLocale(saved) ? {} : { locale: DEFAULT_LOCALE }) } });
 }
 
 export async function endSession() {

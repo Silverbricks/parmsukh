@@ -5,7 +5,7 @@ import { can } from "@/lib/rbac";
 import { fmtDateTime } from "@/lib/format";
 import { ActionForm } from "@/components/action-form";
 import { Notice, PageHeader } from "@/components/ui";
-import { LOCALES, LOCALE_CODES, type Locale } from "@/i18n/config";
+import { DEFAULT_LOCALE, LOCALES, LOCALE_CODES, isLocale, type Locale } from "@/i18n/config";
 import { FILE_MESSAGES, NAMESPACES } from "@/i18n/messages";
 import { coverage, isSafetyKey } from "@/i18n/review";
 import { getT } from "@/i18n/server";
@@ -25,11 +25,14 @@ export default async function Translations({ searchParams }: { searchParams: Pro
   const q = sp.q?.trim().toLowerCase().slice(0, 80) ?? "";
   const page = Math.max(1, Number(sp.page) || 1);
 
-  const [languages, rows, history] = await Promise.all([
+  const [languages, rows, history, prefs] = await Promise.all([
     db.language.findMany(),
     db.translationEntry.findMany({ where: { locale: { in: ["hi", "pa"] } } }),
     db.translationHistory.findMany({ orderBy: { createdAt: "desc" }, take: 30 }),
+    db.user.groupBy({ by: ["role", "locale"], where: { active: true }, _count: { _all: true } }),
   ]);
+  // Users' saved languages (read-only: only the user changes their own preference). None saved yet counts as English.
+  const prefCount = (l: Locale, role?: string) => prefs.filter((p) => (isLocale(p.locale) ? p.locale : DEFAULT_LOCALE) === l && (!role || (role === "STAFF" ? !["PATIENT", "DOCTOR"].includes(p.role) : p.role === role))).reduce((n, p) => n + p._count._all, 0);
   const people = new Map((await db.user.findMany({ where: { id: { in: [...new Set([...history.map((h) => h.userId), ...rows.map((r) => r.draftById).filter(Boolean) as string[]])] } }, select: { id: true, name: true } })).map((u) => [u.id, u.name]));
   const mine = rows.filter((r) => r.locale === locale);
   const byKey = new Map(mine.map((r) => [r.key, r]));
@@ -56,6 +59,7 @@ export default async function Translations({ searchParams }: { searchParams: Pro
     <div className="space-y-6" data-testid="admin-translations">
       <PageHeader title={t("i18n.admin.title")} sub={t("i18n.admin.sub")} actions={<Link href="/admin/translations/content" className="btn-outline btn-sm" data-testid="open-content-translations">{t("contentTr.openContent")}</Link>} />
       <Notice tone="warn">{t("i18n.admin.reviewWarning")}</Notice>
+      <p className="text-sm text-charcoal-600" data-testid="language-pref-note">{t("i18n.admin.prefNote")}</p>
 
       <div className="grid gap-4 md:grid-cols-3">
         {LOCALE_CODES.map((l) => {
@@ -80,6 +84,10 @@ export default async function Translations({ searchParams }: { searchParams: Pro
                   <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="active" defaultChecked={on} /> {t("i18n.admin.showToPublic")}</label>
                 </ActionForm>
               )}
+              <dl className="mt-3 space-y-1 border-t border-ivory-200 pt-2 text-sm" data-testid={`prefs-${l}`}>
+                <div className="flex justify-between font-medium"><dt>{t("i18n.admin.prefUsers")}</dt><dd>{prefCount(l)}</dd></div>
+                {(["PATIENT", "DOCTOR", "STAFF"] as const).map((r) => <div key={r} className="flex justify-between text-charcoal-600"><dt>{t(`i18n.admin.prefRole.${r}`)}</dt><dd>{prefCount(l, r)}</dd></div>)}
+              </dl>
               {l !== "en" && (
                 <a href={`/api/admin/translations/export?locale=${l}`} className="mt-2 inline-block text-sm text-forest-700 underline">{t("i18n.admin.export")}</a>
               )}

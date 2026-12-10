@@ -46,6 +46,24 @@
   "newText": "New text",
   "markReviewed": "Mark as correct",
   "pages": "Pages",
-  "history": "Recent changes"
+  "history": "Recent changes",
+  "prefUsers": "Users who chose this language",
+  "prefRole": {
+   "PATIENT": "Patients",
+   "DOCTOR": "Practitioners",
+   "STAFF": "Staff"
+  },
+  "prefNote": "Users choose and save their own language. Admins can see the totals but cannot change a user's preference. English is the default for first-time visitors and the fallback when a translation is missing."
+ },
+ "pref": {
+  "title": "Language preferences",
+  "text": "Your saved language is used every time you sign in, on any device, and for the emails and notifications we send you. Changing the language at the top of the page only changes it for now, on this device.",
+  "save": "Save preference",
+  "saved": "Language preference saved.",
+  "signIn": "Please sign in to save a language preference.",
+  "unavailable": "That language is not available at the moment.",
+  "temporary": "You are viewing the site in {showing} for now. Your saved language is {saved}.",
+  "default": "(default)",
+  "current": "Saved language: {language}"
  }
 }

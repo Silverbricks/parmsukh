@@ -1,6 +1,7 @@
 "use client";
 // Language selector (SRS LANG-001, Global Multilingual SRS §2). Shows each language in its own script with a small
-// flag (drawn as SVG: Windows does not render flag emoji). Saves the choice (cookie, and the profile when signed in)
+// flag (drawn as SVG: Windows does not render flag emoji). Changes this browser only (a cookie); a signed-in user saves
+// a lasting preference on their profile page (components/language-preference.tsx)
 // and reloads the page in the new language.
 import { useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";

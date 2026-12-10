@@ -4,7 +4,7 @@ import { ActionForm } from "@/components/action-form";
 import { Field, PageHeader, Select } from "@/components/ui";
 import { deleteAddress, saveAddress, updateProfile } from "@/app/actions/patient";
 import { ChangeEmailForm, ChangePasswordForm } from "@/components/account-forms";
-import { LanguageChoices } from "@/components/language-switcher";
+import { LanguagePreference } from "@/components/language-preference";
 import { getT } from "@/i18n/server";
 
 // Stored values stay in English; only what is shown is translated.
@@ -40,11 +40,7 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
         </ActionForm>
       </div>
 
-      <div className="card space-y-3" data-testid="profile-language">
-        <h2 className="section-title">{t("dashboard.profile.languageTitle")}</h2>
-        <p className="text-sm text-charcoal-700">{t("dashboard.profile.languageText")}</p>
-        <LanguageChoices testid="profile-language-choices" />
-      </div>
+      <LanguagePreference userId={session.uid} />
 
       <div className="card space-y-4">
         <h2 className="section-title">{t("dashboard.profile.security")}</h2>

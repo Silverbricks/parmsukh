@@ -4,6 +4,7 @@ import { deleteMyDocument, saveMyProfile, submitForVerification, uploadMyDocumen
 import { ActionForm } from "@/components/action-form";
 import { DocumentList, ProfileForm, StatusPanel } from "@/components/practitioner-forms";
 import { Field, PageHeader, Select } from "@/components/ui";
+import { LanguagePreference } from "@/components/language-preference";
 import { DOCUMENT_KINDS } from "@/lib/practitioners";
 import { getT } from "@/i18n/server";
 
@@ -19,6 +20,7 @@ export default async function PractitionerProfile() {
         <StatusPanel status={v.status} note={v.d.statusNote} submittedAt={v.d.submittedAt} reviewedAt={v.d.reviewedAt} problems={canSubmit ? v.problems : []} />
         {canSubmit && <ActionForm action={submitForVerification} submit={t("practitionerPortal.profile.submit")} className="space-y-2"><p className="text-xs text-charcoal-500">{t("practitionerPortal.profile.submitNote")}</p></ActionForm>}
       </div>
+      <LanguagePreference userId={v.d.userId} />
       <div className="card"><h2 className="section-title mb-3">{t("practitionerPortal.profile.yourProfile")}</h2><ProfileForm d={v.d} name={v.d.user.name} action={saveMyProfile} /></div>
       <div className="card space-y-4">
         <h2 className="section-title">{t("practitionerPortal.profile.documents")}</h2>

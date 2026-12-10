@@ -114,7 +114,7 @@ test.describe("first visit suggestion", () => {
 });
 
 test.describe("preference follows the account", () => {
-  test("a patient's choice is saved to the profile and restored on another device after logout and login", async ({ page, browser }) => {
+  test("a patient saves a language on the profile; it is restored on another device; a header switch is only temporary", async ({ page, browser }) => {
     await page.context().clearCookies();
     await page.goto("/login");
     await page.fill("input[name=email]", "booker@example.com");
@@ -122,9 +122,18 @@ test.describe("preference follows the account", () => {
     await page.click("button[type=submit]");
     await expect(page).toHaveURL(/\/dashboard/);
     await page.goto("/dashboard/profile");
-    await page.getByTestId("profile-language-choices").getByRole("button", { name: /ਪੰਜਾਬੀ/ }).click();
+    await expect(page.getByTestId("language-preference")).toBeVisible();
+    await page.getByTestId("language-preference").locator("input[value=pa]").check();
+    await page.getByTestId("language-preference").getByRole("button", { name: "Save preference" }).click();
     await expect(page.locator("html")).toHaveAttribute("lang", "pa");
     expect((await db.user.findUniqueOrThrow({ where: { email: "booker@example.com" } })).locale).toBe("pa");
+    // Switching in the header changes this browser only, not the saved preference.
+    await page.getByTestId("panel-language-menu").getByRole("button").first().click();
+    await page.getByTestId("panel-language-menu").locator("[data-locale=hi]").click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+    expect((await db.user.findUniqueOrThrow({ where: { email: "booker@example.com" } })).locale).toBe("pa");
+    await page.goto("/dashboard/profile");
+    await expect(page.getByTestId("language-temporary")).toBeVisible();
 
     const other = await browser.newContext(); // a different device: no cookies
     const p2 = await other.newPage();
@@ -284,8 +293,8 @@ test.describe("Global Multilingual SRS", () => {
     });
   }
 
-  test("signing in never switches the visitor back to English: this device's choice wins and is saved", async ({ browser }) => {
-    await db.user.update({ where: { email: "booker@example.com" }, data: { locale: "en" } });
+  test("at sign-in the saved account language wins over this device's choice, which is not saved", async ({ browser }) => {
+    await db.user.update({ where: { email: "booker@example.com" }, data: { locale: "pa" } });
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     await ctx.addCookies([{ name: "ps_lang", value: "hi", url: "http://localhost:3100" }]);
     const page = await ctx.newPage();
@@ -294,9 +303,22 @@ test.describe("Global Multilingual SRS", () => {
     await page.fill("input[name=password]", "booking patient passphrase");
     await page.click("button[type=submit]");
     await expect(page).toHaveURL(/dashboard/);
-    await expect(page.locator("html")).toHaveAttribute("lang", "hi");
-    expect((await db.user.findUnique({ where: { email: "booker@example.com" } }))?.locale).toBe("hi");
+    await expect(page.locator("html")).toHaveAttribute("lang", "pa");
+    expect((await db.user.findUnique({ where: { email: "booker@example.com" } }))?.locale).toBe("pa");
     await ctx.close();
+    // An account with no saved language yet is English, and English is then saved for it.
+    await db.user.update({ where: { email: "booker@example.com" }, data: { locale: null } });
+    const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    await ctx2.addCookies([{ name: "ps_lang", value: "hi", url: "http://localhost:3100" }]);
+    const p2 = await ctx2.newPage();
+    await p2.goto("/login");
+    await p2.fill("input[name=email]", "booker@example.com");
+    await p2.fill("input[name=password]", "booking patient passphrase");
+    await p2.click("button[type=submit]");
+    await expect(p2).toHaveURL(/dashboard/);
+    await expect(p2.locator("html")).toHaveAttribute("lang", "en");
+    expect((await db.user.findUnique({ where: { email: "booker@example.com" } }))?.locale).toBe("en");
+    await ctx2.close();
     await db.user.update({ where: { email: "booker@example.com" }, data: { locale: null } });
   });
 
@@ -366,4 +388,13 @@ test.describe("Global Multilingual SRS", () => {
     await page.goto("/pa/practitioners");
     await expect(page.locator("body")).toContainText("ਪੰਜਾਬੀ");
   });
+});
+
+test("admin sees how many users chose each language, without any way to change a user's preference", async ({ page }) => {
+  await staffLogin(page, "super@example.com", "SUPER_ADMIN");
+  await page.goto("/admin/translations");
+  await expect(page.getByTestId("language-pref-note")).toContainText("cannot change a user's preference");
+  const en = await page.getByTestId("prefs-en").textContent();
+  expect(en).toContain("Patients");
+  await expect(page.locator("input[name=preferredLanguage]")).toHaveCount(0);
 });
