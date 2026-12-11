@@ -21,7 +21,8 @@
   "translations": "भाषाएँ और अनुवाद",
   "settings": "क्लिनिक सेटिंग्स",
   "knowledge": "ज्ञान केंद्र",
-  "banners": "बैनर और पोस्टर"
+  "banners": "बैनर और पोस्टर",
+  "private-enquiries": "निजी पूछताछ"
  },
  "role": {
   "SUPER_ADMIN": "सुपर एडमिन",
@@ -31,7 +32,8 @@
   "STORE_MANAGER": "स्टोर मैनेजर",
   "ORDER_MANAGER": "ऑर्डर मैनेजर",
   "CONTENT_REVIEWER": "क्लिनिकल / सामग्री समीक्षक",
-  "PATIENT": "मरीज़"
+  "PATIENT": "मरीज़",
+  "ENQUIRY_COORDINATOR": "पूछताछ समन्वयक"
  },
  "dash": {
   "customers": "पंजीकृत ग्राहक",

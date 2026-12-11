@@ -9,6 +9,7 @@ const NAV: (NavItem & { perm: Permission })[] = [
   { href: "/admin", label: "Dashboard", exact: true, perm: "admin:access" },
   { href: "/admin/appointments", label: "Appointments", perm: "appointments:manage" },
   { href: "/admin/enquiries", label: "Enquiries", perm: "appointments:manage" },
+  { href: "/admin/private-enquiries", label: "Private enquiries", perm: "private:manage" },
   { href: "/admin/patients", label: "Patient registry", perm: "patients:read" },
   { href: "/admin/practitioners", label: "Practitioners", perm: "doctors:manage" },
   { href: "/admin/staff", label: "Staff & permissions", perm: "staff:manage" },

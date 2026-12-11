@@ -11,7 +11,7 @@ const visibleWhere = () => ({ status: "PUBLISHED", OR: [{ publishAt: null }, { p
 
 const ARTICLE_LIST = {
   id: true, slug: true, title: true, summary: true, body: true, seoTitle: true, seoDescription: true, imageAlt: true,
-  imageName: true, sort: true, related: true, updatedAt: true, publishedAt: true,
+  imageName: true, sort: true, related: true, updatedAt: true, publishedAt: true, facts: true,
   category: { select: { id: true, slug: true, name: true, description: true, sort: true, section: true, bodyParts: true } },
 } as const;
 

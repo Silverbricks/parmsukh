@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
@@ -10,6 +11,8 @@ import { LOCALES } from "@/i18n/config";
 
 export default async function AdminDashboard() {
   const s = await requirePermission("admin:access");
+  // The enquiry coordinator handles private enquiries only: their home is that queue.
+  if (s.role === "ENQUIRY_COORDINATOR") redirect("/admin/private-enquiries");
   const t = await getT();
   const intl = LOCALES[await getLocale()].intl;
   const today = istNow().date;

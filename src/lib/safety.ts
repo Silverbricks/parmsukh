@@ -25,7 +25,11 @@ export const SAFETY_RULES: SafetyRule[] = [
   { id: "DYSPHAGIA", title: "Difficulty swallowing", urgency: "PROMPT", action: "Prompt medical assessment." },
   { id: "ABNORMAL_BLEEDING", title: "Heavy or post-menopausal bleeding", urgency: "PROMPT", action: "Prompt gynaecological assessment." },
   { id: "SEVERE_PELVIC_PAIN", title: "Sudden severe pelvic pain", urgency: "EMERGENCY", action: "Emergency assessment – call 112 (possible ectopic pregnancy if pregnancy possible)." },
-  { id: "PRIAPISM", title: "Prolonged erection", urgency: "EMERGENCY", action: "Emergency department immediately." },
+  { id: "PRIAPISM", title: "Prolonged erection", urgency: "EMERGENCY", action: "Emergency department immediately.", keywords: /priapism|erection (that )?(won'?t|will not|does not|doesn'?t) go (down|away)|erection (lasting|for) (4|four|five|six|\d{2}|more than \d+) hours/i },
+  // Men's Health SRS §9
+  { id: "TESTICULAR_TORSION", title: "Sudden severe testicular pain", urgency: "EMERGENCY", action: "Emergency assessment now – call 112. Surgery within hours can save the testicle.", keywords: /testicular torsion|twisted (testicle|testis)|(sudden|severe) (pain|swelling) in (my |the )?(testicle|testis|scrotum|balls?)|(sudden|severe) (testicle|testicular|scrotal|ball) (pain|swelling)/i },
+  { id: "GENITAL_INJURY", title: "Severe genital injury", urgency: "EMERGENCY", action: "Emergency assessment – call 112.", keywords: /(penile|penis|genital|testicle|scrotal) (injury|fracture|trauma)|(broke|broken|fractured|injured) (my )?(penis|testicle)/i },
+  { id: "SUDDEN_GENITAL_PAIN", title: "Sudden severe genital pain or swelling", urgency: "URGENT", action: "Urgent medical assessment today." },
   { id: "GENITAL_LUMP", title: "New genital lump or sore", urgency: "PROMPT", action: "Prompt medical assessment." },
   { id: "SEVERE_SKIN_REACTION", title: "Severe skin reaction", urgency: "URGENT", action: "Urgent medical assessment." },
   { id: "UNILATERAL_NASAL_BLEEDING", title: "One-sided nasal bleeding", urgency: "PROMPT", action: "Prompt ENT assessment." },

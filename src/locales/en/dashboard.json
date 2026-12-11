@@ -16,7 +16,8 @@
   "orders": "My Orders",
   "profile": "My Profile",
   "privacy": "Privacy & Settings",
-  "help": "Help & Support"
+  "help": "Help & Support",
+  "privateEnquiries": "Private enquiries"
  },
  "home": {
   "welcome": "Welcome, {name}",

@@ -8,11 +8,12 @@ import type { SeedArticle, SeedCategory, SeedFaq, SeedTranslation } from "./know
 import { ARTICLES_PART1 } from "./knowledge/homoeopathy-en-part1";
 import { ARTICLES_PART2, CATEGORIES, FAQS } from "./knowledge/homoeopathy-en-part2";
 import { PHYSIO_CATEGORIES, PHYSIO_CATEGORIES_HI, PHYSIO_CATEGORIES_PA } from "./knowledge/physio-categories";
+import { MENS_CATEGORIES, MENS_CATEGORIES_HI, MENS_CATEGORIES_PA } from "./knowledge/mens-categories";
 import { LIFESTYLE_CATEGORIES, LIFESTYLE_CATEGORIES_HI, LIFESTYLE_CATEGORIES_PA } from "./knowledge/lifestyle-categories";
 import { WELLNESS_CATEGORIES, WELLNESS_CATEGORIES_HI, WELLNESS_CATEGORIES_PA } from "./knowledge/wellness-categories";
 
 /**
- * Loads the starter content of every knowledge system (Homoeopathy Knowledge Centre, Natural Wellness, Physiotherapy, Lifestyle Guidance). Idempotent: an item that already exists is never
+ * Loads the starter content of every knowledge system (Homoeopathy Knowledge Centre, Natural Wellness, Physiotherapy, Lifestyle Guidance, Men's Health). Idempotent: an item that already exists is never
  * changed, so edits made in Admin → Knowledge Centre survive every restart.
  *
  * - production (publish: false): articles and FAQs go to IN_REVIEW for a Content Reviewer; Hindi and Punjabi
@@ -78,6 +79,17 @@ async function packs(): Promise<Pack[]> {
       ]),
       faqs: await list<SeedFaq<string>>([["lifestyle-en-special-faqs.ts", "LIFESTYLE_FAQS"]]),
       translations: [["hi", mergeTr([LIFESTYLE_CATEGORIES_HI])], ["pa", mergeTr([LIFESTYLE_CATEGORIES_PA])]],
+    },
+    {
+      system: "MENS_HEALTH", faqKey: "mens-faq", categories: MENS_CATEGORIES,
+      articles: await list<SeedArticle<string>>([
+        ["mens-en-sexual.ts", "MENS_SEXUAL"], ["mens-en-reproductive.ts", "MENS_REPRODUCTIVE"],
+        ["mens-en-genital-a.ts", "MENS_GENITAL_A"], ["mens-en-genital-b.ts", "MENS_GENITAL_B"], ["mens-en-hormones.ts", "MENS_HORMONES"],
+        ["mens-en-prostate-mental.ts", "MENS_PROSTATE"], ["mens-en-prostate-mental.ts", "MENS_MENTAL"],
+        ["mens-en-general-a.ts", "MENS_GENERAL_A"], ["mens-en-general-b.ts", "MENS_GENERAL_B"], ["mens-en-lifestyle.ts", "MENS_LIFESTYLE"],
+      ]),
+      faqs: await list<SeedFaq<string>>([["mens-en-faqs.ts", "MENS_FAQS"]]),
+      translations: [["hi", mergeTr([MENS_CATEGORIES_HI])], ["pa", mergeTr([MENS_CATEGORIES_PA])]],
     },
   ];
 }

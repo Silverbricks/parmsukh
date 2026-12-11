@@ -21,7 +21,8 @@
   "translations": "ਭਾਸ਼ਾਵਾਂ ਅਤੇ ਅਨੁਵਾਦ",
   "settings": "ਕਲੀਨਿਕ ਸੈਟਿੰਗਾਂ",
   "knowledge": "ਗਿਆਨ ਕੇਂਦਰ",
-  "banners": "ਬੈਨਰ ਅਤੇ ਪੋਸਟਰ"
+  "banners": "ਬੈਨਰ ਅਤੇ ਪੋਸਟਰ",
+  "private-enquiries": "ਨਿੱਜੀ ਪੁੱਛਗਿੱਛ"
  },
  "role": {
   "SUPER_ADMIN": "ਸੁਪਰ ਐਡਮਿਨ",
@@ -31,7 +32,8 @@
   "STORE_MANAGER": "ਸਟੋਰ ਮੈਨੇਜਰ",
   "ORDER_MANAGER": "ਆਰਡਰ ਮੈਨੇਜਰ",
   "CONTENT_REVIEWER": "ਕਲੀਨਿਕਲ / ਸਮੱਗਰੀ ਸਮੀਖਿਅਕ",
-  "PATIENT": "ਮਰੀਜ਼"
+  "PATIENT": "ਮਰੀਜ਼",
+  "ENQUIRY_COORDINATOR": "ਪੁੱਛਗਿੱਛ ਕੋਆਰਡੀਨੇਟਰ"
  },
  "dash": {
   "customers": "ਰਜਿਸਟਰਡ ਗਾਹਕ",

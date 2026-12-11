@@ -4,16 +4,16 @@ import { SignJWT, jwtVerify } from "jose";
 export const SESSION_COOKIE = "ps_session";
 export type Role =
   | "SUPER_ADMIN" | "DOCTOR_ADMIN" | "DOCTOR" | "RECEPTIONIST"
-  | "STORE_MANAGER" | "ORDER_MANAGER" | "CONTENT_REVIEWER" | "PATIENT";
+  | "STORE_MANAGER" | "ORDER_MANAGER" | "CONTENT_REVIEWER" | "ENQUIRY_COORDINATOR" | "PATIENT";
 
 export type SessionPayload = { uid: string; role: Role; name: string; sv?: number };
 
-export const ADMIN_PORTAL_ROLES: Role[] = ["SUPER_ADMIN", "DOCTOR_ADMIN", "RECEPTIONIST", "STORE_MANAGER", "ORDER_MANAGER", "CONTENT_REVIEWER"];
+export const ADMIN_PORTAL_ROLES: Role[] = ["SUPER_ADMIN", "DOCTOR_ADMIN", "RECEPTIONIST", "STORE_MANAGER", "ORDER_MANAGER", "CONTENT_REVIEWER", "ENQUIRY_COORDINATOR"];
 
 // Session timeout (SRS §12): staff sessions are short, patient sessions longer.
 export const SESSION_HOURS: Record<Role, number> = {
   SUPER_ADMIN: 8, DOCTOR_ADMIN: 8, DOCTOR: 10, RECEPTIONIST: 10,
-  STORE_MANAGER: 10, ORDER_MANAGER: 10, CONTENT_REVIEWER: 10, PATIENT: 24 * 7,
+  STORE_MANAGER: 10, ORDER_MANAGER: 10, CONTENT_REVIEWER: 10, ENQUIRY_COORDINATOR: 8, PATIENT: 24 * 7,
 };
 
 function key() {

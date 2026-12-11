@@ -1035,3 +1035,57 @@ model Banner {
 
   @@index([placement, active])
 }
+
+// ── Private health enquiries (Men's Health SRS §5–§8) ───────────────────────────────────────────────────
+// Kept apart from the general Enquiry table: these hold sensitive health details. Every *Enc column is
+// AES-256-GCM encrypted by src/lib/secure-data.ts (key HEALTH_DATA_KEY); nothing here is ever public. Staff and
+// practitioner access is permission-checked and written to AuditLog (entity "PrivateEnquiry"). Addresses use
+// the reference, never the id.
+model PrivateEnquiry {
+  id               String    @id @default(cuid())
+  ref              String    @unique // MH-XXXXXXX, shown to the member and staff
+  module           String    @default("MENS_HEALTH")
+  userId           String? // member account; null for a guest until they sign in with the same verified email
+  emailHash        String    @default("") // SHA-256 of the guest's normalised email: links the enquiry when they register
+  emailEnc         String    @default("") // guest email (encrypted), only to send "you have a reply"
+  displayName      String // what practitioners see: the member's name, or their chosen nickname when hidden
+  hideName         Boolean   @default(true) // show only the nickname / "Private member" to practitioners
+  hideMemberId     Boolean   @default(true) // never show the member code (PAR-…) to practitioners
+  concernEnc       String // what they want help with (a condition slug or "other")
+  detailsEnc       String    @default("")
+  phoneEnc         String    @default("")
+  contactPref      String    @default("ACCOUNT") // ACCOUNT | EMAIL | PHONE
+  country          String    @default("IN")
+  language         String    @default("en")
+  priority         String    @default("ROUTINE") // ROUTINE | PROMPT (see a doctor soon); emergencies are never queued
+  status           String    @default("SUBMITTED") // see PRIVATE_STATUSES in src/lib/private-enquiries.ts
+  shareConsent     Boolean   @default(false) // may be shared with an assigned, verified practitioner
+  assignedDoctorId String?
+  consentAt        DateTime
+  deletionRequestedAt DateTime?
+  erasedAt         DateTime? // content erased at the member's request; reference, status and dates kept
+  lastActivityAt   DateTime  @default(now())
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  messages PrivateEnquiryMessage[]
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
+  @@index([emailHash])
+  @@index([assignedDoctorId, status])
+}
+
+model PrivateEnquiryMessage {
+  id           String         @id @default(cuid())
+  enquiryId    String
+  enquiry      PrivateEnquiry @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  author       String // MEMBER | COORDINATOR | PRACTITIONER
+  authorUserId String?
+  kind         String         @default("MESSAGE") // MESSAGE | INFO_REQUEST | APPOINTMENT_OFFER | GUIDANCE | STATUS
+  bodyEnc      String
+  readByMember Boolean        @default(false)
+  createdAt    DateTime       @default(now())
+
+  @@index([enquiryId, createdAt])
+}

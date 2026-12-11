@@ -81,6 +81,7 @@ export function ArticleBody({ body, t, countries, blocks }: { body?: string; blo
 /** Disclaimer paragraphs per system; the Homoeopathy text is the SRS §16 wording. */
 const DISCLAIMER: Record<string, string[]> = {
   LIFESTYLE: ["lifestyle.disclaimer.p1", "lifestyle.disclaimer.p2"],
+  MENS_HEALTH: ["mens.disclaimer.p1", "mens.disclaimer.p2", "mens.disclaimer.p3"],
   HOMOEOPATHY: ["knowledge.disclaimer.p1", "knowledge.disclaimer.p2", "knowledge.disclaimer.p3"],
   WELLNESS: ["wellness.disclaimer.p1", "wellness.disclaimer.p2"],
   PHYSIOTHERAPY: ["physio.disclaimer.p1", "physio.disclaimer.p2"],

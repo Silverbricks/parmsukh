@@ -24,6 +24,7 @@ export const KNOWLEDGE_SYSTEMS = {
   WELLNESS: { base: "/library/natural-wellness", sections: [] },
   PHYSIOTHERAPY: { base: "/physiotherapy", sections: PHYSIO_SECTIONS, ns: "physio", bodyParts: true, levelSections: ["exercises"] },
   LIFESTYLE: { base: "/lifestyle-guidance", sections: LIFESTYLE_SECTIONS, ns: "lifestyle", levelSections: ["exercise"] },
+  MENS_HEALTH: { base: "/mens-health", sections: [] },
 } as const satisfies Record<string, SystemConfig>;
 
 export type KnowledgeSystem = keyof typeof KNOWLEDGE_SYSTEMS;
@@ -58,7 +59,7 @@ export function knowledgeCategoryHref(system: string, slug: string, section?: st
 /** Article slugs are unique across all systems and may not shadow a fixed page in any system. */
 export const RESERVED_SLUGS = new Set([
   "faqs", "faq", "ask-parmsukh", "understand-your-medicine-label", "categories", "tools", "search", "research",
-  "body-parts", "find-physiotherapist", "videos", "ask", "contact", ...PHYSIO_SECTIONS, ...LIFESTYLE_SECTIONS,
+  "body-parts", "find-physiotherapist", "videos", "ask", "contact", "private-help", ...PHYSIO_SECTIONS, ...LIFESTYLE_SECTIONS,
 ]);
 
 /**

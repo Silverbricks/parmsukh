@@ -9,6 +9,7 @@ export const dynamic = "force-dynamic";
 const NAV = [
   { href: "/dashboard", key: "dashboard", exact: true },
   { href: "/dashboard/guidance", key: "guidance" },
+  { href: "/dashboard/private-enquiries", key: "privateEnquiries" },
   { href: "/library?system=HOMOEOPATHY", key: "homoeopathy" },
   { href: "/library?system=AYURVEDA", key: "ayurveda" },
   { href: "/library?system=HERBAL", key: "herbal" },

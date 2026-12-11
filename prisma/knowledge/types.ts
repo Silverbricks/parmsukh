@@ -19,6 +19,9 @@ export type LifestyleCategorySlug =
   | "ls-diet-types" | "ls-meal-planning" | "ls-weight" | "ls-exercise" | "ls-sleep" | "ls-mental-wellness"
   | "ls-daily-habits" | "ls-hygiene" | "ls-age-groups" | "ls-special-topics";
 
+export type MensHealthCategorySlug =
+  | "mh-sexual" | "mh-reproductive" | "mh-genital" | "mh-hormones" | "mh-prostate-urinary" | "mh-general" | "mh-mental" | "mh-lifestyle";
+
 export type SeedArticle<C extends string = KnowledgeCategorySlug> = {
   slug: string;                     // URL: <system base>/<slug>, unique across all systems
   category: C;

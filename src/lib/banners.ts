@@ -6,6 +6,7 @@ export const BANNER_PLACEMENTS = {
   "lifestyle-sleep": "Lifestyle Guidance: sleep",
   "lifestyle-mental-wellness": "Lifestyle Guidance: mental wellness",
   "lifestyle-weight-management": "Lifestyle Guidance: weight management",
+  "mens-health": "Men's Health home",
 } as const;
 export type BannerPlacement = keyof typeof BANNER_PLACEMENTS;
 export const isPlacement = (p: unknown): p is BannerPlacement => typeof p === "string" && p in BANNER_PLACEMENTS;

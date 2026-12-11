@@ -31,6 +31,14 @@ export function systemChrome(system: KnowledgeSystem, t: T): { root?: Crumb[]; a
       otherSystems: <NeedHelpCard t={t} />,
     };
   }
+  if (system === "MENS_HEALTH") {
+    return {
+      root: [{ name: t("mens.title"), href: "/mens-health" }],
+      askHref: "/mens-health/private-help",
+      safetyKey: "mens.safetyBanner",
+      otherSystems: <PrivateHelpCard t={t} />,
+    };
+  }
   return { askHref: "/knowledge-centre/ask-parmsukh", otherSystems: null };
 }
 
@@ -40,7 +48,7 @@ export function systemChrome(system: KnowledgeSystem, t: T): { root?: Crumb[]; a
  */
 export function emergencyFor(system: string, countries: { code: string; name: string; emergency: string; enabled?: boolean }[]) {
   const india = countries.find((c) => c.code === "IN")?.emergency ?? "112";
-  if (system !== "PHYSIOTHERAPY" && system !== "LIFESTYLE") return india;
+  if (system !== "PHYSIOTHERAPY" && system !== "LIFESTYLE" && system !== "MENS_HEALTH") return india;
   const on = countries.filter((c) => c.enabled);
   return on.length ? on.map((c) => `${c.emergency} (${c.name})`).join(", ") : india;
 }
@@ -87,5 +95,22 @@ export function OtherSystems({ t }: { t: T }) {
       <p className="mt-1 text-charcoal-700">{t("wellness.other.text")}</p>
       <ul className="mt-2 flex flex-wrap gap-2">{links.map(([href, label]) => <li key={href}><Link href={href} className="btn-outline">{label}</Link></li>)}</ul>
     </nav>
+  );
+}
+
+/**
+ * Men's Health (SRS §3 section 4, §4 item 14): every page ends with the way to private help. The enquiry is
+ * confidential, the name can be hidden from the practitioner, and it is never an emergency service.
+ */
+export function PrivateHelpCard({ t, concern }: { t: T; concern?: string }) {
+  return (
+    <aside className="no-print mt-6 rounded-xl bg-forest-50 p-4 text-sm" data-testid="private-help-card">
+      <h2 className="font-semibold text-forest-900">{t("mens.help.title")}</h2>
+      <p className="mt-1 text-charcoal-700">{t("mens.help.text")}</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Link href={concern ? `/mens-health/private-help?concern=${concern}` : "/mens-health/private-help"} className="btn-primary">{t("mens.help.button")}</Link>
+        <Link href="/book" className="btn-outline">{t("mens.help.book")}</Link>
+      </div>
+    </aside>
   );
 }

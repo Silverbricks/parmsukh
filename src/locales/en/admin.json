@@ -21,7 +21,8 @@
   "translations": "Languages & translations",
   "settings": "Clinic settings",
   "knowledge": "Knowledge Centre",
-  "banners": "Banners & posters"
+  "banners": "Banners & posters",
+  "private-enquiries": "Private enquiries"
  },
  "role": {
   "SUPER_ADMIN": "Super Admin",
@@ -31,7 +32,8 @@
   "STORE_MANAGER": "Store Manager",
   "ORDER_MANAGER": "Order Manager",
   "CONTENT_REVIEWER": "Clinical / Content Reviewer",
-  "PATIENT": "Patient"
+  "PATIENT": "Patient",
+  "ENQUIRY_COORDINATOR": "Enquiry Coordinator"
  },
  "dash": {
   "customers": "Registered customers",

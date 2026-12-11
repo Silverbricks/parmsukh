@@ -27,6 +27,8 @@ export default defineConfig({
         NODE_ENV: "production",
         DATABASE_URL: dbUrl,
         AUTH_SECRET: "e2e-secret-0123456789abcdef0123456789abcdef",
+        // Test-only key for encrypted private enquiries (never used outside the e2e database).
+        HEALTH_DATA_KEY: "e2e0000000000000000000000000000000000000000000000000000000000001",
         APP_URL: `http://localhost:${PORT}`,
         RESEND_API_KEY: "re_test_0123456789abcdef", RESEND_FROM_EMAIL: "Parmsukh <noreply@parmsukh.com>",
         RESEND_API_BASE: `http://127.0.0.1:${RESEND_PORT}`,

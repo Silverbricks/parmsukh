@@ -12,7 +12,7 @@ import { Breadcrumbs, SafetyBanner, jsonLdScript } from "@/components/knowledge/
 import { EnglishOnlyNote } from "@/components/english-only";
 import { PrintButton } from "@/components/print-button";
 import { knowledgeCategoryHref, knowledgeHref, parseFacts, type KnowledgeSystem } from "@/lib/knowledge-systems";
-import { emergencyFor, systemChrome } from "./system-chrome";
+import { emergencyFor, systemChrome, PrivateHelpCard } from "./system-chrome";
 
 /** Metadata for an article page of any knowledge system. */
 export async function knowledgeArticleMetadata(system: KnowledgeSystem, slug: string): Promise<Metadata> {
@@ -30,6 +30,8 @@ export async function KnowledgeArticleView({ system, slug }: { system: Knowledge
   if (!a) notFound();
   const intl = LOCALES[locale].intl;
   const chrome = systemChrome(system, t);
+  // Men's Health: "Request confidential help" starts with this page's concern already chosen.
+  const askHref = system === "MENS_HEALTH" ? `${chrome.askHref}?concern=${a.slug}` : chrome.askHref;
   const [countries, all] = await Promise.all([helpCountries(intl), listKnowledgeArticles({ system })]);
   const blocks = parseBody(a.body);
   const toc = outline(blocks);
@@ -99,11 +101,11 @@ export async function KnowledgeArticleView({ system, slug }: { system: Knowledge
           )}
           <div className="no-print mt-8 flex flex-wrap gap-2">
             <PrintButton label={t("knowledge.article.print")} />
-            <Link href={chrome.askHref} className="btn-outline">{t("knowledge.article.ask")}</Link>
+            <Link href={askHref} className="btn-outline">{t("knowledge.article.ask")}</Link>
             <Link href="/contact" className="btn-primary">{t("knowledge.article.contact")}</Link>
           </div>
           <div className="mt-8"><KnowledgeDisclaimer t={t} system={system} /></div>
-          {chrome.otherSystems}
+          {system === "MENS_HEALTH" ? <PrivateHelpCard t={t} concern={a.slug} /> : chrome.otherSystems}
         </article>
 
         <aside className="no-print space-y-6 lg:sticky lg:top-24 lg:self-start">
@@ -127,7 +129,7 @@ export async function KnowledgeArticleView({ system, slug }: { system: Knowledge
           <div className="rounded-xl bg-forest-50 p-4 text-sm">
             <div className="font-semibold text-forest-900">{t("knowledge.hub.askTitle")}</div>
             <p className="mt-1 text-charcoal-700">{t("knowledge.hub.askText")}</p>
-            <Link href={chrome.askHref} className="btn-primary mt-3">{t("knowledge.hub.askButton")}</Link>
+            <Link href={askHref} className="btn-primary mt-3">{t("knowledge.hub.askButton")}</Link>
           </div>
         </aside>
       </div>

@@ -11,23 +11,27 @@ export type Permission =
   // review it. The author of an entry or the submitter of a product can never approve it themselves.
   | "products:approve" | "content:edit" | "content:review" | "countries:manage"
   // Multilingual: editing and approving translations; switching languages on or off for the public.
-  | "translations:edit" | "languages:manage";
+  | "translations:edit" | "languages:manage"
+  // Men's Health SRS §7: private health enquiries. Handling them is separate from revealing who sent one (audited).
+  | "private:manage" | "private:identity";
 
 const ADMIN_ALL: Permission[] = [
   "admin:access", "doctors:manage", "staff:manage", "clinic:manage", "products:manage",
   "orders:manage", "appointments:manage", "patients:read", "patients:create",
   "reports:view", "audit:view", "products:approve", "content:edit", "content:review", "countries:manage",
-  "translations:edit", "languages:manage",
+  "translations:edit", "languages:manage", "private:manage", "private:identity",
 ];
 
 export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   SUPER_ADMIN: ADMIN_ALL,
-  DOCTOR_ADMIN: ADMIN_ALL.filter((p) => p !== "audit:view" && p !== "countries:manage" && p !== "languages:manage"),
+  // Private enquiries are limited to the Super Admin and Enquiry Coordinators (least privilege, SRS §7).
+  DOCTOR_ADMIN: ADMIN_ALL.filter((p) => p !== "audit:view" && p !== "countries:manage" && p !== "languages:manage" && !p.startsWith("private:")),
   DOCTOR: ["doctor:panel"],
   RECEPTIONIST: ["admin:access", "appointments:manage", "patients:read", "patients:create"],
   STORE_MANAGER: ["admin:access", "products:manage"],
   ORDER_MANAGER: ["admin:access", "orders:manage"],
   CONTENT_REVIEWER: ["admin:access", "content:edit", "content:review", "products:approve", "translations:edit"],
+  ENQUIRY_COORDINATOR: ["admin:access", "private:manage", "private:identity"],
   PATIENT: ["patient:portal"],
 };
 
@@ -38,5 +42,5 @@ export function can(role: Role | undefined | null, perm: Permission) {
 export const ROLE_LABELS: Record<Role, string> = {
   SUPER_ADMIN: "Super Admin", DOCTOR_ADMIN: "Clinic Admin", DOCTOR: "Practitioner",
   RECEPTIONIST: "Receptionist", STORE_MANAGER: "Store Manager",
-  ORDER_MANAGER: "Order Manager", CONTENT_REVIEWER: "Clinical / Content Reviewer", PATIENT: "Patient",
+  ORDER_MANAGER: "Order Manager", CONTENT_REVIEWER: "Clinical / Content Reviewer", ENQUIRY_COORDINATOR: "Enquiry Coordinator", PATIENT: "Patient",
 };

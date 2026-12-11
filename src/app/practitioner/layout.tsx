@@ -8,6 +8,7 @@ export const dynamic = "force-dynamic";
 const NAV = [
   { href: "/practitioner", key: "dashboard", exact: true },
   { href: "/practitioner/appointments", key: "appointments" },
+  { href: "/practitioner/private-enquiries", key: "privateEnquiries" },
   { href: "/practitioner/availability", key: "availability" },
   { href: "/practitioner/locations", key: "locations" },
   { href: "/practitioner/profile", key: "profile" },
