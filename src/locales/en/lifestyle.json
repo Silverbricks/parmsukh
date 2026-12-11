@@ -11,7 +11,7 @@
  "resultsFor": "Results for “{q}”",
  "clearSearch": "Clear search",
  "noResults": "Nothing found for “{q}”. Try a shorter or different word.",
- "safetyBanner": "General education only, not medical, dietetic or psychological advice. In an emergency call {number}, or your local emergency number.",
+ "safetyBanner": "General education only, not medical, dietetic or psychological advice. In an emergency call {number}.",
  "learnTitle": "Explore healthy living",
  "pages": "Pages: {n}",
  "comingSoon": "Pages for this section are being written and reviewed by qualified professionals.",
@@ -25,7 +25,7 @@
  "toolsText": "A BMI calculator with its limits explained, a daily healthy-habits checklist, water, walking, sleep and food diaries, and a breathing guide. Everything stays on your device.",
  "openTools": "Open the tools",
  "crisisTitle": "Need support now?",
- "crisisText": "If you are thinking about suicide or self-harm, or someone is in danger, call {number} or your local emergency number now. You can also find a crisis line for your country below.",
+ "crisisText": "If you are thinking about suicide or self-harm, or someone is in danger, call {number} now. You can also find a crisis line for your country below.",
  "sectionMeta": "{name} – Lifestyle Guidance | PARMSUKH",
  "difficulty": "Difficulty",
  "level": {

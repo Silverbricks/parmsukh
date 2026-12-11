@@ -17,7 +17,9 @@
   "profile": "मेरी प्रोफ़ाइल",
   "privacy": "गोपनीयता और सेटिंग्स",
   "help": "सहायता और समर्थन",
-  "privateEnquiries": "निजी पूछताछ"
+  "privateEnquiries": "निजी पूछताछ",
+  "emergency": "आपातकालीन सेवाएँ",
+  "notifications": "सूचनाएँ"
  },
  "home": {
   "welcome": "स्वागत है, {name}",

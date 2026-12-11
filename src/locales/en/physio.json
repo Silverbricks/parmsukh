@@ -12,7 +12,7 @@
  "resultsFor": "Results for “{q}”",
  "clearSearch": "Clear search",
  "noResults": "Nothing found for “{q}”. Try a shorter or different word.",
- "safetyBanner": "General education only, not a diagnosis or a treatment plan. In an emergency call {number}, or your local emergency number.",
+ "safetyBanner": "General education only, not a diagnosis or a treatment plan. In an emergency call {number}.",
  "bodyPartsTitle": "Explore by body part",
  "bodyPartsIntro": "Choose where you feel the problem to find related conditions and exercise information. Your physiotherapist or doctor is the one who works out what is causing it.",
  "bodyPartsMetaTitle": "Body explorer – physiotherapy information by body part | PARMSUKH",
@@ -32,7 +32,7 @@
   "5": "Sudden chest pain or difficulty breathing",
   "6": "Sudden face drooping, arm weakness or difficulty speaking"
  },
- "redFlagsCall": "Call {number} or your local emergency number straight away.",
+ "redFlagsCall": "Call {number} straight away.",
  "readSafety": "Read about warning signs and exercising safely",
  "askTitle": "Ask PARMSUKH",
  "askText": "Have a general question about physiotherapy? Ask our team. We do not diagnose or give personal exercise plans by message.",

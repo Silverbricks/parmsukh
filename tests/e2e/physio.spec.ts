@@ -22,7 +22,7 @@ test("hub: sections, body areas, red flags with the country's number, booking an
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByTestId("physio-sections").getByRole("link")).toHaveCount(10); // nine sections + FAQs
   await expect(page.getByTestId("physio-body-parts").getByRole("link").first()).toBeVisible();
-  await expect(page.getByTestId("physio-red-flags")).toContainText("112");
+  await expect(page.getByTestId("physio-red-flags")).toContainText("local emergency number");
   await expect(page.getByTestId("physio-booking").getByRole("link").first()).toBeVisible();
   await expect(page.getByTestId("medical-disclaimer")).toBeVisible();
   // Search finds published physiotherapy pages only.

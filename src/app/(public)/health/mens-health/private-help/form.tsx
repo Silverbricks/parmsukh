@@ -20,7 +20,7 @@ export function PrivateHelpForm({ member, choices, concern, countries }: { membe
   const [state, action] = useActionState<PrivateSubmitState, FormData>(submitPrivateEnquiry, null);
   const [country, setCountry] = useState("IN");
   const [pref, setPref] = useState(member ? "ACCOUNT" : "EMAIL");
-  const emergency = countries.find((c) => c.code === country)?.emergency ?? "112";
+  const emergency = countries.find((c) => c.code === country)?.emergency || t("emergency.localNumber"); // only verified numbers
 
   if (state && "ok" in state) {
     return (

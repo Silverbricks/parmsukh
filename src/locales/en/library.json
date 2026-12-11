@@ -13,7 +13,7 @@
  "searchPlaceholder": "Search the library",
  "emptySearch": "No published entries match your search.",
  "emptyNone": "No published entries yet.",
- "footer": "Educational information only, not a diagnosis or prescription. Do not stop or delay medical treatment. In an emergency call {number}, or your local emergency number.",
+ "footer": "Educational information only, not a diagnosis or prescription. Do not stop or delay medical treatment. In an emergency call {number}.",
  "entry": {
   "notFound": "Not found",
   "guidance": "Get health guidance",

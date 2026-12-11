@@ -14,7 +14,7 @@ function Section({ title, children, id }: { title: string; children: React.React
 }
 
 /** The standard condition page. Shared by the public page and the admin preview. Condition text is database content and stays in English. */
-export async function ConditionView({ c, emergencyNumber = "112" }: { c: C; emergencyNumber?: string }) {
+export async function ConditionView({ c, emergencyNumber }: { c: C; emergencyNumber?: string }) {
   const t = await getT();
   const v = (k: string) => t(`conditions.view.${k}`);
   return (
@@ -25,7 +25,7 @@ export async function ConditionView({ c, emergencyNumber = "112" }: { c: C; emer
         {c.altNames && <div className="text-sm text-charcoal-500">{t("conditions.view.alsoCalled", { names: c.altNames })}</div>}
       </div>
       <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-900" data-testid="emergency-signs">
-        <b>{t("conditions.view.callNow", { number: emergencyNumber })}</b> {c.emergencySigns}
+        <b>{t("conditions.view.callNow", { number: emergencyNumber || t("emergency.localNumber") })}</b> {c.emergencySigns}
       </div>
       {RESTRICTED_CATEGORIES.includes(c.category as ConditionCategory) && (
         <p className="rounded-lg border border-ivory-200 bg-ivory-100 p-3 text-xs text-charcoal-600">{v("restricted")}</p>

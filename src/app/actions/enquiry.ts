@@ -102,7 +102,7 @@ export async function updateEnquiry(_: FormState, fd: FormData): Promise<FormSta
   // Response notification (Lifestyle SRS §16): tells the person the status changed. Reference and status only, never notes.
   if (fd.get("notifyUser") === "on" && before.status !== status) {
     const tl = await getTFor(before.language);
-    await notify({ channel: "EMAIL", email: before.email, locale: before.language, subject: tl("messages.email.enquiryUpdateSubject", { ref: before.ref }),
+    await notify({ category: "GENERAL", channel: "EMAIL", email: before.email, locale: before.language, subject: tl("messages.email.enquiryUpdateSubject", { ref: before.ref }),
       message: tl("messages.email.enquiryUpdate", { name: before.name.split(" ")[0], ref: before.ref, status: tl.label("labels.enquiryStatus", status, ENQUIRY_STATUSES[status as keyof typeof ENQUIRY_STATUSES]) }) });
   }
   revalidatePath("/admin/enquiries");

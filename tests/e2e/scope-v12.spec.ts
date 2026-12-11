@@ -32,14 +32,14 @@ async function fillGuidance(page: Page, o: { concern: string; dob?: string; seve
 test.describe("health guidance", () => {
   test("ticking a red flag shows the emergency number immediately and the result is an emergency", async ({ page }) => {
     await page.goto("/health-guidance");
-    await expect(page.getByRole("note")).toContainText("Call 112");
+    await expect(page.getByRole("note")).toContainText("Call your local emergency number"); // no number verified yet: never a guess
     await page.check("input[name=emergency][value=chest]");
-    await expect(page.getByTestId("emergency-now")).toContainText("call 112");
+    await expect(page.getByTestId("emergency-now")).toContainText("call your local emergency number");
     // Even with the rest of the form empty, a red flag still gets an emergency answer.
     await page.click("button:has-text('Show guidance')");
     const r = page.getByTestId("guidance-result");
     await expect(r).toHaveAttribute("data-outcome", "EMERGENCY");
-    await expect(r).toContainText("Call 112");
+    await expect(r).toContainText("Call your local emergency number");
     await expect(r).not.toContainText("General information");
   });
 

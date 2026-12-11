@@ -20,7 +20,7 @@ export function KnowledgeAskForm({ name, email, countries, topic, source = "know
   const locale = useLocale();
   const [state, action] = useActionState<EnquiryState, FormData>(submitEnquiry, null);
   const [country, setCountry] = useState("IN");
-  const emergency = countries.find((c) => c.code === country)?.emergency ?? "112";
+  const emergency = countries.find((c) => c.code === country)?.emergency || t("emergency.localNumber"); // only verified numbers
   if (state && "ok" in state) {
     return (
       <div className="space-y-3 rounded-lg bg-forest-50 p-4 text-forest-900" role="status" data-testid="enquiry-done">

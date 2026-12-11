@@ -39,7 +39,7 @@ export async function KnowledgeFaqView({ system, titleKey = "knowledge.faqs.titl
       <Breadcrumbs t={t} base={siteUrl()} root={chrome.root} items={[{ name: t(titleKey) }]} />
       <h1 className="text-4xl font-semibold">{t(titleKey)}</h1>
       <p className="mt-2 text-charcoal-700">{t(introKey)}</p>
-      <div className="mt-4"><SafetyBanner t={t} number={emergencyFor(system, countries)} textKey={chrome.safetyKey} /></div>
+      <div className="mt-4"><SafetyBanner t={t} number={emergencyFor(system, countries, t)} textKey={chrome.safetyKey} /></div>
       <div className="mt-6"><FaqList items={items} /></div>
       <div className="mt-8 rounded-xl bg-forest-50 p-4">
         <div className="font-semibold">{t("knowledge.hub.askTitle")}</div>

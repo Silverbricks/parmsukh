@@ -100,7 +100,7 @@ export async function placeOrder(_: CheckoutState, fd: FormData): Promise<Checko
       }
       return o;
     });
-    await notify({ mobile: mobile!, email: email ?? undefined, channel: "SMS", subject: t("messages.email.orderPlacedSubject"), message: t("messages.email.orderPlaced", { number }), template: "ORDER_PLACED", vars: { number }, locale: await getLocale() });
+    await notify({ category: "ORDERS", mobile: mobile!, email: email ?? undefined, channel: "SMS", subject: t("messages.email.orderPlacedSubject"), message: t("messages.email.orderPlaced", { number }), template: "ORDER_PLACED", vars: { number }, locale: await getLocale() });
     await audit(s, "ORDER_PLACED", "Order", order.id, { guest: !isPatient });
     return { ok: true, number, total: q.total, guest: !isPatient };
   } catch (e) {

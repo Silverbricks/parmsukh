@@ -23,7 +23,7 @@ export default async function BodyParts({ searchParams }: { searchParams: Promis
       <Breadcrumbs t={t} base={siteUrl()} root={systemChrome("PHYSIOTHERAPY", t).root} items={[{ name: t("physio.nav.bodyParts") }]} />
       <h1 className="text-4xl font-semibold">{t("physio.bodyPartsTitle")}</h1>
       <p className="mt-2 max-w-3xl text-charcoal-700">{t("physio.bodyPartsIntro")}</p>
-      <div className="mt-4"><SafetyBanner t={t} number={emergencyFor("PHYSIOTHERAPY", countries)} textKey="physio.safetyBanner" /></div>
+      <div className="mt-4"><SafetyBanner t={t} number={emergencyFor("PHYSIOTHERAPY", countries, t)} textKey="physio.safetyBanner" /></div>
       <div className="mt-6"><BodyExplorer items={items} initial={initial} /></div>
       <div className="mt-10"><KnowledgeDisclaimer t={t} system="PHYSIOTHERAPY" /></div>
     </div>

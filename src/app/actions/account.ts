@@ -10,6 +10,7 @@ import { CONSENT_TYPES, MIN_PASSWORD } from "@/lib/constants";
 import { emailConfigured, emailLang, linkFor, maskEmail, sendLinkEmail, sendSecurityNotice, sendWelcomeEmail } from "@/lib/email";
 import { str } from "@/lib/format";
 import { normaliseEmail, normaliseMobile } from "@/lib/otp";
+import { openAddress, readAddressForm, readMobile, sealAddress, storeAddress } from "@/lib/user-address";
 import { checkToken, consumeToken, findToken, issueToken, linkRateLimited, TOKEN_TTL_MIN, type TokenPurpose } from "@/lib/tokens";
 import { getLocale, getT } from "@/i18n/server";
 import type { T, Vars } from "@/i18n/format";
@@ -98,7 +99,7 @@ async function sendLink(userId: string, purpose: TokenPurpose, to: string, data?
 
 // ───────────────────────── Registration & email confirmation ─────────────────────────
 
-const REGISTER_FIELDS = ["firstName", "lastName", "dob", "mobile", "email", ...Object.keys(CONSENT_TYPES).map((k) => `consent_${k}`)];
+const REGISTER_FIELDS = ["firstName", "lastName", "dob", "mobile", "dialCode", "email", "country", "region", "city", "street", "postcode", ...Object.keys(CONSENT_TYPES).map((k) => `consent_${k}`)];
 export async function registerPatient(s: AuthState, fd: FormData): Promise<AuthState> {
   return withFields(await register(s, fd), fd, REGISTER_FIELDS);
 }
@@ -106,9 +107,13 @@ export async function registerPatient(s: AuthState, fd: FormData): Promise<AuthS
 async function register(_: AuthState, fd: FormData): Promise<AuthState> {
   const t = await getT();
   const email = normaliseEmail(str(fd, "email"));
-  const mobile = normaliseMobile(str(fd, "mobile"));
+  // Mobile with its country code (Emergency Services SRS §3.1): stored as E.164, Indian numbers keep the 10-digit key.
+  const phone = readMobile(str(fd, "dialCode"), str(fd, "mobile"));
+  const mobile = phone?.key ?? null;
   const firstName = str(fd, "firstName").slice(0, 80), lastName = str(fd, "lastName").slice(0, 80);
   const dob = str(fd, "dob");
+  const addr = await readAddressForm(fd);
+  if ("problem" in addr) return { error: t(`emergency.reg.err.${addr.problem}`) };
   const password = String(fd.get("password") ?? ""), confirm = String(fd.get("confirmPassword") ?? "");
   if (!firstName) return { error: t("auth.msg.firstNameRequired") };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dob) || new Date(dob) > new Date() || new Date(dob) < new Date("1900-01-01")) return { error: t("auth.msg.dobInvalid") };
@@ -145,7 +150,8 @@ async function register(_: AuthState, fd: FormData): Promise<AuthState> {
   const user = await db.user.create({
     data: { role: "PATIENT", name: `${firstName} ${lastName}`.trim(), email, mobile, locale, passwordHash: await bcrypt.hash(password, BCRYPT_COST) },
   });
-  const r = await sendLink(user.id, "VERIFY_EMAIL", email, { firstName, lastName, dob, consents }, { locale });
+  // The address waits, encrypted, in the verification token until the email address is confirmed.
+  const r = await sendLink(user.id, "VERIFY_EMAIL", email, { firstName, lastName, dob, consents, address: sealAddress(addr.value), phone: phone!.e164 }, { locale });
   if (!r.sent && !devMode()) {
     await db.user.delete({ where: { id: user.id } });
     return { error: t("auth.msg.sendFailed") };
@@ -179,7 +185,7 @@ export async function confirmEmailVerification(_: AuthState, fd: FormData): Prom
   if (u.role !== "PATIENT" || u.email !== c.token.email) return { error: tokenError(t, "invalid") };
   if (u.emailVerifiedAt) { await consumeToken(raw, "VERIFY_EMAIL"); redirect("/login?verified=1"); }
 
-  const reg = (c.token.data ? JSON.parse(c.token.data) : {}) as { firstName?: string; lastName?: string; dob?: string; consents?: Record<string, boolean> };
+  const reg = (c.token.data ? JSON.parse(c.token.data) : {}) as { firstName?: string; lastName?: string; dob?: string; consents?: Record<string, boolean>; address?: string; phone?: string };
   let patient = await db.patient.findUnique({ where: { userId: u.id } });
   if (!patient) {
     if (!u.mobile) return { error: t("auth.msg.noMobile") };
@@ -202,6 +208,12 @@ export async function confirmEmailVerification(_: AuthState, fd: FormData): Prom
       : []),
   ]);
   await linkGuestRecords(patient.id, u.id, u.email!);
+  const address = reg.address ? openAddress(reg.address) : null;
+  if (address) {
+    await storeAddress(u.id, address);
+    const country = await db.country.findUnique({ where: { code: address.country }, select: { name: true } });
+    if (country) await db.patient.update({ where: { id: patient.id }, data: { country: country.name } });
+  }
   await audit({ uid: u.id, role: "PATIENT" }, "EMAIL_VERIFIED", "Patient", patient.id);
   if (emailConfigured() && isNewLink) await sendWelcomeEmail(u.email!, reg.firstName ?? patient.firstName, patient.patientCode, `welcome-${u.id}`, u.locale);
   redirect("/login?verified=1");

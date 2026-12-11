@@ -4,6 +4,7 @@ import { getLocale, getT } from "@/i18n/server";
 import { LOCALES } from "@/i18n/config";
 import { siteUrl } from "@/lib/site";
 import { helpCountries } from "@/lib/knowledge-data";
+import { emergencyFor } from "@/components/knowledge/system-chrome";
 import { healthDataReady } from "@/lib/secure-data";
 import { concernChoices } from "@/lib/private-data";
 import { Breadcrumbs } from "@/components/knowledge/chrome";
@@ -20,7 +21,7 @@ export async function generateMetadata() {
 export default async function PrivateHelp({ searchParams }: { searchParams: Promise<{ concern?: string }> }) {
   const [t, s, locale, sp] = await Promise.all([getT(), getSession(), getLocale(), searchParams]);
   const countries = await helpCountries(LOCALES[locale].intl);
-  const emergency = countries.find((c) => c.code === "IN")?.emergency ?? "112";
+  const emergency = emergencyFor("MENS_HEALTH", countries, t);
   const ready = healthDataReady();
   const choices = ready ? await concernChoices() : [];
   const concern = sp.concern && (sp.concern === "other" || choices.some((c) => c.slug === sp.concern)) ? sp.concern : undefined;

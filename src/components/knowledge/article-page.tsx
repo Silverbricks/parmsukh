@@ -41,7 +41,7 @@ export async function KnowledgeArticleView({ system, slug }: { system: Knowledge
   const refs = referenceList(a.references);
   const date = (d: Date | null) => (d ? new Intl.DateTimeFormat(intl, { dateStyle: "long", timeZone: "Asia/Kolkata" }).format(d) : null);
   const base = siteUrl();
-  const emergency = emergencyFor(system, countries);
+  const emergency = emergencyFor(system, countries, t);
   const facts = parseFacts(a.facts ?? "");
   const jsonLd = {
     "@context": "https://schema.org", "@type": "MedicalWebPage", headline: a.title, name: a.title, description: a.seoDescription || a.summary,

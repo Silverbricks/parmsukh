@@ -86,7 +86,7 @@ export function SafetyAlerts({ rules, audience = "patient", t }: { rules: (Safet
     <div role="alert" className={`rounded-xl border-2 p-4 ${emergency ? "border-red-700 bg-red-50" : "border-amber-500 bg-amber-50"}`}>
       <div className="font-semibold text-red-800">
         {audience === "patient"
-          ? emergency ? L("alert.emergency", "Please seek emergency help now – call 112") : L("alert.prompt", "Your answers suggest you should see a medical doctor promptly")
+          ? emergency ? L("alert.emergency", "Please seek emergency help now – call your local emergency number") : L("alert.prompt", "Your answers suggest you should see a medical doctor promptly")
           : L("alert.referral", "Safety screening – referral required")}
       </div>
       <ul className="mt-2 space-y-1 text-sm">
@@ -94,7 +94,7 @@ export function SafetyAlerts({ rules, audience = "patient", t }: { rules: (Safet
           <li key={r.id} className="flex gap-2"><Badge s={r.urgency} /> <span><b>{L(`rule.${r.id}.title`, r.title)}:</b> {L(`rule.${r.id}.action`, r.action)}</span></li>
         ))}
       </ul>
-      {audience === "patient" && <p className="mt-2 text-xs text-charcoal-700">{L("alert.footer", "Complementary therapies must not delay necessary medical treatment. India emergency number: 112. Tele-MANAS mental health helpline: 14416.")}</p>}
+      {audience === "patient" && <p className="mt-2 text-xs text-charcoal-700">{L("alert.footer", "Complementary therapies must not delay necessary medical treatment. In an emergency, call your local emergency number. Tele-MANAS mental health helpline (India): 14416.")}</p>}
     </div>
   );
 }

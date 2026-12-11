@@ -4,6 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
+import { fillAddress } from "./address";
 
 const MAIL_DIR = path.resolve("tmp-e2e/mail");
 const db = new PrismaClient({ datasources: { db: { url: `file:${path.resolve("tmp-e2e/e2e.db").split(path.sep).join("/")}` } } });
@@ -31,6 +32,7 @@ async function register(page: Page, o: { email: string; mobile: string; first?: 
   await page.fill("input[name=firstName]", o.first ?? "Test");
   await page.fill("input[name=lastName]", "Patient");
   await page.fill("input[name=dob]", "1990-05-20");
+  await fillAddress(page);
   await page.fill("input[name=mobile]", o.mobile);
   await page.fill("input[name=email]", o.email);
   await page.fill("input[name=password]", o.password ?? PW);

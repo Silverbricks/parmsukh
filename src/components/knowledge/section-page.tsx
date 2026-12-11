@@ -46,7 +46,7 @@ export async function SectionPage({ system, section, level: rawLevel, intro, foo
       <Breadcrumbs t={t} base={siteUrl()} root={chrome.root} items={[{ name: t(sectionKey(system, section)) }]} />
       <h1 className="text-4xl font-semibold">{t(sectionKey(system, section))}</h1>
       <p className="mt-3 max-w-3xl text-lg text-charcoal-700">{t(sectionKey(system, section, "intro"))}</p>
-      {chrome.safetyKey && <div className="mt-4"><SafetyBanner t={t} number={emergencyFor(system, countries)} textKey={chrome.safetyKey} /></div>}
+      {chrome.safetyKey && <div className="mt-4"><SafetyBanner t={t} number={emergencyFor(system, countries, t)} textKey={chrome.safetyKey} /></div>}
       {intro}
       {withLevels && (
         <nav className="mt-4 flex flex-wrap gap-2" aria-label={t(`${ns}.difficulty`)} data-testid="level-filter">

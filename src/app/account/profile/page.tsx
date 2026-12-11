@@ -6,6 +6,7 @@ import { deleteAddress, saveAddress, updateProfile } from "@/app/actions/patient
 import { ChangeEmailForm, ChangePasswordForm } from "@/components/account-forms";
 import { LanguagePreference } from "@/components/language-preference";
 import { getT } from "@/i18n/server";
+import { EmergencySection } from "@/components/emergency/profile-section";
 
 // Stored values stay in English; only what is shown is translated.
 const SEX = [["Male", "sexMale"], ["Female", "sexFemale"], ["Intersex", "sexIntersex"], ["Prefer not to say", "sexNotSay"]] as const;
@@ -14,8 +15,9 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
   const { email: emailStatus } = await searchParams;
   const { session, patient: p } = await requirePatient();
   const t = await getT();
-  const me = await db.user.findUniqueOrThrow({ where: { id: session.uid }, select: { email: true } });
-  const addresses = await db.address.findMany({ where: { userId: session.uid }, orderBy: { isDefault: "desc" } });
+  // Each part loads on its own: if one fails, the rest (above all the emergency section) still shows (SRS §8.3).
+  const me = await db.user.findUnique({ where: { id: session.uid }, select: { email: true } }).catch(() => null);
+  const addresses = await db.address.findMany({ where: { userId: session.uid }, orderBy: { isDefault: "desc" } }).catch(() => []);
   return (
     <div className="space-y-6">
       <PageHeader title={t("dashboard.profile.title")} sub={t("dashboard.profile.sub", { code: p.patientCode, mobile: p.mobile })} />
@@ -30,22 +32,19 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
             <Field label={t("dashboard.profile.whatsapp")} name="whatsapp" defaultValue={p.whatsapp} />
             <Field label={t("dashboard.profile.preferredLanguage")} name="language" defaultValue={p.language} placeholder={t("dashboard.profile.languagePlaceholder")} />
             <Field label={t("dashboard.profile.occupation")} name="occupation" defaultValue={p.occupation} />
-            <Field label={t("dashboard.profile.address")} name="address" defaultValue={p.address} className="md:col-span-3" />
-            <Field label={t("dashboard.profile.city")} name="city" defaultValue={p.city} />
-            <Field label={t("dashboard.profile.state")} name="state" defaultValue={p.state} />
-            <Field label={t("dashboard.profile.pin")} name="pinCode" defaultValue={p.pinCode} maxLength={6} />
-            <Field label={t("dashboard.profile.emergencyContact")} name="emergencyContact" defaultValue={p.emergencyContact} className="md:col-span-2" />
-            <Field label={t("dashboard.profile.gp")} name="gpDetails" defaultValue={p.gpDetails} />
+            <Field label={t("dashboard.profile.gp")} name="gpDetails" defaultValue={p.gpDetails} className="md:col-span-2" />
           </div>
         </ActionForm>
       </div>
+
+      <EmergencySection userId={session.uid} />
 
       <LanguagePreference userId={session.uid} />
 
       <div className="card space-y-4">
         <h2 className="section-title">{t("dashboard.profile.security")}</h2>
         {emailStatus === "changed" && <p className="rounded-lg bg-forest-50 px-3 py-2 text-sm text-forest-800">{t("dashboard.profile.emailChanged")}</p>}
-        <p className="text-sm">{t("dashboard.profile.loginEmail")} <b>{me.email}</b> <span className="badge ml-1 bg-forest-100 text-forest-800">{t("dashboard.profile.verified")}</span></p>
+        <p className="text-sm">{t("dashboard.profile.loginEmail")} <b>{me?.email}</b> <span className="badge ml-1 bg-forest-100 text-forest-800">{t("dashboard.profile.verified")}</span></p>
         <div><h3 className="mb-2 text-sm font-medium">{t("dashboard.profile.changeEmail")}</h3><p className="mb-3 text-xs text-charcoal-500">{t("dashboard.profile.changeEmailNote")}</p><ChangeEmailForm /></div>
         <div><h3 className="mb-2 text-sm font-medium">{t("dashboard.profile.changePassword")}</h3><ChangePasswordForm /></div>
       </div>

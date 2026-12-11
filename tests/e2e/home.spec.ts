@@ -113,7 +113,7 @@ test("the main Health Library shows the knowledge hubs with article counts, and 
   await expect(page.getByText("No published entries yet.")).toHaveCount(0);
   await page.goto("/knowledge/health-library?q=sleep");
   await expect(page.getByTestId("library-article-results").locator("a[href='/knowledge/healthy-sleep-habits']")).toBeVisible();
-  await expect(page.locator("main, body").getByText(/In an emergency call 112, or your local emergency number/)).toBeVisible();
+  await expect(page.locator("main").getByText(/In an emergency call your local emergency number./)).toBeVisible();
 });
 
 test("small fixes: cart and order-tracking tab titles, tracking hint, no blank opening hours", async ({ page }) => {

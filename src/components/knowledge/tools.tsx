@@ -139,7 +139,7 @@ export function FindHelp({ countries, defaultCountry = "IN" }: { countries: Help
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState(defaultCountry);
   const c = countries.find((x) => x.code === code) ?? countries[0];
-  const emergency = c?.emergency ?? "112";
+  const emergency = c?.emergency || t("emergency.localNumber"); // only verified numbers
   const services = t.maybe(`knowledge.help.${c?.code}`);
   return (
     <section className="my-6 rounded-xl border-2 border-red-700 bg-red-50 p-4 text-red-950" data-testid="find-help" aria-labelledby="find-help-title">

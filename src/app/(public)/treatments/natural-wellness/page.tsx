@@ -11,7 +11,7 @@ import { parseInline } from "@/lib/knowledge-markup";
 import { Inl, KnowledgeDisclaimer } from "@/components/knowledge/article-body";
 import { Breadcrumbs, SafetyBanner } from "@/components/knowledge/chrome";
 import { EvidenceKey } from "@/components/knowledge/evidence";
-import { OtherSystems, systemChrome } from "@/components/knowledge/system-chrome";
+import { emergencyFor, OtherSystems, systemChrome } from "@/components/knowledge/system-chrome";
 import { wellnessIcon } from "@/components/knowledge/wellness-icons";
 
 export const dynamic = "force-dynamic";
@@ -30,7 +30,7 @@ export default async function NaturalWellnessHub({ searchParams }: { searchParam
   ]);
   const chrome = systemChrome("WELLNESS", t);
   const byCat = (id: string) => articles.filter((a) => a.category.id === id);
-  const emergency = countries.find((c) => c.code === "IN")?.emergency ?? "112";
+  const emergency = emergencyFor("WELLNESS", countries, t);
   const base = knowledgeHref("WELLNESS");
   return (
     <div className="container-p max-w-6xl py-8">

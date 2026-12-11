@@ -22,7 +22,7 @@ test("hub: hero, guiding message, topic cards, safety, FAQ teaser and disclaimer
   await expect(page.getByRole("heading", { level: 1, name: "Understand Homoeopathy" })).toBeVisible();
   await expect(page.getByText("Knowledge Before Treatment. Safety Before Everything.")).toBeVisible();
   await expect(page.getByTestId("topic-cards").locator("article")).toHaveCount(6);
-  await expect(page.getByTestId("safety-banner")).toContainText("112");
+  await expect(page.getByTestId("safety-banner")).toContainText("local emergency number");
   await expect(page.getByTestId("medical-disclaimer")).toContainText("Its effectiveness for treating diseases has not been established by reliable scientific evidence.");
   await expect(page.getByRole("link", { name: "Find Medical Help" })).toBeVisible();
 });
@@ -60,7 +60,7 @@ test("article: breadcrumbs, meta, on-this-page, diagram, potency tool, reference
 test("Find Medical Help shows the emergency number for the chosen country", async ({ page }) => {
   await page.goto("/knowledge/when-to-contact-a-doctor");
   const help = page.getByTestId("find-help").first();
-  await expect(help).toContainText("112");
+  await expect(help).toContainText("local emergency number");
   await help.getByRole("button", { name: "Find Medical Help" }).click();
   await help.locator("select[name=country]").selectOption("AU");
   await expect(help).toContainText("000");
@@ -94,7 +94,7 @@ test("label tool explains fields, flags expiry and lactose, and never gives a do
 test("Ask PARMSUKH: emergency warning first, honeypot, then the exact confirmation", async ({ page }) => {
   await page.goto("/knowledge/homoeopathy/ask");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Have a Question About Homoeopathy?");
-  await expect(page.getByTestId("not-emergency")).toContainText("112");
+  await expect(page.getByTestId("not-emergency")).toContainText("local emergency number");
   const fill = async (msg: string) => {
     await page.fill("input[name=name]", "Asha Test");
     await page.fill("input[name=email]", "asha.kc@example.com");
@@ -104,7 +104,7 @@ test("Ask PARMSUKH: emergency warning first, honeypot, then the exact confirmati
   };
   await fill("I have crushing chest pain right now, what remedy?");
   await page.getByRole("button", { name: "Send My Question" }).click();
-  await expect(page.getByTestId("emergency-warning")).toContainText("112");
+  await expect(page.getByTestId("emergency-warning")).toContainText("local emergency number");
   expect(await db.enquiry.count({ where: { email: "asha.kc@example.com" } })).toBe(0);
 
   await page.goto("/knowledge/homoeopathy/ask");

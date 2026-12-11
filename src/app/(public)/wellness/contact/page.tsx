@@ -34,7 +34,7 @@ export default async function LifestyleContact({ searchParams }: { searchParams:
       <p className="mt-3 text-charcoal-700">{t("lifestyle.contact.intro")}</p>
       <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-charcoal-700">{[1, 2, 3, 4].map((i) => <li key={i}>{t(`lifestyle.contact.can${i}`)}</li>)}</ul>
       <div role="note" className="mt-4 rounded-lg border-2 border-red-700 bg-red-50 p-3 text-sm text-red-900" data-testid="not-clinical">
-        <p className="font-semibold">{t("knowledge.help.emergency", { number: emergencyFor("LIFESTYLE", countries) })}</p>
+        <p className="font-semibold">{t("knowledge.help.emergency", { number: emergencyFor("LIFESTYLE", countries, t) })}</p>
         <p className="mt-1">{t("lifestyle.contact.notClinical")}</p>
       </div>
       <div className="card mt-6"><KnowledgeAskForm source="lifestyle" homeHref="/wellness" homeLabel={t("lifestyle.title")} topic={topic} countries={countries} name={p ? `${p.firstName} ${p.lastName}`.trim() : undefined} email={p?.email ?? undefined} /></div>

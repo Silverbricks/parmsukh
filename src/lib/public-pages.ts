@@ -17,7 +17,7 @@ export const PUBLIC_FIXED_PATHS: readonly string[] = [
   "/knowledge/evidence-guide", "/knowledge/health-library", "/knowledge/articles", "/knowledge/physiotherapy-conditions", "/knowledge/exercise-library",
   "/wellness", ...LIFESTYLE_SECTIONS.map((s) => `/wellness/${s}`), "/wellness/faq", "/wellness/tools", "/wellness/contact",
   "/find-care", "/find-care/practitioners", "/find-care/physiotherapists", "/practitioners/join",
-  "/appointments/book", "/appointments/physiotherapy", "/ask-parmsukh", "/health-guidance",
+  "/appointments/book", "/appointments/physiotherapy", "/ask-parmsukh", "/health-guidance", "/emergency-services", "/emergency-services/ambulance",
   "/shop", "/shop/natural-products", "/shop/homoeopathic-products", "/shop/ayurvedic-products", "/shop/herbal-products",
   "/shop/health-equipment", "/shop/walking-aids", "/shop/daily-living-aids",
   "/about", "/about/our-approach", "/about/practitioner-standards", "/contact", "/help/faqs", "/privacy", "/privacy/policy", "/medical-disclaimer",
@@ -26,6 +26,8 @@ export const PUBLIC_FIXED_PATHS: readonly string[] = [
 /** Does this address serve a fixed page or published content right now? */
 export async function liveContentAt(path: string): Promise<boolean> {
   if (PUBLIC_FIXED_PATHS.includes(path)) return true;
+  const em = path.match(/^\/emergency-services\/([a-z]{2})$/);
+  if (em) return (await db.country.count({ where: { code: em[1].toUpperCase(), emergencyActive: true } })) > 0;
   const m = path.match(/^\/(knowledge|knowledge\/exercises|conditions|shop\/products|practitioners)\/([a-z0-9-]+)$/);
   if (!m) return false;
   const [, base, slug] = m;

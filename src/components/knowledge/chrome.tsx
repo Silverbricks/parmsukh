@@ -27,10 +27,10 @@ export function Breadcrumbs({ t, items, base, root }: { t: T; items: Crumb[]; ba
 }
 
 /** "Safety Before Everything" banner: emergency number and the never-stop-prescribed-medicines warning. */
-export function SafetyBanner({ t, number = "112", textKey = "knowledge.article.safetyBanner" }: { t: T; number?: string; textKey?: string }) {
+export function SafetyBanner({ t, number, textKey = "knowledge.article.safetyBanner" }: { t: T; number?: string; textKey?: string }) {
   return (
     <p role="note" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900" data-testid="safety-banner">
-      {t(textKey, { number })}
+      {t(textKey, { number: number || t("emergency.localNumber") })}
     </p>
   );
 }

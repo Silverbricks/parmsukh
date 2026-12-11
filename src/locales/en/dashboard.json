@@ -17,7 +17,9 @@
   "profile": "My Profile",
   "privacy": "Privacy & Settings",
   "help": "Help & Support",
-  "privateEnquiries": "Private enquiries"
+  "privateEnquiries": "Private enquiries",
+  "emergency": "Emergency Services",
+  "notifications": "Notifications"
  },
  "home": {
   "welcome": "Welcome, {name}",

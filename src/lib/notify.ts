@@ -1,6 +1,7 @@
 import { db } from "./db";
 import { sendNotificationEmail } from "./email";
 import { sendTemplateSms, type SmsTemplate } from "./sms";
+import { allowedToSend } from "./emergency-rules";
 
 type Channel = "SMS" | "EMAIL" | "WHATSAPP" | "IN_APP";
 
@@ -18,8 +19,28 @@ export async function notify(n: {
   template?: SmsTemplate; vars?: Record<string, string>;
   /** Recipient's language for the email's surrounding text (subject and message are already written in it). */
   locale?: string | null;
+  /**
+   * Notification category (Emergency Services SRS §7.1). Optional categories respect the member's preferences per
+   * channel; ACCOUNT, SECURITY and RECEIPTS (and messages without a category) are always sent.
+   */
+  category?: string;
 }) {
-  const { template, vars, email, locale, ...base } = n;
+  const { template, vars, email, locale, category, ...base } = n;
+  if (category) {
+    const userId = n.userId ?? (email ? (await db.user.findUnique({ where: { email }, select: { id: true } }))?.id : undefined)
+      ?? (n.mobile ? (await db.user.findUnique({ where: { mobile: n.mobile }, select: { id: true } }))?.id : undefined);
+    const prefs = userId ? await db.notificationPreference.findMany({ where: { userId, category } }) : [];
+    const ok = (ch: string) => allowedToSend(category, ch, prefs);
+    if (n.channel === "SMS") {
+      if (n.mobile && ok("SMS")) await deliverSms({ ...base, channel: "SMS", category }, template, vars);
+      if (email && ok("EMAIL")) await deliverEmail({ ...base, mobile: undefined, email, channel: "EMAIL", category }, locale);
+    } else if (n.channel === "EMAIL" && email) {
+      if (ok("EMAIL")) await deliverEmail({ ...base, email, channel: "EMAIL", category }, locale);
+    } else if (ok(n.channel)) {
+      await db.notification.create({ data: { ...base, email, category, userId: base.userId ?? userId } });
+    }
+    return;
+  }
   if (n.channel === "SMS") {
     if (n.mobile) await deliverSms({ ...base, channel: "SMS" }, template, vars);
     if (email) await deliverEmail({ ...base, mobile: undefined, email, channel: "EMAIL" }, locale);
@@ -30,7 +51,7 @@ export async function notify(n: {
   }
 }
 
-type Row = { userId?: string; mobile?: string; email?: string; channel: Channel; subject: string; message: string };
+type Row = { userId?: string; mobile?: string; email?: string; channel: Channel; subject: string; message: string; category?: string };
 
 async function deliverSms(row: Row, template?: SmsTemplate, vars?: Record<string, string>) {
   const rec = await db.notification.create({ data: row });

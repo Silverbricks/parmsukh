@@ -43,7 +43,7 @@ export const appointmentLang = (a: ApptForEmail) => emailLang(a.patient?.user?.l
 export async function emailAboutAppointment(a: ApptForEmail, subject: string, message: string, locale?: string | null) {
   const email = a.patient?.email ?? a.guestEmail;
   if (!email) return;
-  await notify({ email, channel: "EMAIL", subject, message: `PARMSUKH: ${message}`, locale });
+  await notify({ email, channel: "EMAIL", subject, message: `PARMSUKH: ${message}`, locale, category: "APPOINTMENTS" });
 }
 
 export type ApptEmailKind = "confirmed" | "requested" | "cancelled" | "cancelledByClinic" | "cancelledByPractitioner" | "rescheduled" | "declined";

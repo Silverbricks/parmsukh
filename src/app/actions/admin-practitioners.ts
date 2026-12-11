@@ -88,7 +88,7 @@ export async function practitionerDecision(_: FormState, fd: FormData): Promise<
   if (d.user.email && action !== "SUBMIT") {
     const tr = await getTFor(d.user.locale);
     await notify({
-      email: d.user.email, channel: "EMAIL", locale: d.user.locale,
+      email: d.user.email, channel: "EMAIL", locale: d.user.locale, category: "ACCOUNT",
       subject: tr("messages.email.practitionerSubject", { action: tr.label("admin.practitionerAction", action, t.label).toLowerCase() }),
       message: tr(`messages.email.practitioner${action}`, { note }),
     });

@@ -12,7 +12,7 @@
  "resultsFor": "Results for “{q}”",
  "clearSearch": "Clear search",
  "noResults": "Nothing found for “{q}”. Try a shorter or different word.",
- "safetyBanner": "General wellness education, not medical advice. In an emergency call {number} (India) or your local emergency number. Do not stop or change any prescribed treatment without your doctor.",
+ "safetyBanner": "General wellness education, not medical advice. In an emergency call {number}. Do not stop or change any prescribed treatment without your doctor.",
  "categoriesTitle": "Explore by topic",
  "categoriesText": "Twelve areas of everyday wellbeing. Each topic explains what it is, why it matters, how to start, who should be careful and what the evidence says.",
  "articles": "Articles: {n}",

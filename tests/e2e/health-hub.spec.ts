@@ -42,7 +42,7 @@ test.describe("condition pages", () => {
   test("a condition page shows emergency signs first, practitioners, library links and no products", async ({ page }) => {
     await page.goto("/conditions/lower-back-discomfort");
     await expect(page).toHaveTitle(/Lower back discomfort/);
-    await expect(page.getByTestId("emergency-signs")).toContainText("Call 112 now");
+    await expect(page.getByTestId("emergency-signs")).toContainText("Call your local emergency number now");
     await expect(page.getByTestId("condition-practitioners")).toContainText("Physio Tester");
     await expect(page.getByTestId("condition-practitioners")).not.toContainText("Pending Practitioner");
     await expect(page.locator("a[href^='/shop/products/']")).toHaveCount(0);
@@ -137,7 +137,7 @@ test.describe("Ask Parmsukh", () => {
     await page.fill("textarea[name=message]", "My father has crushing chest pain and cannot breathe properly.");
     await page.check("input[name=consent]");
     await page.click("button:has-text('Send enquiry')");
-    await expect(page.locator("p[role=alert]")).toContainText("112");
+    await expect(page.locator("p[role=alert]")).toContainText("local emergency number");
     await expect(page.getByTestId("emergency-check")).toBeVisible();
     expect(await db.enquiry.count({ where: { email: "ravi@example.com" } })).toBe(0);
   });

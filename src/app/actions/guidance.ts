@@ -7,6 +7,7 @@ import { DEFAULT_COUNTRY } from "@/lib/countries";
 import { EQUIPMENT_CATEGORIES } from "@/lib/catalog";
 import { getT } from "@/i18n/server";
 import { DISCLAIMER, OUTCOME_TEXT, assess, selectEntries, validateInput, type GuidanceInput, type Outcome } from "@/lib/guidance";
+import { verifiedNationalNumbers } from "@/lib/emergency";
 
 export type GuidanceResult = {
   outcome: Outcome; title: string; text: string; reasons: string[];
@@ -67,8 +68,10 @@ export async function runGuidance(_: GuidanceState, fd: FormData): Promise<Guida
     description: str(fd, "description"), hasConditions: fd.get("hasConditions") === "on", hasAllergies: fd.get("hasAllergies") === "on",
     takesMedicines: fd.get("takesMedicines") === "on", guardianConfirmed: fd.get("guardianConfirmed") === "on",
   };
-  const country = await db.country.findUnique({ where: { code: input.country } });
-  if (!country) return { error: t("guidance.err.country") };
+  const found = await db.country.findUnique({ where: { code: input.country } });
+  if (!found) return { error: t("guidance.err.country") };
+  // Only a verified number is ever shown (Emergency Services SRS §6, §10.2); "" means "your local emergency number".
+  const country = { ...found, emergencyNumber: (await verifiedNationalNumbers())[found.code] ?? "" };
   // Emergency screening runs even before the rest of the form is validated: a red flag always gets an answer.
   const invalid = validateInput(input, today);
   const a = invalid ? null : assess(input, today);

@@ -20,8 +20,12 @@ export async function updateProfile(_: FormState, fd: FormData): Promise<FormSta
     where: { id: patient.id },
     data: {
       firstName, lastName: str(fd, "lastName"), dob: optStr(fd, "dob"), sex: optStr(fd, "sex"), genderIdentity: optStr(fd, "genderIdentity"),
-      whatsapp: optStr(fd, "whatsapp"), address: optStr(fd, "address"), city: optStr(fd, "city"),
-      state: optStr(fd, "state"), pinCode: pin, language: optStr(fd, "language"), emergencyContact: optStr(fd, "emergencyContact"),
+      whatsapp: optStr(fd, "whatsapp"), language: optStr(fd, "language"),
+      // The residential address and emergency contacts now have their own encrypted pages (Emergency Services SRS);
+      // the older plain fields are only changed when a form still sends them, so nothing stored is wiped.
+      ...(fd.has("address") ? { address: optStr(fd, "address") } : {}), ...(fd.has("city") ? { city: optStr(fd, "city") } : {}),
+      ...(fd.has("state") ? { state: optStr(fd, "state") } : {}), ...(fd.has("pinCode") ? { pinCode: pin } : {}),
+      ...(fd.has("emergencyContact") ? { emergencyContact: optStr(fd, "emergencyContact") } : {}),
       occupation: optStr(fd, "occupation"), gpDetails: optStr(fd, "gpDetails"),
     },
   });

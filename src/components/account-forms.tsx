@@ -9,6 +9,9 @@ import { FormMessage, Submit } from "./submit";
 import { Field } from "./ui";
 import { CONSENT_TYPES } from "@/lib/constants";
 import { Rich, useT } from "@/i18n/client";
+import { AddressFields, type RegionsByCountry } from "./emergency/client";
+
+type AddressCountry = { code: string; name: string; dialCode: string; hasRegions: boolean; postcodeRequired: boolean };
 
 const REQUIRED_CONSENTS = ["PRIVACY_POLICY", "HEALTH_DATA"];
 
@@ -78,7 +81,7 @@ export function LoginForm({ next }: { next: string }) {
   );
 }
 
-export function RegisterForm() {
+export function RegisterForm({ countries, regions }: { countries: AddressCountry[]; regions: RegionsByCountry }) {
   const t = useT();
   const [state, action] = useActionState(registerPatient, null);
   const f = state?.fields;
@@ -98,10 +101,15 @@ export function RegisterForm() {
         <Field label={t("auth.form.firstName")} name="firstName" required autoComplete="given-name" maxLength={80} defaultValue={f?.firstName} />
         <Field label={t("auth.form.lastName")} name="lastName" autoComplete="family-name" maxLength={80} defaultValue={f?.lastName} />
         <Field label={t("auth.form.dob")} name="dob" type="date" required defaultValue={f?.dob} />
-        <Field label={t("auth.form.mobile")} name="mobile" required inputMode="numeric" maxLength={10} autoComplete="tel-national" placeholder={t("auth.form.mobilePlaceholder")} hint={t("auth.form.mobileHint")} defaultValue={f?.mobile} />
         <Field label={t("auth.form.emailAddress")} name="email" type="email" required autoComplete="email" className="sm:col-span-2" hint={t("auth.form.emailHint")} defaultValue={f?.email} />
         <PasswordFields />
       </div>
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-semibold">{t("emergency.reg.legend")}</legend>
+        <p className="text-xs text-charcoal-600">{t("emergency.reg.why")}</p>
+        <AddressFields countries={countries} regions={regions} withPhone phoneLabel={t("auth.form.mobile")}
+          values={{ country: f?.country, region: f?.region, city: f?.city, street: f?.street, postcode: f?.postcode, mobile: f?.mobile, dialCode: f?.dialCode }} />
+      </fieldset>
       <fieldset className="space-y-2 rounded-lg border border-ivory-200 bg-ivory-50 p-4">
         <legend className="px-1 text-sm font-medium">{t("auth.form.consent")}</legend>
         {Object.entries(CONSENT_TYPES).map(([k, label]) => (

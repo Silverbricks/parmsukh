@@ -51,7 +51,7 @@ export default async function LifestyleGuidance({ searchParams }: { searchParams
       </section>
 
       <Banners placement="lifestyle" />
-      <div className="mt-6"><SafetyBanner t={t} number={emergencyFor("LIFESTYLE", countries)} textKey="lifestyle.safetyBanner" /></div>
+      <div className="mt-6"><SafetyBanner t={t} number={emergencyFor("LIFESTYLE", countries, t)} textKey="lifestyle.safetyBanner" /></div>
 
       {results && (
         <section className="mt-8" data-testid="lifestyle-results" aria-live="polite">
@@ -121,7 +121,7 @@ export default async function LifestyleGuidance({ searchParams }: { searchParams
         </div>
         <div className="card border-red-200 bg-red-50" data-testid="lifestyle-crisis">
           <h2 className="flex items-center gap-2 text-xl font-semibold text-red-900"><LifeBuoy size={20} aria-hidden="true" />{t("lifestyle.crisisTitle")}</h2>
-          <p className="mt-2 text-sm text-red-900">{t("lifestyle.crisisText", { number: emergencyFor("LIFESTYLE", countries) })}</p>
+          <p className="mt-2 text-sm text-red-900">{t("lifestyle.crisisText", { number: emergencyFor("LIFESTYLE", countries, t) })}</p>
           <ul className="mt-2 list-disc pl-5 text-sm text-red-900">
             {countries.filter((c) => c.enabled && c.crisis).map((c) => <li key={c.code}>{c.name}: {c.crisis}</li>)}
           </ul>

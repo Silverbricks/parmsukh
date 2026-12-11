@@ -4,6 +4,7 @@ import { getLocale, getT } from "@/i18n/server";
 import { LOCALES } from "@/i18n/config";
 import { siteUrl } from "@/lib/site";
 import { helpCountries } from "@/lib/knowledge-data";
+import { emergencyFor } from "@/components/knowledge/system-chrome";
 import { Breadcrumbs } from "@/components/knowledge/chrome";
 import { KnowledgeDisclaimer } from "@/components/knowledge/article-body";
 import { PrivacyNote } from "@/components/privacy-note";
@@ -21,7 +22,7 @@ export default async function AskParmsukh({ searchParams }: { searchParams: Prom
   const topic = sp.topic && sp.topic in KNOWLEDGE_TOPICS ? sp.topic : undefined;
   const countries = await helpCountries(LOCALES[locale].intl);
   const p = s?.role === "PATIENT" ? await db.patient.findUnique({ where: { userId: s.uid }, select: { firstName: true, lastName: true, email: true } }) : null;
-  const emergency = countries.find((c) => c.code === "IN")?.emergency ?? "112";
+  const emergency = emergencyFor("HOMOEOPATHY", countries, t);
   return (
     <div className="container-p max-w-3xl py-8">
       <Breadcrumbs t={t} base={siteUrl()} items={[{ name: t("knowledge.hub.askTitle") }]} />

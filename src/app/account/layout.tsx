@@ -8,6 +8,8 @@ export const dynamic = "force-dynamic";
 // reports, follow-ups) are removed. Earlier records stay in the data download on Privacy & Settings.
 const NAV = [
   { href: "/account", key: "dashboard", exact: true },
+  { href: "/account/emergency", key: "emergency" },
+  { href: "/account/notifications", key: "notifications" },
   { href: "/account/guidance", key: "guidance" },
   { href: "/account/private-enquiries", key: "privateEnquiries" },
   { href: "/knowledge/homoeopathy", key: "homoeopathy" },

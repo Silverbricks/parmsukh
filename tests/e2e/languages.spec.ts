@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
+import { fillAddress } from "./address";
 
 const db = new PrismaClient({ datasources: { db: { url: `file:${path.resolve("tmp-e2e/e2e.db").split(path.sep).join("/")}` } } });
 const MAIL_DIR = path.resolve("tmp-e2e/mail");
@@ -155,6 +156,7 @@ test.describe("preference follows the account", () => {
     await page.fill("input[name=firstName]", "Hindi");
     await page.fill("input[name=lastName]", "Tester");
     await page.fill("input[name=dob]", "1990-05-20");
+    await fillAddress(page);
     await page.fill("input[name=mobile]", "9822200077");
     await page.fill("input[name=email]", "hindi.tester@example.com");
     await page.fill("input[name=password]", "hindi tester passphrase");
@@ -384,7 +386,8 @@ test.describe("Global Multilingual SRS", () => {
 
   test("country names and practitioner languages are shown in the visitor's language", async ({ page }) => {
     await page.goto("/hi/guidance");
-    await expect(page.locator("select[name=country] option[value=IN]")).toHaveText("भारत");
+    // Both the emergency location chooser and the guidance form name countries in Hindi.
+    for (const o of await page.locator("select[name=country] option[value=IN]").all()) await expect(o).toHaveText("भारत");
     await page.goto("/pa/practitioners");
     await expect(page.locator("body")).toContainText("ਪੰਜਾਬੀ");
   });

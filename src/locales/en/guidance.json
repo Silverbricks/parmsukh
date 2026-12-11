@@ -28,7 +28,10 @@
   "pregnant": "Pregnant or breastfeeding?",
   "s6": "6. Which approach interests you?",
   "checking": "Checking…",
-  "show": "Show guidance"
+  "show": "Show guidance",
+  "emergencyBannerLocal": "In an emergency, do not use this form. Call your local emergency number now.",
+  "emergencyNowLocal": "Get emergency help now: call your local emergency number",
+  "emergencyPage": "Emergency numbers for your location"
  },
  "q": {
   "breathing": "Severe difficulty breathing",
@@ -77,7 +80,9 @@
   "equipment": "Support equipment",
   "equipmentNote": "If day-to-day support would help, these sections of our separate equipment store may be relevant. Ask a practitioner if you are unsure what fits.",
   "saved": " A summary of your answers (no names or descriptions) is saved in your dashboard.",
-  "restart": "Start again"
+  "restart": "Start again",
+  "callLocal": "Call your local emergency number now",
+  "notLiveLocal": "PARMSUKH guidance content is not available in {country} yet. Please speak to a local qualified practitioner."
  },
  "disclaimer": "This is educational guidance, not a diagnosis or prescription. It does not replace an assessment by a qualified professional.",
  "err": {
@@ -111,31 +116,31 @@
   "natural": "Natural does not always mean safe. Product quality varies, so buy only from licensed manufacturers."
  },
  "alert": {
-  "emergency": "Please seek emergency help now – call 112",
+  "emergency": "Please seek emergency help now – call your local emergency number",
   "prompt": "Your answers suggest you should see a medical doctor promptly",
   "referral": "Safety screening – referral required",
-  "footer": "Complementary therapies must not delay necessary medical treatment. India emergency number: 112. Tele-MANAS mental health helpline: 14416."
+  "footer": "Complementary therapies must not delay necessary medical treatment. In an emergency, call your local emergency number. Tele-MANAS mental health helpline (India): 14416."
  },
  "rule": {
   "CHEST_PAIN": {
    "title": "Chest pain",
-   "action": "Call emergency services (112) immediately."
+   "action": "Call your local emergency number immediately."
   },
   "BREATHING_DIFFICULTY": {
    "title": "Severe breathing difficulty",
-   "action": "Call emergency services (112) immediately."
+   "action": "Call your local emergency number immediately."
   },
   "SUICIDAL_INTENT": {
    "title": "Suicidal intent",
-   "action": "Immediate safety intervention. Call 112 or go to the nearest emergency department. Tele-MANAS: 14416."
+   "action": "Immediate safety intervention. Call your local emergency number or go to the nearest emergency department. Tele-MANAS (India): 14416."
   },
   "UNABLE_TO_KEEP_SAFE": {
    "title": "Unable to maintain personal safety",
-   "action": "Immediate safety intervention. Call 112. Do not leave the person alone."
+   "action": "Immediate safety intervention. Call your local emergency number. Do not leave the person alone."
   },
   "SELF_HARM_THOUGHTS": {
    "title": "Thoughts of self-harm",
-   "action": "Same-day mental health professional assessment. Tele-MANAS: 14416. If in immediate danger call 112."
+   "action": "Same-day mental health professional assessment. Tele-MANAS (India): 14416. If in immediate danger call your local emergency number."
   },
   "PSYCHOSIS": {
    "title": "Possible psychotic symptoms",
@@ -143,11 +148,11 @@
   },
   "ANAPHYLAXIS": {
    "title": "Severe allergic reaction",
-   "action": "Call emergency services (112) immediately."
+   "action": "Call your local emergency number immediately."
   },
   "NEURO_WEAKNESS": {
    "title": "New neurological weakness",
-   "action": "Emergency assessment – call 112."
+   "action": "Emergency assessment – call your local emergency number."
   },
   "KIDNEY_STONE_FEVER": {
    "title": "Kidney stone with fever",
@@ -187,7 +192,7 @@
   },
   "SEVERE_PELVIC_PAIN": {
    "title": "Sudden severe pelvic pain",
-   "action": "Emergency assessment – call 112 (possible ectopic pregnancy if pregnancy possible)."
+   "action": "Emergency assessment – call your local emergency number (possible ectopic pregnancy if pregnancy possible)."
   },
   "PRIAPISM": {
    "title": "Prolonged erection",
@@ -207,15 +212,15 @@
   },
   "UNCONSCIOUS": {
    "title": "Unconscious or unresponsive",
-   "action": "Call emergency services (112) immediately."
+   "action": "Call your local emergency number immediately."
   },
   "POISONING": {
    "title": "Poisoning or overdose",
-   "action": "Call emergency services (112) immediately."
+   "action": "Call your local emergency number immediately."
   },
   "SEVERE_BLEEDING": {
    "title": "Severe bleeding",
-   "action": "Call emergency services (112) immediately."
+   "action": "Call your local emergency number immediately."
   },
   "ORBITAL_SYMPTOMS": {
    "title": "Eye swelling / vision change with sinus symptoms",

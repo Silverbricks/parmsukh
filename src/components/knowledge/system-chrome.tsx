@@ -43,14 +43,13 @@ export function systemChrome(system: KnowledgeSystem, t: T): { root?: Crumb[]; a
 }
 
 /**
- * Emergency number(s) for the safety line. Physiotherapy serves several countries, so it lists every country the
- * platform is switched on in (e.g. "112 (India), 000 (Australia)") instead of one number for everyone.
+ * Emergency number(s) for the safety line (Emergency Services SRS: no number is used for every country). Lists the
+ * verified number of each country the platform is switched on in, labelled with the country (e.g. "112 (India),
+ * 000 (Australia)"); with none verified yet it says "your local emergency number" instead of guessing.
  */
-export function emergencyFor(system: string, countries: { code: string; name: string; emergency: string; enabled?: boolean }[]) {
-  const india = countries.find((c) => c.code === "IN")?.emergency ?? "112";
-  if (system !== "PHYSIOTHERAPY" && system !== "LIFESTYLE" && system !== "MENS_HEALTH") return india;
-  const on = countries.filter((c) => c.enabled);
-  return on.length ? on.map((c) => `${c.emergency} (${c.name})`).join(", ") : india;
+export function emergencyFor(_system: string, countries: { code: string; name: string; emergency: string; enabled?: boolean }[], t: (key: string, vars?: Record<string, string | number>) => string) {
+  const on = countries.filter((c) => c.enabled && c.emergency);
+  return on.length ? t("emergency.orLocal", { numbers: on.map((c) => `${c.emergency} (${c.name})`).join(", ") }) : t("emergency.localNumber");
 }
 
 /** Physiotherapy pages end with the way to a verified physiotherapist. */

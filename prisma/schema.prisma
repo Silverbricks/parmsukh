@@ -709,6 +709,7 @@ model Notification {
   status            String    @default("QUEUED") // QUEUED | SENT | FAILED
   providerMessageId String? // Resend email id, for delivery tracing
   readAt            DateTime?
+  category          String? // ACCOUNT | SECURITY | APPOINTMENTS | HEALTH | EMERGENCY | ORDERS | PAYMENTS | RECEIPTS | PRESCRIPTIONS | GENERAL (empty = essential, legacy)
   createdAt         DateTime  @default(now())
 }
 
@@ -745,6 +746,13 @@ model Country {
   physioEnabled    Boolean  @default(true)
   libraryEnabled   Boolean  @default(true)
   paymentProvider  String   @default("") // empty until a provider is configured and tested for this country
+  // Emergency Services SRS §10: country master data. emergencyActive lists the country in emergency selectors and
+  // registration, independently of whether PARMSUKH services (store, booking…) are live there.
+  emergencyActive  Boolean  @default(false)
+  dialCode         String   @default("") // without "+", e.g. 91
+  hasRegions       Boolean  @default(true) // state/province required at registration
+  postcodeRequired Boolean  @default(true)
+  postcodePattern  String   @default("") // regular expression for the country's postcode format
   updatedAt        DateTime @updatedAt
 }
 
@@ -1123,4 +1131,125 @@ model UrlChange {
 
   @@index([createdAt])
   @@index([oldPath])
+}
+
+// ─── Country-Based Emergency Services (SRS v1.1) ──────────────────────────────────────────────────────────────────
+
+/** States, provinces and territories (ISO 3166-2 codes, e.g. AU-VIC, IN-PB). */
+model Region {
+  code        String   @id
+  countryCode String
+  name        String
+  active      Boolean  @default(true)
+  sort        Int      @default(0)
+  updatedAt   DateTime @updatedAt
+
+  @@index([countryCode])
+}
+
+/**
+ * One verified emergency record (SRS §4.2, §5, §10.2): an emergency number (kind SERVICE with a serviceType), an
+ * ambulance service, an emergency hospital or a written instruction. Every record carries its official source and
+ * verification fields; only VERIFIED records with an approving admin and a future review date are ever published.
+ * regionCode empty = national record.
+ */
+model EmergencyRecord {
+  id            String    @id @default(cuid())
+  countryCode   String
+  regionCode    String    @default("")
+  kind          String // SERVICE | AMBULANCE | HOSPITAL | INSTRUCTION
+  serviceType   String    @default("") // SERVICE: NATIONAL | AMBULANCE | POLICE | FIRE | MEDICAL_ADVICE | CRISIS | RELAY
+  name          String
+  number        String    @default("") // dialable, e.g. 000 or 1800 022 222
+  description   String    @default("")
+  website       String    @default("") // official service website
+  // AMBULANCE
+  ownership     String    @default("") // GOVERNMENT | PRIVATE (private only when officially verified)
+  availability  String    @default("")
+  eligibility   String    @default("") // eligibility and payment information
+  // HOSPITAL
+  address       String    @default("")
+  city          String    @default("")
+  postcode      String    @default("")
+  lat           Float?
+  lng           Float?
+  edVerified    Boolean   @default(false) // emergency department availability verified
+  // INSTRUCTION
+  locale        String    @default("en")
+  body          String    @default("")
+  languages     String    @default("") // emergency language assistance available
+  sort          Int       @default(0)
+  // Verification (SRS §10.2)
+  sourceUrl     String    @default("")
+  sourceOrg     String    @default("")
+  status        String    @default("DRAFT") // DRAFT | VERIFIED | EXPIRED | ARCHIVED
+  lastVerified  String? // YYYY-MM-DD
+  nextReview    String? // YYYY-MM-DD; after this date the record expires
+  approvedById  String?
+  approvedBy    String    @default("")
+  approvedAt    DateTime?
+  createdById   String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([countryCode, kind, status])
+}
+
+/** Permanent residential address (SRS §3). Street, city and postcode are encrypted at rest (secure-data.ts). */
+model UserAddress {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  countryCode String
+  regionCode  String   @default("")
+  cityEnc     String
+  streetEnc   String
+  postcodeEnc String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+/** Travel Mode and the location the user last confirmed for emergencies (SRS §2, §9.3). Kept apart from the address. */
+model UserEmergencyLocation {
+  userId           String    @id
+  travelCountry    String?
+  travelRegion     String    @default("")
+  travelUntil      String? // YYYY-MM-DD, optional
+  confirmedCountry String?
+  confirmedRegion  String    @default("")
+  confirmedAt      DateTime?
+  needsConfirm     Boolean   @default(false) // set when the registered country changes
+  updatedAt        DateTime  @updatedAt
+}
+
+/** Trusted emergency contacts (SRS §9.1). Never contacted or sent anything automatically. */
+model EmergencyContact {
+  id           String   @id @default(cuid())
+  userId       String
+  nameEnc      String
+  relationship String
+  phoneEnc     String
+  emailEnc     String   @default("")
+  permission   Boolean // the user confirmed this person agreed to be contacted
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([userId])
+}
+
+/** Self-reported medical information card (SRS §9.2): one encrypted JSON value per user, never verified. */
+model MedicalCard {
+  userId    String   @id
+  dataEnc   String
+  updatedAt DateTime @updatedAt
+}
+
+/** Notification preferences (SRS §7.3): a row only when the user switched a category/channel off (or back on). */
+model NotificationPreference {
+  userId    String
+  category  String
+  channel   String // EMAIL | SMS | PUSH | IN_APP
+  enabled   Boolean
+  updatedAt DateTime @updatedAt
+
+  @@id([userId, category, channel])
 }

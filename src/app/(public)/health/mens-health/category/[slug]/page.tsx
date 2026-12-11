@@ -39,7 +39,7 @@ export default async function MensHealthCategory({ params, searchParams }: P) {
       <Breadcrumbs t={t} base={siteUrl()} root={chrome.root} items={[{ name: c.name }]} />
       <h1 className="text-4xl font-semibold">{c.name}</h1>
       <p className="mt-3 max-w-3xl text-lg text-charcoal-700">{c.description}</p>
-      <div className="mt-4"><SafetyBanner t={t} number={emergencyFor("MENS_HEALTH", countries)} textKey="mens.safetyBanner" /></div>
+      <div className="mt-4"><SafetyBanner t={t} number={emergencyFor("MENS_HEALTH", countries, t)} textKey="mens.safetyBanner" /></div>
       {all.length > 6 && (
         <form method="get" role="search" className="mt-6 flex max-w-md gap-2">
           <label htmlFor="cat-q" className="sr-only">{t("mens.filterLabel")}</label>

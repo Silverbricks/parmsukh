@@ -7,7 +7,7 @@ import { helpCountries, listKnowledgeArticles, listKnowledgeCategories } from "@
 import { knowledgeHref } from "@/lib/knowledge-systems";
 import { KnowledgeDisclaimer } from "@/components/knowledge/article-body";
 import { Breadcrumbs, SafetyBanner } from "@/components/knowledge/chrome";
-import { systemChrome } from "@/components/knowledge/system-chrome";
+import { emergencyFor, systemChrome } from "@/components/knowledge/system-chrome";
 import { wellnessIcon } from "@/components/knowledge/wellness-icons";
 
 export const dynamic = "force-dynamic";
@@ -37,7 +37,7 @@ export default async function WellnessCategory({ params }: P) {
         <h1 className="text-4xl font-semibold">{c.name}</h1>
       </div>
       <p className="mt-3 max-w-3xl text-lg text-charcoal-700">{c.description}</p>
-      <div className="mt-4"><SafetyBanner t={t} number={countries.find((x) => x.code === "IN")?.emergency ?? "112"} textKey="wellness.safetyBanner" /></div>
+      <div className="mt-4"><SafetyBanner t={t} number={emergencyFor("WELLNESS", countries, t)} textKey="wellness.safetyBanner" /></div>
       {articles.length === 0 ? <p className="mt-8 italic text-charcoal-600" data-testid="category-empty">{t("wellness.comingSoon")}</p> : (
         <ul className="mt-8 grid gap-4 md:grid-cols-2" data-testid="category-articles">
           {articles.map((a) => (

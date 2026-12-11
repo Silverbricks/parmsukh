@@ -70,9 +70,9 @@ export async function submitPrivateEnquiry(_: PrivateSubmitState, fd: FormData):
   // Acknowledgement: the reference only. Guests are told how to read replies (an account with the same email).
   const tl = await getTFor(language);
   if (s) {
-    await notify({ channel: "IN_APP", userId: s.uid, subject: tl("mens.notify.receivedSubject", { ref }), message: tl("mens.notify.receivedMember", { ref }) });
+    await notify({ category: "HEALTH", channel: "IN_APP", userId: s.uid, subject: tl("mens.notify.receivedSubject", { ref }), message: tl("mens.notify.receivedMember", { ref }) });
     const u = await db.user.findUnique({ where: { id: s.uid }, select: { email: true } });
-    if (u?.email) await notify({ channel: "EMAIL", email: u.email, subject: tl("mens.notify.receivedSubject", { ref }), message: tl("mens.notify.receivedMember", { ref }), locale: language });
+    if (u?.email) await notify({ category: "HEALTH", channel: "EMAIL", email: u.email, subject: tl("mens.notify.receivedSubject", { ref }), message: tl("mens.notify.receivedMember", { ref }), locale: language });
   } else {
     await notify({ channel: "EMAIL", email: e.email, subject: tl("mens.notify.receivedSubject", { ref }), message: tl("mens.notify.receivedGuest", { ref }), locale: language });
   }

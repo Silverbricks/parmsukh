@@ -25,7 +25,7 @@
  "loading": "Loading…",
  "none": "None",
  "genericError": "Something went wrong. Please try again.",
- "emergencyShort": "In an emergency call 112.",
+ "emergencyShort": "In an emergency call your local emergency number.",
  "notFoundTitle": "Page not found",
  "notFoundText": "The page you are looking for does not exist or has moved.",
  "goHome": "Go to the home page"

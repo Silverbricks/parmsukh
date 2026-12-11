@@ -35,7 +35,7 @@ test("hub: hero, 8 topics, common concerns, confidential help, red flags, search
   await expect(page.getByTestId("mens-categories").locator("a[href^='/health/mens-health/category/']")).toHaveCount(8);
   await expect(page.getByTestId("mens-common").getByRole("link").first()).toBeVisible();
   await expect(page.getByTestId("mens-confidential").getByRole("link", { name: /private question/i })).toBeVisible();
-  await expect(page.getByTestId("mens-red-flags")).toContainText("112");
+  await expect(page.getByTestId("mens-red-flags")).toContainText("local emergency number");
   await page.goto("/health/mens-health?q=prostate");
   await expect(page.getByTestId("mens-results").getByRole("link", { name: /prostate/i }).first()).toBeVisible();
 });
@@ -63,7 +63,7 @@ test("an emergency is answered on screen and never stored", async ({ page }) => 
   await page.fill("input[name=email]", "someone@example.com");
   await page.locator("input[name=consent]").check();
   await page.click("button[type=submit]");
-  await expect(page.getByTestId("private-emergency")).toContainText("112");
+  await expect(page.getByTestId("private-emergency")).toContainText("local emergency number");
   expect(await db.privateEnquiry.count()).toBe(before);
 });
 

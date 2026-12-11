@@ -21,7 +21,7 @@ test("hub: eleven sections, crisis support, search, tools, help card and disclai
   await page.goto("/wellness");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByTestId("lifestyle-sections").locator("a[href^='/wellness']")).toHaveCount(12); // 11 sections + FAQs
-  await expect(page.getByTestId("lifestyle-crisis")).toContainText("112");
+  await expect(page.getByTestId("lifestyle-crisis")).toContainText("local emergency number");
   await expect(page.getByTestId("need-help").getByRole("link").first()).toBeVisible();
   await expect(page.getByTestId("medical-disclaimer")).toContainText("Do not stop or delay prescribed treatment");
   await page.goto("/wellness?q=fibre");
@@ -75,7 +75,7 @@ test("tools: adult BMI with limits, under-18 refers to growth charts, trackers s
 test("Need help? form gives a reference and lands in Admin → Enquiries as Lifestyle", async ({ page }) => {
   await page.goto("/wellness/contact");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Need Help? We're Here to Support You.");
-  await expect(page.getByTestId("not-clinical")).toContainText("112");
+  await expect(page.getByTestId("not-clinical")).toContainText("local emergency number");
   await page.fill("input[name=name]", "Ravi Lifestyle");
   await page.fill("input[name=email]", "ravi.ls@example.com");
   await page.selectOption("select[name=topic]", "CONTENT_CORRECTION");

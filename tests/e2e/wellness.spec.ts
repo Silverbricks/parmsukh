@@ -21,7 +21,7 @@ test("hub: twelve categories from the CMS, safety, evidence key, tools and the o
   await page.goto("/treatments/natural-wellness");
   await expect(page.getByRole("heading", { level: 1, name: "Natural Wellness" })).toBeVisible();
   await expect(page.getByTestId("wellness-categories").locator("article")).toHaveCount(12);
-  await expect(page.getByTestId("safety-banner")).toContainText("112");
+  await expect(page.getByTestId("safety-banner")).toContainText("local emergency number");
   await expect(page.getByTestId("evidence-key")).toContainText("Traditional practice");
   await expect(page.getByTestId("other-systems").getByRole("link", { name: "Homoeopathy Knowledge Centre" })).toBeVisible();
   await expect(page.getByTestId("medical-disclaimer")).toBeVisible();

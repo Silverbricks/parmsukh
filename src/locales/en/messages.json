@@ -103,7 +103,7 @@
   "practitionerSUSPEND": "PARMSUKH: your practitioner account has been suspended and patients cannot book you: {note}. Please contact PARMSUKH.",
   "practitionerREINSTATE": "PARMSUKH: your practitioner account has been reinstated. Patients can book appointments with you again.",
   "enquirySubject": "We received your enquiry {ref}",
-  "enquiry": "Dear {name}, thank you for contacting PARMSUKH. Your reference is {ref}. We usually reply within one working day. We cannot give medical advice by email: for an emergency call 112.",
+  "enquiry": "Dear {name}, thank you for contacting PARMSUKH. Your reference is {ref}. We usually reply within one working day. We cannot give medical advice by email: for an emergency call your local emergency number.",
   "testSubject": "Test email",
   "test": "This is a test email from PARMSUKH. Email delivery through Resend is working.",
   "enquiryUpdateSubject": "Your PARMSUKH enquiry {ref}",

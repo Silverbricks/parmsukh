@@ -285,7 +285,7 @@ export async function updateOrder(_: FormState, fd: FormData): Promise<FormState
     if (status !== o.status && ["DISPATCHED", "DELIVERED"].includes(status)) {
       // Email copy in the customer's saved language (English for guests); the SMS uses the registered template.
       const tr = await getTFor(o.user?.locale), kind = status === "DISPATCHED" ? "Dispatched" : "Delivered";
-      await notify({ mobile: o.mobile, email: o.email ?? undefined, channel: "SMS", subject: tr(`messages.email.order${kind}Subject`), message: tr(`messages.email.order${kind}`, { number: o.number }), template: "ORDER_STATUS", vars: { number: o.number, status: status.toLowerCase() }, locale: o.user?.locale });
+      await notify({ category: "ORDERS", mobile: o.mobile, email: o.email ?? undefined, channel: "SMS", subject: tr(`messages.email.order${kind}Subject`), message: tr(`messages.email.order${kind}`, { number: o.number }), template: "ORDER_STATUS", vars: { number: o.number, status: status.toLowerCase() }, locale: o.user?.locale });
     }
   }
   await audit(s, "ORDER_UPDATED", "Order", o.id, { status });

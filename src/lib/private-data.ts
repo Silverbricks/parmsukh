@@ -90,8 +90,8 @@ export async function notifyPrivateUpdate(e: Pick<PrivateEnquiry, "ref" | "userI
     const u = await db.user.findUnique({ where: { id: e.userId }, select: { email: true, locale: true } });
     const tl = await getTFor(u?.locale ?? e.language);
     const subject = tl("mens.notify.subject", { ref: e.ref });
-    await notify({ channel: "IN_APP", userId: e.userId, subject, message: tl("mens.notify.member", { ref: e.ref }) });
-    if (u?.email) await notify({ channel: "EMAIL", email: u.email, subject, message: tl("mens.notify.member", { ref: e.ref }), locale: u.locale ?? e.language });
+    await notify({ category: "HEALTH", channel: "IN_APP", userId: e.userId, subject, message: tl("mens.notify.member", { ref: e.ref }) });
+    if (u?.email) await notify({ category: "HEALTH", channel: "EMAIL", email: u.email, subject, message: tl("mens.notify.member", { ref: e.ref }), locale: u.locale ?? e.language });
     return;
   }
   const email = openText(e.emailEnc);

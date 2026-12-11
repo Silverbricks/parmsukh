@@ -28,7 +28,7 @@ export default async function MensHealthHub({ searchParams }: { searchParams: Pr
     q ? searchKnowledge(q, "MENS_HEALTH") : null, helpCountries(LOCALES[locale].intl),
   ]);
   const chrome = systemChrome("MENS_HEALTH", t);
-  const emergency = emergencyFor("MENS_HEALTH", countries);
+  const emergency = emergencyFor("MENS_HEALTH", countries, t);
   const base = knowledgeHref("MENS_HEALTH");
   const count = (id: string) => articles.filter((a) => a.category.id === id).length;
   const common = COMMON.map((s) => articles.find((a) => a.slug === s)).filter((a): a is (typeof articles)[number] => !!a);

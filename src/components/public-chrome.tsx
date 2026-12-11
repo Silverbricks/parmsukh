@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, Search, ShieldCheck, ShoppingCart, User } from "lucide-react";
+import { CalendarDays, Search, ShieldCheck, ShoppingCart, Siren, User } from "lucide-react";
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { DEFAULT_COUNTRY } from "@/lib/countries";
@@ -22,6 +22,7 @@ export async function PublicHeader() {
       <LanguageSuggestion />
       <div className="bg-forest-800 text-xs tracking-wide text-gold-300">
         <div className="container-p flex items-center justify-between gap-4 py-0.5">
+          <Link href="/emergency-services" className="inline-flex items-center gap-1 rounded bg-red-700 px-2 py-0.5 font-bold text-white hover:bg-red-800" data-testid="emergency-link"><Siren size={14} aria-hidden="true" />{t("emergency.headerLink")}</Link>
           <span className="ml-auto" data-testid="top-bar"><LanguageMenu tone="dark" /></span>
         </div>
       </div>
