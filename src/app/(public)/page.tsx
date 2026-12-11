@@ -14,10 +14,10 @@ import { Rich } from "@/i18n/rich";
 
 export const dynamic = "force-dynamic";
 
-const CARDS = [["account", "/register"], ["existing", "/login"], ["guest", "/book"]] as const;
+const CARDS = [["account", "/register"], ["existing", "/login"], ["guest", "/appointments/book"]] as const;
 const WHAT = [
-  ["conditions", "/conditions"], ["guidance", "/guidance"], ["library", "/library"], ["practitioners", "/practitioners"],
-  ["physio", "/physiotherapy"], ["store", "/store"], ["equipment", "/equipment"], ["ask", "/ask"],
+  ["conditions", "/conditions"], ["guidance", "/health-guidance"], ["library", "/knowledge/health-library"], ["practitioners", "/find-care/practitioners"],
+  ["physio", "/treatments/physiotherapy"], ["store", "/shop"], ["equipment", "/shop/health-equipment"], ["ask", "/ask-parmsukh"],
 ] as const;
 
 export default async function Home() {
@@ -38,9 +38,9 @@ export default async function Home() {
             <p className="mt-3 text-xs font-semibold tracking-[0.12em] text-gold-300">{t("common.brandLine")}</p>
             <p className="mt-5 max-w-lg text-lg text-ivory-50">{t("home.heroText")}</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/book" className="btn-gold px-6 py-3 text-base">{t("home.ctaBook")}</Link>
-              <Link href="/guidance" className="btn border border-ivory-100/40 px-6 py-3 text-base text-ivory-50 hover:bg-forest-600">{t("home.ctaGuidance")}</Link>
-              <Link href="/store" className="btn border border-ivory-100/40 px-6 py-3 text-base text-ivory-50 hover:bg-forest-600">{t("home.ctaStore")}</Link>
+              <Link href="/appointments/book" className="btn-gold px-6 py-3 text-base">{t("home.ctaBook")}</Link>
+              <Link href="/health-guidance" className="btn border border-ivory-100/40 px-6 py-3 text-base text-ivory-50 hover:bg-forest-600">{t("home.ctaGuidance")}</Link>
+              <Link href="/shop" className="btn border border-ivory-100/40 px-6 py-3 text-base text-ivory-50 hover:bg-forest-600">{t("home.ctaStore")}</Link>
             </div>
             <p className="mt-4 text-xs text-ivory-100/90">{t("home.guestNote")}</p>
           </div>
@@ -86,11 +86,11 @@ export default async function Home() {
         <section className="container-p mt-16" data-testid="daily-wellness">
           <div className="flex items-end justify-between">
             <h2 className="text-3xl font-semibold">{t("home.daily.title")}</h2>
-            <Link href="/library?system=EDUCATION" className="text-sm text-forest-700 hover:underline">{t("home.daily.more")}</Link>
+            <Link href="/knowledge/articles" className="text-sm text-forest-700 hover:underline">{t("home.daily.more")}</Link>
           </div>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             {tips.map((tip) => (
-              <Link key={tip.slug} href={`/library/${tip.slug}`} className="card hover:shadow-md">
+              <Link key={tip.slug} href={`/knowledge/${tip.slug}`} className="card hover:shadow-md">
                 <div className="font-serif text-lg font-semibold text-forest-800">{tip.title}</div>
                 <p className="mt-1 line-clamp-3 text-sm text-charcoal-500">{tip.summary}</p>
               </Link>
@@ -102,7 +102,7 @@ export default async function Home() {
       <section className="container-p mt-16">
         <div className="flex items-end justify-between">
           <h2 className="text-3xl font-semibold">{t("home.team.title")}</h2>
-          <Link href="/practitioners" className="text-sm text-forest-700 hover:underline">{t("home.team.all")}</Link>
+          <Link href="/find-care/practitioners" className="text-sm text-forest-700 hover:underline">{t("home.team.all")}</Link>
         </div>
         <div className="mt-6 grid gap-4 md:grid-cols-3">
           {doctors.map((d) => (
@@ -123,7 +123,7 @@ export default async function Home() {
       <section className="container-p mt-16">
         <div className="flex items-end justify-between">
           <h2 className="text-3xl font-semibold">{t("home.shop.title")}</h2>
-          <Link href="/store" className="text-sm text-forest-700 hover:underline">{t("home.shop.visit")}</Link>
+          <Link href="/shop" className="text-sm text-forest-700 hover:underline">{t("home.shop.visit")}</Link>
         </div>
         <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
           {products.slice(0, 4).map((p) => <ProductCard key={p.id} p={p} inStock={p.stock > 0} />)}

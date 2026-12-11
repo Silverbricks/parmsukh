@@ -10,7 +10,10 @@
  },
  "intro": {
   "health-hub": "Plain-language health information, reviewed by our content team. Education only – not a diagnosis.",
-  "shop": "Shopping is kept separate from health information."
+  "shop": "Shopping is kept separate from health information.",
+  "treatments": "The natural and supportive approaches PARMSUKH offers, with honest labels for traditional use and evidence.",
+  "find-care": "Find a verified practitioner, book an appointment or ask us a question.",
+  "knowledge": "Reviewed health education in plain language. Education only – not a diagnosis or a prescription."
  },
  "group": {
   "people": "People",

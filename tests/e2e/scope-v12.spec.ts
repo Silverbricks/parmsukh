@@ -21,7 +21,7 @@ const REVIEWER = () => ["reviewer@example.com", "CONTENT_REVIEWER"] as const;
 const SUPER = () => ["super@example.com", "SUPER_ADMIN"] as const;
 
 async function fillGuidance(page: Page, o: { concern: string; dob?: string; severity?: string; duration?: string }) {
-  await page.goto("/guidance");
+  await page.goto("/health-guidance");
   await page.check("input[name=forWhom][value=SELF]");
   await page.fill("input[name=dob]", o.dob ?? "1985-03-10");
   await page.selectOption("select[name=concern]", o.concern);
@@ -31,7 +31,7 @@ async function fillGuidance(page: Page, o: { concern: string; dob?: string; seve
 
 test.describe("health guidance", () => {
   test("ticking a red flag shows the emergency number immediately and the result is an emergency", async ({ page }) => {
-    await page.goto("/guidance");
+    await page.goto("/health-guidance");
     await expect(page.getByRole("note")).toContainText("Call 112");
     await page.check("input[name=emergency][value=chest]");
     await expect(page.getByTestId("emergency-now")).toContainText("call 112");
@@ -87,11 +87,11 @@ test.describe("health guidance", () => {
 
 test.describe("stores and sale blocking", () => {
   test("equipment store lists the eight allowed categories and the fit filters work", async ({ page }) => {
-    await page.goto("/equipment");
+    await page.goto("/shop/health-equipment");
     for (const c of ["Walking Sticks", "Walking Frames", "Crutches", "Bathroom Aids", "Exercise Equipment", "Support Products", "Basic Wellness Devices", "Daily Living Aids"])
       await expect(page.locator("aside").getByRole("link", { name: c, exact: false }).first()).toBeVisible();
     await expect(page.getByText(/wheelchair/i).first()).toContainText("not sold here");
-    await page.goto("/equipment?category=walking-sticks");
+    await page.goto("/shop/walking-aids");
     await expect(page.getByText("Adjustable Aluminium Walking Stick")).toBeVisible();
     await expect(page.getByText("Folding Walking Stick with Ergonomic Handle")).toBeVisible();
     await page.check("input[name=foldable]");
@@ -100,18 +100,18 @@ test.describe("stores and sale blocking", () => {
     await expect(page.getByText("Folding Walking Stick with Ergonomic Handle")).toBeVisible();
     await expect(page.getByText("Adjustable Aluminium Walking Stick")).toHaveCount(0);
     // Weight above every stick's capacity: nothing fits.
-    await page.goto("/equipment?category=walking-sticks&weight=150");
+    await page.goto("/shop/walking-aids?weight=150");
     await expect(page.getByText("No equipment matches")).toBeVisible();
   });
 
   test("equipment product page shows the safety and specification details", async ({ page }) => {
-    await page.goto("/store/folding-walking-frame");
+    await page.goto("/shop/products/folding-walking-frame");
     await expect(page.getByTestId("equipment-safety")).toBeVisible();
     await expect(page.getByText("120 kg").first()).toBeVisible();
   });
 
   test("natural store shows published products only, never equipment, prescription or draft products", async ({ page }) => {
-    await page.goto("/store");
+    await page.goto("/shop/natural-products");
     await expect(page.getByText("Published Herbal Capsules")).toBeVisible();
     await expect(page.getByText("Prescription Only Tablets")).toHaveCount(0);
     await expect(page.getByText("Draft Herbal Capsules")).toHaveCount(0);
@@ -120,7 +120,7 @@ test.describe("stores and sale blocking", () => {
 
   test("prescription and unapproved product pages are not found", async ({ page }) => {
     for (const slug of ["prescription-only-tablets", "draft-herbal", "approval-flow-herbal"]) {
-      const res = await page.goto(`/store/${slug}`);
+      const res = await page.goto(`/shop/products/${slug}`);
       expect(res?.status(), slug).toBe(404);
     }
   });
@@ -162,12 +162,12 @@ test.describe("product approval workflow", () => {
     await wf.locator("input[name=checked]").check();
     await wf.getByRole("button", { name: /^Approve/ }).click();
     await expect(wf).toContainText("APPROVED");
-    expect((await page.goto("/store/approval-flow-herbal"))?.status()).toBe(404); // approved is not yet on sale
+    expect((await page.goto("/shop/products/approval-flow-herbal"))?.status()).toBe(404); // approved is not yet on sale
     await page.goto(`/admin/products/${p.id}`);
     await wf.getByRole("button", { name: /Publish/ }).click();
     await expect(wf).toContainText("PUBLISHED");
 
-    expect((await page.goto("/store/approval-flow-herbal"))?.status()).toBe(200);
+    expect((await page.goto("/shop/products/approval-flow-herbal"))?.status()).toBe(200);
     const after = await db.product.findUniqueOrThrow({ where: { id: p.id } });
     expect(after.submittedById).not.toBe(after.reviewedById);
     const audit = await db.auditLog.count({ where: { entityId: p.id } });
@@ -236,14 +236,14 @@ test.describe("knowledge library", () => {
     await expect(wfl).toContainText("In review");
     await expect(wfl.getByRole("button", { name: "Approve and publish" })).toHaveCount(0);
     await expect(wfl).toContainText("another reviewer must approve");
-    expect((await page.goto("/library/peppermint"))?.status()).toBe(404);
+    expect((await page.goto("/knowledge/peppermint"))?.status()).toBe(404);
 
     const entry = await db.libraryEntry.findUniqueOrThrow({ where: { slug: "peppermint" } });
     await staffLogin(page, ...REVIEWER());
     await page.goto(`/admin/library/${entry.id}`);
     await page.getByTestId("entry-workflow").getByRole("button", { name: "Approve and publish" }).click();
     await expect(page.getByTestId("entry-workflow")).toContainText("Published");
-    await page.goto("/library/peppermint");
+    await page.goto("/knowledge/peppermint");
     await expect(page.getByTestId("evidence")).toBeVisible();
   });
 
@@ -265,10 +265,10 @@ test.describe("knowledge library", () => {
   });
 
   test("public library shows published entries with evidence labels only", async ({ page }) => {
-    await page.goto("/library");
+    await page.goto("/knowledge/health-library");
     await expect(page.getByRole("link", { name: /Ashwagandha/ }).first()).toBeVisible();
     await expect(page.getByText("Test Remedy")).toHaveCount(0);
-    await page.goto("/library/arnica-montana-homoeopathic");
+    await page.goto("/knowledge/arnica-montana-homoeopathic");
     await expect(page.getByTestId("evidence")).toBeVisible();
     await expect(page.getByTestId("evidence")).not.toContainText("Established");
   });
@@ -312,7 +312,7 @@ test.describe("excluded modules and navigation", () => {
 
 test.describe("mobile", () => {
   test.use({ viewport: { width: 375, height: 740 }, isMobile: true, hasTouch: true });
-  for (const url of ["/", "/guidance", "/equipment", "/store", "/library", "/store/folding-walking-frame"]) {
+  for (const url of ["/", "/health-guidance", "/shop/health-equipment", "/shop", "/knowledge/health-library", "/shop/products/folding-walking-frame"]) {
     test(`no horizontal overflow on ${url}`, async ({ page }) => {
       const res = await page.goto(url);
       expect(res?.status()).toBe(200);
@@ -321,7 +321,7 @@ test.describe("mobile", () => {
     });
   }
   test("the emergency alert is visible on a phone", async ({ page }) => {
-    await page.goto("/guidance");
+    await page.goto("/health-guidance");
     await page.check("input[name=emergency][value=breathing]");
     await expect(page.getByTestId("emergency-now")).toBeInViewport();
   });

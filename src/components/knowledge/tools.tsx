@@ -128,7 +128,7 @@ export function LabelTool() {
 
 export type HelpCountry = { code: string; name: string; emergency: string; crisis?: string; enabled?: boolean };
 const HELP_LINKS: Record<string, { key: string; href: string }[]> = {
-  IN: [{ key: "knowledge.help.book", href: "/book" }],
+  IN: [{ key: "knowledge.help.book", href: "/appointments/book" }],
   AU: [{ key: "knowledge.help.healthdirect", href: "https://www.healthdirect.gov.au/" }],
   GB: [{ key: "knowledge.help.nhs", href: "https://111.nhs.uk/" }],
 };

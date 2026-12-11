@@ -26,6 +26,7 @@ const NAV: (NavItem & { perm: Permission })[] = [
   { href: "/admin/audit", label: "Audit logs", perm: "audit:view" },
   { href: "/admin/countries", label: "Countries", perm: "countries:manage" },
   { href: "/admin/translations", label: "Languages & translations", perm: "translations:edit" },
+  { href: "/admin/redirects", label: "Web addresses & redirects", perm: "urls:manage" },
   { href: "/admin/settings", label: "Clinic settings", perm: "clinic:manage" },
 ];
 

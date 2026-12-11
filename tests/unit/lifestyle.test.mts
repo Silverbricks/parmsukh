@@ -21,9 +21,11 @@ const ARTICLES = (await Promise.all(PARTS.map(([f, n]) => optional(f, n)))).flat
 const FAQS = await optional("lifestyle-en-special-faqs.ts", "LIFESTYLE_FAQS");
 const catOf = new Map(LIFESTYLE_CATEGORIES.map((c) => [c.slug, c]));
 
-test("lifestyle pages live under their section", () => {
-  assert.equal(S.knowledgeHref("LIFESTYLE"), "/lifestyle-guidance");
-  assert.equal(S.knowledgeHref("LIFESTYLE", "vitamin-d", "nutrition"), "/lifestyle-guidance/nutrition/vitamin-d");
+test("lifestyle hub and sections under /wellness, pages under /knowledge (URL SRS)", () => {
+  assert.equal(S.knowledgeHref("LIFESTYLE"), "/wellness");
+  assert.equal(S.knowledgeHref("LIFESTYLE", "vitamin-d", "nutrition"), "/knowledge/vitamin-d");
+  assert.equal(S.sectionHref("LIFESTYLE", "nutrition"), "/wellness/nutrition");
+  assert.equal(S.faqHref("LIFESTYLE"), "/wellness/faq");
   for (const r of ["faq", "tools", "contact", ...S.LIFESTYLE_SECTIONS]) assert.ok(S.RESERVED_SLUGS.has(r), r);
   assert.ok(S.levelSection("LIFESTYLE", "exercise") && !S.levelSection("LIFESTYLE", "sleep"));
   assert.equal(S.usesBodyParts("LIFESTYLE"), false);

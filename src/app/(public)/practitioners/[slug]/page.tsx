@@ -56,7 +56,7 @@ export default async function PractitionerProfile({ params }: { params: Promise<
         <ul className="mt-1 space-y-0.5 text-sm text-charcoal-700">
           {d.availability.map((a) => <li key={a.id}>{t.label("practitioners.day", String(a.weekday), DAYS[a.weekday])}: {a.startTime}–{a.endTime}</li>)}
         </ul>
-        <Link href={`/book?doctor=${d.id}${d.practiceType === "PHYSIOTHERAPY" ? "&system=PHYSIOTHERAPY" : ""}`} className="btn-primary mt-5 w-full">{t("practitioners.bookWith", { name: d.user.name.split(" ").slice(0, 2).join(" ") })}</Link>
+        <Link href={`/appointments/book?doctor=${d.id}${d.practiceType === "PHYSIOTHERAPY" ? "&system=PHYSIOTHERAPY" : ""}`} className="btn-primary mt-5 w-full">{t("practitioners.bookWith", { name: d.user.name.split(" ").slice(0, 2).join(" ") })}</Link>
       </aside>
     </div>
   );

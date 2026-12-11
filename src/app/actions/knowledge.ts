@@ -9,7 +9,9 @@ import { str } from "@/lib/format";
 import { getT } from "@/i18n/server";
 import { KNOWLEDGE_ACTIONS, MAX_BODY, articleProblems, knowledgeActionProblem, nextReviewFrom, type KnowledgeAction } from "@/lib/knowledge";
 import type { FormState } from "./auth";
-import { KNOWLEDGE_SYSTEM_KEYS, RESERVED_SLUGS, isKnowledgeSystem, knowledgeHref, splitBodyParts, systemSections, usesBodyParts } from "@/lib/knowledge-systems";
+import { KNOWLEDGE_SYSTEM_KEYS, RESERVED_SLUGS, articleHref, isKnowledgeSystem, knowledgeHref, splitBodyParts, systemSections, usesBodyParts } from "@/lib/knowledge-systems";
+import { recordUrlChange } from "@/lib/redirects";
+import { slugTaken } from "@/lib/url-addresses";
 
 /**
  * Admin → Knowledge Centre. Articles and FAQs follow the medical-content rules: only drafts are edited, a reviewer
@@ -20,9 +22,25 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 function revalidateKnowledge(system: string, slug?: string) {
   const base = knowledgeHref(system);
   revalidatePath(base);
-  revalidatePath(`${base}/faqs`);
-  if (system === "HOMOEOPATHY") revalidatePath("/homoeopathy");
-  if (slug) revalidatePath(knowledgeHref(system, slug));
+  revalidatePath(`${base}/faq`);
+  if (system === "HOMOEOPATHY") revalidatePath("/treatments/homoeopathy");
+  // An article lives at one of these, depending on its system and category (URL SRS).
+  if (slug) for (const p of [`/knowledge/${slug}`, `/knowledge/exercises/${slug}`, `/conditions/${slug}`]) revalidatePath(p);
+}
+
+/**
+ * An article's address depends on its category (Men's Health lifestyle vs conditions, Physiotherapy exercises), so
+ * moving an article or a category can change addresses (URL SRS). Published pages keep their old address as a 301.
+ */
+async function articlePaths(where: { id?: string; categoryId?: string }) {
+  const rows = await db.knowledgeArticle.findMany({ where, select: { id: true, slug: true, system: true, publishedAt: true, category: { select: { slug: true, section: true } } } });
+  return new Map(rows.map((a) => [a.id, { path: articleHref(a.system, a), everPublic: !!a.publishedAt }]));
+}
+async function recordMoves(before: Awaited<ReturnType<typeof articlePaths>>, after: Awaited<ReturnType<typeof articlePaths>>, by: { uid: string; name: string }) {
+  for (const [id, b] of before) {
+    const a = after.get(id);
+    if (a && b.everPublic && a.path !== b.path) await recordUrlChange("KnowledgeArticle", id, b.path, a.path, by);
+  }
 }
 
 function parsePublishAt(v: string): Date | null {
@@ -60,15 +78,17 @@ export async function saveArticle(_: FormState, fd: FormData): Promise<FormState
     const a = await db.knowledgeArticle.findUnique({ where: { id } });
     if (!a) return { error: t("adminKnowledge.notFound") };
     if (a.status !== "DRAFT") return { error: t("adminKnowledge.onlyDrafts") };
+    const before = await articlePaths({ id });
     const r = await db.knowledgeArticle.updateMany({ where: { id, status: "DRAFT", updatedAt: a.updatedAt }, data: { ...data, categoryId, system, ...author } });
     if (!r.count) return { error: t("adminKnowledge.changed") };
+    await recordMoves(before, await articlePaths({ id }), s);
     await audit(s, "KNOWLEDGE_ARTICLE_UPDATED", "KnowledgeArticle", id);
     revalidatePath(`/admin/knowledge/${id}`);
     return { message: msg };
   }
   const slug = str(fd, "slug").toLowerCase();
   if (!SLUG.test(slug) || slug.length > 80 || RESERVED_SLUGS.has(slug)) return { error: t("adminKnowledge.slugBad") };
-  if (await db.knowledgeArticle.findUnique({ where: { slug } })) return { error: t("adminKnowledge.slugTaken") };
+  if (await slugTaken("KnowledgeArticle", slug)) return { error: t("adminKnowledge.slugTaken") };
   const a = await db.knowledgeArticle.create({ data: { ...data, slug, categoryId, system, ...author } });
   await audit(s, "KNOWLEDGE_ARTICLE_CREATED", "KnowledgeArticle", a.id, { slug });
   redirect(`/admin/knowledge/${a.id}`);
@@ -154,7 +174,9 @@ export async function saveKnowledgeCategory(_: FormState, fd: FormData): Promise
   if (id) {
     const cur = await db.knowledgeCategory.findUnique({ where: { id }, select: { system: true } });
     if (!cur) return { error: t("adminKnowledge.categoryRequired") };
+    const before = await articlePaths({ categoryId: id });
     await db.knowledgeCategory.update({ where: { id }, data: { ...data, ...(systemSections(cur.system).length ? placement(cur.system) : {}) } });
+    await recordMoves(before, await articlePaths({ categoryId: id }), s);
     await audit(s, "KNOWLEDGE_CATEGORY_UPDATED", "KnowledgeCategory", id, { active: data.active });
   } else {
     const slug = str(fd, "slug").toLowerCase();

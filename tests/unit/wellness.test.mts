@@ -17,12 +17,14 @@ const ARTICLES = [
 ];
 const FAQS = await optional("wellness-en-faqs.ts", "WELLNESS_FAQS");
 
-test("each system has its own public address", () => {
-  assert.equal(S.knowledgeHref("HOMOEOPATHY"), "/knowledge-centre");
-  assert.equal(S.knowledgeHref("WELLNESS", "healthy-sleep-habits"), "/library/natural-wellness/healthy-sleep-habits");
-  assert.equal(S.knowledgeCategoryHref("WELLNESS", "nutrition"), "/library/natural-wellness/categories/nutrition");
-  assert.equal(S.knowledgeCategoryHref("HOMOEOPATHY", "safety"), "/knowledge-centre#topic-safety");
-  assert.equal(S.knowledgeHref("NOT-A-SYSTEM", "x"), "/knowledge-centre/x");
+test("each system has its own hub; every article has one /knowledge address (URL SRS)", () => {
+  assert.equal(S.knowledgeHref("HOMOEOPATHY"), "/knowledge/homoeopathy");
+  assert.equal(S.knowledgeHref("WELLNESS"), "/treatments/natural-wellness");
+  assert.equal(S.knowledgeHref("WELLNESS", "healthy-sleep-habits"), "/knowledge/healthy-sleep-habits");
+  assert.equal(S.knowledgeCategoryHref("WELLNESS", "nutrition"), "/treatments/natural-wellness/category/nutrition");
+  assert.equal(S.knowledgeCategoryHref("HOMOEOPATHY", "safety"), "/knowledge/homoeopathy#topic-safety");
+  assert.equal(S.faqHref("HOMOEOPATHY"), "/knowledge/homoeopathy/faq");
+  assert.equal(S.knowledgeHref("NOT-A-SYSTEM", "x"), "/knowledge/x");
   assert.ok(S.isKnowledgeSystem("WELLNESS"));
   assert.ok(!S.isKnowledgeSystem("wellness"));
   for (const r of ["faqs", "categories", "tools"]) assert.ok(S.RESERVED_SLUGS.has(r));

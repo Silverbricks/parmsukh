@@ -21,9 +21,12 @@ const ARTICLES = (await Promise.all(PARTS.map(([f, n]) => optional(f, n)))).flat
 const FAQS = await optional("mens-en-faqs.ts", "MENS_FAQS");
 const cats = new Set(MENS_CATEGORIES.map((c) => c.slug));
 
-test("men's health pages have flat URLs and reserved names", () => {
-  assert.equal(S.knowledgeHref("MENS_HEALTH"), "/mens-health");
-  assert.equal(S.knowledgeHref("MENS_HEALTH", "balanitis"), "/mens-health/balanitis");
+test("men's health addresses (URL SRS): hub under /health, conditions under /conditions, lifestyle under /knowledge", () => {
+  assert.equal(S.knowledgeHref("MENS_HEALTH"), "/health/mens-health");
+  assert.equal(S.knowledgeHref("MENS_HEALTH", "balanitis", "", "mh-genital"), "/conditions/balanitis");
+  assert.equal(S.knowledgeHref("MENS_HEALTH", "healthy-eating-for-men", "", "mh-lifestyle"), "/knowledge/healthy-eating-for-men");
+  assert.equal(S.articleHref("MENS_HEALTH", { slug: "balanitis", category: { slug: "mh-genital", section: "" } }), "/conditions/balanitis");
+  assert.equal(S.knowledgeCategoryHref("MENS_HEALTH", "mh-sexual"), "/health/mens-health/category/sexual");
   for (const r of ["faq", "private-help", "categories"]) assert.ok(S.RESERVED_SLUGS.has(r), r);
   assert.ok("mens-health" in B.BANNER_PLACEMENTS);
 });

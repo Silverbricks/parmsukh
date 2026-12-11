@@ -23,40 +23,40 @@ async function asMember(page: Page) {
   await page.fill("input[name=email]", "booker@example.com");
   await page.fill("input[name=password]", "booking patient passphrase");
   await page.click("button:has-text('Log in')");
-  await expect(page).toHaveURL(/\/dashboard/);
+  await expect(page).toHaveURL(/\/account/);
 }
 const GUEST_TEXT = "Itching and redness under the foreskin for about two weeks";
 const MEMBER_TEXT = "Some trouble keeping an erection for a few months, no pain";
 let guestRef = "", memberRef = "";
 
 test("hub: hero, 8 topics, common concerns, confidential help, red flags, search", async ({ page }) => {
-  await page.goto("/mens-health");
+  await page.goto("/health/mens-health");
   await expect(page.getByTestId("mens-hero")).toContainText("Men's Health Matters");
-  await expect(page.getByTestId("mens-categories").locator("a[href^='/mens-health/categories/']")).toHaveCount(8);
+  await expect(page.getByTestId("mens-categories").locator("a[href^='/health/mens-health/category/']")).toHaveCount(8);
   await expect(page.getByTestId("mens-common").getByRole("link").first()).toBeVisible();
   await expect(page.getByTestId("mens-confidential").getByRole("link", { name: /private question/i })).toBeVisible();
   await expect(page.getByTestId("mens-red-flags")).toContainText("112");
-  await page.goto("/mens-health?q=prostate");
+  await page.goto("/health/mens-health?q=prostate");
   await expect(page.getByTestId("mens-results").getByRole("link", { name: /prostate/i }).first()).toBeVisible();
 });
 
 test("category, article and FAQ pages; articles offer private help and say no remedy is advertised", async ({ page }) => {
-  await page.goto("/mens-health/categories/mh-genital");
+  await page.goto("/health/mens-health/category/genital");
   await expect(page.getByTestId("category-articles").getByRole("link", { name: "Balanitis" }).first()).toBeVisible();
-  await page.goto("/mens-health/balanitis");
+  await page.goto("/conditions/balanitis");
   await expect(page.getByTestId("knowledge-article")).toBeVisible();
   await expect(page.getByTestId("references")).toBeVisible();
-  await expect(page.getByTestId("private-help-card").getByRole("link").first()).toHaveAttribute("href", "/mens-health/private-help?concern=balanitis");
+  await expect(page.getByTestId("private-help-card").getByRole("link").first()).toHaveAttribute("href", "/health/mens-health/private-help?concern=balanitis");
   await expect(page.getByTestId("medical-disclaimer")).toContainText("does not advertise or sell");
-  await page.goto("/mens-health/faq");
+  await page.goto("/health/mens-health/faq");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Men's health questions");
-  expect((await page.request.get("/mens-health/not-a-real-page")).status()).toBe(404);
+  expect((await page.request.get("/conditions/not-a-real-page")).status()).toBe(404);
 });
 
 test("an emergency is answered on screen and never stored", async ({ page }) => {
   const before = await db.privateEnquiry.count();
   await page.context().clearCookies();
-  await page.goto("/mens-health/private-help?concern=testicular-pain");
+  await page.goto("/health/mens-health/private-help?concern=testicular-pain");
   await expect(page.getByTestId("private-identity-note")).toContainText("create an account");
   await page.locator("input[name=redFlag][value=TESTICULAR_TORSION]").check();
   await page.fill("textarea[name=details]", "It started an hour ago and is getting worse");
@@ -69,7 +69,7 @@ test("an emergency is answered on screen and never stored", async ({ page }) => 
 
 test("a guest enquiry is stored encrypted and the guest is told how to read replies", async ({ page }) => {
   await page.context().clearCookies();
-  await page.goto("/mens-health/private-help?concern=balanitis");
+  await page.goto("/health/mens-health/private-help?concern=balanitis");
   await expect(page.locator("select[name=concern]")).toHaveValue("balanitis");
   await page.fill("textarea[name=details]", GUEST_TEXT);
   await page.fill("input[name=nickname]", "RK");
@@ -87,14 +87,14 @@ test("a guest enquiry is stored encrypted and the guest is told how to read repl
 
 test("after signing in with the same verified email the guest enquiry is linked; members can send one too", async ({ page }) => {
   await asMember(page);
-  await page.goto("/dashboard/private-enquiries");
+  await page.goto("/account/private-enquiries");
   await expect(page.getByTestId("private-claimed")).toBeVisible();
   await expect(page.getByTestId(`private-${guestRef}`)).toBeVisible();
   const claimed = await db.privateEnquiry.findUniqueOrThrow({ where: { ref: guestRef } });
   expect(claimed.userId).not.toBeNull();
   expect(claimed.emailEnc).toBe("");
 
-  await page.goto("/mens-health/private-help?concern=erectile-dysfunction");
+  await page.goto("/health/mens-health/private-help?concern=erectile-dysfunction");
   await expect(page.locator("input[name=hideName]")).toBeChecked();
   await page.fill("textarea[name=details]", MEMBER_TEXT);
   await page.locator("input[name=consent]").check();
@@ -108,7 +108,7 @@ test("after signing in with the same verified email the guest enquiry is linked;
 
 test("staff accounts cannot use the private form", async ({ page }) => {
   await staffLogin(page, "super@example.com", "super_admin test passphrase", /\/admin/);
-  await page.goto("/mens-health/private-help");
+  await page.goto("/health/mens-health/private-help");
   await expect(page.getByTestId("private-staff")).toBeVisible();
 });
 
@@ -145,13 +145,13 @@ test("practitioner sees only assigned enquiries, without the person's name, and 
   await page.getByTestId("practitioner-kind").selectOption("APPOINTMENT_OFFER");
   await page.fill("textarea[name=body]", "A short consultation would help. Please book a time that suits you.");
   await page.click("button[type=submit]");
-  await expect(page.getByTestId("private-message")).toContainText("/book?doctor=DOC-PHY");
+  await expect(page.getByTestId("private-message")).toContainText("/appointments/book?doctor=DOC-PHY");
   expect((await db.privateEnquiry.findUniqueOrThrow({ where: { ref: memberRef } })).status).toBe("APPOINTMENT_OFFERED");
 });
 
 test("member reads the reply, closes the enquiry and erases its content", async ({ page }) => {
   await asMember(page);
-  await page.goto(`/dashboard/private-enquiries/${memberRef}`);
+  await page.goto(`/account/private-enquiries/${memberRef}`);
   await expect(page.getByTestId("private-message")).toContainText("short consultation");
   await expect(page.getByTestId("private-book")).toBeVisible();
   await page.getByRole("button", { name: "Close enquiry" }).click();

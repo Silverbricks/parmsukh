@@ -66,7 +66,7 @@ test("registration sends a confirmation link; unverified accounts cannot log in 
   await login(page, ALICE, PW);
   await expect(page.getByText("Please confirm your email address before logging in")).toBeVisible();
   await expect(page.getByRole("button", { name: "Resend confirmation email" })).toBeVisible();
-  await page.goto("/dashboard");
+  await page.goto("/account");
   await expect(page).toHaveURL(/\/login/);
   expect((await page.request.get("/api/me/export")).status()).toBe(401);
 });
@@ -105,14 +105,14 @@ test("login, dashboard and logout", async ({ page }) => {
   await login(page, ALICE, "wrong password here");
   await expect(page.getByText("Incorrect email or password")).toBeVisible();
   await login(page, ALICE, PW);
-  await expect(page).toHaveURL(/\/dashboard/);
+  await expect(page).toHaveURL(/\/account/);
   expect((await page.request.get("/api/me/export")).status()).toBe(200);
-  await page.goto("/dashboard/profile");
+  await page.goto("/account/profile");
   await expect(page.getByText(`Login email: ${ALICE}`)).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).first().click();
-  await page.waitForURL((u) => !u.pathname.startsWith("/dashboard"));
+  await page.waitForURL((u) => !u.pathname.startsWith("/account"));
   expect((await page.context().cookies()).some((c) => c.name === "ps_session")).toBe(false);
-  await page.goto("/dashboard");
+  await page.goto("/account");
   await expect(page).toHaveURL(/\/login/);
   expect((await page.request.get("/api/me/export")).status()).toBe(401);
 });
@@ -121,7 +121,7 @@ test("password recovery: single use, signs out other devices, old password stops
   const other = await browser.newContext();
   const otherPage = await other.newPage();
   await login(otherPage, ALICE, PW);
-  await expect(otherPage).toHaveURL(/\/dashboard/);
+  await expect(otherPage).toHaveURL(/\/account/);
 
   const before = mailsTo(ALICE).length;
   await page.goto("/forgot-password");
@@ -140,7 +140,7 @@ test("password recovery: single use, signs out other devices, old password stops
   await page.click("button:has-text('Set new password')");
   await expect(page).toHaveURL(/\/login\?reset=1/);
 
-  await otherPage.goto("/dashboard");
+  await otherPage.goto("/account");
   await expect(otherPage).toHaveURL(/\/login/); // the other device was signed out
   await other.close();
 
@@ -149,7 +149,7 @@ test("password recovery: single use, signs out other devices, old password stops
   await login(page, ALICE, PW);
   await expect(page.getByText("Incorrect email or password")).toBeVisible();
   await login(page, ALICE, NEW_PW);
-  await expect(page).toHaveURL(/\/dashboard/);
+  await expect(page).toHaveURL(/\/account/);
   expect(mailsTo(ALICE).some((m) => m.subject === "PARMSUKH security notice: password changed")).toBe(true);
 });
 
@@ -169,8 +169,8 @@ test("expired reset links are rejected", async ({ page }) => {
 test("email change needs the password and a link sent to the new address", async ({ page }) => {
   const NEW = "alice.new@example.com";
   await login(page, ALICE, NEW_PW);
-  await expect(page).toHaveURL(/\/dashboard/);
-  await page.goto("/dashboard/profile");
+  await expect(page).toHaveURL(/\/account/);
+  await page.goto("/account/profile");
   await page.fill("input[name=newEmail]", NEW);
   await page.fill("form:has(input[name=newEmail]) input[name=password]", "not my password!");
   await page.click("button:has-text('Send confirmation link')");
@@ -184,7 +184,7 @@ test("email change needs the password and a link sent to the new address", async
   const link = await waitForMail(NEW, "confirm-email-change");
   await page.goto(link);
   await page.click("button:has-text('Confirm new email address')");
-  await expect(page).toHaveURL(/\/dashboard\/profile\?email=changed/);
+  await expect(page).toHaveURL(/\/account\/profile\?email=changed/);
   await expect(page.getByText(`Login email: ${NEW}`)).toBeVisible();
   await page.goto(link);
   await expect(page.getByText("This link has already been used")).toBeVisible();
@@ -193,7 +193,7 @@ test("email change needs the password and a link sent to the new address", async
   await login(page, ALICE, NEW_PW);
   await expect(page.getByText("Incorrect email or password")).toBeVisible();
   await login(page, NEW, NEW_PW);
-  await expect(page).toHaveURL(/\/dashboard/);
+  await expect(page).toHaveURL(/\/account/);
 });
 
 test("existing accounts from before email verification keep their data and can set a password", async ({ page }) => {
@@ -211,7 +211,7 @@ test("existing accounts from before email verification keep their data and can s
   await page.click("button:has-text('Set new password')");
   await expect(page).toHaveURL(/\/login\?reset=1/);
   await login(page, LEGACY, "old account new passphrase");
-  await expect(page).toHaveURL(/\/dashboard/);
+  await expect(page).toHaveURL(/\/account/);
   await expect(page.getByText("PAR-LEG001").first()).toBeVisible();
   const p = await db.patient.findUniqueOrThrow({ where: { patientCode: "PAR-LEG001" }, include: { appointments: true, user: true } });
   expect(p.appointments.map((a) => a.ref)).toEqual(["APT-LEGACY1"]);
@@ -220,13 +220,13 @@ test("existing accounts from before email verification keep their data and can s
 
 test("a session stops working when the account is deactivated or its email becomes unverified", async ({ page }) => {
   await login(page, "legacy@example.com", "old account new passphrase");
-  await expect(page).toHaveURL(/\/dashboard/);
+  await expect(page).toHaveURL(/\/account/);
   await db.user.update({ where: { email: "legacy@example.com" }, data: { emailVerifiedAt: null } });
-  await page.goto("/dashboard");
+  await page.goto("/account");
   await expect(page).toHaveURL(/\/login/);
   expect((await page.request.get("/api/me/export")).status()).toBe(401);
   await db.user.update({ where: { email: "legacy@example.com" }, data: { emailVerifiedAt: new Date(), active: false } });
-  await page.goto("/dashboard");
+  await page.goto("/account");
   await expect(page).toHaveURL(/\/login/);
   await db.user.update({ where: { email: "legacy@example.com" }, data: { active: true } });
 });
@@ -326,7 +326,7 @@ test("staff can restore access for an old patient with no email; the patient set
   await page.click("button:has-text('Set new password')");
   await expect(page).toHaveURL(/\/login\?reset=1/);
   await login(page, E, "my brand new passphrase");
-  await expect(page).toHaveURL(/\/dashboard/);
+  await expect(page).toHaveURL(/\/account/);
   await expect(page.getByText("PAR-NOMAIL1").first()).toBeVisible();
   const audit = await db.auditLog.findFirst({ where: { action: "PATIENT_ACCESS_LINK_SENT" } });
   expect(audit?.role).toBe("RECEPTIONIST");

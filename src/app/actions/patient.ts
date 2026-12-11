@@ -27,7 +27,7 @@ export async function updateProfile(_: FormState, fd: FormData): Promise<FormSta
   });
   await db.user.update({ where: { id: session.uid }, data: { name: `${firstName} ${str(fd, "lastName")}`.trim() } });
   await audit(session, "PATIENT_PROFILE_UPDATE", "Patient", patient.id);
-  revalidatePath("/dashboard");
+  revalidatePath("/account");
   return { message: t("account.profileSaved") };
 }
 
@@ -43,7 +43,7 @@ export async function requestOrderAction(fd: FormData) {
     await db.order.update({ where: { id }, data: { status: "RETURN_REQUESTED", events: { create: { status: "RETURN_REQUESTED", note: "Return requested by customer", userId: session.uid } } } });
   }
   await audit(session, `ORDER_${kind.toUpperCase()}_REQUEST`, "Order", id);
-  revalidatePath("/dashboard/orders");
+  revalidatePath("/account/orders");
 }
 
 export async function updateConsents(_: FormState, fd: FormData): Promise<FormState> {
@@ -56,7 +56,7 @@ export async function updateConsents(_: FormState, fd: FormData): Promise<FormSt
     if (!cur || cur.granted !== granted) await db.consent.create({ data: { patientId: patient.id, type, granted, source: "DASHBOARD" } });
   }
   await audit(session, "CONSENT_UPDATE", "Patient", patient.id);
-  revalidatePath("/dashboard/privacy");
+  revalidatePath("/account/privacy");
   return { message: (await getT())("account.consentUpdated") };
 }
 
@@ -89,11 +89,11 @@ export async function saveAddress(fd: FormData) {
   await db.address.create({
     data: { userId: session.uid, label: str(fd, "label") || "Home", name: str(fd, "name"), mobile: str(fd, "mobile"), line1: str(fd, "line1"), line2: optStr(fd, "line2"), city: str(fd, "city"), state: str(fd, "state"), pinCode: pin, isDefault },
   });
-  revalidatePath("/dashboard/profile");
+  revalidatePath("/account/profile");
 }
 
 export async function deleteAddress(fd: FormData) {
   const { session } = await requirePatient();
   await db.address.deleteMany({ where: { id: str(fd, "id"), userId: session.uid } });
-  revalidatePath("/dashboard/profile");
+  revalidatePath("/account/profile");
 }

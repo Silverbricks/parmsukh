@@ -38,11 +38,11 @@
  "f": {
   "title": "Title (H1)",
   "slug": "Web address",
-  "slugHint": "/knowledge-centre/… Lower-case letters, numbers and hyphens. Cannot change after publishing.",
+  "slugHint": "/knowledge/… Lower-case letters, numbers and hyphens. To change it later, use “Web address” on the article page: the old address then redirects.",
   "category": "Category",
   "summary": "Short summary (cards and search results, max 400 characters)",
   "body": "Article text",
-  "bodyHint": "## Heading · ### Sub-heading · - list · 1. numbered · **bold** · [link](/knowledge-centre/…) · Boxes: !> important, E> emergency, i> good to know, T> traditional belief, S> what science says · Timeline: ~ 1796 | text · Tools: [[diagram:preparation]] [[diagram:dilution]] [[tool:potency]] [[tool:label]] [[find-help]] [[tool:breathing]] [[tool:checklist]] · Evidence per claim: [evidence:strong|moderate|limited|traditional|none] claim text",
+  "bodyHint": "## Heading · ### Sub-heading · - list · 1. numbered · **bold** · [link](/knowledge/…) · Boxes: !> important, E> emergency, i> good to know, T> traditional belief, S> what science says · Timeline: ~ 1796 | text · Tools: [[diagram:preparation]] [[diagram:dilution]] [[tool:potency]] [[tool:label]] [[find-help]] [[tool:breathing]] [[tool:checklist]] · Evidence per claim: [evidence:strong|moderate|limited|traditional|none] claim text",
   "references": "References (one per line, with https link)",
   "referencesHint": "Title – Publisher, Year. https://…  Required before publishing.",
   "related": "Related articles",

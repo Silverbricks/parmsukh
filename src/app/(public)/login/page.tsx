@@ -30,9 +30,9 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
         <h2 className="text-2xl font-semibold">{t("auth.login.guestTitle")}</h2>
         <p className="mt-1 text-sm text-charcoal-700">{t("auth.login.guestText")}</p>
         <div className="mt-5 flex flex-wrap gap-2">
-          <Link href="/book" className="btn-primary">{t("auth.login.bookAppointment")}</Link>
-          <Link href="/store" className="btn-outline">{t("auth.login.shopGuest")}</Link>
-          <Link href="/track-order" className="btn-ghost">{t("auth.login.trackOrder")}</Link>
+          <Link href="/appointments/book" className="btn-primary">{t("auth.login.bookAppointment")}</Link>
+          <Link href="/shop" className="btn-outline">{t("auth.login.shopGuest")}</Link>
+          <Link href="/orders/track" className="btn-ghost">{t("auth.login.trackOrder")}</Link>
         </div>
         <p className="mt-6 text-xs text-charcoal-500"><Rich text={t("auth.login.staff")} tags={{ link: (s) => <Link href="/staff-login" className="underline">{s}</Link> }} /></p>
       </div>

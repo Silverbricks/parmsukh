@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { BadgeCheck, Scale, ShieldCheck } from "lucide-react";
-import { EVIDENCE_LABELS } from "@/lib/library";
 import { getT } from "@/i18n/server";
 
 export async function generateMetadata() {
@@ -8,40 +7,35 @@ export async function generateMetadata() {
   return { title: t("about.metaTitle"), description: t("about.metaDescription") };
 }
 
+/** Old in-page links (/about#evidence …) open the page that now holds that part (URL SRS rows 46, 80, 81). */
+const MOVED_PARTS = { "#our-approach": "/about/our-approach", "#evidence": "/knowledge/evidence-guide", "#practitioners": "/about/practitioner-standards" };
+
 export default async function About() {
   const t = await getT();
+  const parts = [
+    { href: MOVED_PARTS["#our-approach"], title: t("about.approachTitle"), text: t("about.approach1"), Icon: ShieldCheck },
+    { href: MOVED_PARTS["#evidence"], title: t("about.evidenceTitle"), text: t("about.evidenceIntro"), Icon: Scale },
+    { href: MOVED_PARTS["#practitioners"], title: t("about.standardsTitle"), text: t("about.standards2"), Icon: BadgeCheck },
+  ];
   return (
     <div className="container-p max-w-3xl py-12">
+      <script dangerouslySetInnerHTML={{ __html: `(function(){var m=${JSON.stringify(MOVED_PARTS)};var to=m[location.hash];if(to)location.replace(to);})();` }} />
       <h1 className="text-4xl font-semibold">{t("about.title")}</h1>
       <p className="mt-4 text-charcoal-700">{t("about.intro", { address: t("common.address") })}</p>
-
-      <h2 id="our-approach" className="mt-10 flex scroll-mt-40 items-center gap-2 text-2xl font-semibold"><ShieldCheck className="text-forest-600" aria-hidden="true" />{t("about.approachTitle")}</h2>
-      <ul className="mt-3 list-disc space-y-2 pl-6 text-charcoal-700">
-        {[1, 2, 3, 4, 5].map((n) => <li key={n}>{t(`about.approach${n}`)}</li>)}
-      </ul>
-
-      <h2 id="evidence" className="mt-10 flex scroll-mt-40 items-center gap-2 text-2xl font-semibold"><Scale className="text-forest-600" aria-hidden="true" />{t("about.evidenceTitle")}</h2>
-      <p className="mt-3 text-charcoal-700">{t("about.evidenceIntro")}</p>
-      <dl className="mt-4 space-y-3" data-testid="evidence-labels">
-        {Object.entries(EVIDENCE_LABELS).map(([k, e]) => (
-          <div key={k} className="rounded-lg border border-ivory-200 bg-white p-4">
-            <dt className="font-semibold text-forest-800">{t.label("labels.evidence", k, e.title)}</dt>
-            <dd className="mt-1 text-sm text-charcoal-700">{t.label("labels.evidenceText", k, e.text)}</dd>
-          </div>
+      <ul className="mt-8 space-y-4" data-testid="about-parts">
+        {parts.map(({ href, title, text, Icon }) => (
+          <li key={href}>
+            <Link href={href} className="card flex items-start gap-3 hover:border-forest-400">
+              <Icon className="mt-1 shrink-0 text-forest-600" aria-hidden="true" />
+              <span><span className="block text-xl font-semibold text-forest-900">{title}</span><span className="mt-1 block text-sm text-charcoal-700">{text}</span></span>
+            </Link>
+          </li>
         ))}
-      </dl>
-      <p className="mt-3 text-sm text-charcoal-600">{t("about.evidenceNote")}</p>
-
-      <h2 id="practitioners" className="mt-10 flex scroll-mt-40 items-center gap-2 text-2xl font-semibold"><BadgeCheck className="text-forest-600" aria-hidden="true" />{t("about.standardsTitle")}</h2>
-      <ul className="mt-3 list-disc space-y-2 pl-6 text-charcoal-700">
-        {[1, 2, 3, 4].map((n) => <li key={n}>{t(`about.standards${n}`)}</li>)}
       </ul>
-      <Link href="/practitioner-signup" className="mt-3 inline-block text-sm text-forest-700 underline">{t("about.join")}</Link>
-
       <p className="mt-10 rounded-lg bg-ivory-100 p-4 text-sm text-charcoal-700">{t("about.disclaimer")}</p>
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link href="/book" className="btn-primary">{t("about.book")}</Link>
-        <Link href="/privacy-centre" className="btn-outline"><ShieldCheck size={18} aria-hidden="true" />{t("about.privacyCentre")}</Link>
+        <Link href="/appointments/book" className="btn-primary">{t("about.book")}</Link>
+        <Link href="/privacy" className="btn-outline"><ShieldCheck size={18} aria-hidden="true" />{t("about.privacyCentre")}</Link>
       </div>
     </div>
   );

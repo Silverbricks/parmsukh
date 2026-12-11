@@ -9,7 +9,7 @@ export async function PrivacyNote({ compact = false }: { compact?: boolean }) {
     return (
       <p className="flex items-start gap-2 text-xs text-charcoal-600" data-testid="privacy-note">
         <ShieldCheck size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-forest-600" />
-        <span>{t("legal.note.compact")} <Link href="/privacy-centre" className="underline">{t("legal.note.privacyCentre")}</Link></span>
+        <span>{t("legal.note.compact")} <Link href="/privacy" className="underline">{t("legal.note.privacyCentre")}</Link></span>
       </p>
     );
   }
@@ -21,7 +21,7 @@ export async function PrivacyNote({ compact = false }: { compact?: boolean }) {
         <li>{t("legal.note.p2")}</li>
         <li>{t("legal.note.p3")}</li>
       </ul>
-      <Link href="/privacy-centre" className="mt-2 inline-block text-forest-700 underline">{t("legal.note.more")}</Link>
+      <Link href="/privacy" className="mt-2 inline-block text-forest-700 underline">{t("legal.note.more")}</Link>
     </aside>
   );
 }

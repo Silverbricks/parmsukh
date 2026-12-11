@@ -3,9 +3,13 @@
  * FAQs and public address, but they share the same database tables, review workflow, translations and admin.
  * Pure module (no server-only imports) so seeds and tests can use it.
  *
- * Systems with `sections` use two-level addresses: a category belongs to a section and its articles live at
- * <base>/<section>/<slug> (e.g. /physiotherapy/conditions/back-pain). Other systems use <base>/<slug>.
+ * Addresses (URL SRS, approved migration sheet): every article has one canonical address under /knowledge/{slug},
+ * except Physiotherapy exercises (/knowledge/exercises/{slug}) and Men's Health conditions (/conditions/{slug}).
+ * `base` is the system's hub; sectioned systems list a section at <base>/<section> (two Physiotherapy sections
+ * moved into Knowledge, see sectionHref).
  */
+import { PHYSIO_KNOWLEDGE_SECTIONS, mensTopic } from "./url-map";
+
 export const PHYSIO_SECTIONS = ["about", "types", "conditions", "exercises", "rehabilitation", "posture", "treatment-techniques", "age-groups", "safety"] as const;
 export type PhysioSection = (typeof PHYSIO_SECTIONS)[number];
 /** Lifestyle Guidance sections (Lifestyle SRS §3, §21 addresses). */
@@ -20,11 +24,11 @@ type SystemConfig = {
   levelSections?: readonly string[]; // sections whose pages can be filtered by the "Difficulty:" fact
 };
 export const KNOWLEDGE_SYSTEMS = {
-  HOMOEOPATHY: { base: "/knowledge-centre", sections: [] },
-  WELLNESS: { base: "/library/natural-wellness", sections: [] },
-  PHYSIOTHERAPY: { base: "/physiotherapy", sections: PHYSIO_SECTIONS, ns: "physio", bodyParts: true, levelSections: ["exercises"] },
-  LIFESTYLE: { base: "/lifestyle-guidance", sections: LIFESTYLE_SECTIONS, ns: "lifestyle", levelSections: ["exercise"] },
-  MENS_HEALTH: { base: "/mens-health", sections: [] },
+  HOMOEOPATHY: { base: "/knowledge/homoeopathy", sections: [] },
+  WELLNESS: { base: "/treatments/natural-wellness", sections: [] },
+  PHYSIOTHERAPY: { base: "/treatments/physiotherapy", sections: PHYSIO_SECTIONS, ns: "physio", bodyParts: true, levelSections: ["exercises"] },
+  LIFESTYLE: { base: "/wellness", sections: LIFESTYLE_SECTIONS, ns: "lifestyle", levelSections: ["exercise"] },
+  MENS_HEALTH: { base: "/health/mens-health", sections: [] },
 } as const satisfies Record<string, SystemConfig>;
 
 export type KnowledgeSystem = keyof typeof KNOWLEDGE_SYSTEMS;
@@ -39,25 +43,46 @@ export const systemNs = (system: string) => config(system)?.ns ?? "knowledge";
 export const usesBodyParts = (system: string) => Boolean(config(system)?.bodyParts);
 export const levelSection = (system: string, section: string) => Boolean(config(system)?.levelSections?.includes(section));
 
+/** Men's Health pages in this category are lifestyle pages (/knowledge/{slug}); the others are conditions. */
+export const MENS_LIFESTYLE_CATEGORY = "mh-lifestyle";
+
 /**
- * Public address of a system's hub, or of one of its articles. For sectioned systems pass the category's section;
- * without it the address is <base>/<slug>, which redirects to the article's proper address.
+ * Public address of a system's hub, or of one of its articles. Pass the category's section (Physiotherapy: exercises
+ * live under /knowledge/exercises) and, for Men's Health, the category slug (conditions live under /conditions).
+ * An article reached at a different address of the right shape is sent to this one.
  */
-export function knowledgeHref(system: string, slug?: string, section?: string) {
+export function knowledgeHref(system: string, slug?: string, section?: string, category?: string) {
   const base = isKnowledgeSystem(system) ? KNOWLEDGE_SYSTEMS[system].base : KNOWLEDGE_SYSTEMS.HOMOEOPATHY.base;
   if (!slug) return base;
-  return section && systemSections(system).includes(section) ? `${base}/${section}/${slug}` : `${base}/${slug}`;
+  if (system === "PHYSIOTHERAPY" && section === "exercises") return `/knowledge/exercises/${slug}`;
+  if (system === "MENS_HEALTH" && category !== MENS_LIFESTYLE_CATEGORY) return `/conditions/${slug}`;
+  return `/knowledge/${slug}`;
 }
+/** The address of an article row (anything with a slug and its category's slug and section). */
+export const articleHref = (system: string, a: { slug: string; category: { slug: string; section?: string | null } }) =>
+  knowledgeHref(system, a.slug, a.category.section ?? undefined, a.category.slug);
 
-/** Category listing address. The Homoeopathy centre lists categories on its hub page. */
+/** A section's list page: <base>/<section>, except Physiotherapy conditions and exercises (now Knowledge pages). */
+export function sectionHref(system: string, section: string) {
+  if (system === "PHYSIOTHERAPY" && PHYSIO_KNOWLEDGE_SECTIONS[section]) return PHYSIO_KNOWLEDGE_SECTIONS[section];
+  return `${knowledgeHref(system)}/${section}`;
+}
+/** FAQ page of a system: <hub>/faq. */
+export const faqHref = (system: string) => `${knowledgeHref(system)}/faq`;
+
+/** Category listing address. The Homoeopathy hub lists categories on its own page; sectioned systems on the section page. */
 export function knowledgeCategoryHref(system: string, slug: string, section?: string) {
-  if (system === "HOMOEOPATHY") return `/knowledge-centre#topic-${slug}`;
-  if (systemSections(system).length) return section && systemSections(system).includes(section) ? `${knowledgeHref(system)}/${section}#cat-${slug}` : knowledgeHref(system);
-  return `${knowledgeHref(system)}/categories/${slug}`;
+  if (system === "HOMOEOPATHY") return `${knowledgeHref(system)}#topic-${slug}`;
+  if (systemSections(system).length) return section && systemSections(system).includes(section) ? `${sectionHref(system, section)}#cat-${slug}` : knowledgeHref(system);
+  if (system === "MENS_HEALTH") return `${knowledgeHref(system)}/category/${mensTopic(slug)}`;
+  return `${knowledgeHref(system)}/category/${slug}`;
 }
 
 /** Article slugs are unique across all systems and may not shadow a fixed page in any system. */
 export const RESERVED_SLUGS = new Set([
+  // Fixed pages under /knowledge (URL SRS) and older fixed pages, kept so old addresses stay unambiguous.
+  "homoeopathy", "medicine-label-guide", "evidence-guide", "health-library", "articles", "physiotherapy-conditions",
+  "exercise-library", "exercises", "lifestyle-guidance", "mens-health-sexual-wellness", "category",
   "faqs", "faq", "ask-parmsukh", "understand-your-medicine-label", "categories", "tools", "search", "research",
   "body-parts", "find-physiotherapist", "videos", "ask", "contact", "private-help", ...PHYSIO_SECTIONS, ...LIFESTYLE_SECTIONS,
 ]);

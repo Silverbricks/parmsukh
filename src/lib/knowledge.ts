@@ -8,7 +8,7 @@
  *   ### Heading              H3
  *   (blank line)             paragraph break
  *   - item                   bulleted list          1. item   numbered list
- *   **bold**   [text](/knowledge-centre/slug or https://...)   inline
+ *   **bold**   [text](/knowledge/slug or https://...)   inline
  *   !> text                  warning box (safety)
  *   E> text                  emergency box (red)
  *   i> text                  note box (information, e.g. "This is a traditional principle, not established science.")

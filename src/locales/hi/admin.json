@@ -22,7 +22,8 @@
   "settings": "क्लिनिक सेटिंग्स",
   "knowledge": "ज्ञान केंद्र",
   "banners": "बैनर और पोस्टर",
-  "private-enquiries": "निजी पूछताछ"
+  "private-enquiries": "निजी पूछताछ",
+  "redirects": "वेब पते और रीडायरेक्ट"
  },
  "role": {
   "SUPER_ADMIN": "सुपर एडमिन",

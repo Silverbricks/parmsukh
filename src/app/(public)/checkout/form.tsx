@@ -27,13 +27,13 @@ export function CheckoutForm({ profile, coupon }: { profile: Profile; coupon: st
         <div className="mt-2 font-serif text-4xl font-semibold text-forest-800">{state.number}</div>
         <p className="mt-2 text-sm">{t("cart.confirmedText", { total: inr(state.total) })}</p>
         <div className="mt-6 flex justify-center gap-2">
-          {state.guest ? <><Link href="/track-order" className="btn-outline">{t("cart.trackOrder")}</Link><Link href="/register" className="btn-primary">{t("cart.createAccount")}</Link></>
-            : <Link href="/dashboard/orders" className="btn-primary">{t("cart.viewOrders")}</Link>}
+          {state.guest ? <><Link href="/orders/track" className="btn-outline">{t("cart.trackOrder")}</Link><Link href="/register" className="btn-primary">{t("cart.createAccount")}</Link></>
+            : <Link href="/account/orders" className="btn-primary">{t("cart.viewOrders")}</Link>}
         </div>
       </div>
     );
   }
-  if (!cart.items.length) return <p className="text-sm">{t("cart.empty")}. <Link href="/store" className="underline">{t("cart.browse")}</Link></p>;
+  if (!cart.items.length) return <p className="text-sm">{t("cart.empty")}. <Link href="/shop" className="underline">{t("cart.browse")}</Link></p>;
 
   const blocked = !!q && !q.loggedIn && q.hasRestricted;
   return (

@@ -1089,3 +1089,38 @@ model PrivateEnquiryMessage {
 
   @@index([enquiryId, createdAt])
 }
+
+// ============ URL standardisation (URL SRS) ============
+// Redirects managed in the CMS. The fixed old-to-new map of the 2026 migration lives in src/lib/url-map.ts;
+// these rows add redirects created automatically when a slug changes, or by a Super Admin. Always 301.
+// A row is never deleted when switched off: `active` false keeps it in the history.
+model UrlRedirect {
+  id          String   @id @default(cuid())
+  fromPath    String   @unique // e.g. /knowledge/old-slug (no host, query or fragment)
+  toPath      String
+  source      String   @default("MANUAL") // AUTO (slug change) | MANUAL (Super Admin)
+  active      Boolean  @default(true)
+  note        String   @default("")
+  hits        Int      @default(0)
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([toPath])
+}
+
+// Every change of a public address: slug edits, redirect edits. Append-only.
+model UrlChange {
+  id        String   @id @default(cuid())
+  entity    String // KnowledgeArticle | KnowledgeCategory | HealthCondition | LibraryEntry | Product | Doctor | UrlRedirect
+  entityId  String?
+  oldPath   String
+  newPath   String
+  action    String // SLUG_CHANGE | REDIRECT_ADD | REDIRECT_EDIT | REDIRECT_OFF | REDIRECT_ON | REDIRECT_RETARGET
+  userId    String?
+  userName  String   @default("")
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([oldPath])
+}

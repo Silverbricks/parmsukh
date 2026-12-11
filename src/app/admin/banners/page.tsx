@@ -26,7 +26,7 @@ function BannerForm({ t, b, placement }: { t: T; b?: B; placement: string }) {
         <Field label={t("adminBanners.f.heading")} name="heading" required maxLength={120} defaultValue={b?.heading} className="md:col-span-3" />
         <Area label={t("adminBanners.f.description")} name="description" rows={2} defaultValue={b?.description} className="md:col-span-3" />
         <Field label={t("adminBanners.f.buttonLabel")} name="buttonLabel" maxLength={40} defaultValue={b?.buttonLabel} />
-        <Field label={t("adminBanners.f.href")} name="href" placeholder="/lifestyle-guidance/sleep" defaultValue={b?.href} hint={t("adminBanners.f.hrefHint")} className="md:col-span-2" />
+        <Field label={t("adminBanners.f.href")} name="href" placeholder="/wellness/sleep" defaultValue={b?.href} hint={t("adminBanners.f.hrefHint")} className="md:col-span-2" />
         <label className="block text-sm"><span className="label">{t("adminBanners.f.image")}</span><input className="input mt-1 w-full" type="file" name="image" accept="image/jpeg,image/png,image/webp" /></label>
         <Field label={t("adminBanners.f.imageAlt")} name="imageAlt" maxLength={200} defaultValue={b?.imageAlt} className="md:col-span-2" />
         <Field label={t("adminBanners.f.startsAt")} name="startsAt" type="datetime-local" defaultValue={toLocalInput(b?.startsAt ?? null)} />

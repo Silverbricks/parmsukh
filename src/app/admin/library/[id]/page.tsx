@@ -12,6 +12,7 @@ import { fmtDate, fmtDateTime } from "@/lib/format";
 import { LOCALES } from "@/i18n/config";
 import { getLocale, getT } from "@/i18n/server";
 import { translateProblem } from "@/lib/content-problems-i18n";
+import { AddressEditor } from "@/components/address-editor";
 
 
 export default async function EntryPage({ params }: { params: Promise<{ id: string }> }) {
@@ -30,6 +31,7 @@ export default async function EntryPage({ params }: { params: Promise<{ id: stri
   return (
     <div className="space-y-6">
       <PageHeader title={e.title} sub={e.reviewerId ? t("adminContent.common.versionAuthorReviewer", { version: e.version, author: nameOf(e.authorId), reviewer: nameOf(e.reviewerId) }) : t("adminContent.common.versionAuthor", { version: e.version, author: nameOf(e.authorId) })} />
+      <AddressEditor entity="LibraryEntry" id={e.id} slug={e.slug} path={`/knowledge/${e.slug}`} />
       <div className="card space-y-3" data-testid="entry-workflow">
         <div className="flex flex-wrap items-center gap-3"><h2 className="section-title">{t("adminContent.common.review")}</h2><Badge s={STATUS_BADGE[e.status] ?? "PENDING"} text={t.label("adminContent.status", e.status, ENTRY_STATUS_LABELS[e.status] ?? e.status)} />
           {e.publishedAt && <span className="text-xs text-charcoal-500">{t("adminContent.common.published", { published: fmtDateTime(e.publishedAt, intl), due: fmtDate(e.reviewDue, intl) })}</span>}</div>

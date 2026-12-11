@@ -6,7 +6,7 @@ import type { T } from "@/i18n/format";
 type Crumb = { name: string; href?: string };
 /** root replaces the default "Knowledge Centre" step, e.g. Library › Natural Wellness. */
 export function Breadcrumbs({ t, items, base, root }: { t: T; items: Crumb[]; base: string; root?: Crumb[] }) {
-  const all = [{ name: t("knowledge.article.home"), href: "/" }, ...(root ?? [{ name: t("knowledge.centre"), href: "/knowledge-centre" }]), ...items];
+  const all = [{ name: t("knowledge.article.home"), href: "/" }, ...(root ?? [{ name: t("knowledge.centre"), href: "/knowledge/homoeopathy" }]), ...items];
   const jsonLd = {
     "@context": "https://schema.org", "@type": "BreadcrumbList",
     itemListElement: all.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, ...(c.href ? { item: `${base}${c.href === "/" ? "" : c.href}` } : {}) })),

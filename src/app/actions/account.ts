@@ -247,7 +247,7 @@ async function login(_: AuthState, fd: FormData): Promise<AuthState> {
   await linkGuestRecords(patient.id, u.id, email);
   await audit({ uid: u.id, role: "PATIENT" }, "LOGIN", "User", u.id);
   const next = str(fd, "next");
-  redirect(next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/dashboard");
+  redirect(next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/account");
 }
 
 // ───────────────────────── Forgot / reset / change password ─────────────────────────
@@ -362,7 +362,7 @@ export async function confirmEmailChange(_: AuthState, fd: FormData): Promise<Au
   await audit({ uid: u.id, role: "PATIENT" }, "EMAIL_CHANGED", "User", u.id);
   if (emailConfigured() && oldEmail) await notice(oldEmail, u.locale, "emailChangedTitle", "emailChangedBody", { email: maskEmail(newEmail) });
   const s = await getSession();
-  redirect(s?.uid === u.id ? "/dashboard/profile?email=changed" : "/login?emailChanged=1");
+  redirect(s?.uid === u.id ? "/account/profile?email=changed" : "/login?emailChanged=1");
 }
 
 // ───────────────────────── Practitioner self-registration (SRS v1.3 §8) ─────────────────────────

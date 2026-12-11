@@ -22,7 +22,8 @@
   "settings": "ਕਲੀਨਿਕ ਸੈਟਿੰਗਾਂ",
   "knowledge": "ਗਿਆਨ ਕੇਂਦਰ",
   "banners": "ਬੈਨਰ ਅਤੇ ਪੋਸਟਰ",
-  "private-enquiries": "ਨਿੱਜੀ ਪੁੱਛਗਿੱਛ"
+  "private-enquiries": "ਨਿੱਜੀ ਪੁੱਛਗਿੱਛ",
+  "redirects": "ਵੈੱਬ ਪਤੇ ਅਤੇ ਰੀਡਾਇਰੈਕਟ"
  },
  "role": {
   "SUPER_ADMIN": "ਸੁਪਰ ਐਡਮਿਨ",

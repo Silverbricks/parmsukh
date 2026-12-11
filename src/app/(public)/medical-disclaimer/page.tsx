@@ -20,8 +20,8 @@ export default async function MedicalDisclaimer() {
         <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-900">{t("common.emergencyShort")}</p>
       </div>
       <div className="mt-8 flex flex-wrap gap-2">
-        <Link href="/knowledge-centre" className="btn-outline">{t("knowledge.centre")}</Link>
-        <Link href="/privacy" className="btn-outline">{t("nav.footer.privacyPolicy")}</Link>
+        <Link href="/knowledge/homoeopathy" className="btn-outline">{t("knowledge.centre")}</Link>
+        <Link href="/privacy/policy" className="btn-outline">{t("nav.footer.privacyPolicy")}</Link>
       </div>
     </div>
   );

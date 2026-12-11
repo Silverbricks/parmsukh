@@ -12,6 +12,7 @@ import { can } from "@/lib/rbac";
 import { LOCALES } from "@/i18n/config";
 import { getLocale, getT } from "@/i18n/server";
 import { translateProblem } from "@/lib/content-problems-i18n";
+import { AddressEditor } from "@/components/address-editor";
 
 export default async function EditProduct({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -34,6 +35,7 @@ export default async function EditProduct({ params }: { params: Promise<{ id: st
   return (
     <div className="space-y-6">
       <PageHeader title={p.name} sub={`${p.sku} · ${p.brand}`} />
+      <AddressEditor entity="Product" id={p.id} slug={p.slug} path={`/shop/products/${p.slug}`} />
       <ProductWorkflow p={p} problems={problems.map((x) => translateProblem(t, x))} allowed={allowed} submitter={nameOf(p.submittedById)} reviewer={nameOf(p.reviewedById)} />
       {editor && <div className="card"><ProductForm p={p} categories={categories} /></div>}
       {editor && <div className="grid gap-6 lg:grid-cols-2">

@@ -15,7 +15,7 @@ export async function PublicHeader() {
   const [s, country, t] = await Promise.all([getSession(), db.country.findUnique({ where: { code: DEFAULT_COUNTRY } }), getT()]);
   const sections = localizeNav(navFor((f) => !!country?.enabled && !!country[f]), t);
   const account = !s ? { href: "/login", label: t("nav.header.login") }
-    : s.role === "PATIENT" ? { href: "/dashboard", label: t("nav.header.myAccount") }
+    : s.role === "PATIENT" ? { href: "/account", label: t("nav.header.myAccount") }
     : s.role === "DOCTOR" ? { href: "/practitioner", label: t("nav.header.practitionerPortal") } : { href: "/admin", label: t("nav.header.adminPanel") };
   return (
     <header className="sticky top-0 z-30 border-b border-ivory-200 bg-ivory-50/95 backdrop-blur">
@@ -37,7 +37,7 @@ export async function PublicHeader() {
         <div className="flex items-center gap-1 sm:gap-2">
           <Link href="/cart" className="btn-ghost px-2 sm:px-3" aria-label={t("nav.header.cart")}><ShoppingCart size={20} aria-hidden="true" /><span className="hidden md:inline">{t("nav.header.cart")}</span><CartCount /></Link>
           <Link href={account.href} className="btn-outline hidden sm:inline-flex"><User size={18} aria-hidden="true" />{account.label}</Link>
-          <Link href="/book" className="btn-gold px-3 sm:px-4"><CalendarDays size={18} aria-hidden="true" className="hidden sm:inline" /><span className="sm:hidden">{t("nav.header.book")}</span><span className="hidden sm:inline">{t("nav.header.bookAppointment")}</span></Link>
+          <Link href="/appointments/book" className="btn-gold px-3 sm:px-4"><CalendarDays size={18} aria-hidden="true" className="hidden sm:inline" /><span className="sm:hidden">{t("nav.header.book")}</span><span className="hidden sm:inline">{t("nav.header.bookAppointment")}</span></Link>
           <MobileNav sections={sections} account={account} />
         </div>
       </div>
@@ -50,10 +50,10 @@ export async function PublicHeader() {
 
 export async function PublicFooter() {
   const t = await getT();
-  const col1: [string, string][] = [["/guidance", "healthGuidance"], ["/library", "healthLibrary"], ["/practitioners", "findPractitioner"], ["/physiotherapy", "physioAppointments"],
-    ["/book", "bookAppointment"], ["/store", "naturalProducts"], ["/equipment", "equipmentStore"], ["/track-order", "trackOrder"], ["/register", "createAccount"]];
-  const col2: [string, string][] = [["/practitioner-signup", "joinPractitioner"], ["/staff-login", "staffLogin"], ["/about", "about"], ["/contact", "contact"],
-    ["/conditions", "conditions"], ["/about#our-approach", "ourApproach"], ["/faqs", "faqs"]];
+  const col1: [string, string][] = [["/health-guidance", "healthGuidance"], ["/knowledge/health-library", "healthLibrary"], ["/find-care/practitioners", "findPractitioner"], ["/treatments/physiotherapy", "physioAppointments"],
+    ["/appointments/book", "bookAppointment"], ["/shop/natural-products", "naturalProducts"], ["/shop/health-equipment", "equipmentStore"], ["/orders/track", "trackOrder"], ["/register", "createAccount"]];
+  const col2: [string, string][] = [["/practitioners/join", "joinPractitioner"], ["/staff-login", "staffLogin"], ["/about", "about"], ["/contact", "contact"],
+    ["/conditions", "conditions"], ["/about/our-approach", "ourApproach"], ["/help/faqs", "faqs"]];
   return (
     <footer className="mt-16 bg-forest-900 text-ivory-100">
       <div className="container-p grid gap-8 py-12 md:grid-cols-4">
@@ -72,10 +72,10 @@ export async function PublicFooter() {
           <div className="mb-2 font-semibold text-gold-300">{t("nav.footer.practitionersStaff")}</div>
           <ul className="space-y-1 text-ivory-100/90">
             {col2.map(([h, k]) => <li key={h}><Link href={h}>{t("nav.footer." + k)}</Link></li>)}
-            <li><Link href="/privacy-centre" className="inline-flex items-center gap-1.5"><ShieldCheck size={14} aria-hidden="true" /> {t("nav.footer.privacyCentre")}</Link></li>
-            <li><Link href="/privacy">{t("nav.footer.privacyPolicy")}</Link></li>
+            <li><Link href="/privacy" className="inline-flex items-center gap-1.5"><ShieldCheck size={14} aria-hidden="true" /> {t("nav.footer.privacyCentre")}</Link></li>
+            <li><Link href="/privacy/policy">{t("nav.footer.privacyPolicy")}</Link></li>
             <li><Link href="/medical-disclaimer">{t("knowledge.pages.disclaimerTitle")}</Link></li>
-            <li><Link href="/knowledge-centre">{t("nav.homoeopathy-knowledge-centre")}</Link></li>
+            <li><Link href="/knowledge/homoeopathy">{t("nav.homoeopathy-knowledge-centre")}</Link></li>
           </ul>
         </div>
       </div>

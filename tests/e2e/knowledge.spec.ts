@@ -18,7 +18,7 @@ async function staffLogin(page: Page, email: string, role: string) {
 }
 
 test("hub: hero, guiding message, topic cards, safety, FAQ teaser and disclaimer", async ({ page }) => {
-  await page.goto("/knowledge-centre");
+  await page.goto("/knowledge/homoeopathy");
   await expect(page.getByRole("heading", { level: 1, name: "Understand Homoeopathy" })).toBeVisible();
   await expect(page.getByText("Knowledge Before Treatment. Safety Before Everything.")).toBeVisible();
   await expect(page.getByTestId("topic-cards").locator("article")).toHaveCount(6);
@@ -28,17 +28,17 @@ test("hub: hero, guiding message, topic cards, safety, FAQ teaser and disclaimer
 });
 
 test("search finds articles and FAQs, and says so when nothing matches", async ({ page }) => {
-  await page.goto("/knowledge-centre");
+  await page.goto("/knowledge/homoeopathy");
   await page.fill("#kc-q", "pregnancy");
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page).toHaveURL(/q=pregnancy/);
   await expect(page.getByTestId("knowledge-results").getByRole("link", { name: /pregnan/i }).first()).toBeVisible();
-  await page.goto("/knowledge-centre?q=zzzxqq");
+  await page.goto("/knowledge/homoeopathy?q=zzzxqq");
   await expect(page.getByTestId("knowledge-results")).toContainText("Nothing matched");
 });
 
 test("article: breadcrumbs, meta, on-this-page, diagram, potency tool, references, related, print and JSON-LD", async ({ page }) => {
-  await page.goto("/knowledge-centre/potencies-explained");
+  await page.goto("/knowledge/potencies-explained");
   await expect(page.getByTestId("breadcrumbs")).toContainText("Knowledge Centre");
   await expect(page.getByTestId("article-meta")).toContainText("Medically reviewed by");
   await expect(page.getByTestId("diagram-dilution")).toBeVisible();
@@ -53,12 +53,12 @@ test("article: breadcrumbs, meta, on-this-page, diagram, potency tool, reference
   await tool.getByRole("button", { name: "Explain" }).click();
   await expect(tool.getByTestId("potency-result")).toContainText("10 to the power of 60");
   await expect(tool.getByTestId("potency-result")).toContainText("not a dose");
-  await page.goto("/knowledge-centre/history-of-homoeopathy");
+  await page.goto("/knowledge/history-of-homoeopathy");
   await expect(page.getByTestId("timeline").locator("li").first()).toBeVisible();
 });
 
 test("Find Medical Help shows the emergency number for the chosen country", async ({ page }) => {
-  await page.goto("/knowledge-centre/when-to-contact-a-doctor");
+  await page.goto("/knowledge/when-to-contact-a-doctor");
   const help = page.getByTestId("find-help").first();
   await expect(help).toContainText("112");
   await help.getByRole("button", { name: "Find Medical Help" }).click();
@@ -68,7 +68,7 @@ test("Find Medical Help shows the emergency number for the chosen country", asyn
 });
 
 test("FAQs: 25 questions, live search, expandable answers and FAQPage data", async ({ page }) => {
-  await page.goto("/knowledge-centre/faqs");
+  await page.goto("/knowledge/homoeopathy/faq");
   await expect(page.getByTestId("faq-count")).toContainText("25 of 25");
   await page.fill("#faq-q", "vaccin");
   await expect(page.getByTestId("faq-list").locator("details")).not.toHaveCount(25);
@@ -78,7 +78,7 @@ test("FAQs: 25 questions, live search, expandable answers and FAQPage data", asy
 });
 
 test("label tool explains fields, flags expiry and lactose, and never gives a dose", async ({ page }) => {
-  await page.goto("/knowledge-centre/understand-your-medicine-label");
+  await page.goto("/knowledge/medicine-label-guide");
   const tool = page.getByTestId("label-tool");
   await tool.locator("input[name=potency]").fill("6C");
   await tool.locator("input[name=expiry]").fill("01/2020");
@@ -92,7 +92,7 @@ test("label tool explains fields, flags expiry and lactose, and never gives a do
 });
 
 test("Ask PARMSUKH: emergency warning first, honeypot, then the exact confirmation", async ({ page }) => {
-  await page.goto("/knowledge-centre/ask-parmsukh");
+  await page.goto("/knowledge/homoeopathy/ask");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Have a Question About Homoeopathy?");
   await expect(page.getByTestId("not-emergency")).toContainText("112");
   const fill = async (msg: string) => {
@@ -107,7 +107,7 @@ test("Ask PARMSUKH: emergency warning first, honeypot, then the exact confirmati
   await expect(page.getByTestId("emergency-warning")).toContainText("112");
   expect(await db.enquiry.count({ where: { email: "asha.kc@example.com" } })).toBe(0);
 
-  await page.goto("/knowledge-centre/ask-parmsukh");
+  await page.goto("/knowledge/homoeopathy/ask");
   await fill("What does 30C on my medicine label mean?");
   await page.selectOption("select[name=country]", "AU");
   await page.fill("input[name=mobile]", "+61 412 345 678");
@@ -154,14 +154,14 @@ test("two-person review: an author cannot publish their own article; a reviewer 
   await expect(wf).toContainText("In review");
   await expect(wf.getByRole("button", { name: "Approve and publish" })).toHaveCount(0);
   await expect(wf).toContainText("another reviewer must approve");
-  expect((await page.request.get("/knowledge-centre/storing-your-medicines")).status()).toBe(404);
+  expect((await page.request.get("/knowledge/storing-your-medicines")).status()).toBe(404);
 
   const url = page.url();
   await staffLogin(page, "reviewer@example.com", "CONTENT_REVIEWER");
   await page.goto(url);
   await page.getByTestId("knowledge-workflow").getByRole("button", { name: "Approve and publish" }).click();
   await expect(page.getByTestId("knowledge-workflow")).toContainText("Published");
-  await page.goto("/knowledge-centre/storing-your-medicines");
+  await page.goto("/knowledge/storing-your-medicines");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Storing your medicines");
   await expect(page.getByTestId("article-meta")).toContainText("Content Reviewer");
   const audit = await db.auditLog.count({ where: { action: { in: ["KNOWLEDGE_ARTICLE_SUBMIT", "KNOWLEDGE_ARTICLE_APPROVE"] } } });
@@ -185,14 +185,14 @@ test("an article with a cure promise cannot be submitted", async ({ page }) => {
 test("Hindi and Punjabi: approved translations render, mobile layout does not overflow", async ({ page }) => {
   await page.context().clearCookies();
   await page.setViewportSize({ width: 375, height: 800 });
-  await page.goto("/hi/knowledge-centre/about-homoeopathy");
+  await page.goto("/hi/knowledge/about-homoeopathy");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("होम्योपैथी");
   await expect(page.getByTestId("english-only")).toHaveCount(0);
   await expect(page.getByTestId("medical-disclaimer")).toContainText(/[ऀ-ॿ]/);
-  await page.goto("/pa/knowledge-centre/faqs");
+  await page.goto("/pa/knowledge/homoeopathy/faq");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(/[਀-੿]/);
   await expect(page.getByTestId("faq-count")).toContainText("25");
-  for (const p of ["/knowledge-centre", "/pa/knowledge-centre/potencies-explained", "/hi/knowledge-centre/ask-parmsukh", "/homoeopathy"]) {
+  for (const p of ["/knowledge/homoeopathy", "/pa/knowledge/potencies-explained", "/hi/knowledge/homoeopathy/ask", "/treatments/homoeopathy"]) {
     await page.goto(p);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), p).toBeLessThanOrEqual(0);
   }
@@ -200,10 +200,10 @@ test("Hindi and Punjabi: approved translations render, mobile layout does not ov
 
 test("sitemap lists the Knowledge Centre; /homoeopathy links into it", async ({ page }) => {
   const xml = await (await page.request.get("/sitemap.xml")).text();
-  expect(xml).toContain("/knowledge-centre/about-homoeopathy");
-  expect(xml).toContain("/knowledge-centre/faqs");
-  await page.goto("/homoeopathy");
+  expect(xml).toContain("/knowledge/about-homoeopathy");
+  expect(xml).toContain("/knowledge/homoeopathy/faq");
+  await page.goto("/treatments/homoeopathy");
   await expect(page.getByTestId("knowledge-teaser")).toBeVisible();
   await page.getByTestId("knowledge-teaser").getByRole("link", { name: /What is Homoeopathy|About/i }).first().click();
-  await expect(page).toHaveURL(/\/knowledge-centre\//);
+  await expect(page).toHaveURL(/\/knowledge\//);
 });

@@ -44,7 +44,7 @@ test.describe("desktop header", () => {
     await expect(page.getByTestId("mega-treatments").getByRole("link").first()).toBeFocused();
     await page.keyboard.press("Tab");
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/homoeopathy/);
+    await expect(page).toHaveURL(/\/treatments\/homoeopathy/);
   });
 
   test("a menu link navigates and the panel closes on the new page", async ({ page }) => {
@@ -52,7 +52,7 @@ test.describe("desktop header", () => {
     const nav = page.getByTestId("main-nav");
     await nav.getByRole("button", { name: "Health Hub" }).click();
     await page.getByTestId("mega-health-hub").getByRole("link", { name: "Digestive health" }).click();
-    await expect(page).toHaveURL(/\/conditions\?category=DIGESTIVE/);
+    await expect(page).toHaveURL(/\/conditions\/category\/digestive-health/);
     await expect(page.getByTestId("condition-list")).toContainText("Indigestion and acidity");
     await expect(page.getByTestId("mega-health-hub")).toBeHidden();
   });
@@ -78,7 +78,7 @@ test.describe("desktop header", () => {
     const bar = page.getByTestId("top-bar").locator("xpath=../..");
     await expect(bar).toBeVisible();
     await expect(bar).not.toContainText(/Traditional Wisdom|Bhatti Road|Your privacy matters/i);
-    await expect(bar.locator("a[href='/privacy-centre']")).toHaveCount(0);
+    await expect(bar.locator("a[href='/privacy']")).toHaveCount(0);
   });
 
   test("switching the stores off for the country removes the shop links", async ({ page }) => {
@@ -108,11 +108,11 @@ test.describe("mobile header", () => {
     await expect(nav).toBeVisible();
     await nav.locator("summary", { hasText: "Health Hub" }).click();
     await nav.getByRole("link", { name: "Men's health", exact: true }).click();
-    await expect(page).toHaveURL(/category=MENS/);
+    await expect(page).toHaveURL(/\/health\/mens-health$/);
     await expect(page.getByTestId("mobile-nav")).toBeHidden();
   });
 
-  for (const url of ["/search?q=sleep", "/privacy-centre", "/faqs", "/about"]) {
+  for (const url of ["/search?q=sleep", "/privacy", "/help/faqs", "/about"]) {
     test(`no horizontal overflow on ${url}`, async ({ page }) => {
       expect((await page.goto(url))?.status()).toBe(200);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
@@ -135,7 +135,7 @@ test.describe("site search", () => {
     await expect(page).toHaveURL(/\/search\?q=sleep/);
     await expect(page.getByTestId("search-conditions")).toContainText("Poor sleep");
     await expect(page.getByTestId("search-library")).toContainText("Building a steady sleep routine");
-    await expect(page.getByTestId("search-conditions").locator("a[href^='/store/']")).toHaveCount(0);
+    await expect(page.getByTestId("search-conditions").locator("a[href^='/shop/products/']")).toHaveCount(0);
     await expect(page.locator("meta[name=robots]")).toHaveAttribute("content", /noindex/);
   });
   test("products and practitioners are found too", async ({ page }) => {
@@ -154,8 +154,8 @@ test.describe("site search", () => {
 test.describe("privacy first", () => {
   test("the footer link leads to the Privacy Centre, which only claims safeguards the site has", async ({ page }) => {
     await page.goto("/");
-    await page.locator("footer a[href='/privacy-centre']").click();
-    await expect(page).toHaveURL(/\/privacy-centre/);
+    await page.locator("footer a[href='/privacy']").click();
+    await expect(page).toHaveURL(/\/privacy$/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Your privacy matters");
     await expect(page.getByTestId("safeguards")).toContainText("HTTPS");
     await expect(page.locator("body")).not.toContainText(/encrypted at rest|100% (secure|confidential)|guaranteed? (privacy|confidentiality)|completely anonymous/i);
@@ -163,7 +163,7 @@ test.describe("privacy first", () => {
     expect(html).not.toMatch(/googletagmanager|google-analytics|connect\.facebook|hotjar/);
   });
 
-  for (const url of ["/ask", "/book", "/guidance"]) {
+  for (const url of ["/ask-parmsukh", "/appointments/book", "/health-guidance"]) {
     test(`privacy note on ${url}`, async ({ page }) => {
       await page.goto(url);
       await expect(page.getByTestId("privacy-note")).toContainText("Your privacy matters");
@@ -175,8 +175,8 @@ test.describe("privacy first", () => {
     await page.fill("input[name=email]", "booker@example.com");
     await page.fill("input[name=password]", "booking patient passphrase");
     await page.click("button:has-text('Log in')");
-    await expect(page).toHaveURL(/\/dashboard/);
-    await page.goto("/dashboard/privacy");
+    await expect(page).toHaveURL(/\/account/);
+    await page.goto("/account/privacy");
     const box = page.getByTestId("delete-account");
     await box.getByRole("button", { name: "Request deletion" }).click();
     await expect(box).toContainText("tick the box");
@@ -189,10 +189,13 @@ test.describe("privacy first", () => {
     expect(await db.auditLog.count({ where: { action: "DATA_DELETION_REQUEST" } })).toBeGreaterThan(0);
   });
 
-  test("evidence labels and practitioner standards are explained on About", async ({ page }) => {
+  test("evidence labels and practitioner standards have their own pages; old About anchors still lead there", async ({ page }) => {
     await page.goto("/about#evidence");
+    await expect(page).toHaveURL(/evidence-guide$/);
     await expect(page.getByTestId("evidence-labels")).toContainText("Traditional use");
-    await expect(page.locator("#practitioners")).toBeVisible();
+    await page.goto("/about#practitioners");
+    await expect(page).toHaveURL(/practitioner-standards$/);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
 });
 

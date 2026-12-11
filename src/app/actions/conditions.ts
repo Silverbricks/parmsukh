@@ -12,6 +12,7 @@ import { SYSTEMS } from "@/lib/constants";
 import type { FormState } from "./auth";
 import { getT } from "@/i18n/server";
 import { translateProblem } from "@/lib/content-problems-i18n";
+import { slugTaken } from "@/lib/url-addresses";
 
 /** Health condition pages: drafted by content editors, approved by a different reviewer (same rules as the library). */
 
@@ -46,7 +47,8 @@ export async function saveCondition(_: FormState, fd: FormData): Promise<FormSta
     return { message: problems.length ? tr("adminContent.common.draftSavedBut", { problem: translateProblem(tr, problems[0]) }) : tr("adminContent.common.draftSaved") };
   }
   let slug = slugify(data.name) || "condition";
-  if (await db.healthCondition.findUnique({ where: { slug } })) slug = `${slug}-${Math.random().toString(36).slice(2, 6)}`;
+  // Condition pages share /conditions/{slug} with Men's Health condition pages (URL SRS): never reuse a slug.
+  if (await slugTaken("HealthCondition", slug)) slug = `${slug}-${Math.random().toString(36).slice(2, 6)}`;
   const c = await db.healthCondition.create({ data: { ...data, slug, authorId: s.uid } });
   await audit(s, "CONDITION_CREATED", "HealthCondition", c.id);
   redirect(`/admin/conditions/${c.id}`);

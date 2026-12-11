@@ -26,7 +26,7 @@ export default async function Page({ params }: { params: Promise<{ token: string
         ) : (
           <>
             <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{t(`auth.tokenError.${c.reason}`, { minutes: TOKEN_TTL_MIN })}</p>
-            <p className="text-sm"><Rich text={t("auth.change.newLink")} tags={{ link: (s) => <Link href="/dashboard/profile" className="font-medium text-forest-700 hover:underline">{s}</Link> }} /></p>
+            <p className="text-sm"><Rich text={t("auth.change.newLink")} tags={{ link: (s) => <Link href="/account/profile" className="font-medium text-forest-700 hover:underline">{s}</Link> }} /></p>
           </>
         )}
       </div>

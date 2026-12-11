@@ -107,7 +107,7 @@ export function RegisterForm() {
         {Object.entries(CONSENT_TYPES).map(([k, label]) => (
           <label key={k} className="flex items-start gap-2 text-sm">
             <input type="checkbox" name={`consent_${k}`} className="mt-1" required={REQUIRED_CONSENTS.includes(k)} defaultChecked={f?.[`consent_${k}`] === "on"} />
-            <span>{k === "PRIVACY_POLICY" ? <Rich text={t("auth.form.consentPrivacy")} tags={{ link: (s) => <Link href="/privacy" target="_blank" className="underline">{s}</Link> }} /> : t.label("labels.consent", k, label)}{REQUIRED_CONSENTS.includes(k) && <span className="text-red-600"> *</span>}</span>
+            <span>{k === "PRIVACY_POLICY" ? <Rich text={t("auth.form.consentPrivacy")} tags={{ link: (s) => <Link href="/privacy/policy" target="_blank" className="underline">{s}</Link> }} /> : t.label("labels.consent", k, label)}{REQUIRED_CONSENTS.includes(k) && <span className="text-red-600"> *</span>}</span>
           </label>
         ))}
         <p className="text-xs text-charcoal-500">{t("auth.form.consentChange")}</p>

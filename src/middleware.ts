@@ -1,17 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, verifySession, ADMIN_PORTAL_ROLES } from "@/lib/session";
-import { LOCALE_COOKIE, LOCALE_HEADER, PATH_HEADER, splitLocalePath } from "@/i18n/config";
+import { LOCALE_COOKIE, LOCALE_HEADER, PATH_HEADER, localePath, splitLocalePath, type Locale } from "@/i18n/config";
+import { countHit, resolveRedirect } from "@/lib/redirects";
 
-// SRS v1.3: old addresses of renamed pages. Removed clinical pages (consultations, prescriptions, case history,
-// follow-ups, the doctor portal's patient records) are not redirected: they no longer exist.
-const MOVED: [RegExp, (m: RegExpMatchArray) => string][] = [
-  [/^\/doctor(\/appointments)?\/?$/, (m) => `/practitioner${m[1] ?? ""}`],
-  [/^\/book-consultation\/?$/, () => "/book"],
-  [/^\/doctors\/?$/, () => "/practitioners"],
-  [/^\/doctors\/([\w-]+)\/?$/, (m) => `/practitioners/${m[1]}`],
-  [/^\/dashboard\/consultations\/?$/, () => "/dashboard/appointments"],
-];
-
+// URL standardisation (URL SRS): every old public address answers with one permanent (301) redirect to its
+// canonical address: the fixed migration map in url-map.ts plus redirects managed in the CMS (slug changes, Super
+// Admin). Runs on the Node.js runtime so it can read the CMS redirects. Removed clinical pages are not redirected.
+//
 // Portal gatekeeping. Fine-grained permission checks happen again on every page and action.
 // Subdomains (practitioner./doctor. and admin.parmsukh.com) are rewritten onto /practitioner and /admin.
 export async function middleware(req: NextRequest) {
@@ -23,7 +18,7 @@ export async function middleware(req: NextRequest) {
   return res;
 }
 
-async function route(req: NextRequest, path: string, locale: string | null) {
+async function route(req: NextRequest, path: string, locale: Locale | null) {
   const url = req.nextUrl.clone();
   url.pathname = path;
   const headers = new Headers(req.headers);
@@ -32,9 +27,17 @@ async function route(req: NextRequest, path: string, locale: string | null) {
   headers.set(PATH_HEADER, path);
   const pass = () => (locale ? NextResponse.rewrite(url, { request: { headers } }) : NextResponse.next({ request: { headers } }));
   const host = req.headers.get("host") ?? "";
-  for (const [re, to] of MOVED) {
-    const m = url.pathname.match(re);
-    if (m) { url.pathname = to(m); return NextResponse.redirect(url, 308); }
+  if (!host.startsWith("admin.") && !host.startsWith("doctor.") && !host.startsWith("practitioner.") && (req.method === "GET" || req.method === "HEAD")) {
+    const moved = await resolveRedirect(path, req.nextUrl.search);
+    if (moved) {
+      for (const p of moved.used) countHit(p);
+      const q = moved.to.indexOf("?");
+      const to = new URL(req.nextUrl.href);
+      const target = q < 0 ? moved.to : moved.to.slice(0, q);
+      to.pathname = locale ? localePath(locale, target) : target;
+      to.search = q < 0 ? "" : moved.to.slice(q);
+      return NextResponse.redirect(to, 301);
+    }
   }
   if ((host.startsWith("doctor.") || host.startsWith("practitioner.")) && !/^\/practitioner(\/|$)/.test(url.pathname) && !url.pathname.startsWith("/_next")) {
     url.pathname = url.pathname === "/" ? "/practitioner" : `/practitioner${url.pathname}`;
@@ -52,8 +55,8 @@ async function route(req: NextRequest, path: string, locale: string | null) {
   const under = (root: string) => p === root || p.startsWith(root + "/");
   if (under("/practitioner") && s?.role !== "DOCTOR") return deny("/staff-login");
   if (under("/admin") && !(s && ADMIN_PORTAL_ROLES.includes(s.role))) return deny("/staff-login");
-  if (under("/dashboard") && s?.role !== "PATIENT") return deny("/login");
+  if (under("/account") && s?.role !== "PATIENT") return deny("/login");
   return pass();
 }
 
-export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|api/).*)"] };
+export const config = { runtime: "nodejs", matcher: ["/((?!_next/static|_next/image|favicon.ico|api/).*)"] };

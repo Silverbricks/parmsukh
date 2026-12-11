@@ -18,7 +18,7 @@ function when(v: string): Date | null | undefined {
   return Number.isNaN(d.getTime()) ? undefined : d;
 }
 
-const revalidateBanners = () => { revalidatePath("/admin/banners"); revalidatePath("/lifestyle-guidance", "layout"); };
+const revalidateBanners = () => { revalidatePath("/admin/banners"); revalidatePath("/wellness", "layout"); };
 
 /** Admin → Banners: create or edit a banner. Banners are presentation, not medical claims: content editors publish them. */
 export async function saveBanner(_: FormState, fd: FormData): Promise<FormState> {

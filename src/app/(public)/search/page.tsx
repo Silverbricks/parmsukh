@@ -68,7 +68,7 @@ export default async function SiteSearch({ searchParams }: { searchParams: Promi
       {has && total === 0 && (
         <div className="card mt-8 space-y-2 text-sm" data-testid="search-empty">
           <p>{t("search.noMatch", { q })}</p>
-          <p><Rich text={t("search.next")} tags={{ conditions: link("/conditions"), book: link("/book"), ask: link("/ask") }} /></p>
+          <p><Rich text={t("search.next")} tags={{ conditions: link("/conditions"), book: link("/appointments/book"), ask: link("/ask-parmsukh") }} /></p>
         </div>
       )}
 
@@ -86,7 +86,7 @@ export default async function SiteSearch({ searchParams }: { searchParams: Promi
       {entries.length > 0 && (
         <Section icon={BookOpen} title={t("search.sections.library")} testid="search-library">
           <div className="grid gap-3 md:grid-cols-2">{entries.map((e) => (
-            <Link key={e.slug} href={`/library/${e.slug}`} className="card block hover:border-forest-400">
+            <Link key={e.slug} href={`/knowledge/${e.slug}`} className="card block hover:border-forest-400">
               <div className="text-xs uppercase tracking-wide text-charcoal-500">{t.label("labels.librarySystem", e.system, LIBRARY_SYSTEMS[e.system as LibrarySystem] ?? e.system)}</div>
               <div className="font-semibold text-forest-800">{e.title}</div>
               <p className="mt-1 line-clamp-2 text-sm text-charcoal-600">{e.summary}</p>

@@ -129,7 +129,7 @@ export function MobileNav({ sections, account }: { sections: NavSection[]; accou
           ))}
           <div className="mt-2 grid gap-2 border-t border-ivory-200 pt-3 sm:grid-cols-2">
             <Link href={account.href} className="btn-outline">{account.label}</Link>
-            <Link href="/privacy-centre" className="btn-ghost"><ShieldCheck size={18} aria-hidden="true" />{t("nav.header.privacyStrip")}</Link>
+            <Link href="/privacy" className="btn-ghost"><ShieldCheck size={18} aria-hidden="true" />{t("nav.header.privacyStrip")}</Link>
           </div>
           <div className="border-t border-ivory-200 px-3 pt-3"><LanguageChoices testid="mobile-language" /></div>
         </nav>

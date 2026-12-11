@@ -18,7 +18,7 @@ export async function KnowledgeTeaser() {
       {cards.length > 0 && (
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {cards.map((a) => (
-            <Link key={a.id} href={`/knowledge-centre/${a.slug}`} className="card flex flex-col hover:border-forest-300">
+            <Link key={a.id} href={`/knowledge/${a.slug}`} className="card flex flex-col hover:border-forest-300">
               <span className="text-xs uppercase tracking-wide text-gold-600">{a.category.name}</span>
               <span className="mt-1 font-semibold text-forest-900">{a.title}</span>
               <span className="mt-1 text-sm text-charcoal-700">{a.summary.length > 140 ? `${a.summary.slice(0, 140)}…` : a.summary}</span>
@@ -31,28 +31,28 @@ export async function KnowledgeTeaser() {
         <div className="card border-red-200 bg-red-50">
           <h3 className="flex items-center gap-2 font-semibold text-red-900"><HeartPulse size={18} aria-hidden="true" />{t("knowledge.hub.safetyTitle")}</h3>
           <p className="mt-1 text-sm text-red-900">{t("knowledge.hub.safetyText")}</p>
-          <Link href="/knowledge-centre/when-to-contact-a-doctor" className="btn mt-3 bg-red-700 text-white hover:bg-red-800">{t("knowledge.help.button")}</Link>
+          <Link href="/knowledge/when-to-contact-a-doctor" className="btn mt-3 bg-red-700 text-white hover:bg-red-800">{t("knowledge.help.button")}</Link>
         </div>
         <div className="card">
           <h3 className="flex items-center gap-2 font-semibold"><ScanText size={18} aria-hidden="true" />{t("knowledge.label.title")}</h3>
           <p className="mt-1 text-sm text-charcoal-700">{t("knowledge.hub.medicinesText")}</p>
-          <Link href="/knowledge-centre/understand-your-medicine-label" className="btn-outline mt-3">{t("knowledge.label.title")}</Link>
+          <Link href="/knowledge/medicine-label-guide" className="btn-outline mt-3">{t("knowledge.label.title")}</Link>
         </div>
         <div className="card bg-forest-50">
           <h3 className="flex items-center gap-2 font-semibold"><MessageCircleQuestion size={18} aria-hidden="true" />{t("knowledge.hub.askTitle")}</h3>
           <p className="mt-1 text-sm text-charcoal-700">{t("knowledge.hub.askText")}</p>
-          <Link href="/knowledge-centre/ask-parmsukh" className="btn-primary mt-3">{t("knowledge.hub.askButton")}</Link>
+          <Link href="/knowledge/homoeopathy/ask" className="btn-primary mt-3">{t("knowledge.hub.askButton")}</Link>
         </div>
       </div>
       {faqs.length > 0 && (
         <div className="mt-6">
           <h3 className="text-xl font-semibold">{t("knowledge.hub.faqTitle")}</h3>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
-            {faqs.slice(0, 4).map((f) => <li key={f.id}><Link href={`/knowledge-centre/faqs#faq-${f.sort}`} className="text-forest-700 hover:underline">{f.question}</Link></li>)}
+            {faqs.slice(0, 4).map((f) => <li key={f.id}><Link href={`/knowledge/homoeopathy/faq#faq-${f.sort}`} className="text-forest-700 hover:underline">{f.question}</Link></li>)}
           </ul>
         </div>
       )}
-      <Link href="/knowledge-centre" className="btn-primary mt-6"><BookOpen size={16} aria-hidden="true" />{t("knowledge.hub.allTopics")}</Link>
+      <Link href="/knowledge/homoeopathy" className="btn-primary mt-6"><BookOpen size={16} aria-hidden="true" />{t("knowledge.hub.allTopics")}</Link>
     </section>
   );
 }

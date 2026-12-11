@@ -24,7 +24,7 @@ export default async function Contact() {
         <div>{t("contact.email", { email: settings.clinic_email ?? CLINIC.email })}</div>
         <div>{t("contact.hours", { hours: settings.opening_hours ?? "" })}</div>
       </div>
-      <p className="mt-6 text-sm"><Rich text={t("contact.ask")} tags={{ link: (s) => <a href="/ask" className="font-medium text-forest-700 underline">{s}</a> }} /></p>
+      <p className="mt-6 text-sm"><Rich text={t("contact.ask")} tags={{ link: (s) => <a href="/ask-parmsukh" className="font-medium text-forest-700 underline">{s}</a> }} /></p>
       <p className="mt-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
         <Rich text={t("contact.emergency")} tags={{ b: (s) => <b>{s}</b> }} />
       </p>

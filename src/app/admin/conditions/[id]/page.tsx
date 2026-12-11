@@ -14,6 +14,7 @@ import { fmtDate, fmtDateTime } from "@/lib/format";
 import { LOCALES } from "@/i18n/config";
 import { getLocale, getT } from "@/i18n/server";
 import { translateProblem } from "@/lib/content-problems-i18n";
+import { AddressEditor } from "@/components/address-editor";
 
 export default async function ConditionAdmin({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -32,6 +33,7 @@ export default async function ConditionAdmin({ params }: { params: Promise<{ id:
     <div className="space-y-6">
       <PageHeader title={c.name} sub={c.reviewerId ? t("adminContent.common.versionAuthorReviewer", { version: c.version, author: nameOf(c.authorId), reviewer: nameOf(c.reviewerId) }) : t("adminContent.common.versionAuthor", { version: c.version, author: nameOf(c.authorId) })}
         actions={c.status === "PUBLISHED" ? <Link href={`/conditions/${c.slug}`} className="btn-outline" target="_blank">{t("adminContent.conditions.viewPublic")}</Link> : undefined} />
+      <AddressEditor entity="HealthCondition" id={c.id} slug={c.slug} path={`/conditions/${c.slug}`} />
       <div className="card space-y-3" data-testid="condition-workflow">
         <div className="flex flex-wrap items-center gap-3"><h2 className="section-title">{t("adminContent.common.review")}</h2><Badge s={ENTRY_STATUS_BADGE[c.status] ?? "PENDING"} text={t.label("adminContent.status", c.status, ENTRY_STATUS_LABELS[c.status] ?? c.status)} />
           {c.publishedAt && <span className="text-xs text-charcoal-500">{t("adminContent.common.published", { published: fmtDateTime(c.publishedAt, intl), due: fmtDate(c.reviewDue, intl) })}</span>}</div>

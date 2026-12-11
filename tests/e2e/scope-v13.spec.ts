@@ -31,12 +31,12 @@ async function asPatient(page: Page) {
   await page.fill("input[name=email]", "booker@example.com");
   await page.fill("input[name=password]", "booking patient passphrase");
   await page.click("button:has-text('Log in')");
-  await expect(page).toHaveURL(/\/dashboard/);
+  await expect(page).toHaveURL(/\/account/);
 }
 
 /** Books the first free slot tomorrow through the wizard and returns the booking reference. */
 async function book(page: Page, o: { service: RegExp; practitioner: string; forWhom?: string }) {
-  await page.goto("/book");
+  await page.goto("/appointments/book");
   await page.locator("button", { hasText: o.service }).first().click();
   await page.locator("button", { hasText: o.practitioner }).first().click();
   await page.locator("button", { hasText: /^In-person$/ }).click();
@@ -54,16 +54,16 @@ async function book(page: Page, o: { service: RegExp; practitioner: string; forW
 test.describe("excluded modules", () => {
   test("clinical pages are gone and old addresses redirect to the booking pages", async ({ page }) => {
     await asPatient(page);
-    for (const url of ["/dashboard/prescriptions", "/dashboard/case-history", "/dashboard/case-history/new", "/dashboard/follow-ups", "/dashboard/documents"]) {
+    for (const url of ["/account/prescriptions", "/account/case-history", "/account/case-history/new", "/account/follow-ups", "/account/documents"]) {
       const r = await page.goto(url);
       expect(r?.status(), url).toBe(404);
     }
-    await page.goto("/dashboard/consultations");
-    await expect(page).toHaveURL(/\/dashboard\/appointments/);
-    await page.goto("/book-consultation");
-    await expect(page).toHaveURL(/\/book$/);
-    await page.goto("/doctors");
-    await expect(page).toHaveURL(/\/practitioners$/);
+    await page.goto("/account/appointments");
+    await expect(page).toHaveURL(/\/account\/appointments/);
+    await page.goto("/appointments/book");
+    await expect(page).toHaveURL(/\/appointments\/book$/);
+    await page.goto("/find-care/practitioners");
+    await expect(page).toHaveURL(/\/find-care\/practitioners$/);
     // The patient menu offers no prescriptions or practitioner advice.
     const menu = await page.locator("body").innerText();
     expect(menu).not.toMatch(/My Prescriptions|Practitioner Advice|Case history/i);
@@ -82,11 +82,11 @@ test.describe("excluded modules", () => {
   });
 
   test("booking never offers General Medicine and the book page lists only verified practitioners", async ({ page }) => {
-    await page.goto("/book");
+    await page.goto("/appointments/book");
     const body = await page.locator("body").innerText();
     expect(body).not.toMatch(/General Medicine/i);
     expect(body).not.toContain("Pending Practitioner");
-    await page.goto("/practitioners");
+    await page.goto("/find-care/practitioners");
     await expect(page.getByTestId("practitioner-list")).toContainText("Physio Tester");
     await expect(page.getByTestId("practitioner-list")).not.toContainText("Pending Practitioner");
     expect((await page.goto("/practitioners/pending-practitioner"))?.status()).toBe(404);
@@ -94,7 +94,7 @@ test.describe("excluded modules", () => {
 
   test("an unverified practitioner has no slots and cannot be booked even with a hand-made request", async ({ page }) => {
     const pending = await db.doctor.findUniqueOrThrow({ where: { code: "DOC-PEN" } });
-    await page.goto(`/book?doctor=${pending.id}`);
+    await page.goto(`/appointments/book?doctor=${pending.id}`);
     await expect(page.locator("body")).not.toContainText("Pending Practitioner");
     expect(await db.appointment.count({ where: { doctorId: pending.id } })).toBe(0);
   });
@@ -111,7 +111,7 @@ test.describe("booking", () => {
     expect(a.paymentMethod).toBe("PAY_AT_CLINIC");
     await expect.poll(() => mailsTo("booker@example.com").some((m) => m.subject.includes("Booking confirmed") && m.text.includes(ref))).toBe(true);
 
-    await page.goto("/dashboard/appointments");
+    await page.goto("/account/appointments");
     const card = page.getByTestId(`appointment-${ref}`);
     await card.getByRole("button", { name: "Cancel booking" }).click();
     await expect.poll(async () => (await db.appointment.findUniqueOrThrow({ where: { ref } })).status).toBe("CANCELLED");
@@ -139,7 +139,7 @@ test.describe("booking", () => {
 
     // The patient moves the accepted booking; a request-mode practitioner must confirm the new time.
     await asPatient(page);
-    await page.goto("/dashboard/appointments");
+    await page.goto("/account/appointments");
     const card = page.getByTestId(`appointment-${second}`);
     await card.getByRole("button", { name: "Reschedule" }).click();
     const in3 = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
@@ -154,13 +154,13 @@ test.describe("booking", () => {
 
   test("a parent books for a family member, and the booking is linked to that member", async ({ page }) => {
     await asPatient(page);
-    await page.goto("/dashboard/family");
+    await page.goto("/account/family");
     await expect(page.getByTestId("family-list")).toContainText("Kiran");
     const ref = await book(page, { service: /^Homoeopathy/, practitioner: "Dr Test", forWhom: "Kiran Patient (under 18 – you will attend with them)" });
     const a = await db.appointment.findUniqueOrThrow({ where: { ref }, include: { familyMember: true } });
     expect(a.familyMember?.firstName).toBe("Kiran");
     // A family member with an upcoming booking cannot be removed.
-    await page.goto("/dashboard/family");
+    await page.goto("/account/family");
     await page.getByRole("button", { name: "Remove Kiran" }).click();
     await expect(page.getByText(/upcoming/i).first()).toBeVisible();
     expect((await db.familyMember.findFirstOrThrow({ where: { firstName: "Kiran" } })).active).toBe(true);
@@ -170,7 +170,7 @@ test.describe("booking", () => {
 test.describe("practitioner registration and verification", () => {
   const EMAIL = "new.physio@example.com";
   test("sign up, confirm email, upload documents, submit; admin approves; then listed and bookable", async ({ page }) => {
-    await page.goto("/practitioner-signup");
+    await page.goto("/practitioners/join");
     await page.check("input[name=practiceType][value=PHYSIOTHERAPY]");
     await page.fill("input[name=name]", "New Physio");
     await page.fill("input[name=email]", EMAIL);
@@ -219,7 +219,7 @@ test.describe("practitioner registration and verification", () => {
     await page.goto("/practitioner/profile");
     await page.getByRole("button", { name: "Submit for verification" }).click();
     await expect.poll(async () => (await db.doctor.findUniqueOrThrow({ where: { id: d.id } })).status).toBe("SUBMITTED");
-    await page.goto("/practitioners");
+    await page.goto("/find-care/practitioners");
     await expect(page.getByTestId("practitioner-list")).not.toContainText("New Physio");
 
     await asAdmin(page);
@@ -233,9 +233,9 @@ test.describe("practitioner registration and verification", () => {
     expect(approved.verified).toBe(true);
     expect(await db.auditLog.count({ where: { entityId: d.id, action: { contains: "APPROVE" } } })).toBeGreaterThan(0);
 
-    await page.goto("/practitioners");
+    await page.goto("/find-care/practitioners");
     await expect(page.getByTestId("practitioner-list")).toContainText("New Physio");
-    await page.goto("/book");
+    await page.goto("/appointments/book");
     await page.locator("button", { hasText: /^Physiotherapy/ }).first().click();
     await expect(page.locator("button", { hasText: "New Physio" })).toBeVisible();
   });
@@ -246,7 +246,7 @@ test.describe("practitioner registration and verification", () => {
     await page.fill("input[name=registrationNo]", "PHY-999");
     await page.getByRole("button", { name: "Save profile" }).click();
     await expect.poll(async () => (await db.doctor.findFirstOrThrow({ where: { user: { email: EMAIL } } })).status).toBe("SUBMITTED");
-    await page.goto("/practitioners");
+    await page.goto("/find-care/practitioners");
     await expect(page.getByTestId("practitioner-list")).not.toContainText("New Physio");
   });
 });
@@ -270,19 +270,19 @@ test.describe("store blocking", () => {
   test("switching the equipment store off in India hides it, its products and its cart lines", async ({ page }) => {
     await db.country.update({ where: { code: "IN" }, data: { equipmentEnabled: false } });
     try {
-      await page.goto("/equipment");
+      await page.goto("/shop/health-equipment");
       await expect(page.getByTestId("feature-off")).toBeVisible();
-      expect((await page.goto("/store/folding-walking-frame"))?.status()).toBe(404);
+      expect((await page.goto("/shop/products/folding-walking-frame"))?.status()).toBe(404);
     } finally {
       await db.country.update({ where: { code: "IN" }, data: { equipmentEnabled: true } });
     }
-    expect((await page.goto("/store/folding-walking-frame"))?.status()).toBe(200);
+    expect((await page.goto("/shop/products/folding-walking-frame"))?.status()).toBe(200);
   });
 
   test("switching the library off hides library pages", async ({ page }) => {
     await db.country.update({ where: { code: "IN" }, data: { libraryEnabled: false } });
     try {
-      await page.goto("/library");
+      await page.goto("/knowledge/health-library");
       await expect(page.getByTestId("feature-off")).toBeVisible();
     } finally {
       await db.country.update({ where: { code: "IN" }, data: { libraryEnabled: true } });
@@ -292,7 +292,7 @@ test.describe("store blocking", () => {
 
 test.describe("mobile (v1.3 pages)", () => {
   test.use({ viewport: { width: 375, height: 740 }, isMobile: true, hasTouch: true });
-  for (const url of ["/book", "/practitioners", "/physiotherapy", "/practitioner-signup", "/practitioners/physio-tester"]) {
+  for (const url of ["/appointments/book", "/find-care/practitioners", "/treatments/physiotherapy", "/practitioners/join", "/practitioners/physio-tester"]) {
     test(`no horizontal overflow on ${url}`, async ({ page }) => {
       const res = await page.goto(url);
       expect(res?.status()).toBe(200);

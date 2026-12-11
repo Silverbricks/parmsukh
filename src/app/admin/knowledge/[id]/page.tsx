@@ -10,14 +10,15 @@ import { articleProblems } from "@/lib/knowledge";
 import { helpCountries } from "@/lib/knowledge-data";
 import { LOCALES } from "@/i18n/config";
 import { getLocale, getT } from "@/i18n/server";
-import { knowledgeHref } from "@/lib/knowledge-systems";
+import { articleHref, knowledgeHref } from "@/lib/knowledge-systems";
+import { AddressEditor } from "@/components/address-editor";
 
 export default async function KnowledgeArticleAdmin({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const s = await requirePermission("content:edit");
   const [t, locale] = await Promise.all([getT(), getLocale()]);
   const intl = LOCALES[locale].intl;
-  const a = await db.knowledgeArticle.findUnique({ where: { id } });
+  const a = await db.knowledgeArticle.findUnique({ where: { id }, include: { category: { select: { slug: true, section: true } } } });
   if (!a) notFound();
   const [cats, others, history, countries] = await Promise.all([
     db.knowledgeCategory.findMany({ where: { system: a.system }, orderBy: { sort: "asc" }, select: { id: true, name: true } }),
@@ -28,8 +29,9 @@ export default async function KnowledgeArticleAdmin({ params }: { params: Promis
   const editable = a.status === "DRAFT";
   return (
     <div className="space-y-6">
-      <PageHeader title={a.title} sub={knowledgeHref(a.system, a.slug)} actions={a.status === "PUBLISHED" ? <Link href={knowledgeHref(a.system, a.slug)} className="btn-outline" target="_blank">{t("adminKnowledge.view")}</Link> : undefined} />
+      <PageHeader title={a.title} sub={articleHref(a.system, a)} actions={a.status === "PUBLISHED" ? <Link href={articleHref(a.system, a)} className="btn-outline" target="_blank">{t("adminKnowledge.view")}</Link> : undefined} />
       <Workflow t={t} kind="article" s={s} intl={intl} item={a} problems={articleProblems(a, { forPublish: true })} />
+      <AddressEditor entity="KnowledgeArticle" id={a.id} slug={a.slug} path={articleHref(a.system, a)} />
       {editable && <div className="card"><ArticleForm t={t} a={a} cats={cats} others={others} base={knowledgeHref(a.system)} /></div>}
       <section className="card" data-testid="article-preview">
         <h2 className="section-title mb-3">{t("adminKnowledge.preview")}</h2>

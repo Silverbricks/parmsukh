@@ -25,7 +25,7 @@ export default function CartPage() {
     return (
       <div className="container-p max-w-3xl py-16 text-center">
         <h1 className="text-4xl font-semibold">{t("cart.empty")}</h1>
-        <Link href="/store" className="btn-primary mt-6">{t("cart.browse")}</Link>
+        <Link href="/shop" className="btn-primary mt-6">{t("cart.browse")}</Link>
       </div>
     );
   }
@@ -39,7 +39,7 @@ export default function CartPage() {
             return (
               <div key={i.productId} className="flex flex-wrap items-center gap-4 p-4">
                 <div className="flex-1">
-                  <Link href={`/store/${i.slug}`} className="font-medium hover:text-forest-700">{live?.name ?? i.name}</Link>
+                  <Link href={`/shop/products/${i.slug}`} className="font-medium hover:text-forest-700">{live?.name ?? i.name}</Link>
                   <div className="text-sm"><b>{inr(live?.price ?? i.price)}</b> <span className="text-xs text-charcoal-500 line-through">{inr(live?.mrp ?? i.mrp)}</span></div>
                   {q && !live && <div className="text-xs text-red-700">{t("cart.unavailable")}</div>}
                   {live && live.quantity > live.stock && <div className="text-xs text-red-700">{t("cart.onlyInStock", { count: live.stock })}</div>}
@@ -77,7 +77,7 @@ export default function CartPage() {
           </>
         )}
         <Link href={`/checkout${applied ? `?coupon=${encodeURIComponent(applied)}` : ""}`} className="btn-primary w-full">{t("cart.checkout")}</Link>
-        <Link href="/store" className="btn-ghost w-full">{t("cart.continue")}</Link>
+        <Link href="/shop" className="btn-ghost w-full">{t("cart.continue")}</Link>
       </aside>
     </div>
   );

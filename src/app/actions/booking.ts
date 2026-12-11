@@ -135,7 +135,7 @@ export async function cancelMyAppointment(_: FormState, fd: FormData): Promise<F
   if (r.count !== 1) return { error: (await getT())("booking.err.changed") };
   await audit(session, "APPOINTMENT_CANCELLED", "Appointment", a.id, { by: "PATIENT" });
   await sendAppointmentEmail(a, "cancelled");
-  revalidatePath("/dashboard/appointments");
+  revalidatePath("/account/appointments");
   return { message: (await getT())("booking.msg.cancelled") };
 }
 
@@ -163,6 +163,6 @@ export async function rescheduleMyAppointment(_: FormState, fd: FormData): Promi
   const updated = await db.appointment.findUniqueOrThrow({ where: { id: a.id }, include: APPT_INCLUDE });
   await audit(session, "APPOINTMENT_RESCHEDULED", "Appointment", a.id, { by: "PATIENT", date, time });
   await sendAppointmentEmail(updated, "rescheduled", { needsConfirm: updated.status === "REQUESTED" });
-  revalidatePath("/dashboard/appointments");
+  revalidatePath("/account/appointments");
   return { message: updated.status === "REQUESTED" ? (await getT())("booking.msg.rescheduledRequest") : (await getT())("booking.msg.rescheduled") };
 }

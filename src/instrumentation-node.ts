@@ -29,7 +29,7 @@ if (Number.isFinite(minutes) && minutes > 0) {
   setInterval(run, minutes * 60_000).unref?.();
 }
 
-// Guest health-guidance answers are not linked to anyone and are kept for at most a day (promised on /privacy-centre).
+// Guest health-guidance answers are not linked to anyone and are kept for at most a day (promised on /privacy).
 // Guidance also clears them when it is used; this hourly run makes sure it happens even on quiet days. Logs counts only.
 const purgeGuests = () => import("./lib/db").then(({ db }) =>
   db.guidanceSession.deleteMany({ where: { userId: null, createdAt: { lt: new Date(Date.now() - 24 * 3600 * 1000) } } }),

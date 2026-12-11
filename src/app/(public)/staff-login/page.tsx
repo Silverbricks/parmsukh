@@ -19,7 +19,7 @@ export default async function StaffLogin({ searchParams }: { searchParams: Promi
         {verified && <p className="mt-3 rounded-lg bg-forest-50 px-3 py-2 text-sm text-forest-800">{t("auth.staff.verified")}</p>}
         <div className="mt-6"><StaffLoginForm next={next ?? ""} /></div>
       </div>
-      <p className="mt-4 text-center text-sm"><Rich text={t("auth.staff.newPractitioner")} tags={{ link: (s) => <Link href="/practitioner-signup" className="text-forest-700 underline">{s}</Link> }} /></p>
+      <p className="mt-4 text-center text-sm"><Rich text={t("auth.staff.newPractitioner")} tags={{ link: (s) => <Link href="/practitioners/join" className="text-forest-700 underline">{s}</Link> }} /></p>
       {/* Development only: demo accounts list, English. */}
       {process.env.DEV_SHOW_OTP === "true" && (
         <div className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-4 text-xs text-amber-900">

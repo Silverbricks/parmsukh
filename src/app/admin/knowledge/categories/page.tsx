@@ -5,7 +5,8 @@ import { Field, PageHeader } from "@/components/ui";
 import { KnowledgeTabs, adminSystem } from "@/components/knowledge/admin-tabs";
 import { saveKnowledgeCategory } from "@/app/actions/knowledge";
 import { getT } from "@/i18n/server";
-import { ALL_BODY_PARTS, sectionKey, systemSections, usesBodyParts } from "@/lib/knowledge-systems";
+import { ALL_BODY_PARTS, knowledgeCategoryHref, sectionKey, systemSections, usesBodyParts } from "@/lib/knowledge-systems";
+import { AddressEditor } from "@/components/address-editor";
 import type { T } from "@/i18n/format";
 
 /** Physiotherapy: which section a category lists under, and which body-explorer areas it appears on. */
@@ -52,6 +53,7 @@ export default async function KnowledgeCategories({ searchParams }: { searchPara
                 <label className="flex items-center gap-2 pb-2 text-sm"><input type="checkbox" name="active" defaultChecked={c.active} /> {t("adminKnowledge.f.active")}</label>
               </div>
             </ActionForm>
+            <div className="mt-3"><AddressEditor entity="KnowledgeCategory" id={c.id} slug={c.slug} path={knowledgeCategoryHref(c.system, c.slug, c.section)} /></div>
           </div>
         ))}
         <div className="card">

@@ -6,17 +6,19 @@ import fs from "node:fs";
 import path from "node:path";
 
 const nav = await import("../../src/lib/navigation.ts");
-const { PHYSIO_SECTIONS } = await import("../../src/lib/knowledge-systems.ts");
 const iconSrc = fs.readFileSync(path.resolve("src/components/nav-icon.tsx"), "utf8");
 const all = nav.NAV_SECTIONS.flatMap((s) => [{ href: s.href, icon: s.icon, label: s.label }, ...s.groups.flatMap((g) => g.items)]);
 
+/** Does a route serve this address? Static folders first, then a dynamic [param] folder at each level. */
 function pageExists(href: string) {
-  const p = href.split(/[?#]/)[0].replace(/^\//, "");
-  const candidates = [path.join("src/app/(public)", p, "page.tsx"), path.join("src/app", p, "page.tsx")];
-  // Physiotherapy sections are one dynamic route: /physiotherapy/<section>.
-  const [root, section, ...rest] = p.split("/");
-  if (root === "physiotherapy" && section && !rest.length && (PHYSIO_SECTIONS as readonly string[]).includes(section)) candidates.push(path.join("src/app/(public)/physiotherapy/[section]/page.tsx"));
-  return candidates.some((c) => fs.existsSync(path.resolve(c)));
+  const parts = href.split(/[?#]/)[0].replace(/^\//, "").split("/").filter(Boolean);
+  const walk = (dir: string, i: number): boolean => {
+    if (i === parts.length) return fs.existsSync(path.join(dir, "page.tsx"));
+    if (fs.existsSync(path.join(dir, parts[i])) && walk(path.join(dir, parts[i]), i + 1)) return true;
+    const dyn = fs.existsSync(dir) ? fs.readdirSync(dir).filter((d) => /^\[[^.]+\]$/.test(d)) : [];
+    return dyn.some((d) => walk(path.join(dir, d), i + 1));
+  };
+  return walk(path.resolve("src/app/(public)"), 0) || walk(path.resolve("src/app"), 0);
 }
 
 describe("header navigation", () => {
@@ -30,7 +32,8 @@ describe("header navigation", () => {
   test("Health Hub covers every condition category", async () => {
     const { CONDITION_CATEGORIES } = await import("../../src/lib/conditions.ts");
     const hub = nav.NAV_SECTIONS.find((s) => s.key === "health-hub")!.groups.flatMap((g) => g.items).map((i) => i.href);
-    for (const k of Object.keys(CONDITION_CATEGORIES)) assert.ok(hub.includes(`/conditions?category=${k}`), k);
+    const { conditionCategoryHref } = await import("../../src/lib/url-map.ts");
+    for (const k of Object.keys(CONDITION_CATEGORIES)) assert.ok(hub.includes(conditionCategoryHref(k)), k);
   });
   test("items behind a country switch are hidden while it is off; empty groups disappear", () => {
     const off = nav.navFor((f) => f !== "storeEnabled" && f !== "equipmentEnabled");

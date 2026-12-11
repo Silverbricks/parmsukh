@@ -3,6 +3,7 @@
 // Icons are Lucide names (see components/nav-icon.tsx) so they can later be stored in the admin CMS as plain text.
 import { CONDITION_CATEGORIES, type ConditionCategory } from "./conditions";
 import type { CountryFeature } from "./country-packs";
+import { conditionCategoryHref } from "./url-map";
 
 export type NavIconName =
   | "house" | "heart-pulse" | "leaf" | "stethoscope" | "book-open" | "shopping-bag" | "info"
@@ -15,7 +16,7 @@ export type NavGroup = { title: string; items: NavItem[] };
 export type NavSection = { key: string; label: string; icon: NavIconName; href: string; intro?: string; groups: NavGroup[] };
 
 const cond = (k: ConditionCategory, icon: NavIconName, label: string = CONDITION_CATEGORIES[k]): NavItem =>
-  ({ label, href: `/conditions?category=${k}`, icon, needs: "libraryEnabled" });
+  ({ label, href: conditionCategoryHref(k), icon, needs: "libraryEnabled" });
 
 export const NAV_SECTIONS: NavSection[] = [
   { key: "home", label: "Home", icon: "house", href: "/", groups: [] },
@@ -27,80 +28,83 @@ export const NAV_SECTIONS: NavSection[] = [
       { title: "Body & mind", items: [cond("STRESS_SLEEP", "brain", "Mental wellness – stress & sleep"), cond("GENERAL", "activity"), cond("DIGESTIVE", "apple"), cond("SKIN_HAIR", "sparkles"), cond("JOINTS", "bone", "Joint & bone health")] },
       { title: "Start here", items: [
         { label: "All health conditions A–Z", href: "/conditions", icon: "search", needs: "libraryEnabled" },
-        { label: "Lifestyle & fitness", href: "/lifestyle-guidance", icon: "dumbbell" },
-        { label: "Health guidance", href: "/guidance", icon: "stethoscope", note: "Find the right kind of care", needs: "guidanceEnabled" },
+        { label: "Lifestyle & fitness", href: "/wellness", icon: "dumbbell" },
+        { label: "Health guidance", href: "/health-guidance", icon: "stethoscope", note: "Find the right kind of care", needs: "guidanceEnabled" },
       ] },
     ],
   },
   {
-    key: "treatments", label: "Treatments", icon: "leaf", href: "/homoeopathy",
+    key: "treatments", label: "Treatments", icon: "leaf", href: "/treatments",
+    intro: "The natural and supportive approaches PARMSUKH offers, with honest labels for traditional use and evidence.",
     groups: [
       { title: "Approaches", items: [
-        { label: "Homoeopathy", href: "/homoeopathy", icon: "flower" },
-        { label: "Ayurveda", href: "/ayurveda", icon: "leaf" },
-        { label: "Herbal care", href: "/library?system=HERBAL", icon: "sprout", needs: "libraryEnabled" },
-        { label: "Natural wellness", href: "/library/natural-wellness", icon: "sparkles" },
-        { label: "Physiotherapy", href: "/physiotherapy", icon: "person-standing", needs: "physioEnabled" },
+        { label: "Homoeopathy", href: "/treatments/homoeopathy", icon: "flower" },
+        { label: "Ayurveda", href: "/treatments/ayurveda", icon: "leaf" },
+        { label: "Herbal care", href: "/treatments/herbal-care", icon: "sprout", needs: "libraryEnabled" },
+        { label: "Natural wellness", href: "/treatments/natural-wellness", icon: "sparkles" },
+        { label: "Physiotherapy", href: "/treatments/physiotherapy", icon: "person-standing", needs: "physioEnabled" },
       ] },
       { title: "Understand the evidence", items: [
-        { label: "Treatment information & evidence", href: "/about#evidence", icon: "scale", note: "How we label traditional use and evidence" },
+        { label: "Treatment information & evidence", href: "/knowledge/evidence-guide", icon: "scale", note: "How we label traditional use and evidence" },
       ] },
     ],
   },
   {
-    key: "find-care", label: "Find Care", icon: "stethoscope", href: "/practitioners",
+    key: "find-care", label: "Find Care", icon: "stethoscope", href: "/find-care",
+    intro: "Find a verified practitioner, book an appointment or ask us a question.",
     groups: [
       { title: "Practitioners", items: [
-        { label: "Find a practitioner", href: "/practitioners", icon: "search" },
-        { label: "Find a physiotherapist", href: "/practitioners?type=PHYSIOTHERAPY", icon: "person-standing", needs: "physioEnabled" },
-        { label: "Book an appointment", href: "/book", icon: "calendar" },
+        { label: "Find a practitioner", href: "/find-care/practitioners", icon: "search" },
+        { label: "Find a physiotherapist", href: "/find-care/physiotherapists", icon: "person-standing", needs: "physioEnabled" },
+        { label: "Book an appointment", href: "/appointments/book", icon: "calendar" },
       ] },
       { title: "Questions", items: [
-        { label: "Ask PARMSUKH", href: "/ask", icon: "message-circle", note: "Online enquiry – bookings, orders, accounts" },
-        { label: "Health guidance", href: "/guidance", icon: "stethoscope", needs: "guidanceEnabled" },
-        { label: "Join as a practitioner", href: "/practitioner-signup", icon: "badge-check" },
+        { label: "Ask PARMSUKH", href: "/ask-parmsukh", icon: "message-circle", note: "Online enquiry – bookings, orders, accounts" },
+        { label: "Health guidance", href: "/health-guidance", icon: "stethoscope", needs: "guidanceEnabled" },
+        { label: "Join as a practitioner", href: "/practitioners/join", icon: "badge-check" },
       ] },
     ],
   },
   {
-    key: "knowledge", label: "Knowledge", icon: "book-open", href: "/library",
+    key: "knowledge", label: "Knowledge", icon: "book-open", href: "/knowledge",
+    intro: "Reviewed health education in plain language. Education only – not a diagnosis or a prescription.",
     groups: [
       { title: "Read", items: [
-        { label: "Homoeopathy Knowledge Centre", href: "/knowledge-centre", icon: "book-open", note: "Understand Homoeopathy: safety, evidence and medicines" },
-        { label: "Natural wellness", href: "/library/natural-wellness", icon: "sparkles" },
-        { label: "Physiotherapy conditions", href: "/physiotherapy/conditions", icon: "person-standing", note: "Body explorer, conditions and rehabilitation" },
-        { label: "Exercise library", href: "/physiotherapy/exercises", icon: "dumbbell" },
-        { label: "Lifestyle guidance", href: "/lifestyle-guidance", icon: "apple", note: "Nutrition, exercise, sleep and healthy habits" },
-        { label: "Men's health & sexual wellness", href: "/mens-health", icon: "mars", note: "Confidential education and private help for men" },
-        { label: "Health library", href: "/library", icon: "book-open", needs: "libraryEnabled" },
+        { label: "Homoeopathy Knowledge Centre", href: "/knowledge/homoeopathy", icon: "book-open", note: "Understand Homoeopathy: safety, evidence and medicines" },
+        { label: "Natural wellness", href: "/treatments/natural-wellness", icon: "sparkles" },
+        { label: "Physiotherapy conditions", href: "/knowledge/physiotherapy-conditions", icon: "person-standing", note: "Body explorer, conditions and rehabilitation" },
+        { label: "Exercise library", href: "/knowledge/exercise-library", icon: "dumbbell" },
+        { label: "Lifestyle guidance", href: "/wellness", icon: "apple", note: "Nutrition, exercise, sleep and healthy habits" },
+        { label: "Men's health & sexual wellness", href: "/health/mens-health", icon: "mars", note: "Confidential education and private help for men" },
+        { label: "Health library", href: "/knowledge/health-library", icon: "book-open", needs: "libraryEnabled" },
         { label: "Conditions A–Z", href: "/conditions", icon: "file-text", needs: "libraryEnabled" },
-        { label: "Daily wellness articles", href: "/library?system=EDUCATION", icon: "sprout", needs: "libraryEnabled" },
+        { label: "Daily wellness articles", href: "/knowledge/articles", icon: "sprout", needs: "libraryEnabled" },
       ] },
       { title: "Help", items: [
-        { label: "Evidence labels explained", href: "/about#evidence", icon: "scale" },
-        { label: "Understand your medicine label", href: "/knowledge-centre/understand-your-medicine-label", icon: "file-text" },
-        { label: "FAQs", href: "/faqs", icon: "circle-help" },
+        { label: "Evidence labels explained", href: "/knowledge/evidence-guide", icon: "scale" },
+        { label: "Understand your medicine label", href: "/knowledge/medicine-label-guide", icon: "file-text" },
+        { label: "FAQs", href: "/help/faqs", icon: "circle-help" },
       ] },
     ],
   },
   {
-    key: "shop", label: "Shop", icon: "shopping-bag", href: "/store",
+    key: "shop", label: "Shop", icon: "shopping-bag", href: "/shop",
     intro: "Shopping is kept separate from health information.",
     groups: [
       { title: "Natural products", items: [
-        { label: "All natural products", href: "/store", icon: "shopping-bag", needs: "storeEnabled" },
-        { label: "Homoeopathic products", href: "/store?system=HOMOEOPATHY", icon: "flower", needs: "storeEnabled" },
-        { label: "Ayurvedic products", href: "/store?system=AYURVEDA", icon: "leaf", needs: "storeEnabled" },
-        { label: "Herbal products", href: "/store?system=HERBAL", icon: "sprout", needs: "storeEnabled" },
+        { label: "All natural products", href: "/shop/natural-products", icon: "shopping-bag", needs: "storeEnabled" },
+        { label: "Homoeopathic products", href: "/shop/homoeopathic-products", icon: "flower", needs: "storeEnabled" },
+        { label: "Ayurvedic products", href: "/shop/ayurvedic-products", icon: "leaf", needs: "storeEnabled" },
+        { label: "Herbal products", href: "/shop/herbal-products", icon: "sprout", needs: "storeEnabled" },
       ] },
       { title: "Equipment", items: [
-        { label: "Health equipment", href: "/equipment", icon: "package", needs: "equipmentEnabled" },
-        { label: "Walking aids", href: "/equipment?category=walking-sticks", icon: "footprints", needs: "equipmentEnabled" },
-        { label: "Daily living aids", href: "/equipment?category=daily-living-aids", icon: "accessibility", needs: "equipmentEnabled" },
+        { label: "Health equipment", href: "/shop/health-equipment", icon: "package", needs: "equipmentEnabled" },
+        { label: "Walking aids", href: "/shop/walking-aids", icon: "footprints", needs: "equipmentEnabled" },
+        { label: "Daily living aids", href: "/shop/daily-living-aids", icon: "accessibility", needs: "equipmentEnabled" },
       ] },
       { title: "Orders", items: [
-        { label: "My orders", href: "/dashboard/orders", icon: "package" },
-        { label: "Track an order", href: "/track-order", icon: "truck" },
+        { label: "My orders", href: "/account/orders", icon: "package" },
+        { label: "Track an order", href: "/orders/track", icon: "truck" },
       ] },
     ],
   },
@@ -109,14 +113,14 @@ export const NAV_SECTIONS: NavSection[] = [
     groups: [
       { title: "PARMSUKH", items: [
         { label: "About PARMSUKH", href: "/about", icon: "info" },
-        { label: "Our approach", href: "/about#our-approach", icon: "scale" },
-        { label: "Practitioner standards", href: "/about#practitioners", icon: "badge-check" },
+        { label: "Our approach", href: "/about/our-approach", icon: "scale" },
+        { label: "Practitioner standards", href: "/about/practitioner-standards", icon: "badge-check" },
         { label: "Contact us", href: "/contact", icon: "mail" },
       ] },
       { title: "Your privacy", items: [
-        { label: "Privacy Centre", href: "/privacy-centre", icon: "shield-check", note: "Your health is personal" },
-        { label: "Privacy policy", href: "/privacy", icon: "lock" },
-        { label: "FAQs", href: "/faqs", icon: "circle-help" },
+        { label: "Privacy Centre", href: "/privacy", icon: "shield-check", note: "Your health is personal" },
+        { label: "Privacy policy", href: "/privacy/policy", icon: "lock" },
+        { label: "FAQs", href: "/help/faqs", icon: "circle-help" },
       ] },
     ],
   },

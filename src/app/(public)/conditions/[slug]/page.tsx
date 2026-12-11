@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { DEFAULT_COUNTRY, featureLive } from "@/lib/countries";
 import { BOOKABLE_PRACTITIONER } from "@/lib/practitioners";
@@ -14,6 +14,9 @@ import { EnglishOnlyNote } from "@/components/english-only";
 import { getLocale, getT } from "@/i18n/server";
 import { LOCALES } from "@/i18n/config";
 import { contentSelect, localizeRow, localizeRows } from "@/lib/content-i18n";
+import { locateKnowledgeArticle } from "@/lib/knowledge-data";
+import { KnowledgeArticleView, knowledgeArticleMetadata } from "@/components/knowledge/article-page";
+import { conditionCategoryHref } from "@/lib/url-map";
 
 export const dynamic = "force-dynamic";
 
@@ -24,8 +27,13 @@ const published = async (slug: string) => {
 
 // No page-level `alternates`: the root layout sets the canonical and hreflang links for the current language.
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const c = await published((await params).slug);
-  if (!c) return { title: (await getT())("conditions.page.notFound") };
+  const { slug } = await params;
+  const c = await published(slug);
+  if (!c) {
+    const k = await locateKnowledgeArticle(slug);
+    if (k?.system === "MENS_HEALTH") return knowledgeArticleMetadata("MENS_HEALTH", slug);
+    return { title: (await getT())("conditions.page.notFound") };
+  }
   const description = c.seoDescription || c.summary.slice(0, 155);
   return { title: c.seoTitle || c.name, description, openGraph: { title: c.seoTitle || c.name, description, type: "article" } };
 }
@@ -33,8 +41,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function ConditionPage({ params }: { params: Promise<{ slug: string }> }) {
   const t = await getT();
   if (!(await featureLive(DEFAULT_COUNTRY, "libraryEnabled"))) return <FeatureOff title={t("conditions.list.featureTitle")} what={t("conditions.list.featureWhat")} />;
-  const c = await published((await params).slug);
-  if (!c) notFound();
+  const { slug } = await params;
+  const c = await published(slug);
+  if (!c) {
+    // Men's Health condition pages share this address (URL SRS). Slugs never collide: the CMS refuses a duplicate.
+    const k = await locateKnowledgeArticle(slug);
+    if (!k) notFound();
+    if (k.href !== `/conditions/${slug}`) permanentRedirect(k.href);
+    return <KnowledgeArticleView system={k.system} slug={slug} />;
+  }
   const systems = splitCsv(c.practitionerSystems);
   const slugs = splitCsv(c.relatedEntries);
   const [country, practitioners, entries, locale] = await Promise.all([
@@ -54,7 +69,7 @@ export default async function ConditionPage({ params }: { params: Promise<{ slug
   return (
     <div className="container-p grid gap-8 py-10 lg:grid-cols-[1fr_300px]">
       <div className="max-w-3xl">
-        <Link href={`/conditions?category=${c.category}`} className="text-sm text-forest-700 underline">{t("conditions.page.back")}</Link>
+        <Link href={conditionCategoryHref(c.category)} className="text-sm text-forest-700 underline">{t("conditions.page.back")}</Link>
         <div className="mt-4"><EnglishOnlyNote translated={c.translated} /></div>
         <div className="mt-4"><ConditionView c={c} emergencyNumber={country?.emergencyNumber || "112"} /></div>
         <p className="mt-6 text-xs text-charcoal-500">{t("conditions.page.reviewed", {
@@ -74,19 +89,19 @@ export default async function ConditionPage({ params }: { params: Promise<{ slug
                 <div className="text-xs text-charcoal-500">{d.systems.split(",").map((s) => t.label("labels.system", s, SYSTEM_LABELS[s] ?? s)).join(" · ")}</div>
               </Link>
             ))}
-            <Link href={`/book?system=${systems[0]}`} className="btn-primary w-full">{t("conditions.page.book")}</Link>
+            <Link href={`/appointments/book?system=${systems[0]}`} className="btn-primary w-full">{t("conditions.page.book")}</Link>
           </div>
         )}
         {entries.length > 0 && (
           <div className="card space-y-2">
             <h2 className="font-semibold">{t("conditions.page.inLibrary")}</h2>
-            <ul className="space-y-1 text-sm">{entries.map((e) => <li key={e.slug}><Link className="text-forest-700 underline" href={`/library/${e.slug}`}>{e.title}</Link></li>)}</ul>
+            <ul className="space-y-1 text-sm">{entries.map((e) => <li key={e.slug}><Link className="text-forest-700 underline" href={`/knowledge/${e.slug}`}>{e.title}</Link></li>)}</ul>
           </div>
         )}
         <div className="card space-y-2 text-sm">
           <h2 className="font-semibold">{t("conditions.page.questions")}</h2>
           <p className="text-charcoal-600">{t("conditions.page.questionsText")}</p>
-          <Link href="/ask" className="btn-outline w-full">{t("conditions.page.ask")}</Link>
+          <Link href="/ask-parmsukh" className="btn-outline w-full">{t("conditions.page.ask")}</Link>
         </div>
       </aside>
     </div>

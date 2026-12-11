@@ -45,7 +45,7 @@ test.describe("condition pages", () => {
     await expect(page.getByTestId("emergency-signs")).toContainText("Call 112 now");
     await expect(page.getByTestId("condition-practitioners")).toContainText("Physio Tester");
     await expect(page.getByTestId("condition-practitioners")).not.toContainText("Pending Practitioner");
-    await expect(page.locator("a[href^='/store/']")).toHaveCount(0);
+    await expect(page.locator("a[href^='/shop/products/']")).toHaveCount(0);
     await expect(page.locator("a[href='/cart']").first()).toBeVisible(); // the header cart link only
     const ld = await page.locator("script[type='application/ld+json']").textContent();
     expect(JSON.parse(ld!)["@type"]).toBe("MedicalWebPage");
@@ -103,7 +103,7 @@ test.describe("condition pages", () => {
 test.describe("Ask Parmsukh", () => {
   const EMAIL = "asker@example.com";
   test("a guest enquiry gets a reference; the email has no message text; staff can close and delete it", async ({ page }) => {
-    await page.goto("/ask");
+    await page.goto("/ask-parmsukh");
     await page.fill("input[name=name]", "Asha Asker");
     await page.fill("input[name=email]", EMAIL);
     await page.selectOption("select[name=topic]", "BOOKING");
@@ -130,7 +130,7 @@ test.describe("Ask Parmsukh", () => {
   });
 
   test("an emergency described in a message is answered on screen with the emergency number", async ({ page }) => {
-    await page.goto("/ask");
+    await page.goto("/ask-parmsukh");
     await page.fill("input[name=name]", "Ravi");
     await page.fill("input[name=email]", "ravi@example.com");
     await page.selectOption("select[name=topic]", "OTHER");
@@ -144,7 +144,7 @@ test.describe("Ask Parmsukh", () => {
 
   test("more than three enquiries an hour from one address are refused", async ({ page }) => {
     for (let i = 0; i < 4; i++) {
-      await page.goto("/ask");
+      await page.goto("/ask-parmsukh");
       await page.fill("input[name=name]", "Busy Person");
       await page.fill("input[name=email]", "busy@example.com");
       await page.selectOption("select[name=topic]", "ORDER");
@@ -166,18 +166,18 @@ test.describe("search engines", () => {
     expect(xml).not.toContain("pending-practitioner");
     expect(xml).not.toContain("prescription-only-tablets");
     expect(xml).not.toContain("/admin");
-    expect(xml).not.toContain("/dashboard");
+    expect(xml).not.toContain("/account");
   });
   test("robots.txt keeps private areas out and points to the sitemap", async ({ request }) => {
     const txt = await (await request.get("/robots.txt")).text();
-    for (const p of ["/admin", "/dashboard", "/api/", "/checkout"]) expect(txt).toContain(`Disallow: ${p}`);
+    for (const p of ["/admin", "/account", "/api/", "/checkout"]) expect(txt).toContain(`Disallow: ${p}`);
     expect(txt).toMatch(/Sitemap: .*\/sitemap\.xml/);
   });
 });
 
 test.describe("mobile (Health Hub)", () => {
   test.use({ viewport: { width: 375, height: 740 }, isMobile: true, hasTouch: true });
-  for (const url of ["/conditions", "/conditions/indigestion-and-acidity", "/ask"]) {
+  for (const url of ["/conditions", "/conditions/indigestion-and-acidity", "/ask-parmsukh"]) {
     test(`no horizontal overflow on ${url}`, async ({ page }) => {
       expect((await page.goto(url))?.status()).toBe(200);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);

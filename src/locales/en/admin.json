@@ -22,7 +22,8 @@
   "settings": "Clinic settings",
   "knowledge": "Knowledge Centre",
   "banners": "Banners & posters",
-  "private-enquiries": "Private enquiries"
+  "private-enquiries": "Private enquiries",
+  "redirects": "Web addresses & redirects"
  },
  "role": {
   "SUPER_ADMIN": "Super Admin",

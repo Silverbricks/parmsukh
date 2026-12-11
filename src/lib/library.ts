@@ -11,6 +11,12 @@ export const LIBRARY_SYSTEMS = {
   EDUCATION: "General Wellness Education",
 } as const;
 export type LibrarySystem = keyof typeof LIBRARY_SYSTEMS;
+/** Where each library system is listed (URL SRS): its own hub, or the Health Library. Entries live at /knowledge/{slug}. */
+export const LIBRARY_HUBS: Record<LibrarySystem, string> = {
+  HOMOEOPATHY: "/knowledge/homoeopathy", AYURVEDA: "/treatments/ayurveda", HERBAL: "/treatments/herbal-care",
+  WELLNESS: "/treatments/natural-wellness", EDUCATION: "/knowledge/articles",
+};
+export const libraryHubHref = (system: string) => LIBRARY_HUBS[system as LibrarySystem] ?? "/knowledge/health-library";
 
 export const EVIDENCE_LABELS = {
   ESTABLISHED: { title: "Established evidence", text: "Supported by systematic reviews or a regulator's approval for this use." },

@@ -38,11 +38,11 @@
  "f": {
   "title": "ਸਿਰਲੇਖ (H1)",
   "slug": "ਵੈੱਬ ਪਤਾ",
-  "slugHint": "/knowledge-centre/… ਛੋਟੇ ਅੰਗਰੇਜ਼ੀ ਅੱਖਰ, ਅੰਕ ਅਤੇ ਹਾਈਫ਼ਨ। ਪ੍ਰਕਾਸ਼ਨ ਤੋਂ ਬਾਅਦ ਬਦਲਿਆ ਨਹੀਂ ਜਾ ਸਕਦਾ।",
+  "slugHint": "/knowledge/… ਛੋਟੇ ਅੰਗਰੇਜ਼ੀ ਅੱਖਰ, ਅੰਕ ਅਤੇ ਹਾਈਫ਼ਨ। ਬਾਅਦ ਵਿੱਚ ਬਦਲਣ ਲਈ ਲੇਖ ਦੇ ਪੰਨੇ 'ਤੇ “ਵੈੱਬ ਪਤਾ” ਵਰਤੋ: ਪੁਰਾਣਾ ਪਤਾ ਫਿਰ ਰੀਡਾਇਰੈਕਟ ਹੋਵੇਗਾ।",
   "category": "ਸ਼੍ਰੇਣੀ",
   "summary": "ਛੋਟਾ ਸਾਰ (ਕਾਰਡ ਅਤੇ ਖੋਜ ਨਤੀਜੇ, ਵੱਧ ਤੋਂ ਵੱਧ 400 ਅੱਖਰ)",
   "body": "ਲੇਖ ਦੀ ਲਿਖਤ",
-  "bodyHint": "## ਸਿਰਲੇਖ · ### ਉਪ-ਸਿਰਲੇਖ · - ਸੂਚੀ · 1. ਕ੍ਰਮਵਾਰ · **ਬੋਲਡ** · [link](/knowledge-centre/…) · ਬਕਸੇ: !> ਮਹੱਤਵਪੂਰਨ, E> ਐਮਰਜੈਂਸੀ, i> ਜਾਣਨ ਯੋਗ, T> ਰਵਾਇਤੀ ਮਾਨਤਾ, S> ਵਿਗਿਆਨ ਕੀ ਕਹਿੰਦਾ ਹੈ · ਸਮਾਂ-ਰੇਖਾ: ~ 1796 | ਲਿਖਤ · ਟੂਲ: [[diagram:preparation]] [[diagram:dilution]] [[tool:potency]] [[tool:label]] [[find-help]] [[tool:breathing]] [[tool:checklist]] · ਹਰ ਦਾਅਵੇ ਦਾ ਸਬੂਤ: [evidence:strong|moderate|limited|traditional|none] ਦਾਅਵੇ ਦੀ ਲਿਖਤ",
+  "bodyHint": "## ਸਿਰਲੇਖ · ### ਉਪ-ਸਿਰਲੇਖ · - ਸੂਚੀ · 1. ਕ੍ਰਮਵਾਰ · **ਬੋਲਡ** · [link](/knowledge/…) · ਬਕਸੇ: !> ਮਹੱਤਵਪੂਰਨ, E> ਐਮਰਜੈਂਸੀ, i> ਜਾਣਨ ਯੋਗ, T> ਰਵਾਇਤੀ ਮਾਨਤਾ, S> ਵਿਗਿਆਨ ਕੀ ਕਹਿੰਦਾ ਹੈ · ਸਮਾਂ-ਰੇਖਾ: ~ 1796 | ਲਿਖਤ · ਟੂਲ: [[diagram:preparation]] [[diagram:dilution]] [[tool:potency]] [[tool:label]] [[find-help]] [[tool:breathing]] [[tool:checklist]] · ਹਰ ਦਾਅਵੇ ਦਾ ਸਬੂਤ: [evidence:strong|moderate|limited|traditional|none] ਦਾਅਵੇ ਦੀ ਲਿਖਤ",
   "references": "ਹਵਾਲੇ (ਹਰ ਲਾਈਨ ਵਿੱਚ ਇੱਕ, https ਲਿੰਕ ਨਾਲ)",
   "referencesHint": "ਸਿਰਲੇਖ – ਪ੍ਰਕਾਸ਼ਕ, ਸਾਲ। https://…  ਪ੍ਰਕਾਸ਼ਨ ਤੋਂ ਪਹਿਲਾਂ ਲਾਜ਼ਮੀ।",
   "related": "ਸੰਬੰਧਿਤ ਲੇਖ",

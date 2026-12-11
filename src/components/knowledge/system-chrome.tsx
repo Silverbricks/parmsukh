@@ -9,37 +9,37 @@ type Crumb = { name: string; href?: string };
 export function systemChrome(system: KnowledgeSystem, t: T): { root?: Crumb[]; askHref: string; safetyKey?: string; otherSystems: ReactNode } {
   if (system === "WELLNESS") {
     return {
-      root: [{ name: t("wellness.library"), href: "/library" }, { name: t("wellness.title"), href: "/library/natural-wellness" }],
-      askHref: "/knowledge-centre/ask-parmsukh?topic=WELLNESS",
+      root: [{ name: t("wellness.library"), href: "/knowledge/health-library" }, { name: t("wellness.title"), href: "/treatments/natural-wellness" }],
+      askHref: "/knowledge/homoeopathy/ask?topic=WELLNESS",
       safetyKey: "wellness.safetyBanner",
       otherSystems: <OtherSystems t={t} />,
     };
   }
   if (system === "PHYSIOTHERAPY") {
     return {
-      root: [{ name: t("physio.title"), href: "/physiotherapy" }],
-      askHref: "/knowledge-centre/ask-parmsukh?topic=PHYSIOTHERAPY",
+      root: [{ name: t("physio.title"), href: "/treatments/physiotherapy" }],
+      askHref: "/knowledge/homoeopathy/ask?topic=PHYSIOTHERAPY",
       safetyKey: "physio.safetyBanner",
       otherSystems: <FindPhysioCard t={t} />,
     };
   }
   if (system === "LIFESTYLE") {
     return {
-      root: [{ name: t("lifestyle.title"), href: "/lifestyle-guidance" }],
-      askHref: "/lifestyle-guidance/contact",
+      root: [{ name: t("lifestyle.title"), href: "/wellness" }],
+      askHref: "/wellness/contact",
       safetyKey: "lifestyle.safetyBanner",
       otherSystems: <NeedHelpCard t={t} />,
     };
   }
   if (system === "MENS_HEALTH") {
     return {
-      root: [{ name: t("mens.title"), href: "/mens-health" }],
-      askHref: "/mens-health/private-help",
+      root: [{ name: t("mens.title"), href: "/health/mens-health" }],
+      askHref: "/health/mens-health/private-help",
       safetyKey: "mens.safetyBanner",
       otherSystems: <PrivateHelpCard t={t} />,
     };
   }
-  return { askHref: "/knowledge-centre/ask-parmsukh", otherSystems: null };
+  return { askHref: "/knowledge/homoeopathy/ask", otherSystems: null };
 }
 
 /**
@@ -60,8 +60,8 @@ export function FindPhysioCard({ t }: { t: T }) {
       <h2 className="font-semibold text-forest-900">{t("physio.findTitle")}</h2>
       <p className="mt-1 text-charcoal-700">{t("physio.findText")}</p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <Link href="/practitioners?type=PHYSIOTHERAPY" className="btn-primary">{t("systems.physio.find")}</Link>
-        <Link href="/book?system=PHYSIOTHERAPY" className="btn-outline">{t("systems.physio.book")}</Link>
+        <Link href="/find-care/physiotherapists" className="btn-primary">{t("systems.physio.find")}</Link>
+        <Link href="/appointments/book?system=PHYSIOTHERAPY" className="btn-outline">{t("systems.physio.book")}</Link>
       </div>
     </aside>
   );
@@ -74,9 +74,9 @@ export function NeedHelpCard({ t }: { t: T }) {
       <h2 className="font-semibold text-forest-900">{t("lifestyle.help.title")}</h2>
       <p className="mt-1 text-charcoal-700">{t("lifestyle.help.text")}</p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <Link href="/lifestyle-guidance/contact" className="btn-primary">{t("lifestyle.help.contact")}</Link>
-        <Link href="/lifestyle-guidance/faq" className="btn-outline">{t("lifestyle.help.faq")}</Link>
-        <Link href="/practitioners" className="btn-outline">{t("lifestyle.help.practitioner")}</Link>
+        <Link href="/wellness/contact" className="btn-primary">{t("lifestyle.help.contact")}</Link>
+        <Link href="/wellness/faq" className="btn-outline">{t("lifestyle.help.faq")}</Link>
+        <Link href="/find-care/practitioners" className="btn-outline">{t("lifestyle.help.practitioner")}</Link>
       </div>
     </aside>
   );
@@ -85,9 +85,9 @@ export function NeedHelpCard({ t }: { t: T }) {
 /** Links to the other systems. Each one is a separate body of knowledge, so they are linked, never mixed. */
 export function OtherSystems({ t }: { t: T }) {
   const links = [
-    ["/knowledge-centre", t("wellness.other.homoeopathy")],
-    ["/ayurveda", t("wellness.other.ayurveda")],
-    ["/library?system=HERBAL", t("wellness.other.herbal")],
+    ["/knowledge/homoeopathy", t("wellness.other.homoeopathy")],
+    ["/treatments/ayurveda", t("wellness.other.ayurveda")],
+    ["/treatments/herbal-care", t("wellness.other.herbal")],
   ] as const;
   return (
     <nav aria-labelledby="other-systems" className="no-print mt-6 rounded-xl border border-ivory-200 bg-white p-4 text-sm" data-testid="other-systems">
@@ -108,8 +108,8 @@ export function PrivateHelpCard({ t, concern }: { t: T; concern?: string }) {
       <h2 className="font-semibold text-forest-900">{t("mens.help.title")}</h2>
       <p className="mt-1 text-charcoal-700">{t("mens.help.text")}</p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <Link href={concern ? `/mens-health/private-help?concern=${concern}` : "/mens-health/private-help"} className="btn-primary">{t("mens.help.button")}</Link>
-        <Link href="/book" className="btn-outline">{t("mens.help.book")}</Link>
+        <Link href={concern ? `/health/mens-health/private-help?concern=${concern}` : "/health/mens-health/private-help"} className="btn-primary">{t("mens.help.button")}</Link>
+        <Link href="/appointments/book" className="btn-outline">{t("mens.help.book")}</Link>
       </div>
     </aside>
   );

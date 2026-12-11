@@ -1,26 +1,65 @@
+import Link from "next/link";
+import { Download, EyeOff, KeyRound, Lock, Mail, ShieldCheck, SlidersHorizontal, UserCheck, type LucideIcon } from "lucide-react";
+import { CLINIC } from "@/lib/constants";
 import { getT } from "@/i18n/server";
 import { Rich } from "@/i18n/rich";
 
 export async function generateMetadata() {
   const t = await getT();
-  return { title: t("legal.policy.title") };
+  return { title: t("legal.centre.metaTitle"), description: t("legal.centre.metaDescription") };
 }
 
-export default async function Privacy() {
+// Every statement on this page describes how the site works today. Change it when the system changes.
+// Each entry is [icon, key]: the text is legal.centre.<key>Title and legal.centre.<key>.
+const SAFEGUARDS: [LucideIcon, string][] = [[Lock, "secure"], [UserCheck, "need"], [EyeOff, "public"], [ShieldCheck, "trackers"]];
+
+export default async function PrivacyCentre() {
   const t = await getT();
-  const p = (k: string) => t(`legal.policy.${k}`);
+  const c = (k: string) => t(`legal.centre.${k}`);
+  const link = (href: string) => (s: string) => <Link href={href} className="underline">{s}</Link>;
   return (
-    <div className="container-p max-w-3xl py-12 text-sm leading-relaxed text-charcoal-700">
-      <h1 className="text-4xl font-semibold">{p("title")}</h1>
-      <p className="mt-2 text-xs text-charcoal-500">{p("draft")}</p>
-      <h2 className="mt-6 text-xl font-semibold">{p("collectTitle")}</h2>
-      <p>{p("collect")}</p>
-      <h2 className="mt-6 text-xl font-semibold">{p("useTitle")}</h2>
-      <p>{p("use")}</p>
-      <h2 className="mt-6 text-xl font-semibold">{p("whoTitle")}</h2>
-      <p>{p("who")}</p>
-      <h2 className="mt-6 text-xl font-semibold">{p("rightsTitle")}</h2>
-      <p><Rich text={p("rights")} tags={{ link: (s) => <a href="/privacy-centre" className="underline">{s}</a> }} /></p>
+    <div className="container-p max-w-4xl py-12">
+      <div className="flex items-center gap-3 text-forest-700"><ShieldCheck size={36} aria-hidden="true" /><span className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-600">{c("eyebrow")}</span></div>
+      <h1 className="mt-2 text-4xl font-semibold">{c("title")}</h1>
+      <p className="mt-3 max-w-3xl text-charcoal-700"><Rich text={c("intro")} tags={{ link: link("/privacy/policy") }} /></p>
+
+      <h2 className="mt-10 text-2xl font-semibold">{c("guestTitle")}</h2>
+      <p className="mt-2 text-charcoal-700">{c("guest")}</p>
+
+      <h2 className="mt-10 text-2xl font-semibold">{c("protectTitle")}</h2>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2" data-testid="safeguards">
+        {SAFEGUARDS.map(([I, k]) => (
+          <div key={k} className="card">
+            <div className="flex items-center gap-2 font-semibold text-forest-800"><I size={22} aria-hidden="true" className="text-forest-600" />{c(`${k}Title`)}</div>
+            <p className="mt-2 text-sm text-charcoal-700">{c(k)}</p>
+          </div>
+        ))}
+      </div>
+
+      <h2 className="mt-10 text-2xl font-semibold">{c("privateTitle")}</h2>
+      <ul className="mt-3 list-disc space-y-2 pl-6 text-charcoal-700">
+        <li><Rich text={c("private1")} tags={{ link: link("/ask-parmsukh") }} /></li>
+        <li>{c("private2")}</li>
+        <li>{c("private3")}</li>
+        <li>{c("private4")}</li>
+      </ul>
+
+      <h2 className="mt-10 text-2xl font-semibold">{c("controlTitle")}</h2>
+      <div className="mt-4 grid gap-4 sm:grid-cols-3">
+        <div className="card"><div className="flex items-center gap-2 font-semibold text-forest-800"><SlidersHorizontal size={20} aria-hidden="true" />{c("consentTitle")}</div><p className="mt-2 text-sm text-charcoal-700">{c("consent")}</p></div>
+        <div className="card"><div className="flex items-center gap-2 font-semibold text-forest-800"><Download size={20} aria-hidden="true" />{c("accessTitle")}</div><p className="mt-2 text-sm text-charcoal-700">{c("access")}</p></div>
+        <div className="card"><div className="flex items-center gap-2 font-semibold text-forest-800"><KeyRound size={20} aria-hidden="true" />{c("deleteTitle")}</div><p className="mt-2 text-sm text-charcoal-700">{c("delete")}</p></div>
+      </div>
+      <Link href="/account/privacy" className="btn-primary mt-4">{c("openSettings")}</Link>
+      <p className="mt-2 text-xs text-charcoal-500">{c("signInFirst")}</p>
+
+      <h2 className="mt-10 text-2xl font-semibold">{c("limitsTitle")}</h2>
+      <p className="mt-2 text-charcoal-700">{c("limits")}</p>
+
+      <div className="card mt-10 flex flex-wrap items-center justify-between gap-4">
+        <div><div className="font-semibold">{c("questions")}</div><p className="text-sm text-charcoal-600">{c("questionsText")}</p></div>
+        <a href={`mailto:${CLINIC.email}?subject=Privacy`} className="btn-outline"><Mail size={18} aria-hidden="true" />{CLINIC.email}</a>
+      </div>
     </div>
   );
 }

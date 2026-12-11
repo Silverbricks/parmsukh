@@ -38,11 +38,11 @@
  "f": {
   "title": "शीर्षक (H1)",
   "slug": "वेब पता",
-  "slugHint": "/knowledge-centre/… छोटे अंग्रेज़ी अक्षर, अंक और हाइफ़न। प्रकाशन के बाद बदला नहीं जा सकता।",
+  "slugHint": "/knowledge/… छोटे अंग्रेज़ी अक्षर, अंक और हाइफ़न। बाद में बदलने के लिए लेख के पेज पर “वेब पता” का उपयोग करें: पुराना पता तब रीडायरेक्ट होगा।",
   "category": "श्रेणी",
   "summary": "छोटा सारांश (कार्ड और खोज परिणाम, अधिकतम 400 अक्षर)",
   "body": "लेख का पाठ",
-  "bodyHint": "## शीर्षक · ### उप-शीर्षक · - सूची · 1. क्रमांकित · **बोल्ड** · [link](/knowledge-centre/…) · बॉक्स: !> महत्वपूर्ण, E> आपातकाल, i> जानने योग्य, T> पारंपरिक मान्यता, S> विज्ञान क्या कहता है · समयरेखा: ~ 1796 | पाठ · उपकरण: [[diagram:preparation]] [[diagram:dilution]] [[tool:potency]] [[tool:label]] [[find-help]] [[tool:breathing]] [[tool:checklist]] · हर दावे का प्रमाण: [evidence:strong|moderate|limited|traditional|none] दावे का पाठ",
+  "bodyHint": "## शीर्षक · ### उप-शीर्षक · - सूची · 1. क्रमांकित · **बोल्ड** · [link](/knowledge/…) · बॉक्स: !> महत्वपूर्ण, E> आपातकाल, i> जानने योग्य, T> पारंपरिक मान्यता, S> विज्ञान क्या कहता है · समयरेखा: ~ 1796 | पाठ · उपकरण: [[diagram:preparation]] [[diagram:dilution]] [[tool:potency]] [[tool:label]] [[find-help]] [[tool:breathing]] [[tool:checklist]] · हर दावे का प्रमाण: [evidence:strong|moderate|limited|traditional|none] दावे का पाठ",
   "references": "संदर्भ (हर पंक्ति में एक, https लिंक के साथ)",
   "referencesHint": "शीर्षक – प्रकाशक, वर्ष। https://…  प्रकाशन से पहले आवश्यक।",
   "related": "संबंधित लेख",

@@ -10,6 +10,7 @@ import { CONCERNS, ENTRY_ACTIONS, ENTRY_NOTE_REQUIRED, EVIDENCE_LABELS, LIBRARY_
 import type { FormState } from "./auth";
 import { getT } from "@/i18n/server";
 import { translateProblem } from "@/lib/content-problems-i18n";
+import { slugTaken } from "@/lib/url-addresses";
 
 const RESERVED_LIBRARY_SLUGS = new Set(["natural-wellness", "herbal"]);
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 60);
@@ -49,8 +50,8 @@ export async function saveEntry(_: FormState, fd: FormData): Promise<FormState> 
     return { message: problems.length ? t("adminContent.common.draftSavedBut", { problem: translateProblem(t, problems[0]) }) : t("adminContent.common.draftSaved") };
   }
   let slug = slugify(data.title) || "entry";
-  // /library/natural-wellness and /library/herbal are knowledge-centre pages, so entries may not use those addresses.
-  if (RESERVED_LIBRARY_SLUGS.has(slug) || await db.libraryEntry.findUnique({ where: { slug } })) slug = `${slug}-${Math.random().toString(36).slice(2, 6)}`;
+  // Entries live at /knowledge/{slug} (URL SRS), shared with knowledge articles: never reuse a slug or a fixed page.
+  if (RESERVED_LIBRARY_SLUGS.has(slug) || await slugTaken("LibraryEntry", slug)) slug = `${slug}-${Math.random().toString(36).slice(2, 6)}`;
   const e = await db.libraryEntry.create({ data: { ...data, slug, authorId: s.uid } });
   await audit(s, "LIBRARY_ENTRY_CREATED", "LibraryEntry", e.id);
   redirect(`/admin/library/${e.id}`);
@@ -80,6 +81,6 @@ export async function entryTransition(_: FormState, fd: FormData): Promise<FormS
   if (res.count === 0) return { error: tr("adminContent.library.changed") };
   await audit(s, `LIBRARY_ENTRY_${action}`, "LibraryEntry", id, { from: e.status, to: t.to });
   revalidatePath(`/admin/library/${id}`);
-  revalidatePath("/library");
+  revalidatePath("/knowledge/health-library");
   return { message: tr("adminContent.common.done", { action: tr.label("adminContent.entryAction", action, t.label) }) };
 }

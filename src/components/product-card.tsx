@@ -7,7 +7,7 @@ export async function ProductCard({ p, inStock }: { p: { slug: string; name: str
   const t = await getT();
   const off = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
   return (
-    <Link href={`/store/${p.slug}`} className="card group flex flex-col p-3 transition hover:shadow-md">
+    <Link href={`/shop/products/${p.slug}`} className="card group flex flex-col p-3 transition hover:shadow-md">
       <ProductArt name={p.name} system={p.system} />
       <div className="mt-3 flex-1">
         <div className="text-xs text-charcoal-500">{p.brand}</div>

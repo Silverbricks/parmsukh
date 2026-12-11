@@ -29,7 +29,7 @@ export async function saveFamilyMember(_: FormState, fd: FormData): Promise<Form
     const m = await db.familyMember.create({ data: { ...data, patientId: patient.id } });
     await audit(session, "FAMILY_MEMBER_ADDED", "FamilyMember", m.id);
   }
-  revalidatePath("/dashboard/family");
+  revalidatePath("/account/family");
   return { message: t("account.saved") };
 }
 
@@ -43,6 +43,6 @@ export async function removeFamilyMember(_: FormState, fd: FormData): Promise<Fo
   const r = await db.familyMember.updateMany({ where: { id, patientId: patient.id, active: true }, data: { active: false } });
   if (!r.count) return { error: t("account.familyNotFound") };
   await audit(session, "FAMILY_MEMBER_REMOVED", "FamilyMember", id);
-  revalidatePath("/dashboard/family");
+  revalidatePath("/account/family");
   return { message: t("account.removed") };
 }

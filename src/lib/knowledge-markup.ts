@@ -3,6 +3,7 @@
  * Produces plain data; React rendering is in src/components/knowledge/article-body.tsx. No HTML is ever
  * passed through: every character of text ends up as a React text node.
  */
+import { canonicalLink } from "./url-map";
 import { EVIDENCE_LEVELS, type EvidenceLevel } from "./knowledge-systems";
 
 export type Inline = { t: "text"; v: string } | { t: "b"; v: string } | { t: "link"; v: string; href: string };
@@ -23,10 +24,13 @@ const EVIDENCE_LINE = /^\[evidence:([a-z]+)\]\s+(.+)$/;
 const BOXES: Record<string, BoxKind> = { "!>": "warning", "E>": "emergency", "i>": "note", "T>": "traditional", "S>": "science" };
 export const WIDGETS = ["diagram:preparation", "diagram:dilution", "tool:label", "tool:potency", "find-help", "tool:breathing", "tool:checklist"] as const;
 
-/** Only site-relative links and https links are allowed. */
+/**
+ * Only site-relative links and https links are allowed. A site link written with an old address (before the URL
+ * standardisation) is shown at its canonical address, so content never sends a reader through a redirect.
+ */
 export function safeHref(href: string): string | null {
   const h = href.trim();
-  if (/^\/(?!\/)[\w\-./?=&#%]*$/.test(h)) return h;
+  if (/^\/(?!\/)[\w\-./?=&#%]*$/.test(h)) return canonicalLink(h);
   if (/^https:\/\/[^\s"'<>]+$/.test(h)) return h;
   return null;
 }

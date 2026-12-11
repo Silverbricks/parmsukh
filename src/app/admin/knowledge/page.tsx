@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { Badge, Empty, PageHeader } from "@/components/ui";
 import { KnowledgeTabs, adminSystem } from "@/components/knowledge/admin-tabs";
-import { knowledgeHref } from "@/lib/knowledge-systems";
+import { articleHref, knowledgeHref } from "@/lib/knowledge-systems";
 import { KSTATUS_BADGE, kStatus } from "@/components/knowledge/admin-forms";
 import { KNOWLEDGE_STATUSES } from "@/lib/knowledge";
 import { fmtDate } from "@/lib/format";
@@ -26,7 +26,7 @@ export default async function AdminKnowledge({ searchParams }: { searchParams: P
         ...(sp.q ? { OR: [{ title: { contains: sp.q } }, { body: { contains: sp.q } }, { slug: { contains: sp.q } }] } : {}),
       },
       orderBy: [{ category: { sort: "asc" } }, { sort: "asc" }],
-      select: { id: true, slug: true, title: true, status: true, publishAt: true, reviewDue: true, updatedAt: true, category: { select: { name: true, section: true } } },
+      select: { id: true, slug: true, title: true, status: true, publishAt: true, reviewDue: true, updatedAt: true, category: { select: { name: true, slug: true, section: true } } },
     }),
     db.knowledgeArticle.count({ where: { status: "IN_REVIEW", system } }),
   ]);
@@ -48,7 +48,7 @@ export default async function AdminKnowledge({ searchParams }: { searchParams: P
             <thead><tr><th>{t("adminKnowledge.colTitle")}</th><th>{t("adminKnowledge.colCategory")}</th><th>{t("adminKnowledge.colStatus")}</th><th>{t("adminKnowledge.colReviewDue")}</th><th>{t("adminKnowledge.colUpdated")}</th><th /></tr></thead>
             <tbody>{rows.map((a) => { const st = kStatus(a); return (
               <tr key={a.id}>
-                <td>{a.title}<div className="text-xs text-charcoal-500">{knowledgeHref(system, a.slug, a.category.section)}</div></td>
+                <td>{a.title}<div className="text-xs text-charcoal-500">{articleHref(system, a)}</div></td>
                 <td className="text-xs">{a.category.name}</td>
                 <td><Badge s={KSTATUS_BADGE[st] ?? "PENDING"} text={t(`adminKnowledge.status.${st}`)} /></td>
                 <td className={`text-xs ${a.reviewDue && a.reviewDue < today ? "font-semibold text-red-700" : ""}`}>{a.reviewDue ? fmtDate(a.reviewDue, intl) : "—"}{a.reviewDue && a.reviewDue < today && <div>{t("adminKnowledge.overdue")}</div>}</td>

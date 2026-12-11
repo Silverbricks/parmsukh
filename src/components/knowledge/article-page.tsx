@@ -11,7 +11,7 @@ import { ArticleBody, KnowledgeDisclaimer } from "@/components/knowledge/article
 import { Breadcrumbs, SafetyBanner, jsonLdScript } from "@/components/knowledge/chrome";
 import { EnglishOnlyNote } from "@/components/english-only";
 import { PrintButton } from "@/components/print-button";
-import { knowledgeCategoryHref, knowledgeHref, parseFacts, type KnowledgeSystem } from "@/lib/knowledge-systems";
+import { articleHref, knowledgeCategoryHref, parseFacts, type KnowledgeSystem } from "@/lib/knowledge-systems";
 import { emergencyFor, systemChrome, PrivateHelpCard } from "./system-chrome";
 
 /** Metadata for an article page of any knowledge system. */
@@ -45,7 +45,7 @@ export async function KnowledgeArticleView({ system, slug }: { system: Knowledge
   const facts = parseFacts(a.facts ?? "");
   const jsonLd = {
     "@context": "https://schema.org", "@type": "MedicalWebPage", headline: a.title, name: a.title, description: a.seoDescription || a.summary,
-    url: `${base}${knowledgeHref(system, a.slug, a.category.section)}`, inLanguage: LOCALES[a.translated ? locale : "en"].hreflang,
+    url: `${base}${articleHref(system, a)}`, inLanguage: LOCALES[a.translated ? locale : "en"].hreflang,
     datePublished: a.publishedAt?.toISOString(), dateModified: a.updatedAt.toISOString(), lastReviewed: a.reviewedAt?.toISOString(),
     author: { "@type": "Organization", name: "PARMSUKH Natural Cure Centre" },
     ...(a.reviewerName ? { reviewedBy: { "@type": "Person", name: a.reviewerName } } : {}),
@@ -120,7 +120,7 @@ export async function KnowledgeArticleView({ system, slug }: { system: Knowledge
               <h2 className="font-semibold">{t("knowledge.article.related")}</h2>
               <ul className="mt-2 space-y-3">
                 {related.map((r) => (
-                  <li key={r.id}><Link href={knowledgeHref(system, r.slug, r.category.section)} className="block text-sm font-medium text-forest-700 hover:underline">{r.title}</Link>
+                  <li key={r.id}><Link href={articleHref(system, r)} className="block text-sm font-medium text-forest-700 hover:underline">{r.title}</Link>
                     <p className="text-xs text-charcoal-600">{r.summary.length > 110 ? `${r.summary.slice(0, 110)}…` : r.summary}</p></li>
                 ))}
               </ul>

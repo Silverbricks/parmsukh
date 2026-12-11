@@ -1,39 +1,32 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { getLocale, getT } from "@/i18n/server";
 import { LOCALES } from "@/i18n/config";
 import { siteUrl } from "@/lib/site";
 import { db } from "@/lib/db";
-import { helpCountries, knowledgeArticleSection, listKnowledgeArticles, listKnowledgeCategories } from "@/lib/knowledge-data";
-import { knowledgeHref, levelSection, parseFacts, sectionKey, systemNs, systemSections, type KnowledgeSystem } from "@/lib/knowledge-systems";
-import { KnowledgeArticleView, knowledgeArticleMetadata } from "@/components/knowledge/article-page";
+import { helpCountries, listKnowledgeArticles, listKnowledgeCategories } from "@/lib/knowledge-data";
+import { knowledgeHref, levelSection, parseFacts, sectionHref, sectionKey, systemNs, systemSections, type KnowledgeSystem } from "@/lib/knowledge-systems";
 import { KnowledgeDisclaimer } from "@/components/knowledge/article-body";
 import { Breadcrumbs, SafetyBanner } from "@/components/knowledge/chrome";
 import { emergencyFor, systemChrome } from "@/components/knowledge/system-chrome";
 
 /**
- * Shared pages of the sectioned knowledge systems (Physiotherapy, Lifestyle Guidance):
- * <base>/<section> lists the section's CMS categories and their pages; <base>/<section>/<slug> is an article.
+ * Section pages of the sectioned knowledge systems (Physiotherapy, Lifestyle Guidance): each lists the section's CMS
+ * categories and their pages. Articles themselves live at /knowledge/{slug} (URL SRS).
  */
 export const LEVELS = ["Beginner", "Intermediate", "Advanced"] as const;
 const isSection = (system: string, s: string) => systemSections(system).includes(s);
 
 export async function sectionMetadata(system: KnowledgeSystem, section: string) {
-  if (!isSection(system, section)) return knowledgeArticleMetadata(system, section);
+  if (!isSection(system, section)) return {};
   const t = await getT();
   const ns = systemNs(system);
   return { title: t(`${ns}.sectionMeta`, { name: t(sectionKey(system, section)) }), description: t(sectionKey(system, section, "intro")) };
 }
 
 export async function SectionPage({ system, section, level: rawLevel, intro, footer }: { system: KnowledgeSystem; section: string; level?: string; intro?: ReactNode; footer?: ReactNode }) {
-  if (!isSection(system, section)) {
-    // <base>/<article-slug>: send it to the article's own section.
-    const actual = await knowledgeArticleSection(section, system);
-    if (actual === null) notFound();
-    if (isSection(system, actual)) redirect(knowledgeHref(system, section, actual));
-    return <KnowledgeArticleView system={system} slug={section} />;
-  }
+  if (!isSection(system, section)) notFound();
   const ns = systemNs(system);
   const [t, locale] = await Promise.all([getT(), getLocale()]);
   const [cats, articles, countries] = await Promise.all([listKnowledgeCategories(system), listKnowledgeArticles({ system }), helpCountries(LOCALES[locale].intl)]);
@@ -47,7 +40,7 @@ export async function SectionPage({ system, section, level: rawLevel, intro, foo
   const levelLabel = (d: string) => { const l = LEVELS.find((x) => d.startsWith(x)); return l ? t(`${ns}.level.${l}`) : d; };
   const listFor = (id: string) => articles.filter((a) => a.category.id === id && (!level || difficulty(factsOf.get(a.id) ?? "").startsWith(level)));
   const chrome = systemChrome(system, t);
-  const here = `${knowledgeHref(system)}/${section}`;
+  const here = sectionHref(system, section);
   return (
     <div className="container-p max-w-5xl py-8">
       <Breadcrumbs t={t} base={siteUrl()} root={chrome.root} items={[{ name: t(sectionKey(system, section)) }]} />
@@ -92,13 +85,4 @@ export async function SectionPage({ system, section, level: rawLevel, intro, foo
       <div className="mt-8"><KnowledgeDisclaimer t={t} system={system} /></div>
     </div>
   );
-}
-
-/** <base>/<section>/<slug>. An article reached under the wrong section moves to its own address. */
-export async function SectionArticle({ system, section, slug }: { system: KnowledgeSystem; section: string; slug: string }) {
-  if (!isSection(system, section)) notFound();
-  const actual = await knowledgeArticleSection(slug, system);
-  if (actual === null) notFound();
-  if (actual !== section) redirect(knowledgeHref(system, slug, actual));
-  return <KnowledgeArticleView system={system} slug={slug} />;
 }

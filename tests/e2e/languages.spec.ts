@@ -87,7 +87,7 @@ test.describe("language addresses and search engines", () => {
   });
   test("protected areas stay protected under a language prefix", async ({ page, context }) => {
     await context.clearCookies();
-    await page.goto("/hi/dashboard");
+    await page.goto("/hi/account");
     await expect(page).toHaveURL(/\/login/);
     await page.goto("/pa/admin");
     await expect(page).toHaveURL(/\/staff-login/);
@@ -120,8 +120,8 @@ test.describe("preference follows the account", () => {
     await page.fill("input[name=email]", "booker@example.com");
     await page.fill("input[name=password]", "booking patient passphrase");
     await page.click("button[type=submit]");
-    await expect(page).toHaveURL(/\/dashboard/);
-    await page.goto("/dashboard/profile");
+    await expect(page).toHaveURL(/\/account/);
+    await page.goto("/account/profile");
     await expect(page.getByTestId("language-preference")).toBeVisible();
     await page.getByTestId("language-preference").locator("input[value=pa]").check();
     await page.getByTestId("language-preference").getByRole("button", { name: "Save preference" }).click();
@@ -132,7 +132,7 @@ test.describe("preference follows the account", () => {
     await page.getByTestId("panel-language-menu").locator("[data-locale=hi]").click();
     await expect(page.locator("html")).toHaveAttribute("lang", "hi");
     expect((await db.user.findUniqueOrThrow({ where: { email: "booker@example.com" } })).locale).toBe("pa");
-    await page.goto("/dashboard/profile");
+    await page.goto("/account/profile");
     await expect(page.getByTestId("language-temporary")).toBeVisible();
 
     const other = await browser.newContext(); // a different device: no cookies
@@ -142,7 +142,7 @@ test.describe("preference follows the account", () => {
     await p2.fill("input[name=email]", "booker@example.com");
     await p2.fill("input[name=password]", "booking patient passphrase");
     await p2.click("button[type=submit]");
-    await expect(p2).toHaveURL(/\/dashboard/);
+    await expect(p2).toHaveURL(/\/account/);
     await expect(p2.locator("html")).toHaveAttribute("lang", "pa");
     await other.close();
     await db.user.update({ where: { email: "booker@example.com" }, data: { locale: "en" } });
@@ -239,7 +239,7 @@ test.describe("admin: languages and translations", () => {
 
 test.describe("mobile (languages)", () => {
   test.use({ viewport: { width: 375, height: 740 }, isMobile: true, hasTouch: true });
-  for (const url of ["/hi", "/pa", "/hi/conditions/indigestion-and-acidity", "/pa/book", "/hi/guidance", "/pa/store", "/hi/ask", "/pa/register"]) {
+  for (const url of ["/hi", "/pa", "/hi/conditions/indigestion-and-acidity", "/pa/appointments/book", "/hi/health-guidance", "/pa/shop", "/hi/ask-parmsukh", "/pa/register"]) {
     test(`no horizontal overflow on ${url}`, async ({ page }) => {
       expect((await page.goto(url))?.status()).toBe(200);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
@@ -302,7 +302,7 @@ test.describe("Global Multilingual SRS", () => {
     await page.fill("input[name=email]", "booker@example.com");
     await page.fill("input[name=password]", "booking patient passphrase");
     await page.click("button[type=submit]");
-    await expect(page).toHaveURL(/dashboard/);
+    await expect(page).toHaveURL(/account/);
     await expect(page.locator("html")).toHaveAttribute("lang", "pa");
     expect((await db.user.findUnique({ where: { email: "booker@example.com" } }))?.locale).toBe("pa");
     await ctx.close();
@@ -315,7 +315,7 @@ test.describe("Global Multilingual SRS", () => {
     await p2.fill("input[name=email]", "booker@example.com");
     await p2.fill("input[name=password]", "booking patient passphrase");
     await p2.click("button[type=submit]");
-    await expect(p2).toHaveURL(/dashboard/);
+    await expect(p2).toHaveURL(/account/);
     await expect(p2.locator("html")).toHaveAttribute("lang", "en");
     expect((await db.user.findUnique({ where: { email: "booker@example.com" } }))?.locale).toBe("en");
     await ctx2.close();

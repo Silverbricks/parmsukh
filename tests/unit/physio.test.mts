@@ -21,12 +21,15 @@ const ARTICLES = [
 const FAQS = await optional("physio-en-techniques.ts", "PHYSIO_FAQS");
 const catOf = new Map(PHYSIO_CATEGORIES.map((c) => [c.slug, c]));
 
-test("physiotherapy pages live under their section", () => {
-  assert.equal(S.knowledgeHref("PHYSIOTHERAPY"), "/physiotherapy");
-  assert.equal(S.knowledgeHref("PHYSIOTHERAPY", "sciatica", "conditions"), "/physiotherapy/conditions/sciatica");
-  // An unknown section falls back to /physiotherapy/<slug>, which redirects to the proper address.
-  assert.equal(S.knowledgeHref("PHYSIOTHERAPY", "sciatica", "bogus"), "/physiotherapy/sciatica");
-  assert.equal(S.knowledgeCategoryHref("PHYSIOTHERAPY", "physio-knee", "conditions"), "/physiotherapy/conditions#cat-physio-knee");
+test("physiotherapy addresses (URL SRS)", () => {
+  assert.equal(S.knowledgeHref("PHYSIOTHERAPY"), "/treatments/physiotherapy");
+  assert.equal(S.knowledgeHref("PHYSIOTHERAPY", "sciatica", "conditions"), "/knowledge/sciatica");
+  assert.equal(S.knowledgeHref("PHYSIOTHERAPY", "heel-raises", "exercises"), "/knowledge/exercises/heel-raises");
+  assert.equal(S.knowledgeHref("PHYSIOTHERAPY", "sciatica", "bogus"), "/knowledge/sciatica");
+  assert.equal(S.sectionHref("PHYSIOTHERAPY", "conditions"), "/knowledge/physiotherapy-conditions");
+  assert.equal(S.sectionHref("PHYSIOTHERAPY", "exercises"), "/knowledge/exercise-library");
+  assert.equal(S.sectionHref("PHYSIOTHERAPY", "posture"), "/treatments/physiotherapy/posture");
+  assert.equal(S.knowledgeCategoryHref("PHYSIOTHERAPY", "physio-knee", "conditions"), "/knowledge/physiotherapy-conditions#cat-physio-knee");
   for (const r of ["faq", "body-parts", "find-physiotherapist", ...S.PHYSIO_SECTIONS]) assert.ok(S.RESERVED_SLUGS.has(r), r);
   assert.deepEqual(S.systemSections("WELLNESS"), []);
 });

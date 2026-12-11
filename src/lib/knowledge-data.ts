@@ -1,7 +1,7 @@
 import { db } from "./db";
 import { localizeRows } from "./content-i18n";
 import { plainText } from "./knowledge-markup";
-import type { KnowledgeSystem } from "./knowledge-systems";
+import { articleHref, isKnowledgeSystem, type KnowledgeSystem } from "./knowledge-systems";
 
 /**
  * Public reads for the Knowledge Centre. Only PUBLISHED items whose publishAt has passed are shown, and text is
@@ -71,10 +71,14 @@ export async function searchKnowledge(q: string, system: KnowledgeSystem = "HOMO
   };
 }
 
-/** Where an article lives (for redirecting <base>/<slug> to <base>/<section>/<slug>). */
-export async function knowledgeArticleSection(slug: string, system: KnowledgeSystem) {
-  const row = await db.knowledgeArticle.findFirst({ where: { slug, system, ...visibleWhere(), category: { active: true, system } }, select: { category: { select: { section: true } } } });
-  return row ? row.category.section : null;
+/**
+ * Which system a visible article belongs to, with its canonical address (URL SRS: one address per page). Article
+ * slugs are unique across systems, so the slug alone finds it.
+ */
+export async function locateKnowledgeArticle(slug: string) {
+  const row = await db.knowledgeArticle.findFirst({ where: { slug, ...visibleWhere(), category: { active: true } }, select: { system: true, slug: true, category: { select: { slug: true, section: true } } } });
+  if (!row || !isKnowledgeSystem(row.system)) return null;
+  return { system: row.system, href: articleHref(row.system, row) };
 }
 
 /** Countries for the Find Medical Help panel, with names in the reader's language. */

@@ -89,7 +89,7 @@ export function BodyExplorer({ items, initial }: { items: Record<string, BodyIte
                   </div>
                 ))
               )}
-              <Link href="/practitioners?type=PHYSIOTHERAPY" className="btn-primary mt-4">{t("systems.physio.find")}</Link>
+              <Link href="/find-care/physiotherapists" className="btn-primary mt-4">{t("systems.physio.find")}</Link>
             </>
           )}
         </section>

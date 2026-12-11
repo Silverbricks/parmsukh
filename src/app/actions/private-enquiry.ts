@@ -106,7 +106,7 @@ export async function memberPrivateAction(_: State, fd: FormData): Promise<State
   const e = isPrivateRef(ref) ? await db.privateEnquiry.findFirst({ where: { ref, userId: s.uid } }) : null;
   if (!e) return { error: t("mens.err.notFound") };
   const op = str(fd, "op");
-  const done = (key: string) => { revalidatePath(`/dashboard/private-enquiries/${ref}`); revalidatePath("/dashboard/private-enquiries"); return { message: t(key) }; };
+  const done = (key: string) => { revalidatePath(`/account/private-enquiries/${ref}`); revalidatePath("/account/private-enquiries"); return { message: t(key) }; };
 
   if (e.erasedAt) return { error: t("mens.err.erased") };
   if (op === "reply") {
@@ -243,7 +243,7 @@ export async function practitionerPrivateAction(_: State, fd: FormData): Promise
   const kind = str(fd, "kind") as MessageKind;
   if (!(kind in MESSAGE_KINDS) || kind === "STATUS") return { error: t("mens.err.status") };
   let body = str(fd, "body").trim().slice(0, DETAILS_MAX);
-  if (kind === "APPOINTMENT_OFFER") body = `${body}\n\n${t("mens.practitioner.bookLink")}: /book?doctor=${d.code}`.trim();
+  if (kind === "APPOINTMENT_OFFER") body = `${body}\n\n${t("mens.practitioner.bookLink")}: /appointments/book?doctor=${d.code}`.trim();
   if (body.length < 2) return { error: t("mens.err.empty") };
   const status: PrivateStatus = kind === "INFO_REQUEST" ? "AWAITING_INFO" : kind === "APPOINTMENT_OFFER" ? "APPOINTMENT_OFFERED" : kind === "GUIDANCE" ? "RESPONDED" : (e.status as PrivateStatus);
   const close = on(fd, "close");
