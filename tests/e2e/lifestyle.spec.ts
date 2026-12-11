@@ -106,12 +106,14 @@ test("admin adds a banner; it shows on the hub only while active", async ({ page
   await form.locator("input[name=href]").fill("javascript:alert(1)");
   await form.getByRole("button", { name: "Add banner" }).click();
   await expect(page.getByText("The link must be a page on this site")).toBeVisible();
-  // React 19 clears a form after each server action, so the fields are entered again after the refusal.
-  await form.locator("input[name=heading]").fill("Walk more this week");
-  await form.locator("input[name=buttonLabel]").fill("Read more");
+  // A refused save keeps what was typed (the shared ActionForm does not let React 19 clear the form).
+  await expect(form.locator("input[name=heading]")).toHaveValue("Walk more this week");
+  await expect(form.locator("textarea[name=description]")).toHaveValue("Small steps add up.");
   await form.locator("input[name=href]").fill("/lifestyle-guidance/exercise/walking-for-health");
   await form.getByRole("button", { name: "Add banner" }).click();
   await expect(page.getByTestId("admin-banner").first()).toContainText("Walk more this week");
+  // After a successful save the "new banner" form is empty again.
+  await expect(form.locator("input[name=heading]")).toHaveValue("");
   await page.goto("/lifestyle-guidance");
   await expect(page.getByTestId("banners-lifestyle").getByTestId("banner")).toContainText("Walk more this week");
   await db.banner.updateMany({ where: { heading: "Walk more this week" }, data: { active: false } });

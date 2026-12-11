@@ -2,8 +2,10 @@
 import { useFormStatus } from "react-dom";
 import { useT } from "@/i18n/client";
 
-export function Submit({ children, className = "btn-primary", pendingText, name, value, formNoValidate }: { children: React.ReactNode; className?: string; pendingText?: string; name?: string; value?: string; formNoValidate?: boolean }) {
-  const { pending } = useFormStatus();
+/** `pending` comes from the form when it submits through onSubmit (see ActionForm); otherwise from useFormStatus. */
+export function Submit({ children, className = "btn-primary", pendingText, name, value, formNoValidate, pending: forced }: { children: React.ReactNode; className?: string; pendingText?: string; name?: string; value?: string; formNoValidate?: boolean; pending?: boolean }) {
+  const status = useFormStatus();
+  const pending = forced ?? status.pending;
   return <button type="submit" className={className} disabled={pending} name={name} value={value} formNoValidate={formNoValidate}>{pending ? pendingText : children}</button>;
 }
 
