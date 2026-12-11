@@ -15,6 +15,7 @@ const NAV: (NavItem & { perm: Permission })[] = [
   { href: "/admin/approvals", label: "Review queue", perm: "products:approve" },
   { href: "/admin/knowledge", label: "Knowledge Centre", perm: "content:edit" },
   { href: "/admin/library", label: "Knowledge library", perm: "content:edit" },
+  { href: "/admin/banners", label: "Banners & posters", perm: "content:edit" },
   { href: "/admin/conditions", label: "Health conditions", perm: "content:edit" },
   { href: "/admin/products", label: "Products & equipment", perm: "products:manage" },
   { href: "/admin/inventory", label: "Inventory & expiry", perm: "products:manage" },

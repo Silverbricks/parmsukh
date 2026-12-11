@@ -26,7 +26,24 @@ export const KNOWLEDGE_TOPICS = {
   APPOINTMENTS: "Appointments",
   OTHER_QUESTION: "Other questions",
 } as const;
-export const ALL_ENQUIRY_TOPICS = { ...ENQUIRY_TOPICS, ...KNOWLEDGE_TOPICS } as const;
+/** Lifestyle Guidance "Need Help? Contact PARMSUKH" categories (Lifestyle SRS §16). Support, never a clinical consultation. */
+export const LIFESTYLE_TOPICS = {
+  LIFESTYLE_GENERAL: "General lifestyle guidance",
+  NUTRITION_EDUCATION: "Nutrition and diet education",
+  WEBSITE_HELP: "Website assistance",
+  PRACTITIONER_ENQUIRY: "Practitioner enquiry",
+  APPOINTMENT_HELP: "Appointment assistance",
+  CONTENT_CORRECTION: "Content correction",
+  TECHNICAL_SUPPORT: "Technical support",
+  LIFESTYLE_OTHER: "Other",
+} as const;
+export const ALL_ENQUIRY_TOPICS = { ...ENQUIRY_TOPICS, ...KNOWLEDGE_TOPICS, ...LIFESTYLE_TOPICS } as const;
+/** Where an enquiry came from: the general Ask form, the Knowledge Centre form or the Lifestyle Guidance form. */
+export const ENQUIRY_SOURCES = ["ask", "knowledge", "lifestyle"] as const;
+export type EnquirySource = (typeof ENQUIRY_SOURCES)[number];
+export const topicsFor = (source?: string) => (source === "knowledge" ? KNOWLEDGE_TOPICS : source === "lifestyle" ? LIFESTYLE_TOPICS : ENQUIRY_TOPICS);
+/** Message namespace of a source's topic labels. */
+export const topicLabelNs = (source?: string) => (source === "knowledge" ? "labels.knowledgeTopic" : source === "lifestyle" ? "labels.lifestyleTopic" : "labels.enquiryTopic");
 export const ENQUIRY_LANGUAGES = ["en", "hi", "pa"] as const;
 
 export const ENQUIRY_STATUSES = { NEW: "New", IN_PROGRESS: "In progress", CLOSED: "Closed" } as const;
@@ -44,7 +61,7 @@ export function enquiryProblem(e: { name: string; email: string | null; mobile: 
   const india = !e.country || e.country === "IN";
   if (e.mobile && india && !/^[6-9]\d{9}$/.test(e.mobile)) return "Mobile number must be 10 digits.";
   if (e.mobile && !india && !validIntlPhone(e.mobile)) return "Enter a phone number with 7 to 15 digits, including the country code.";
-  if (!(e.topic in (e.source === "knowledge" ? KNOWLEDGE_TOPICS : ENQUIRY_TOPICS))) return "Choose what your enquiry is about.";
+  if (!(e.topic in topicsFor(e.source))) return "Choose what your enquiry is about.";
   if (e.message.trim().length < 10) return "Please write a little more about your enquiry.";
   if (e.message.length > ENQUIRY_MAX_LENGTH) return `Please keep your message under ${ENQUIRY_MAX_LENGTH} characters.`;
   if (!e.consent) return "Please agree that we may use your details to reply.";

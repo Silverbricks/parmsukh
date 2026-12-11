@@ -80,8 +80,8 @@ export async function knowledgeArticleSection(slug: string, system: KnowledgeSys
 /** Countries for the Find Medical Help panel, with names in the reader's language. */
 export async function helpCountries(intl: string) {
   const { regionName } = await import("@/i18n/format");
-  const rows = await db.country.findMany({ orderBy: [{ enabled: "desc" }, { name: "asc" }], select: { code: true, name: true, emergencyNumber: true, enabled: true } });
-  return rows.map((c) => ({ code: c.code, name: regionName(c.code, intl, c.name), emergency: c.emergencyNumber || "112", enabled: c.enabled }));
+  const rows = await db.country.findMany({ orderBy: [{ enabled: "desc" }, { name: "asc" }], select: { code: true, name: true, emergencyNumber: true, crisisLine: true, enabled: true } });
+  return rows.map((c) => ({ code: c.code, name: regionName(c.code, intl, c.name), emergency: c.emergencyNumber || "112", crisis: c.crisisLine, enabled: c.enabled }));
 }
 
 /** Body explorer index: for each body region, the visible pages of the categories that cover it. */

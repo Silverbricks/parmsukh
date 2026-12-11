@@ -5,7 +5,7 @@ import { Field, PageHeader } from "@/components/ui";
 import { KnowledgeTabs, adminSystem } from "@/components/knowledge/admin-tabs";
 import { saveKnowledgeCategory } from "@/app/actions/knowledge";
 import { getT } from "@/i18n/server";
-import { ALL_BODY_PARTS, systemSections } from "@/lib/knowledge-systems";
+import { ALL_BODY_PARTS, sectionKey, systemSections, usesBodyParts } from "@/lib/knowledge-systems";
 import type { T } from "@/i18n/format";
 
 /** Physiotherapy: which section a category lists under, and which body-explorer areas it appears on. */
@@ -18,14 +18,14 @@ function Placement({ t, system, section = "", bodyParts = "" }: { t: T; system: 
       <label className="block text-sm"><span className="label">{t("adminKnowledge.f.section")}</span>
         <select name="section" defaultValue={section} className="input mt-1 w-full">
           <option value="">{t("adminKnowledge.f.noSection")}</option>
-          {sections.map((x) => <option key={x} value={x}>{t(`physio.section.${x}.title`)}</option>)}
+          {sections.map((x) => <option key={x} value={x}>{t(sectionKey(system, x))}</option>)}
         </select>
       </label>
-      <fieldset className="rounded-lg border border-ivory-200 p-3"><legend className="px-1 text-sm font-medium">{t("adminKnowledge.f.bodyParts")}</legend>
+      {usesBodyParts(system) && <fieldset className="rounded-lg border border-ivory-200 p-3"><legend className="px-1 text-sm font-medium">{t("adminKnowledge.f.bodyParts")}</legend>
         <div className="flex flex-wrap gap-x-4 gap-y-1">
           {ALL_BODY_PARTS.map((p) => <label key={p} className="flex items-center gap-1 text-sm"><input type="checkbox" name="bodyParts" value={p} defaultChecked={on.has(p)} /> {t(`physio.part.${p}`)}</label>)}
         </div>
-      </fieldset>
+      </fieldset>}
     </>
   );
 }

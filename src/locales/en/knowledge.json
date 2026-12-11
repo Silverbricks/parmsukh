@@ -179,7 +179,8 @@
   "CA": "Emergency 911. Call 811 for health advice in most provinces.",
   "healthdirect": "healthdirect Australia",
   "nhs": "NHS 111 online",
-  "book": "Book an appointment"
+  "book": "Book an appointment",
+  "crisis": "Thinking about suicide or self-harm? Call {line}."
  },
  "ask": {
   "metaTitle": "Ask PARMSUKH – questions about Homoeopathy",

@@ -105,7 +105,9 @@
   "enquirySubject": "We received your enquiry {ref}",
   "enquiry": "Dear {name}, thank you for contacting PARMSUKH. Your reference is {ref}. We usually reply within one working day. We cannot give medical advice by email: for an emergency call 112.",
   "testSubject": "Test email",
-  "test": "This is a test email from PARMSUKH. Email delivery through Resend is working."
+  "test": "This is a test email from PARMSUKH. Email delivery through Resend is working.",
+  "enquiryUpdateSubject": "Your PARMSUKH enquiry {ref}",
+  "enquiryUpdate": "Hello {name}, the status of your enquiry {ref} is now: {status}. Reply to this email if you need anything else. – PARMSUKH"
  },
  "notice": {
   "accountLink": "Account link email (link not stored).",

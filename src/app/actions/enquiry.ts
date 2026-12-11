@@ -7,12 +7,12 @@ import { audit } from "@/lib/audit";
 import { notify } from "@/lib/notify";
 import { normaliseEmail, normaliseMobile } from "@/lib/otp";
 import { evaluateSafety } from "@/lib/safety";
-import { ALL_ENQUIRY_TOPICS, ENQUIRY_LANGUAGES, ENQUIRY_LIMIT_PER_HOUR, ENQUIRY_MAX_LENGTH, ENQUIRY_STATUSES, enquiryProblem } from "@/lib/enquiries";
+import { ALL_ENQUIRY_TOPICS, ENQUIRY_LANGUAGES, ENQUIRY_LIMIT_PER_HOUR, ENQUIRY_MAX_LENGTH, ENQUIRY_SOURCES, ENQUIRY_STATUSES, enquiryProblem, type EnquirySource } from "@/lib/enquiries";
 import { COUNTRY_PACKS } from "@/lib/country-packs";
 import { removeUpload, storeImageUpload } from "@/lib/files";
 import { str } from "@/lib/format";
 import type { FormState } from "./auth";
-import { getLocale, getT } from "@/i18n/server";
+import { getLocale, getT, getTFor } from "@/i18n/server";
 
 /** Translation keys for the English validation text from lib/enquiries (the lib keeps its English). */
 const PROBLEM_KEYS: Record<string, string> = {
@@ -39,7 +39,8 @@ export async function submitEnquiry(_: EnquiryState, fd: FormData): Promise<Enqu
   if (str(fd, "website")) return { ok: true, ref: "ENQ-000000", emergency: false }; // honeypot: bots fill hidden fields
   const s = await getSession();
   const rawMobile = str(fd, "mobile");
-  const source = str(fd, "source") === "knowledge" ? "knowledge" : "ask";
+  const rawSource = str(fd, "source");
+  const source: EnquirySource = (ENQUIRY_SOURCES as readonly string[]).includes(rawSource) ? (rawSource as EnquirySource) : "ask";
   const countryRaw = str(fd, "country");
   const country = COUNTRY_PACKS.some((c) => c.code === countryRaw) || countryRaw === "OTHER" ? countryRaw : "IN";
   const langRaw = str(fd, "language");
@@ -65,7 +66,8 @@ export async function submitEnquiry(_: EnquiryState, fd: FormData): Promise<Enqu
     return { error: t("ask.err.limit") };
   // Optional label photo: images only, identifying metadata removed, stored privately (staff-only download).
   let label: { storedName: string; mime: string } | null = null;
-  const photo = source === "knowledge" ? fd.get("labelPhoto") : null;
+  // Knowledge: a medicine label photo. Lifestyle: an optional screenshot (e.g. of content to correct). Images only.
+  const photo = source === "ask" ? null : fd.get("labelPhoto");
   if (photo instanceof File && photo.size > 0) {
     const up = await storeImageUpload(photo);
     if ("error" in up) return { error: t("ask.err.photo") };
@@ -76,7 +78,7 @@ export async function submitEnquiry(_: EnquiryState, fd: FormData): Promise<Enqu
   const row = await db.enquiry.create({
     data: {
       ref, name: e.name, email: e.email!, mobile: e.mobile, topic: e.topic, message: e.message, callBack: e.topic === "CALL_BACK", patientId: patient?.id ?? null,
-      source, country, language, medicineName: source === "knowledge" ? str(fd, "medicineName").slice(0, 120) : "",
+      source, country, language, medicineName: source === "knowledge" ? str(fd, "medicineName").slice(0, 120) : "", subject: source === "lifestyle" ? str(fd, "subject").slice(0, 150) : "",
       labelFile: label?.storedName ?? null, labelMime: label?.mime ?? null,
     },
   });
@@ -93,9 +95,16 @@ export async function updateEnquiry(_: FormState, fd: FormData): Promise<FormSta
   const s = await requirePermission("appointments:manage");
   const id = str(fd, "id"), status = str(fd, "status");
   if (!(status in ENQUIRY_STATUSES)) return { error: (await getT())("messages.enquiryAdmin.chooseStatus") };
+  const before = await db.enquiry.findUnique({ where: { id }, select: { status: true, email: true, name: true, ref: true, language: true } });
   const r = await db.enquiry.updateMany({ where: { id }, data: { status, staffNote: str(fd, "staffNote").slice(0, 2000), handledBy: s.uid } });
-  if (!r.count) return { error: (await getT())("messages.enquiryAdmin.notFound") };
+  if (!r.count || !before) return { error: (await getT())("messages.enquiryAdmin.notFound") };
   await audit(s, "ENQUIRY_UPDATED", "Enquiry", id, { status });
+  // Response notification (Lifestyle SRS §16): tells the person the status changed. Reference and status only, never notes.
+  if (fd.get("notifyUser") === "on" && before.status !== status) {
+    const tl = await getTFor(before.language);
+    await notify({ channel: "EMAIL", email: before.email, locale: before.language, subject: tl("messages.email.enquiryUpdateSubject", { ref: before.ref }),
+      message: tl("messages.email.enquiryUpdate", { name: before.name.split(" ")[0], ref: before.ref, status: tl.label("labels.enquiryStatus", status, ENQUIRY_STATUSES[status as keyof typeof ENQUIRY_STATUSES]) }) });
+  }
   revalidatePath("/admin/enquiries");
   return { message: (await getT())("messages.enquiryAdmin.saved") };
 }

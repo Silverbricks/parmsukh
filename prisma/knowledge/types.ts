@@ -13,6 +13,12 @@ export type PhysioCategorySlug =
   | "physio-ex-neck-shoulder" | "physio-ex-back-core" | "physio-ex-hip-knee" | "physio-ex-ankle-foot" | "physio-ex-hand-wrist" | "physio-ex-balance-mobility"
   | "physio-rehabilitation" | "physio-posture" | "physio-techniques" | "physio-age-groups" | "physio-safety";
 
+export type LifestyleCategorySlug =
+  | "ls-understanding-health"
+  | "ls-nutrition-basics" | "ls-macronutrients" | "ls-vitamins" | "ls-minerals" | "ls-fibre-digestion" | "ls-hydration" | "ls-food-library"
+  | "ls-diet-types" | "ls-meal-planning" | "ls-weight" | "ls-exercise" | "ls-sleep" | "ls-mental-wellness"
+  | "ls-daily-habits" | "ls-hygiene" | "ls-age-groups" | "ls-special-topics";
+
 export type SeedArticle<C extends string = KnowledgeCategorySlug> = {
   slug: string;                     // URL: <system base>/<slug>, unique across all systems
   category: C;

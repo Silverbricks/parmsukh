@@ -1,0 +1,49 @@
+{
+ "title": "Banners & posters",
+ "sub": "Promotional and educational banners shown on Lifestyle Guidance pages.",
+ "note": "Banners are shown only while active and within their dates (India time). Keep wording educational: no health claims, prices or promises. Images need a description for people using screen readers.",
+ "placement": {
+  "lifestyle": "Lifestyle Guidance home",
+  "lifestyle-nutrition": "Lifestyle Guidance: nutrition",
+  "lifestyle-exercise": "Lifestyle Guidance: exercise",
+  "lifestyle-sleep": "Lifestyle Guidance: sleep",
+  "lifestyle-mental-wellness": "Lifestyle Guidance: mental wellness",
+  "lifestyle-weight-management": "Lifestyle Guidance: weight management"
+ },
+ "new": "New banner",
+ "none": "No banners here yet.",
+ "live": "Showing now",
+ "notLive": "Not showing",
+ "save": "Save",
+ "create": "Add banner",
+ "delete": "Delete",
+ "saved": "Banner saved.",
+ "deleted": "Banner deleted.",
+ "allLanguages": "All languages",
+ "f": {
+  "placement": "Where it shows",
+  "language": "Language",
+  "sort": "Order",
+  "heading": "Heading",
+  "description": "Text",
+  "buttonLabel": "Button label (optional)",
+  "href": "Button link",
+  "hrefHint": "A page on this site, such as /lifestyle-guidance/sleep, or a full https:// address.",
+  "image": "Image (optional)",
+  "imageAlt": "Image description",
+  "startsAt": "Show from",
+  "endsAt": "Show until",
+  "active": "Active"
+ },
+ "err": {
+  "heading": "Add a heading.",
+  "placement": "Choose where the banner shows.",
+  "href": "The link must be a page on this site (starting with /) or an https:// address.",
+  "buttonLink": "A button needs both a label and a link.",
+  "date": "Enter a valid date and time.",
+  "order": "The end date must be after the start date.",
+  "alt": "Describe the image for people who cannot see it.",
+  "image": "The image must be a JPG, PNG or WebP file under the size limit.",
+  "notFound": "That banner no longer exists."
+ }
+}

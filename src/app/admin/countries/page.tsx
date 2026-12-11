@@ -24,6 +24,7 @@ export default async function Countries() {
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label={t("admin.countries.emergency")} name="emergencyNumber" required defaultValue={c.emergencyNumber} />
                 <Field label={t("admin.countries.urgent")} name="urgentNumber" defaultValue={c.urgentNumber} />
+                <Field label={t("admin.countries.crisis")} name="crisisLine" defaultValue={c.crisisLine} hint={t("admin.countries.checkOfficial")} className="sm:col-span-2" />
                 <Field label={t("admin.countries.currency")} name="currency" required maxLength={3} defaultValue={c.currency} />
                 <Select label={t("admin.countries.provider")} required name="paymentProvider" options={Object.entries(PAYMENT_PROVIDERS).map(([k, v]) => [k, t.label("admin.paymentProvider", k || "NONE", v)] as [string, string])} defaultValue={c.paymentProvider} />
               </div>

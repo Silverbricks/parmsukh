@@ -8,10 +8,11 @@ import type { SeedArticle, SeedCategory, SeedFaq, SeedTranslation } from "./know
 import { ARTICLES_PART1 } from "./knowledge/homoeopathy-en-part1";
 import { ARTICLES_PART2, CATEGORIES, FAQS } from "./knowledge/homoeopathy-en-part2";
 import { PHYSIO_CATEGORIES, PHYSIO_CATEGORIES_HI, PHYSIO_CATEGORIES_PA } from "./knowledge/physio-categories";
+import { LIFESTYLE_CATEGORIES, LIFESTYLE_CATEGORIES_HI, LIFESTYLE_CATEGORIES_PA } from "./knowledge/lifestyle-categories";
 import { WELLNESS_CATEGORIES, WELLNESS_CATEGORIES_HI, WELLNESS_CATEGORIES_PA } from "./knowledge/wellness-categories";
 
 /**
- * Loads the starter content of every knowledge system (Homoeopathy Knowledge Centre, Natural Wellness, Physiotherapy). Idempotent: an item that already exists is never
+ * Loads the starter content of every knowledge system (Homoeopathy Knowledge Centre, Natural Wellness, Physiotherapy, Lifestyle Guidance). Idempotent: an item that already exists is never
  * changed, so edits made in Admin → Knowledge Centre survive every restart.
  *
  * - production (publish: false): articles and FAQs go to IN_REVIEW for a Content Reviewer; Hindi and Punjabi
@@ -65,6 +66,18 @@ async function packs(): Promise<Pack[]> {
       ]),
       faqs: await list<SeedFaq<string>>([["physio-en-techniques.ts", "PHYSIO_FAQS"]]),
       translations: [["hi", mergeTr([PHYSIO_CATEGORIES_HI])], ["pa", mergeTr([PHYSIO_CATEGORIES_PA])]],
+    },
+    {
+      system: "LIFESTYLE", faqKey: "lifestyle-faq", categories: LIFESTYLE_CATEGORIES,
+      articles: await list<SeedArticle<string>>([
+        ["lifestyle-en-health-habits.ts", "LIFESTYLE_HEALTH_HABITS"], ["lifestyle-en-nutrition.ts", "LIFESTYLE_NUTRITION"],
+        ["lifestyle-en-vitamins-1.ts", "LIFESTYLE_VITAMINS_1"], ["lifestyle-en-vitamins-2.ts", "LIFESTYLE_VITAMINS_2"],
+        ["lifestyle-en-minerals-foods.ts", "LIFESTYLE_MINERALS"], ["lifestyle-en-minerals-foods.ts", "LIFESTYLE_FOODS"],
+        ["lifestyle-en-diet-meals.ts", "LIFESTYLE_DIET_MEALS"], ["lifestyle-en-weight-exercise.ts", "LIFESTYLE_WEIGHT"], ["lifestyle-en-weight-exercise.ts", "LIFESTYLE_EXERCISE"],
+        ["lifestyle-en-sleep-mind-age.ts", "LIFESTYLE_SLEEP_MIND_AGE"], ["lifestyle-en-age.ts", "LIFESTYLE_AGE"], ["lifestyle-en-special-faqs.ts", "LIFESTYLE_SPECIAL"],
+      ]),
+      faqs: await list<SeedFaq<string>>([["lifestyle-en-special-faqs.ts", "LIFESTYLE_FAQS"]]),
+      translations: [["hi", mergeTr([LIFESTYLE_CATEGORIES_HI])], ["pa", mergeTr([LIFESTYLE_CATEGORIES_PA])]],
     },
   ];
 }

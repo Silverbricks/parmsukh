@@ -126,7 +126,7 @@ export function LabelTool() {
   );
 }
 
-export type HelpCountry = { code: string; name: string; emergency: string; enabled?: boolean };
+export type HelpCountry = { code: string; name: string; emergency: string; crisis?: string; enabled?: boolean };
 const HELP_LINKS: Record<string, { key: string; href: string }[]> = {
   IN: [{ key: "knowledge.help.book", href: "/book" }],
   AU: [{ key: "knowledge.help.healthdirect", href: "https://www.healthdirect.gov.au/" }],
@@ -148,6 +148,7 @@ export function FindHelp({ countries, defaultCountry = "IN" }: { countries: Help
         <a href={`tel:${emergency}`} className="inline-flex items-center gap-2 rounded-lg bg-red-700 px-4 py-2 font-semibold text-white hover:bg-red-800"><Phone size={16} aria-hidden="true" />{emergency}</a>
       </div>
       <p className="mt-2 font-semibold">{t("knowledge.help.emergency", { number: emergency })}</p>
+      {c?.crisis && <p className="mt-1" data-testid="crisis-line">{t("knowledge.help.crisis", { line: c.crisis })}</p>}
       <button type="button" className="btn mt-3 bg-red-700 text-white hover:bg-red-800" aria-expanded={open} aria-controls="find-help-panel" onClick={() => setOpen(!open)}>{t("knowledge.help.button")}</button>
       {open && (
         <div id="find-help-panel" className="mt-3 space-y-2 rounded-lg bg-white p-3 text-sm text-charcoal-800">

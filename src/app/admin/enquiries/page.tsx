@@ -3,7 +3,7 @@ import { requirePermission } from "@/lib/auth";
 import { ActionForm } from "@/components/action-form";
 import { Badge, Empty, PageHeader } from "@/components/ui";
 import { deleteEnquiry, updateEnquiry } from "@/app/actions/enquiry";
-import { ALL_ENQUIRY_TOPICS, ENQUIRY_STATUSES } from "@/lib/enquiries";
+import { ALL_ENQUIRY_TOPICS, ENQUIRY_STATUSES, ENQUIRY_SOURCES, topicLabelNs } from "@/lib/enquiries";
 import { fmtDateTime } from "@/lib/format";
 import { getLocale, getT } from "@/i18n/server";
 import { LOCALES } from "@/i18n/config";
@@ -19,7 +19,7 @@ export default async function Enquiries({ searchParams }: { searchParams: Promis
   const intl = LOCALES[await getLocale()].intl;
   const sp = await searchParams;
   const status = sp.status && sp.status in ENQUIRY_STATUSES ? sp.status : undefined;
-  const source = sp.source === "ask" || sp.source === "knowledge" ? sp.source : undefined;
+  const source = (ENQUIRY_SOURCES as readonly string[]).includes(sp.source ?? "") ? sp.source : undefined;
   const rows = await db.enquiry.findMany({ where: { ...(status ? { status } : { status: { in: ["NEW", "IN_PROGRESS"] } }), ...(source ? { source } : {}) }, orderBy: { createdAt: "desc" }, take: 200 });
   const exportHref = `/api/admin/enquiries/export?${new URLSearchParams({ ...(status ? { status } : {}), ...(source ? { source } : {}) })}`;
   return (
@@ -27,7 +27,7 @@ export default async function Enquiries({ searchParams }: { searchParams: Promis
       <PageHeader title={t("admin.enquiries.title")} sub={t("admin.enquiries.sub")} />
       <form className="card flex flex-wrap gap-2">
         <select className="input w-48" name="status" defaultValue={sp.status ?? ""}><option value="">{t("admin.enquiries.open")}</option>{Object.entries(ENQUIRY_STATUSES).map(([k, v]) => <option key={k} value={k}>{t.label("labels.enquiryStatus", k, v)}</option>)}</select>
-        <select className="input w-48" name="source" defaultValue={sp.source ?? ""}><option value="">{t("adminKnowledge.enquiries.source")}: —</option><option value="ask">{t("adminKnowledge.enquiries.ask")}</option><option value="knowledge">{t("adminKnowledge.enquiries.knowledge")}</option></select>
+        <select className="input w-48" name="source" defaultValue={sp.source ?? ""}><option value="">{t("adminKnowledge.enquiries.source")}: —</option><option value="ask">{t("adminKnowledge.enquiries.ask")}</option><option value="knowledge">{t("adminKnowledge.enquiries.knowledge")}</option><option value="lifestyle">{t("adminKnowledge.enquiries.lifestyle")}</option></select>
         <button className="btn-primary">{t("admin.enquiries.show")}</button>
         <a href={exportHref} className="btn-outline ml-auto" data-testid="enquiry-export">{t("adminKnowledge.enquiries.export")}</a>
       </form>
@@ -37,12 +37,13 @@ export default async function Enquiries({ searchParams }: { searchParams: Promis
             <div key={e.id} className="card space-y-2" data-testid={`enquiry-${e.ref}`}>
               <div className="flex flex-wrap items-center gap-3">
                 <b>{e.ref}</b><Badge s={TONE[e.status] ?? "PENDING"} text={t.label("labels.enquiryStatus", e.status, ENQUIRY_STATUSES[e.status as keyof typeof ENQUIRY_STATUSES] ?? e.status)} />
-                <span className="text-sm">{e.source === "knowledge" ? t.label("labels.knowledgeTopic", e.topic, ALL_ENQUIRY_TOPICS[e.topic as keyof typeof ALL_ENQUIRY_TOPICS] ?? e.topic) : t.label("labels.enquiryTopic", e.topic, ALL_ENQUIRY_TOPICS[e.topic as keyof typeof ALL_ENQUIRY_TOPICS] ?? e.topic)}</span>
-                {e.source === "knowledge" && <span className="badge bg-forest-50 text-forest-800">{t("adminKnowledge.enquiries.knowledge")}</span>}
+                <span className="text-sm">{t.label(topicLabelNs(e.source), e.topic, ALL_ENQUIRY_TOPICS[e.topic as keyof typeof ALL_ENQUIRY_TOPICS] ?? e.topic)}</span>
+                {e.source !== "ask" && <span className="badge bg-forest-50 text-forest-800">{t(`adminKnowledge.enquiries.${e.source === "lifestyle" ? "lifestyle" : "knowledge"}`)}</span>}
                 <span className="text-xs text-charcoal-500">{fmtDateTime(e.createdAt, intl)} · {e.patientId ? t("admin.enquiries.registered") : t("admin.enquiries.guest")}</span>
               </div>
               <div className="text-sm"><b>{e.name}</b> · <a className="underline" href={`mailto:${e.email}?subject=${encodeURIComponent(`Your enquiry ${e.ref}`)}`}>{e.email}</a>{e.mobile && <> · {e.mobile}</>}</div>
-              {e.source === "knowledge" && (
+              {e.subject && <div className="text-sm font-medium" data-testid="enquiry-subject">{e.subject}</div>}
+              {e.source !== "ask" && (
                 <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-charcoal-600">
                   <span>{t("adminKnowledge.enquiries.country")}: {e.country}</span><span>{t("adminKnowledge.enquiries.language")}: {LOCALES[e.language as keyof typeof LOCALES]?.native ?? e.language}</span>
                   {e.medicineName && <span>{t("adminKnowledge.enquiries.medicine")}: {e.medicineName}</span>}
@@ -54,6 +55,7 @@ export default async function Enquiries({ searchParams }: { searchParams: Promis
                 <input type="hidden" name="id" value={e.id} />
                 <select className="input" name="status" defaultValue={e.status} aria-label={t("admin.enquiries.status")}>{Object.entries(ENQUIRY_STATUSES).map(([k, v]) => <option key={k} value={k}>{t.label("labels.enquiryStatus", k, v)}</option>)}</select>
                 <input className="input" name="staffNote" defaultValue={e.staffNote} placeholder={t("admin.enquiries.notePlaceholder")} aria-label={t("admin.enquiries.note")} />
+                <label className="flex items-center gap-2 text-xs md:col-span-3"><input type="checkbox" name="notifyUser" /> {t("admin.enquiries.notifyUser")}</label>
               </ActionForm>
               {e.status === "CLOSED" && <ActionForm action={deleteEnquiry} submit={t("admin.enquiries.delete")} submitClass="btn-ghost btn-sm text-red-700"><input type="hidden" name="id" value={e.id} /></ActionForm>}
             </div>

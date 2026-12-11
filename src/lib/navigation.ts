@@ -27,7 +27,7 @@ export const NAV_SECTIONS: NavSection[] = [
       { title: "Body & mind", items: [cond("STRESS_SLEEP", "brain", "Mental wellness – stress & sleep"), cond("GENERAL", "activity"), cond("DIGESTIVE", "apple"), cond("SKIN_HAIR", "sparkles"), cond("JOINTS", "bone", "Joint & bone health")] },
       { title: "Start here", items: [
         { label: "All health conditions A–Z", href: "/conditions", icon: "search", needs: "libraryEnabled" },
-        { label: "Lifestyle & fitness", href: "/library?system=EDUCATION", icon: "dumbbell", needs: "libraryEnabled" },
+        { label: "Lifestyle & fitness", href: "/lifestyle-guidance", icon: "dumbbell" },
         { label: "Health guidance", href: "/guidance", icon: "stethoscope", note: "Find the right kind of care", needs: "guidanceEnabled" },
       ] },
     ],
@@ -43,7 +43,6 @@ export const NAV_SECTIONS: NavSection[] = [
         { label: "Physiotherapy", href: "/physiotherapy", icon: "person-standing", needs: "physioEnabled" },
       ] },
       { title: "Understand the evidence", items: [
-        { label: "Lifestyle guidance", href: "/library?system=EDUCATION", icon: "dumbbell", needs: "libraryEnabled" },
         { label: "Treatment information & evidence", href: "/about#evidence", icon: "scale", note: "How we label traditional use and evidence" },
       ] },
     ],
@@ -71,6 +70,7 @@ export const NAV_SECTIONS: NavSection[] = [
         { label: "Natural wellness", href: "/library/natural-wellness", icon: "sparkles" },
         { label: "Physiotherapy conditions", href: "/physiotherapy/conditions", icon: "person-standing", note: "Body explorer, conditions and rehabilitation" },
         { label: "Exercise library", href: "/physiotherapy/exercises", icon: "dumbbell" },
+        { label: "Lifestyle guidance", href: "/lifestyle-guidance", icon: "apple", note: "Nutrition, exercise, sleep and healthy habits" },
         { label: "Health library", href: "/library", icon: "book-open", needs: "libraryEnabled" },
         { label: "Conditions A–Z", href: "/conditions", icon: "file-text", needs: "libraryEnabled" },
         { label: "Daily wellness articles", href: "/library?system=EDUCATION", icon: "sprout", needs: "libraryEnabled" },

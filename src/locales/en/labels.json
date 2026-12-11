@@ -194,5 +194,15 @@
   "OTHER_QUESTION": "Other questions",
   "WELLNESS": "Natural wellness",
   "PHYSIOTHERAPY": "Physiotherapy"
+ },
+ "lifestyleTopic": {
+  "LIFESTYLE_GENERAL": "General lifestyle guidance",
+  "NUTRITION_EDUCATION": "Nutrition and diet education",
+  "WEBSITE_HELP": "Website assistance",
+  "PRACTITIONER_ENQUIRY": "Practitioner enquiry",
+  "APPOINTMENT_HELP": "Appointment assistance",
+  "CONTENT_CORRECTION": "Content correction",
+  "TECHNICAL_SUPPORT": "Technical support",
+  "LIFESTYLE_OTHER": "Other"
  }
 }

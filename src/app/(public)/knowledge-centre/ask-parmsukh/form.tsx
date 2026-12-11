@@ -3,14 +3,19 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { submitEnquiry, type EnquiryState } from "@/app/actions/enquiry";
 import { Submit } from "@/components/submit";
-import { ENQUIRY_MAX_LENGTH, KNOWLEDGE_TOPICS } from "@/lib/enquiries";
+import { ENQUIRY_MAX_LENGTH, topicLabelNs, topicsFor } from "@/lib/enquiries";
 import { LOCALES } from "@/i18n/config";
 import { Rich, useLocale, useT } from "@/i18n/client";
 
 type Country = { code: string; name: string; emergency: string };
 
-/** Knowledge Centre "Ask PARMSUKH" form (SRS §11). General questions only; emergencies are answered on screen at once. */
-export function KnowledgeAskForm({ name, email, countries, topic }: { name?: string; email?: string; countries: Country[]; topic?: string }) {
+/**
+ * Knowledge Centre "Ask PARMSUKH" form (SRS §11), also the Lifestyle Guidance "Need help?" form (source "lifestyle":
+ * its own categories, a subject and an optional screenshot). General questions only; emergencies are answered on
+ * screen at once.
+ */
+export function KnowledgeAskForm({ name, email, countries, topic, source = "knowledge", homeHref = "/knowledge-centre", homeLabel }: { name?: string; email?: string; countries: Country[]; topic?: string; source?: "knowledge" | "lifestyle"; homeHref?: string; homeLabel?: string }) {
+  const lifestyle = source === "lifestyle";
   const t = useT();
   const locale = useLocale();
   const [state, action] = useActionState<EnquiryState, FormData>(submitEnquiry, null);
@@ -22,14 +27,14 @@ export function KnowledgeAskForm({ name, email, countries, topic }: { name?: str
         <p className="font-semibold">{t("ask.k.done")}</p>
         <p className="text-sm"><Rich text={t("ask.k.ref", { ref: state.ref })} tags={{ ref: (c) => <b data-testid="enquiry-ref">{c}</b> }} /></p>
         {state.emergency && <p className="font-semibold text-red-800">{t("knowledge.help.emergency", { number: emergency })}</p>}
-        <Link href="/knowledge-centre" className="btn-outline">{t("knowledge.centre")}</Link>
+        <Link href={homeHref} className="btn-outline">{homeLabel ?? t("knowledge.centre")}</Link>
       </div>
     );
   }
   const err = state && "error" in state ? state : null;
   return (
     <form action={action} className="space-y-4" encType="multipart/form-data">
-      <input type="hidden" name="source" value="knowledge" />
+      <input type="hidden" name="source" value={source} />
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block"><span className="label">{t("ask.name")} *</span><input className="input" name="name" required maxLength={120} defaultValue={name} autoComplete="name" /></label>
         <label className="block"><span className="label">{t("ask.email")} *</span><input className="input" type="email" name="email" required defaultValue={email} autoComplete="email" /></label>
@@ -47,19 +52,20 @@ export function KnowledgeAskForm({ name, email, countries, topic }: { name?: str
         <label className="block"><span className="label">{t("ask.k.category")} *</span>
           <select className="input" name="topic" required defaultValue={topic ?? ""}>
             <option value="" disabled>{t("ask.choose")}</option>
-            {Object.entries(KNOWLEDGE_TOPICS).map(([k, v]) => <option key={k} value={k}>{t.label("labels.knowledgeTopic", k, v)}</option>)}
+            {Object.entries(topicsFor(source)).map(([k, v]) => <option key={k} value={k}>{t.label(topicLabelNs(source), k, v)}</option>)}
           </select></label>
       </div>
+      {lifestyle && <label className="block"><span className="label">{t("lifestyle.contact.subject")} *</span><input className="input" name="subject" required maxLength={150} /></label>}
       <label className="block">
-        <span className="label">{t("ask.k.question")} *</span>
+        <span className="label">{lifestyle ? t("lifestyle.contact.message") : t("ask.k.question")} *</span>
         <textarea className="textarea" name="message" rows={5} required minLength={10} maxLength={ENQUIRY_MAX_LENGTH} placeholder={t("ask.k.questionPlaceholder")} />
         <span className="mt-1 block text-xs text-charcoal-500">{t("ask.k.noMedical")}</span>
       </label>
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block"><span className="label">{t("ask.k.medicineName")}</span><input className="input" name="medicineName" maxLength={120} /></label>
-        <label className="block"><span className="label">{t("ask.k.labelPhoto")}</span>
+        {!lifestyle && <label className="block"><span className="label">{t("ask.k.medicineName")}</span><input className="input" name="medicineName" maxLength={120} /></label>}
+        <label className="block"><span className="label">{lifestyle ? t("lifestyle.contact.attachment") : t("ask.k.labelPhoto")}</span>
           <input className="input" type="file" name="labelPhoto" accept="image/jpeg,image/png,image/webp" />
-          <span className="mt-1 block text-xs text-charcoal-500">{t("ask.k.labelPhotoHint")}</span></label>
+          <span className="mt-1 block text-xs text-charcoal-500">{lifestyle ? t("lifestyle.contact.attachmentHint") : t("ask.k.labelPhotoHint")}</span></label>
       </div>
       {/* Hidden from people; bots that fill every field are ignored. */}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />

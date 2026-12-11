@@ -5,14 +5,14 @@ import { BOOKABLE_PRACTITIONER } from "@/lib/practitioners";
 import { SELLABLE_PRODUCT } from "@/lib/catalog";
 import { LOCALES, localePath } from "@/i18n/config";
 import { activeLocales } from "@/i18n/server";
-import { PHYSIO_SECTIONS, knowledgeHref } from "@/lib/knowledge-systems";
+import { LIFESTYLE_SECTIONS, PHYSIO_SECTIONS, knowledgeHref } from "@/lib/knowledge-systems";
 
 export const dynamic = "force-dynamic";
 
 /** Public pages only: never account, admin, practitioner-portal, checkout or token pages. Each URL lists its /hi and /pa versions. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
-  const fixed = ["", "/conditions", "/guidance", "/library", "/practitioners", "/physiotherapy", "/homoeopathy", "/ayurveda", "/book", "/store", "/equipment", "/ask", "/contact", "/about", "/privacy", "/privacy-centre", "/faqs", "/practitioner-signup", "/knowledge-centre", "/knowledge-centre/faqs", "/knowledge-centre/ask-parmsukh", "/knowledge-centre/understand-your-medicine-label", "/medical-disclaimer", "/library/natural-wellness", "/library/natural-wellness/faqs", "/library/natural-wellness/tools", "/physiotherapy/faq", "/physiotherapy/body-parts", ...PHYSIO_SECTIONS.map((x) => `/physiotherapy/${x}`)];
+  const fixed = ["", "/conditions", "/guidance", "/library", "/practitioners", "/physiotherapy", "/homoeopathy", "/ayurveda", "/book", "/store", "/equipment", "/ask", "/contact", "/about", "/privacy", "/privacy-centre", "/faqs", "/practitioner-signup", "/knowledge-centre", "/knowledge-centre/faqs", "/knowledge-centre/ask-parmsukh", "/knowledge-centre/understand-your-medicine-label", "/medical-disclaimer", "/library/natural-wellness", "/library/natural-wellness/faqs", "/library/natural-wellness/tools", "/physiotherapy/faq", "/physiotherapy/body-parts", ...PHYSIO_SECTIONS.map((x) => `/physiotherapy/${x}`), "/lifestyle-guidance", "/lifestyle-guidance/faq", "/lifestyle-guidance/tools", "/lifestyle-guidance/contact", ...LIFESTYLE_SECTIONS.map((x) => `/lifestyle-guidance/${x}`)];
   const [conditions, entries, practitioners, products, locales, articles, kcats] = await Promise.all([
     db.healthCondition.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, updatedAt: true } }),
     db.libraryEntry.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, updatedAt: true } }),

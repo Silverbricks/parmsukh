@@ -23,7 +23,7 @@ export async function saveCountry(_: FormState, fd: FormData): Promise<FormState
   if (!/^[A-Z]{3}$/.test(currency)) return { error: await say("currencyCode") };
   if (!(paymentProvider in PAYMENT_PROVIDERS)) return { error: await say("chooseProvider") };
   const data = {
-    enabled: fd.get("enabled") === "on", emergencyNumber, urgentNumber: str(fd, "urgentNumber").slice(0, 20), currency, paymentProvider,
+    enabled: fd.get("enabled") === "on", emergencyNumber, urgentNumber: str(fd, "urgentNumber").slice(0, 20), crisisLine: str(fd, "crisisLine").slice(0, 80), currency, paymentProvider,
     ...Object.fromEntries(COUNTRY_FEATURES.map((f) => [f, fd.get(f) === "on"])),
   };
   await db.country.update({ where: { code }, data });

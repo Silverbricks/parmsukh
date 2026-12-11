@@ -3,9 +3,12 @@
 // translations are drafts, so nothing appears on the website until a Content Reviewer approves it.
 import { PrismaClient } from "@prisma/client";
 import { seedKnowledge } from "./seed-knowledge";
+import { COUNTRY_PACKS } from "../src/lib/country-packs";
 
 const db = new PrismaClient();
-seedKnowledge(db, { publish: false })
+// Mental-health crisis lines arrived after the countries were created: fill them in only where none is set yet.
+const crisisLines = () => Promise.all(COUNTRY_PACKS.filter((c) => c.crisisLine).map((c) => db.country.updateMany({ where: { code: c.code, crisisLine: "" }, data: { crisisLine: c.crisisLine } })));
+crisisLines().catch(() => {}).then(() => seedKnowledge(db, { publish: false }))
   .then((k) => { if (k.articles + k.faqs + k.translations) console.log(`Knowledge Centre: ${k.articles} articles, ${k.faqs} FAQs and ${k.translations} translation drafts added for review.`); })
   .catch((e) => { console.error("Knowledge Centre content was not loaded:", e instanceof Error ? e.message : e); })
   .finally(() => db.$disconnect());

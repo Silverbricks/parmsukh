@@ -194,5 +194,15 @@
   "OTHER_QUESTION": "अन्य प्रश्न",
   "WELLNESS": "प्राकृतिक स्वास्थ्य",
   "PHYSIOTHERAPY": "फ़िज़ियोथेरेपी"
+ },
+ "lifestyleTopic": {
+  "LIFESTYLE_GENERAL": "सामान्य जीवनशैली मार्गदर्शन",
+  "NUTRITION_EDUCATION": "पोषण और आहार जानकारी",
+  "WEBSITE_HELP": "वेबसाइट सहायता",
+  "PRACTITIONER_ENQUIRY": "चिकित्सक संबंधी पूछताछ",
+  "APPOINTMENT_HELP": "अपॉइंटमेंट सहायता",
+  "CONTENT_CORRECTION": "जानकारी में सुधार",
+  "TECHNICAL_SUPPORT": "तकनीकी सहायता",
+  "LIFESTYLE_OTHER": "अन्य"
  }
 }

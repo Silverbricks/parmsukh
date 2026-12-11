@@ -732,6 +732,8 @@ model Country {
   enabled          Boolean  @default(false)
   emergencyNumber  String
   urgentNumber     String   @default("")
+  // Mental-health crisis line shown with the emergency number (Lifestyle SRS §10), e.g. "Tele-MANAS 14416". Admin-checked.
+  crisisLine       String   @default("")
   currency         String
   regulator        String   @default("")
   privacyLaw       String   @default("")
@@ -852,6 +854,7 @@ model Enquiry {
   country      String   @default("IN")
   language     String   @default("en")
   medicineName String   @default("")
+  subject      String   @default("") // Lifestyle "Need help?" form (Lifestyle SRS §16)
   labelFile    String?
   labelMime    String?
   source       String   @default("ask")
@@ -1007,4 +1010,28 @@ model KnowledgeFaq {
   updatedAt    DateTime           @updatedAt
 
   @@index([status, sort])
+}
+
+// Banners and posters (Lifestyle SRS §18.2; the central CMS reuses this for every page). One row per banner and
+// page area. locale "" shows in every language; otherwise only in that language. Shown between startsAt and endsAt.
+model Banner {
+  id          String    @id @default(cuid())
+  placement   String // lifestyle | home | …: see BANNER_PLACEMENTS in src/lib/banners.ts
+  locale      String    @default("")
+  heading     String
+  description String    @default("")
+  buttonLabel String    @default("")
+  href        String    @default("")
+  imageFile   String?
+  imageMime   String?
+  imageAlt    String    @default("")
+  sort        Int       @default(0)
+  startsAt    DateTime?
+  endsAt      DateTime?
+  active      Boolean   @default(true)
+  updatedById String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([placement, active])
 }

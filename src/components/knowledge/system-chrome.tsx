@@ -23,6 +23,14 @@ export function systemChrome(system: KnowledgeSystem, t: T): { root?: Crumb[]; a
       otherSystems: <FindPhysioCard t={t} />,
     };
   }
+  if (system === "LIFESTYLE") {
+    return {
+      root: [{ name: t("lifestyle.title"), href: "/lifestyle-guidance" }],
+      askHref: "/lifestyle-guidance/contact",
+      safetyKey: "lifestyle.safetyBanner",
+      otherSystems: <NeedHelpCard t={t} />,
+    };
+  }
   return { askHref: "/knowledge-centre/ask-parmsukh", otherSystems: null };
 }
 
@@ -32,7 +40,7 @@ export function systemChrome(system: KnowledgeSystem, t: T): { root?: Crumb[]; a
  */
 export function emergencyFor(system: string, countries: { code: string; name: string; emergency: string; enabled?: boolean }[]) {
   const india = countries.find((c) => c.code === "IN")?.emergency ?? "112";
-  if (system !== "PHYSIOTHERAPY") return india;
+  if (system !== "PHYSIOTHERAPY" && system !== "LIFESTYLE") return india;
   const on = countries.filter((c) => c.enabled);
   return on.length ? on.map((c) => `${c.emergency} (${c.name})`).join(", ") : india;
 }
@@ -46,6 +54,21 @@ export function FindPhysioCard({ t }: { t: T }) {
       <div className="mt-3 flex flex-wrap gap-2">
         <Link href="/practitioners?type=PHYSIOTHERAPY" className="btn-primary">{t("systems.physio.find")}</Link>
         <Link href="/book?system=PHYSIOTHERAPY" className="btn-outline">{t("systems.physio.book")}</Link>
+      </div>
+    </aside>
+  );
+}
+
+/** Lifestyle Guidance (SRS §16): "Need Help? We're Here to Support You." on every page. Not a clinical consultation. */
+export function NeedHelpCard({ t }: { t: T }) {
+  return (
+    <aside className="no-print mt-6 rounded-xl bg-forest-50 p-4 text-sm" data-testid="need-help">
+      <h2 className="font-semibold text-forest-900">{t("lifestyle.help.title")}</h2>
+      <p className="mt-1 text-charcoal-700">{t("lifestyle.help.text")}</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Link href="/lifestyle-guidance/contact" className="btn-primary">{t("lifestyle.help.contact")}</Link>
+        <Link href="/lifestyle-guidance/faq" className="btn-outline">{t("lifestyle.help.faq")}</Link>
+        <Link href="/practitioners" className="btn-outline">{t("lifestyle.help.practitioner")}</Link>
       </div>
     </aside>
   );

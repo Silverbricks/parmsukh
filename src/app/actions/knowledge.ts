@@ -9,7 +9,7 @@ import { str } from "@/lib/format";
 import { getT } from "@/i18n/server";
 import { KNOWLEDGE_ACTIONS, MAX_BODY, articleProblems, knowledgeActionProblem, nextReviewFrom, type KnowledgeAction } from "@/lib/knowledge";
 import type { FormState } from "./auth";
-import { KNOWLEDGE_SYSTEM_KEYS, RESERVED_SLUGS, isKnowledgeSystem, knowledgeHref, splitBodyParts, systemSections } from "@/lib/knowledge-systems";
+import { KNOWLEDGE_SYSTEM_KEYS, RESERVED_SLUGS, isKnowledgeSystem, knowledgeHref, splitBodyParts, systemSections, usesBodyParts } from "@/lib/knowledge-systems";
 
 /**
  * Admin → Knowledge Centre. Articles and FAQs follow the medical-content rules: only drafts are edited, a reviewer
@@ -149,7 +149,7 @@ export async function saveKnowledgeCategory(_: FormState, fd: FormData): Promise
   // Physiotherapy places each category in a section (conditions, exercises, …) and on parts of the body explorer.
   const placement = (system: string) => {
     const section = str(fd, "section");
-    return { section: systemSections(system).includes(section) ? section : "", bodyParts: splitBodyParts(fd.getAll("bodyParts").map(String).join(",")).join(",") };
+    return { section: systemSections(system).includes(section) ? section : "", bodyParts: usesBodyParts(system) ? splitBodyParts(fd.getAll("bodyParts").map(String).join(",")).join(",") : "" };
   };
   if (id) {
     const cur = await db.knowledgeCategory.findUnique({ where: { id }, select: { system: true } });

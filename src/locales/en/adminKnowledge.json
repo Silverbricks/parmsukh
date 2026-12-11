@@ -119,12 +119,15 @@
   "label": "Label photo",
   "download": "Open photo",
   "export": "Export CSV",
-  "category": "Category"
+  "category": "Category",
+  "lifestyle": "Lifestyle Guidance"
  },
  "systemLabel": "Knowledge system",
  "systemRequired": "Choose which knowledge system this category belongs to.",
  "system": {
   "HOMOEOPATHY": "Homoeopathy Knowledge Centre",
-  "WELLNESS": "Natural Wellness"
+  "WELLNESS": "Natural Wellness",
+  "PHYSIOTHERAPY": "Physiotherapy & Rehabilitation",
+  "LIFESTYLE": "Lifestyle Guidance"
  }
 }

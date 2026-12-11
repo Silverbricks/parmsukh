@@ -20,7 +20,8 @@
   "countries": "Countries",
   "translations": "Languages & translations",
   "settings": "Clinic settings",
-  "knowledge": "Knowledge Centre"
+  "knowledge": "Knowledge Centre",
+  "banners": "Banners & posters"
  },
  "role": {
   "SUPER_ADMIN": "Super Admin",
@@ -162,7 +163,8 @@
   "note": "Internal note",
   "delete": "Delete",
   "registered": "registered patient",
-  "guest": "guest"
+  "guest": "guest",
+  "notifyUser": "Email the person that the status changed (reference and status only)"
  },
  "inventory": {
   "expired": "Expired",
@@ -377,7 +379,8 @@
   "checkOfficial": "Check it with an official source.",
   "on": "On",
   "off": "Off",
-  "countryOn": "Country on"
+  "countryOn": "Country on",
+  "crisis": "Mental-health crisis line"
  },
  "msg": {
   "chooseRole": "Choose a role.",

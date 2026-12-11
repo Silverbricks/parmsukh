@@ -194,5 +194,15 @@
   "OTHER_QUESTION": "ਹੋਰ ਸਵਾਲ",
   "WELLNESS": "ਕੁਦਰਤੀ ਤੰਦਰੁਸਤੀ",
   "PHYSIOTHERAPY": "ਫ਼ਿਜ਼ੀਓਥੈਰੇਪੀ"
+ },
+ "lifestyleTopic": {
+  "LIFESTYLE_GENERAL": "ਆਮ ਜੀਵਨਸ਼ੈਲੀ ਮਾਰਗਦਰਸ਼ਨ",
+  "NUTRITION_EDUCATION": "ਪੋਸ਼ਣ ਅਤੇ ਖੁਰਾਕ ਜਾਣਕਾਰੀ",
+  "WEBSITE_HELP": "ਵੈੱਬਸਾਈਟ ਸਹਾਇਤਾ",
+  "PRACTITIONER_ENQUIRY": "ਪ੍ਰੈਕਟੀਸ਼ਨਰ ਬਾਰੇ ਪੁੱਛਗਿੱਛ",
+  "APPOINTMENT_HELP": "ਅਪਾਇੰਟਮੈਂਟ ਸਹਾਇਤਾ",
+  "CONTENT_CORRECTION": "ਜਾਣਕਾਰੀ ਵਿੱਚ ਸੁਧਾਰ",
+  "TECHNICAL_SUPPORT": "ਤਕਨੀਕੀ ਸਹਾਇਤਾ",
+  "LIFESTYLE_OTHER": "ਹੋਰ"
  }
 }
