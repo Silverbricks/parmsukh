@@ -1050,31 +1050,31 @@ model Banner {
 // practitioner access is permission-checked and written to AuditLog (entity "PrivateEnquiry"). Addresses use
 // the reference, never the id.
 model PrivateEnquiry {
-  id               String    @id @default(cuid())
-  ref              String    @unique // MH-XXXXXXX, shown to the member and staff
-  module           String    @default("MENS_HEALTH")
-  userId           String? // member account; null for a guest until they sign in with the same verified email
-  emailHash        String    @default("") // SHA-256 of the guest's normalised email: links the enquiry when they register
-  emailEnc         String    @default("") // guest email (encrypted), only to send "you have a reply"
-  displayName      String // what practitioners see: the member's name, or their chosen nickname when hidden
-  hideName         Boolean   @default(true) // show only the nickname / "Private member" to practitioners
-  hideMemberId     Boolean   @default(true) // never show the member code (PAR-…) to practitioners
-  concernEnc       String // what they want help with (a condition slug or "other")
-  detailsEnc       String    @default("")
-  phoneEnc         String    @default("")
-  contactPref      String    @default("ACCOUNT") // ACCOUNT | EMAIL | PHONE
-  country          String    @default("IN")
-  language         String    @default("en")
-  priority         String    @default("ROUTINE") // ROUTINE | PROMPT (see a doctor soon); emergencies are never queued
-  status           String    @default("SUBMITTED") // see PRIVATE_STATUSES in src/lib/private-enquiries.ts
-  shareConsent     Boolean   @default(false) // may be shared with an assigned, verified practitioner
-  assignedDoctorId String?
-  consentAt        DateTime
+  id                  String    @id @default(cuid())
+  ref                 String    @unique // MH-XXXXXXX, shown to the member and staff
+  module              String    @default("MENS_HEALTH")
+  userId              String? // member account; null for a guest until they sign in with the same verified email
+  emailHash           String    @default("") // SHA-256 of the guest's normalised email: links the enquiry when they register
+  emailEnc            String    @default("") // guest email (encrypted), only to send "you have a reply"
+  displayName         String // what practitioners see: the member's name, or their chosen nickname when hidden
+  hideName            Boolean   @default(true) // show only the nickname / "Private member" to practitioners
+  hideMemberId        Boolean   @default(true) // never show the member code (PAR-…) to practitioners
+  concernEnc          String // what they want help with (a condition slug or "other")
+  detailsEnc          String    @default("")
+  phoneEnc            String    @default("")
+  contactPref         String    @default("ACCOUNT") // ACCOUNT | EMAIL | PHONE
+  country             String    @default("IN")
+  language            String    @default("en")
+  priority            String    @default("ROUTINE") // ROUTINE | PROMPT (see a doctor soon); emergencies are never queued
+  status              String    @default("SUBMITTED") // see PRIVATE_STATUSES in src/lib/private-enquiries.ts
+  shareConsent        Boolean   @default(false) // may be shared with an assigned, verified practitioner
+  assignedDoctorId    String?
+  consentAt           DateTime
   deletionRequestedAt DateTime?
-  erasedAt         DateTime? // content erased at the member's request; reference, status and dates kept
-  lastActivityAt   DateTime  @default(now())
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
+  erasedAt            DateTime? // content erased at the member's request; reference, status and dates kept
+  lastActivityAt      DateTime  @default(now())
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
 
   messages PrivateEnquiryMessage[]
 
@@ -1135,7 +1135,9 @@ model UrlChange {
 
 // ─── Country-Based Emergency Services (SRS v1.1) ──────────────────────────────────────────────────────────────────
 
-/** States, provinces and territories (ISO 3166-2 codes, e.g. AU-VIC, IN-PB). */
+/**
+ * States, provinces and territories (ISO 3166-2 codes, e.g. AU-VIC, IN-PB).
+ */
 model Region {
   code        String   @id
   countryCode String
@@ -1154,48 +1156,50 @@ model Region {
  * regionCode empty = national record.
  */
 model EmergencyRecord {
-  id            String    @id @default(cuid())
-  countryCode   String
-  regionCode    String    @default("")
-  kind          String // SERVICE | AMBULANCE | HOSPITAL | INSTRUCTION
-  serviceType   String    @default("") // SERVICE: NATIONAL | AMBULANCE | POLICE | FIRE | MEDICAL_ADVICE | CRISIS | RELAY
-  name          String
-  number        String    @default("") // dialable, e.g. 000 or 1800 022 222
-  description   String    @default("")
-  website       String    @default("") // official service website
+  id           String    @id @default(cuid())
+  countryCode  String
+  regionCode   String    @default("")
+  kind         String // SERVICE | AMBULANCE | HOSPITAL | INSTRUCTION
+  serviceType  String    @default("") // SERVICE: NATIONAL | AMBULANCE | POLICE | FIRE | MEDICAL_ADVICE | CRISIS | RELAY
+  name         String
+  number       String    @default("") // dialable, e.g. 000 or 1800 022 222
+  description  String    @default("")
+  website      String    @default("") // official service website
   // AMBULANCE
-  ownership     String    @default("") // GOVERNMENT | PRIVATE (private only when officially verified)
-  availability  String    @default("")
-  eligibility   String    @default("") // eligibility and payment information
+  ownership    String    @default("") // GOVERNMENT | PRIVATE (private only when officially verified)
+  availability String    @default("")
+  eligibility  String    @default("") // eligibility and payment information
   // HOSPITAL
-  address       String    @default("")
-  city          String    @default("")
-  postcode      String    @default("")
-  lat           Float?
-  lng           Float?
-  edVerified    Boolean   @default(false) // emergency department availability verified
+  address      String    @default("")
+  city         String    @default("")
+  postcode     String    @default("")
+  lat          Float?
+  lng          Float?
+  edVerified   Boolean   @default(false) // emergency department availability verified
   // INSTRUCTION
-  locale        String    @default("en")
-  body          String    @default("")
-  languages     String    @default("") // emergency language assistance available
-  sort          Int       @default(0)
+  locale       String    @default("en")
+  body         String    @default("")
+  languages    String    @default("") // emergency language assistance available
+  sort         Int       @default(0)
   // Verification (SRS §10.2)
-  sourceUrl     String    @default("")
-  sourceOrg     String    @default("")
-  status        String    @default("DRAFT") // DRAFT | VERIFIED | EXPIRED | ARCHIVED
-  lastVerified  String? // YYYY-MM-DD
-  nextReview    String? // YYYY-MM-DD; after this date the record expires
-  approvedById  String?
-  approvedBy    String    @default("")
-  approvedAt    DateTime?
-  createdById   String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  sourceUrl    String    @default("")
+  sourceOrg    String    @default("")
+  status       String    @default("DRAFT") // DRAFT | VERIFIED | EXPIRED | ARCHIVED
+  lastVerified String? // YYYY-MM-DD
+  nextReview   String? // YYYY-MM-DD; after this date the record expires
+  approvedById String?
+  approvedBy   String    @default("")
+  approvedAt   DateTime?
+  createdById  String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
   @@index([countryCode, kind, status])
 }
 
-/** Permanent residential address (SRS §3). Street, city and postcode are encrypted at rest (secure-data.ts). */
+/**
+ * Permanent residential address (SRS §3). Street, city and postcode are encrypted at rest (secure-data.ts).
+ */
 model UserAddress {
   id          String   @id @default(cuid())
   userId      String   @unique
@@ -1208,7 +1212,9 @@ model UserAddress {
   updatedAt   DateTime @updatedAt
 }
 
-/** Travel Mode and the location the user last confirmed for emergencies (SRS §2, §9.3). Kept apart from the address. */
+/**
+ * Travel Mode and the location the user last confirmed for emergencies (SRS §2, §9.3). Kept apart from the address.
+ */
 model UserEmergencyLocation {
   userId           String    @id
   travelCountry    String?
@@ -1221,7 +1227,9 @@ model UserEmergencyLocation {
   updatedAt        DateTime  @updatedAt
 }
 
-/** Trusted emergency contacts (SRS §9.1). Never contacted or sent anything automatically. */
+/**
+ * Trusted emergency contacts (SRS §9.1). Never contacted or sent anything automatically.
+ */
 model EmergencyContact {
   id           String   @id @default(cuid())
   userId       String
@@ -1236,14 +1244,18 @@ model EmergencyContact {
   @@index([userId])
 }
 
-/** Self-reported medical information card (SRS §9.2): one encrypted JSON value per user, never verified. */
+/**
+ * Self-reported medical information card (SRS §9.2): one encrypted JSON value per user, never verified.
+ */
 model MedicalCard {
   userId    String   @id
   dataEnc   String
   updatedAt DateTime @updatedAt
 }
 
-/** Notification preferences (SRS §7.3): a row only when the user switched a category/channel off (or back on). */
+/**
+ * Notification preferences (SRS §7.3): a row only when the user switched a category/channel off (or back on).
+ */
 model NotificationPreference {
   userId    String
   category  String
@@ -1252,4 +1264,66 @@ model NotificationPreference {
   updatedAt DateTime @updatedAt
 
   @@id([userId, category, channel])
+}
+
+// ---- Anatomy SRS: body systems and organs with reviewed, licensed diagrams (education only).
+model AnatomyPage {
+  id                String           @id @default(cuid())
+  kind              String // SYSTEM | PART
+  slug              String           @unique // URL: /anatomy/{slug} (SYSTEM) or /anatomy/organs/{slug} (PART)
+  system            String // system slug this page belongs to (a SYSTEM page names itself)
+  title             String
+  summary           String           @default("")
+  body              String           @default("") // plain paragraphs; "## " starts a heading
+  parts             String           @default("") // one structure per line: "Label: short description"
+  relatedConditions String           @default("") // comma-separated condition slugs
+  relatedArticles   String           @default("") // comma-separated knowledge article slugs
+  sources           String           @default("") // references, one per line
+  sort              Int              @default(0)
+  status            String           @default("DRAFT") // DRAFT | IN_REVIEW | PUBLISHED | ARCHIVED (same workflow as the Knowledge Centre)
+  version           Int              @default(1)
+  authorId          String?
+  authorName        String           @default("")
+  reviewerId        String?
+  reviewerName      String           @default("")
+  reviewedAt        DateTime?
+  reviewNote        String           @default("")
+  publishedAt       DateTime?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  diagrams          AnatomyDiagram[]
+
+  @@index([kind, system, status])
+}
+
+model AnatomyDiagram {
+  id           String      @id @default(cuid())
+  pageId       String
+  page         AnatomyPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  title        String
+  imageFile    String      @default("")
+  imageMime    String      @default("")
+  width        Int         @default(0)
+  height       Int         @default(0)
+  altText      String      @default("")
+  description  String      @default("") // full text alternative of what the diagram shows
+  hotspots     String      @default("[]") // JSON: [{ id, label, x, y, w, h, part? }] in percent of the image
+  sourceName   String      @default("")
+  sourceUrl    String      @default("")
+  licence      String      @default("")
+  licenceUrl   String      @default("")
+  attribution  String      @default("") // credit shown next to the figure
+  adapted      Boolean     @default(false)
+  sort         Int         @default(0)
+  status       String      @default("DRAFT") // DRAFT | IN_REVIEW | PUBLISHED | ARCHIVED
+  version      Int         @default(1)
+  authorId     String?
+  reviewerId   String?
+  reviewerName String      @default("")
+  reviewedAt   DateTime?
+  reviewNote   String      @default("")
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@index([pageId, status])
 }

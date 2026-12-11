@@ -9,7 +9,9 @@
   "condition": "स्वास्थ्य स्थितियाँ",
   "library": "लाइब्रेरी लेख",
   "product": "उत्पाद",
-  "category": "श्रेणियाँ"
+  "category": "श्रेणियाँ",
+  "anatomy": "शरीर रचना पेज",
+  "diagram": "शरीर रचना चित्र"
  },
  "coverage": "{total} में से {done} अनूदित और अद्यतन",
  "filter": {

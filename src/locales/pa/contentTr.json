@@ -9,7 +9,9 @@
   "condition": "ਸਿਹਤ ਸਥਿਤੀਆਂ",
   "library": "ਲਾਇਬ੍ਰੇਰੀ ਲੇਖ",
   "product": "ਉਤਪਾਦ",
-  "category": "ਸ਼੍ਰੇਣੀਆਂ"
+  "category": "ਸ਼੍ਰੇਣੀਆਂ",
+  "anatomy": "ਸਰੀਰ ਰਚਨਾ ਪੰਨੇ",
+  "diagram": "ਸਰੀਰ ਰਚਨਾ ਚਿੱਤਰ"
  },
  "coverage": "{total} ਵਿੱਚੋਂ {done} ਅਨੁਵਾਦਿਤ ਅਤੇ ਅੱਪ-ਟੂ-ਡੇਟ",
  "filter": {

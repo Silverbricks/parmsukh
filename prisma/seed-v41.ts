@@ -1,4 +1,5 @@
 import { seedEmergency } from "./emergency-seed";
+import { seedAnatomy } from "./anatomy-seed";
 import type { PrismaClient } from "@prisma/client";
 import { COUNTRY_PACKS } from "../src/lib/country-packs";
 import { EQUIPMENT_CATEGORIES } from "../src/lib/catalog";
@@ -7,6 +8,7 @@ import { EQUIPMENT_CATEGORIES } from "../src/lib/catalog";
 export async function seedReferenceData(db: PrismaClient) {
   for (const c of COUNTRY_PACKS) await db.country.upsert({ where: { code: c.code }, update: {}, create: { ...c } });
   await seedEmergency(db);
+  await seedAnatomy(db);
   for (const [i, c] of EQUIPMENT_CATEGORIES.entries())
     await db.category.upsert({ where: { slug: c.slug }, update: {}, create: { slug: c.slug, name: c.name, kind: "EQUIPMENT", sort: 100 + i } });
 }

@@ -10,12 +10,15 @@ export const CONTENT_FIELDS = {
   article: ["title", "summary", "body", "seoTitle", "seoDescription", "imageAlt", "facts"],
   faq: ["question", "answer"],
   kcategory: ["name", "description"],
+  // Anatomy SRS: body system and organ pages, and their diagrams' text
+  anatomy: ["title", "summary", "body", "parts"],
+  diagram: ["title", "altText", "description"],
 } as const;
 export type ContentEntity = keyof typeof CONTENT_FIELDS;
 export const CONTENT_ENTITIES = Object.keys(CONTENT_FIELDS) as ContentEntity[];
 export const isContentEntity = (x: unknown): x is ContentEntity => typeof x === "string" && x in CONTENT_FIELDS;
 /** Fields shown as several lines (textarea) in the editor. */
-export const LONG_FIELDS = new Set(["body", "facts", "answer", "summary", "causes", "symptoms", "selfCare", "naturalApproaches", "evidenceNote", "precautions", "seekHelp", "emergencySigns", "traditional", "safety", "description", "ingredients", "usage", "warnings", "permittedClaims", "intendedUse", "seoDescription"]);
+export const LONG_FIELDS = new Set(["body", "facts", "parts", "answer", "summary", "causes", "symptoms", "selfCare", "naturalApproaches", "evidenceNote", "precautions", "seekHelp", "emergencySigns", "traditional", "safety", "description", "ingredients", "usage", "warnings", "permittedClaims", "intendedUse", "seoDescription"]);
 export const MAX_CONTENT_FIELD = 40000; // article bodies
 
 export type Fields = Record<string, string>;

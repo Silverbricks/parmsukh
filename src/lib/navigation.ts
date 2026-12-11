@@ -74,6 +74,7 @@ export const NAV_SECTIONS: NavSection[] = [
         { label: "Natural wellness", href: "/treatments/natural-wellness", icon: "sparkles" },
         { label: "Physiotherapy conditions", href: "/knowledge/physiotherapy-conditions", icon: "person-standing", note: "Body explorer, conditions and rehabilitation" },
         { label: "Exercise library", href: "/knowledge/exercise-library", icon: "dumbbell" },
+        { label: "Anatomy & body diagrams", href: "/anatomy", icon: "person-standing", note: "How the body's systems and organs work" },
         { label: "Lifestyle guidance", href: "/wellness", icon: "apple", note: "Nutrition, exercise, sleep and healthy habits" },
         { label: "Men's health & sexual wellness", href: "/health/mens-health", icon: "mars", note: "Confidential education and private help for men" },
         { label: "Health library", href: "/knowledge/health-library", icon: "book-open", needs: "libraryEnabled" },

@@ -9,7 +9,9 @@
   "condition": "Health conditions",
   "library": "Library entries",
   "product": "Products",
-  "category": "Categories"
+  "category": "Categories",
+  "anatomy": "Anatomy pages",
+  "diagram": "Anatomy diagrams"
  },
  "coverage": "{done} of {total} translated and up to date",
  "filter": {
