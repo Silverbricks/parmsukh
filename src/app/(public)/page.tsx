@@ -65,18 +65,18 @@ export default async function Home() {
             <p className="mt-1 text-sm text-ivory-100/90">{t("home.hub.text")}</p>
           </div>
           <ConditionFinder dark />
-          <HealthHubGrid dark />
-          <Link href="/conditions" className="inline-block text-sm text-gold-300 underline">{t("home.hub.all")}</Link>
+          <HealthHubGrid dark withAll />
         </div>
       </section>
 
       <section className="container-p mt-16">
         <h2 className="text-3xl font-semibold">{t("home.whatTitle")}</h2>
-        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-testid="home-what">
           {WHAT.map(([k, h]) => (
-            <Link key={k} href={h} className="card hover:shadow-md">
-              <div className="font-serif text-lg font-semibold text-forest-800">{t(`home.what.${k}.title`)}</div>
-              <p className="mt-1 text-sm text-charcoal-500">{t(`home.what.${k}.text`)}</p>
+            <Link key={k} href={h} className="card group flex flex-col transition hover:border-forest-400 hover:shadow-md">
+              <div className="font-serif text-lg font-semibold text-forest-800 group-hover:underline">{t(`home.what.${k}.title`)}</div>
+              <p className="mt-1 flex-1 text-sm text-charcoal-500">{t(`home.what.${k}.text`)}</p>
+              <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-forest-700" aria-hidden="true">{t("home.whatOpen")} <span className="transition group-hover:translate-x-0.5">→</span></span>
             </Link>
           ))}
         </div>
@@ -99,7 +99,7 @@ export default async function Home() {
         </section>
       )}
 
-      <section className="container-p mt-16">
+      {doctors.length > 0 && <section className="container-p mt-16" data-testid="home-team">
         <div className="flex items-end justify-between">
           <h2 className="text-3xl font-semibold">{t("home.team.title")}</h2>
           <Link href="/find-care/practitioners" className="text-sm text-forest-700 hover:underline">{t("home.team.all")}</Link>
@@ -118,9 +118,9 @@ export default async function Home() {
             </Link>
           ))}
         </div>
-      </section>
+      </section>}
 
-      <section className="container-p mt-16">
+      {products.length > 0 && <section className="container-p mt-16" data-testid="home-shop">
         <div className="flex items-end justify-between">
           <h2 className="text-3xl font-semibold">{t("home.shop.title")}</h2>
           <Link href="/shop" className="text-sm text-forest-700 hover:underline">{t("home.shop.visit")}</Link>
@@ -128,7 +128,7 @@ export default async function Home() {
         <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
           {products.slice(0, 4).map((p) => <ProductCard key={p.id} p={p} inStock={p.stock > 0} />)}
         </div>
-      </section>
+      </section>}
     </>
   );
 }

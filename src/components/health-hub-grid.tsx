@@ -4,10 +4,14 @@ import { getT } from "@/i18n/server";
 import { NavIcon } from "./nav-icon";
 
 /** Health Hub topic cards with icons, taken from the same menu settings as the header so the two never disagree. */
-export async function HealthHubGrid({ dark = false }: { dark?: boolean }) {
+export async function HealthHubGrid({ dark = false, withAll = false }: { dark?: boolean; withAll?: boolean }) {
   const t = await getT();
   const hub = NAV_SECTIONS.find((s) => s.key === "health-hub")!;
   const topics = hub.groups.filter((g) => g.title !== "Start here").flatMap((g) => g.items);
+  if (withAll) {
+    const all = hub.groups.flatMap((g) => g.items).find((i) => i.href === "/conditions");
+    if (all) topics.push(all);
+  }
   return (
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" data-testid="health-hub-grid">
       {topics.map((topic) => (

@@ -9,6 +9,7 @@ import { ageOnDate } from "@/lib/practitioners";
 import { BookingWizard } from "./wizard";
 import { getT } from "@/i18n/server";
 import { Rich } from "@/i18n/rich";
+import { ComingSoon } from "@/components/page-hero";
 
 /** Booking (URL SRS): /appointments/book, and /appointments/physiotherapy with physiotherapy chosen. */
 export async function bookMetadata() {
@@ -28,6 +29,13 @@ export async function BookPage({ searchParams }: { searchParams: Promise<{ docto
     natural: await featureLive(d.countryCode, "bookingEnabled"), physio: await featureLive(d.countryCode, "physioEnabled"),
   })));
   const today = istNow().date;
+  const bookable = doctors.map((d, i) => ({
+    id: d.id, name: d.user.name, fee: d.fee, followUpFee: d.followUpFee, specialisations: d.specialisations, practiceType: d.practiceType,
+    systems: d.systems.split(",").filter((x) => x in SYSTEMS && (x === "PHYSIOTHERAPY" ? live[i].physio : live[i].natural)),
+    modes: [d.inPersonAvailable && "IN_PERSON", d.onlineAvailable && "ONLINE", d.phoneAvailable && "PHONE"].filter(Boolean) as string[],
+    requests: d.bookingMode === "REQUEST",
+    locations: d.locations.map((l) => ({ id: l.id, label: `${l.name} – ${l.address}, ${l.city}` })),
+  })).filter((d) => d.systems.length > 0);
   return (
     <div className="container-p max-w-4xl py-10">
       <h1 className="text-4xl font-semibold">{t("booking.title")}</h1>
@@ -36,20 +44,19 @@ export async function BookPage({ searchParams }: { searchParams: Promise<{ docto
       </p>
       <p className="mt-2 text-xs text-charcoal-500">{t("booking.disclaimer")}</p>
       <div className="mt-3"><PrivacyNote compact /></div>
+      {bookable.length === 0 ? (
+        <ComingSoon testid="booking-none" title={t("booking.noneTitle")} text={t("booking.noneText")}
+          links={[{ href: "/health-guidance", label: t("booking.noneGuidance") }, { href: "/contact", label: t("booking.noneContact") }]} />
+      ) : (
       <div className="mt-6">
         <BookingWizard
           loggedIn={!!patient}
           family={(patient?.family ?? []).map((f) => ({ id: f.id, name: `${f.firstName} ${f.lastName}`.trim(), minor: ageOnDate(f.dob, today) < 18 }))}
           initial={{ doctorId: sp.doctor, system: sp.system && sp.system in SYSTEMS ? sp.system : undefined, service: sp.service }}
-          doctors={doctors.map((d, i) => ({
-            id: d.id, name: d.user.name, fee: d.fee, followUpFee: d.followUpFee, specialisations: d.specialisations, practiceType: d.practiceType,
-            systems: d.systems.split(",").filter((x) => x in SYSTEMS && (x === "PHYSIOTHERAPY" ? live[i].physio : live[i].natural)),
-            modes: [d.inPersonAvailable && "IN_PERSON", d.onlineAvailable && "ONLINE", d.phoneAvailable && "PHONE"].filter(Boolean) as string[],
-            requests: d.bookingMode === "REQUEST",
-            locations: d.locations.map((l) => ({ id: l.id, label: `${l.name} – ${l.address}, ${l.city}` })),
-          })).filter((d) => d.systems.length > 0)}
+          doctors={bookable}
         />
       </div>
+      )}
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { ProductCard } from "./product-card";
 import { db } from "@/lib/db";
 import { localizeRows } from "@/lib/content-i18n";
 import { SHOP_SYSTEM_PATHS } from "@/lib/url-map";
+import { PAGE_CLASS, PageHero } from "./page-hero";
 
 /**
  * Shared page for a treatment system (/treatments/homoeopathy, /treatments/ayurveda). All text comes from
@@ -17,18 +18,22 @@ export async function SystemPage({ system, children }: { system: "AYURVEDA" | "H
     db.libraryEntry.findMany({ where: { status: "PUBLISHED", system }, orderBy: { title: "asc" } }).then((r) => localizeRows("library", r)),
   ]);
   const k = (key: string) => t(`systems.${system}.${key}`);
-  const points = [k("p1"), k("p2"), k("p3")];
+  // One card per action: the sentence and its button together (no info boxes repeating the buttons below them).
+  const actions = [
+    { text: k("p1"), href: `/appointments/book?system=${system}`, label: k("book"), primary: true },
+    { text: k("p2"), href: system === "HOMOEOPATHY" ? "/knowledge/homoeopathy" : entries.length > 0 ? "#sys-library" : "/knowledge/health-library", label: k("library") },
+    { text: k("p3"), href: SHOP_SYSTEM_PATHS[system] ?? "/shop", label: k("browse") },
+  ];
   return (
-    <div className="container-p py-12">
-      <h1 className="text-4xl font-semibold">{k("title")}</h1>
-      <p className="mt-4 max-w-3xl text-charcoal-700">{k("intro")}</p>
-      <div className="mt-8 grid gap-4 md:grid-cols-3">
-        {points.map((p) => <div key={p} className="card text-sm text-charcoal-700">{p}</div>)}
-      </div>
-      <div className="mt-8 flex gap-3">
-        <Link href={`/appointments/book?system=${system}`} className="btn-primary">{k("book")}</Link>
-        {system === "HOMOEOPATHY" && <Link href="/knowledge/homoeopathy" className="btn-outline">{k("library")}</Link>}
-        <Link href={SHOP_SYSTEM_PATHS[system] ?? "/shop"} className="btn-outline">{k("browse")}</Link>
+    <div className={PAGE_CLASS}>
+      <PageHero section="treatments" title={k("title")} intro={<p>{k("intro")}</p>} />
+      <div className="mt-8 grid gap-4 md:grid-cols-3" data-testid="system-actions">
+        {actions.map((x) => (
+          <div key={x.href} className="card flex flex-col">
+            <p className="flex-1 text-sm text-charcoal-700">{x.text}</p>
+            <Link href={x.href} className={`${x.primary ? "btn-primary" : "btn-outline"} mt-4 self-start`}>{x.label}</Link>
+          </div>
+        ))}
       </div>
       <p className="mt-6 max-w-3xl text-xs text-charcoal-500">{t("systems.disclaimer")}</p>
       {children}

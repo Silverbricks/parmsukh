@@ -52,6 +52,7 @@
   "title": "Track your order",
   "intro": "Enter your order number and the email address used at checkout.",
   "number": "Order number",
+  "numberHint": "As shown in your order email, for example ORD-260001",
   "email": "Email address",
   "sendCode": "Send code",
   "sent": "If the details match an order, a code has been sent to that email address.",

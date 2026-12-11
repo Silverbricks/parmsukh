@@ -13,7 +13,7 @@
  "searchPlaceholder": "Search the library",
  "emptySearch": "No published entries match your search.",
  "emptyNone": "No published entries yet.",
- "footer": "Educational information only, not a diagnosis or prescription. Do not stop or delay medical treatment. In an emergency call your local emergency number (India: 112).",
+ "footer": "Educational information only, not a diagnosis or prescription. Do not stop or delay medical treatment. In an emergency call {number}, or your local emergency number.",
  "entry": {
   "notFound": "Not found",
   "guidance": "Get health guidance",
@@ -27,5 +27,19 @@
   "safety": "Safety",
   "safetyNote": "Natural does not always mean safe. Check with a practitioner before use if you are pregnant, breastfeeding, buying for a child, or take any medicines. Do not stop prescribed medicines.",
   "sources": "Sources"
+ },
+ "hubs": {
+  "title": "Browse by topic",
+  "count": "{n} articles",
+  "WELLNESS": "Natural Wellness",
+  "WELLNESSText": "Everyday habits for sleep, eating, movement and wellbeing.",
+  "LIFESTYLE": "Lifestyle Guidance",
+  "LIFESTYLEText": "Nutrition, exercise, weight, sleep and healthy habits.",
+  "HOMOEOPATHY": "Homoeopathy Knowledge Centre",
+  "HOMOEOPATHYText": "What homoeopathy is, how it is used and what the evidence says.",
+  "PHYSIOTHERAPY": "Physiotherapy",
+  "PHYSIOTHERAPYText": "Conditions, exercises and rehabilitation explained.",
+  "MENS_HEALTH": "Men's Health",
+  "MENS_HEALTHText": "Confidential education on men's and sexual health."
  }
 }

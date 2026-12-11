@@ -73,5 +73,13 @@
   "specs": "Specifications",
   "shipping": "Shipping: free over ₹999, otherwise ₹60. Usually dispatched within 2 working days.",
   "naturalSafety": "Natural does not always mean safe. Check the ingredients against your allergies and medicines, and ask a practitioner if you are pregnant, breastfeeding or buying for a child."
+ },
+ "coming": {
+  "title": "Products are being added",
+  "natural": "Our team checks every product before it goes on sale, so this shelf is still empty. Please check back soon.",
+  "equipment": "Our team checks every item and its fit and safety details before it goes on sale, so this shelf is still empty. Please check back soon.",
+  "guidance": "Get health guidance",
+  "practitioners": "Find a practitioner",
+  "shop": "Back to the shop"
  }
 }

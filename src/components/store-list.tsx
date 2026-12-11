@@ -8,6 +8,7 @@ import { FeatureOff } from "@/components/feature-off";
 import { getT } from "@/i18n/server";
 import { localizeRows } from "@/lib/content-i18n";
 import { Rich } from "@/i18n/rich";
+import { ComingSoon, PAGE_CLASS, PageHero } from "@/components/page-hero";
 
 /**
  * Natural products listing (URL SRS): /shop/natural-products, and the system shops /shop/homoeopathic-products,
@@ -25,20 +26,18 @@ export async function StoreList({ searchParams, base = "/shop/natural-products" 
     db.category.findMany({ where: { kind: "NATURAL" }, orderBy: { sort: "asc" } }).then((c) => localizeRows("category", c)),
     listProducts({ kind: "NATURAL", category: sp.category, q: sp.q?.slice(0, 80), system: sp.system }),
   ]);
+  const empty = products.length === 0 && (await listProducts({ kind: "NATURAL" })).length === 0;
   const active = categories.find((c) => c.slug === sp.category);
   return (
-    <div className="container-p py-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-4xl font-semibold">{active?.name ?? t("store.title")}</h1>
-          <p className="mt-1 text-sm text-charcoal-500"><Rich text={t("store.intro")} tags={{ link: (c) => <Link href="/shop/health-equipment" className="underline">{c}</Link> }} /></p>
-        </div>
-        <form className="flex gap-2" action={base}>
+    <div className={PAGE_CLASS}>
+      <PageHero section="shop" title={active?.name ?? t("store.title")} intro={<p><Rich text={t("store.intro")} tags={{ link: (c) => <Link href="/shop/health-equipment" className="underline">{c}</Link> }} /></p>}>
+        <form className="flex max-w-xl gap-2" action={base} role="search">
           {sp.category && <input type="hidden" name="category" value={sp.category} />}
-          <input className="input w-64" name="q" defaultValue={sp.q} placeholder={t("store.searchPlaceholder")} aria-label={t("store.searchPlaceholder")} />
-          <button className="btn-primary">{t("common.search")}</button>
+          <input className="input flex-1" name="q" defaultValue={sp.q} placeholder={t("store.searchPlaceholder")} aria-label={t("store.searchPlaceholder")} />
+          <button className="btn bg-ivory-50 font-semibold text-forest-900 hover:bg-ivory-200">{t("common.search")}</button>
         </form>
-      </div>
+      </PageHero>
+      {empty ? <ComingSoon title={t("store.coming.title")} text={t("store.coming.natural")} links={[{ href: "/find-care/practitioners", label: t("store.coming.practitioners") }, { href: "/shop", label: t("store.coming.shop") }]} /> : (
       <div className="mt-6 grid gap-6 md:grid-cols-[220px_1fr]">
         <aside className="space-y-1 text-sm">
           <Link href={base} className={`block rounded-md px-3 py-2 ${!sp.category ? "bg-forest-700 text-white" : "hover:bg-forest-50"}`}>{t("store.allProducts")}</Link>
@@ -55,6 +54,7 @@ export async function StoreList({ searchParams, base = "/shop/natural-products" 
           <p className="mt-8 text-xs text-charcoal-500">{t("store.disclaimer")}</p>
         </div>
       </div>
+      )}
     </div>
   );
 }

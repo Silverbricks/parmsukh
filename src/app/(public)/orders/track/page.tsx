@@ -24,7 +24,7 @@ export default function TrackOrder() {
       <h1 className="text-4xl font-semibold">{t("cart.track.title")}</h1>
       <p className="mt-1 text-sm text-charcoal-500">{t("cart.track.intro")}</p>
       <div className="card mt-6 space-y-4">
-        <label className="block"><span className="label">{t("cart.track.number")}</span><input className="input" value={number} onChange={(e) => setNumber(e.target.value)} placeholder="ORD-260001" /></label>
+        <label className="block"><span className="label">{t("cart.track.number")}</span><input className="input" value={number} onChange={(e) => setNumber(e.target.value)} aria-describedby="track-hint" /><span id="track-hint" className="mt-1 block text-xs text-charcoal-500">{t("cart.track.numberHint")}</span></label>
         <label className="block"><span className="label">{t("cart.track.email")}</span><input className="input" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         {!sent ? (
           <button className="btn-primary" disabled={pending || !number || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())}

@@ -27,6 +27,7 @@
   "all": "All health conditions A–Z"
  },
  "whatTitle": "What you can do on PARMSUKH",
+ "whatOpen": "Open",
  "what": {
   "conditions": {
    "title": "Health conditions",

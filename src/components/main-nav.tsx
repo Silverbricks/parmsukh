@@ -46,7 +46,7 @@ export function DesktopNav({ sections }: { sections: NavSection[] }) {
             )}
             {s.groups.length > 0 && (
         <div id={`menu-${s.key}`} hidden={open !== s.key} data-testid={`mega-${s.key}`}
-          className="absolute left-1/2 top-full z-40 mt-1 w-[min(900px,calc(100vw-3rem))] -translate-x-1/2 rounded-xl border border-ivory-200 bg-white p-6 shadow-xl">
+          className="absolute left-1/2 top-full z-40 mt-1 w-[min(900px,calc(100vw-3rem))] -translate-x-1/2 max-h-[calc(100vh-9rem)] overflow-y-auto overscroll-contain rounded-xl border border-ivory-200 bg-white p-6 shadow-xl">
           <div className="mb-4 flex items-baseline justify-between gap-4 border-b border-ivory-200 pb-3">
             <Link href={s.href} className="font-serif text-xl font-semibold text-forest-800 hover:underline">{s.label}</Link>
             {s.intro && <p className="text-xs text-charcoal-500">{s.intro}</p>}

@@ -24,8 +24,8 @@ export const NAV_SECTIONS: NavSection[] = [
     key: "health-hub", label: "Health Hub", icon: "heart-pulse", href: "/conditions",
     intro: "Plain-language health information, reviewed by our content team. Education only – not a diagnosis.",
     groups: [
-      { title: "People", items: [cond("MENS", "mars"), cond("WOMENS", "venus"), cond("SEXUAL", "heart-handshake"), cond("PREGNANCY", "baby", "Pregnancy & maternal health"), cond("CHILDREN", "smile"), cond("SENIOR", "users", "Senior health")] },
-      { title: "Body & mind", items: [cond("STRESS_SLEEP", "brain", "Mental wellness – stress & sleep"), cond("GENERAL", "activity"), cond("DIGESTIVE", "apple"), cond("SKIN_HAIR", "sparkles"), cond("JOINTS", "bone", "Joint & bone health")] },
+      { title: "People", items: [cond("MENS", "mars"), cond("WOMENS", "venus"), cond("SEXUAL", "heart-handshake"), cond("PREGNANCY", "baby"), cond("CHILDREN", "smile"), cond("SENIOR", "users")] },
+      { title: "Body & mind", items: [cond("STRESS_SLEEP", "brain"), cond("GENERAL", "activity"), cond("DIGESTIVE", "apple"), cond("SKIN_HAIR", "sparkles"), cond("JOINTS", "bone")] },
       { title: "Start here", items: [
         { label: "All health conditions A–Z", href: "/conditions", icon: "search", needs: "libraryEnabled" },
         { label: "Lifestyle & fitness", href: "/wellness", icon: "dumbbell" },

@@ -7,6 +7,11 @@ import { DEFAULT_COUNTRY, featureLive } from "@/lib/countries";
 import { FeatureOff } from "@/components/feature-off";
 import { getT } from "@/i18n/server";
 import { localizeRows, translatedMatches } from "@/lib/content-i18n";
+import { KNOWLEDGE_SYSTEM_KEYS, articleHref, knowledgeHref } from "@/lib/knowledge-systems";
+import { FilterChip, PAGE_CLASS, PageHero } from "@/components/page-hero";
+
+/** Order of the knowledge hubs on the main library page. */
+const HUB_ORDER = ["WELLNESS", "LIFESTYLE", "HOMOEOPATHY", "PHYSIOTHERAPY", "MENS_HEALTH"] as const;
 
 /**
  * Health Library listings (URL SRS): /knowledge/health-library (all), /knowledge/articles (general wellness
@@ -21,6 +26,7 @@ export async function LibraryList({ system, q: rawQ }: { system?: LibrarySystem;
   const t = await getT();
   if (!(await featureLive(DEFAULT_COUNTRY, "libraryEnabled"))) return <FeatureOff title={t("library.title")} what={t("library.featureWhat")} />;
   const q = rawQ?.slice(0, 80);
+  const emergency = (await db.country.findUnique({ where: { code: DEFAULT_COUNTRY }, select: { emergencyNumber: true } }))?.emergencyNumber || "112";
   const here = system ? libraryHubHref(system) : "/knowledge/health-library";
   const inTranslation = q ? await translatedMatches("library", q) : [];
   const entries = await localizeRows("library", await db.libraryEntry.findMany({
@@ -28,21 +34,53 @@ export async function LibraryList({ system, q: rawQ }: { system?: LibrarySystem;
     orderBy: { title: "asc" },
   }));
   const sys = (k: string) => t.label("labels.librarySystem", k, LIBRARY_SYSTEMS[k as LibrarySystem]);
+  // The main library also shows the knowledge hubs (their articles live in the knowledge engine, not library entries).
+  const counts = system ? [] : await db.knowledgeArticle.groupBy({ by: ["system"], where: { status: "PUBLISHED", system: { in: KNOWLEDGE_SYSTEM_KEYS } }, _count: { _all: true } });
+  const hubs = HUB_ORDER.map((k) => ({ k, n: counts.find((c) => c.system === k)?._count._all ?? 0 })).filter((h) => h.n > 0);
+  const articles = !system && q ? await db.knowledgeArticle.findMany({
+    where: { status: "PUBLISHED", system: { in: KNOWLEDGE_SYSTEM_KEYS }, OR: [{ title: { contains: q } }, { summary: { contains: q } }] },
+    orderBy: { title: "asc" }, take: 30, select: { id: true, slug: true, system: true, title: true, summary: true, category: { select: { slug: true, section: true } } },
+  }) : [];
+  const nothing = entries.length === 0 && articles.length === 0 && (q || hubs.length === 0);
   return (
-    <div className="container-p py-10">
-      <h1 className="text-4xl font-semibold">{system ? sys(system) : t("library.title")}</h1>
-      <p className="mt-2 max-w-3xl text-sm text-charcoal-600">{t(`library.intro.${system ?? "all"}`)}</p>
+    <div className={PAGE_CLASS}>
+      <PageHero section={system === "HERBAL" ? "treatments" : "knowledge"} title={system ? sys(system) : t("library.title")} intro={<p>{t(`library.intro.${system ?? "all"}`)}</p>} />
       <div className="mt-6 flex flex-wrap items-center gap-2">
-        <Link href="/knowledge/health-library" className={`rounded-full px-4 py-1.5 text-sm ${!system ? "bg-forest-700 text-white" : "bg-ivory-200 hover:bg-forest-50"}`}>{t("library.all")}</Link>
+        <FilterChip href="/knowledge/health-library" on={!system}>{t("library.all")}</FilterChip>
         {Object.keys(LIBRARY_SYSTEMS).map((k) => (
-          <Link key={k} href={libraryHubHref(k)} className={`rounded-full px-4 py-1.5 text-sm ${system === k ? "bg-forest-700 text-white" : "bg-ivory-200 hover:bg-forest-50"}`}>{sys(k)}</Link>
+          <FilterChip key={k} href={libraryHubHref(k)} on={system === k}>{sys(k)}</FilterChip>
         ))}
         <form action={here} className="ml-auto flex gap-2">
           <input className="input w-56" name="q" defaultValue={q} placeholder={t("library.searchPlaceholder")} aria-label={t("library.searchPlaceholder")} />
           <button className="btn-primary">{t("common.search")}</button>
         </form>
       </div>
-      {entries.length === 0 ? <p className="mt-8 text-sm text-charcoal-500">{q ? t("library.emptySearch") : t("library.emptyNone")}</p> : (
+      {!q && hubs.length > 0 && (
+        <section className="mt-8" data-testid="library-hubs">
+          <h2 className="text-xl font-semibold">{t("library.hubs.title")}</h2>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {hubs.map(({ k, n }) => (
+              <Link key={k} href={knowledgeHref(k)} className="card group flex flex-col transition hover:border-forest-400 hover:shadow-md">
+                <div className="text-lg font-semibold text-forest-800 group-hover:underline">{t(`library.hubs.${k}`)}</div>
+                <p className="mt-1 flex-1 text-sm text-charcoal-600">{t(`library.hubs.${k}Text`)}</p>
+                <span className="mt-3 text-sm font-semibold text-forest-700">{t("library.hubs.count", { n })} →</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+      {articles.length > 0 && (
+        <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3" data-testid="library-article-results">
+          {articles.map((a) => (
+            <Link key={a.id} href={articleHref(a.system, a)} className="card block transition hover:shadow-md">
+              <div className="text-xs uppercase tracking-wide text-charcoal-500">{t(`library.hubs.${a.system}`)}</div>
+              <div className="mt-1 text-lg font-semibold">{a.title}</div>
+              <p className="mt-2 line-clamp-3 text-sm text-charcoal-700">{a.summary}</p>
+            </Link>
+          ))}
+        </div>
+      )}
+      {nothing ? <p className="mt-8 text-sm text-charcoal-500">{q ? t("library.emptySearch") : t("library.emptyNone")}</p> : entries.length === 0 ? null : (
         <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {entries.map((e) => (
             <Link key={e.id} href={`/knowledge/${e.slug}`} className="card block transition hover:shadow-md">
@@ -55,7 +93,7 @@ export async function LibraryList({ system, q: rawQ }: { system?: LibrarySystem;
           ))}
         </div>
       )}
-      <p className="mt-10 text-xs text-charcoal-500">{t("library.footer")}</p>
+      <p className="mt-10 text-xs text-charcoal-500">{t("library.footer", { number: emergency })}</p>
     </div>
   );
 }

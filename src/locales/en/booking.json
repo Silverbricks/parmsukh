@@ -82,5 +82,9 @@
   "4": "Thu",
   "5": "Fri",
   "6": "Sat"
- }
+ },
+ "noneTitle": "Online booking opens soon",
+ "noneText": "No practitioner is taking online bookings at the moment. We only list practitioners after checking their qualifications and registration. For urgent symptoms, do not wait: call your local emergency number.",
+ "noneGuidance": "Get health guidance",
+ "noneContact": "Contact PARMSUKH"
 }

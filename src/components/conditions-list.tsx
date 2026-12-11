@@ -9,6 +9,7 @@ import { getT } from "@/i18n/server";
 import { contentSelect, localizeRows, translatedMatches } from "@/lib/content-i18n";
 import { Rich } from "@/i18n/rich";
 import { conditionCategoryHref } from "@/lib/url-map";
+import { FilterChip, PAGE_CLASS, PageHero } from "@/components/page-hero";
 
 
 const link = (href: string) => (s: string) => <Link href={href} className="underline">{s}</Link>;
@@ -29,15 +30,14 @@ export async function ConditionsList({ category, q: rawQ }: { category?: Conditi
   }));
   const cat = (k: string) => t.label("labels.conditionCategory", k, CONDITION_CATEGORIES[k as ConditionCategory]);
   return (
-    <div className="container-p py-10">
-      <h1 className="text-4xl font-semibold">{category ? cat(category) : t("conditions.list.hubTitle")}</h1>
-      <p className="mt-1 max-w-3xl text-sm text-charcoal-500">{t("conditions.list.intro")}</p>
+    <div className={PAGE_CLASS}>
+      <PageHero section={category ? "health-hub" : undefined} title={category ? cat(category) : t("conditions.list.hubTitle")} intro={<p>{t("conditions.list.intro")}</p>} />
       <div className="card mt-6"><ConditionFinder category={category} q={q} /></div>
       {!category && !q && <div className="mt-6"><HealthHubGrid /></div>}
       <h2 className="mt-8 text-2xl font-semibold">{category || q ? t("conditions.list.results") : t("conditions.list.az")}</h2>
       <div className="mt-3 flex flex-wrap gap-2 text-sm">
         {Object.keys(CONDITION_CATEGORIES).map((k) => (
-          <Link key={k} href={conditionCategoryHref(k)} className={`rounded-full border px-3 py-1 ${category === k ? "border-forest-700 bg-forest-700 text-white" : "border-ivory-200 hover:border-forest-500"}`}>{cat(k)}</Link>
+          <FilterChip key={k} href={conditionCategoryHref(k)} on={category === k}>{cat(k)}</FilterChip>
         ))}
       </div>
       <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3" data-testid="condition-list">

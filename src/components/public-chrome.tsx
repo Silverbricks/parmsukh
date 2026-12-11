@@ -18,14 +18,14 @@ export async function PublicHeader() {
     : s.role === "PATIENT" ? { href: "/account", label: t("nav.header.myAccount") }
     : s.role === "DOCTOR" ? { href: "/practitioner", label: t("nav.header.practitionerPortal") } : { href: "/admin", label: t("nav.header.adminPanel") };
   return (
-    <header className="sticky top-0 z-30 border-b border-ivory-200 bg-ivory-50/95 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-ivory-200 bg-ivory-50 shadow-sm">
       <LanguageSuggestion />
       <div className="bg-forest-800 text-xs tracking-wide text-gold-300">
-        <div className="container-p flex items-center justify-between gap-4 py-1.5">
+        <div className="container-p flex items-center justify-between gap-4 py-0.5">
           <span className="ml-auto" data-testid="top-bar"><LanguageMenu tone="dark" /></span>
         </div>
       </div>
-      <div className="container-p relative flex items-center justify-between gap-2 py-3 sm:gap-4">
+      <div className="container-p relative flex items-center justify-between gap-2 py-2 sm:gap-4">
         <Logo />
         <form action="/search" role="search" className="hidden max-w-md flex-1 lg:flex" data-testid="site-search">
           <label className="relative w-full">
@@ -42,7 +42,7 @@ export async function PublicHeader() {
         </div>
       </div>
       <div className="hidden border-t border-ivory-200 xl:block">
-        <div className="container-p flex justify-center py-1"><DesktopNav sections={sections} /></div>
+        <div className="container-p flex justify-center"><DesktopNav sections={sections} /></div>
       </div>
     </header>
   );

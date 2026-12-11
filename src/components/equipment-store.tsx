@@ -9,6 +9,7 @@ import { FeatureOff } from "@/components/feature-off";
 import { getT } from "@/i18n/server";
 import { Rich } from "@/i18n/rich";
 import { EQUIPMENT_CATEGORY_PATHS, equipmentCategoryHref } from "@/lib/url-map";
+import { ComingSoon, PAGE_CLASS, PageHero } from "@/components/page-hero";
 
 /** Equipment listing (URL SRS): /shop/health-equipment, and /shop/walking-aids and /shop/daily-living-aids for two categories. */
 export async function equipmentMetadata() {
@@ -30,16 +31,17 @@ export async function EquipmentStore({ searchParams }: { searchParams: Promise<{
     db.category.findMany({ where: { kind: "EQUIPMENT" }, orderBy: { sort: "asc" } }),
     listProducts({ kind: "EQUIPMENT", category: sp.category, equipment: filters }),
   ]);
+  // Nothing on sale at all yet: one clear message instead of filters beside an empty grid.
+  const empty = products.length === 0 && (await listProducts({ kind: "EQUIPMENT" })).length === 0;
   const active = categories.find((c) => c.slug === sp.category);
   const info = EQUIPMENT_CATEGORIES.find((c) => c.slug === sp.category);
   const mobility = !sp.category || !!info?.mobility;
   const own = sp.category ? EQUIPMENT_CATEGORY_PATHS[sp.category] : undefined;
   return (
-    <div className="container-p py-10">
-      <h1 className="text-4xl font-semibold">{active ? t.label("labels.equipmentCategory", active.slug, active.name) : t("store.equipment.title")}</h1>
-      <p className="mt-1 max-w-3xl text-sm text-charcoal-500">
-        {info ? t.label("labels.equipmentCategoryText", info.slug, info.description) : t("store.equipment.intro")} {t("store.equipment.checked")}
-      </p>
+    <div className={PAGE_CLASS}>
+      <PageHero section="shop" title={active ? t.label("labels.equipmentCategory", active.slug, active.name) : t("store.equipment.title")}
+        intro={<p>{info ? t.label("labels.equipmentCategoryText", info.slug, info.description) : t("store.equipment.intro")} {t("store.equipment.checked")}</p>} />
+      {empty ? <ComingSoon title={t("store.coming.title")} text={t("store.coming.equipment")} links={[{ href: "/health-guidance", label: t("store.coming.guidance") }, { href: "/shop", label: t("store.coming.shop") }]} /> : (
       <div className="mt-6 grid gap-6 md:grid-cols-[240px_1fr]">
         <aside className="space-y-4 text-sm">
           <div className="space-y-1">
@@ -76,6 +78,7 @@ export async function EquipmentStore({ searchParams }: { searchParams: Promise<{
           </p>
         </div>
       </div>
+      )}
     </div>
   );
 }

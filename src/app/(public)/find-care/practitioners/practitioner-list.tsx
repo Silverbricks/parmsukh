@@ -7,6 +7,7 @@ import { getLocale, getT } from "@/i18n/server";
 import { LOCALES } from "@/i18n/config";
 import { languageNames } from "@/i18n/format";
 import { Rich } from "@/i18n/rich";
+import { FilterChip, PAGE_CLASS, PageHero } from "@/components/page-hero";
 
 /** Practitioner search (URL SRS): /find-care/practitioners, and /find-care/physiotherapists with the type fixed. */
 export async function practitionersMetadata(physio = false) {
@@ -41,12 +42,11 @@ export async function PractitionerList({ searchParams }: { searchParams: Promise
     (!mode || (mode === "online" ? d.onlineAvailable : mode === "in-person" ? d.inPersonAvailable : d.phoneAvailable)));
   const filtered = Boolean(q || city || language || mode);
   const clearHref = type === "PHYSIOTHERAPY" ? "/find-care/physiotherapists" : type ? `/find-care/practitioners?type=${type}` : system ? `/find-care/practitioners?system=${system}` : "/find-care/practitioners";
-  const tab = (label: string, href: string, on: boolean) => <Link href={href} className={on ? "btn-primary btn-sm" : "btn-outline btn-sm"}>{label}</Link>;
+  const tab = (label: string, href: string, on: boolean) => <FilterChip key={href} href={href} on={on}>{label}</FilterChip>;
   return (
-    <div className="container-p py-12">
-      <h1 className="text-4xl font-semibold">{type === "PHYSIOTHERAPY" ? t("practitioners.physiotherapists") : t("practitioners.title")}</h1>
-      <p className="mt-1 max-w-3xl text-sm text-charcoal-500">{t("practitioners.intro")}</p>
-      <div className="mt-4 flex flex-wrap gap-2">
+    <div className={PAGE_CLASS}>
+      <PageHero section="find-care" title={type === "PHYSIOTHERAPY" ? t("practitioners.physiotherapists") : t("practitioners.title")} intro={<p>{t("practitioners.intro")}</p>} />
+      <div className="mt-6 flex flex-wrap gap-2">
         {tab(t("practitioners.all"), "/find-care/practitioners", !type && !system)}
         {tab(t("practitioners.natural"), "/find-care/practitioners?type=NATURAL", type === "NATURAL" && !system)}
         {tab(t.label("labels.system", "PHYSIOTHERAPY", "Physiotherapy"), "/find-care/physiotherapists", type === "PHYSIOTHERAPY")}
