@@ -44,6 +44,17 @@ export function can(role: Role | undefined | null, perm: Permission) {
   return !!role && ROLE_PERMISSIONS[role].includes(perm);
 }
 
+/**
+ * Security audit 2026-12-12: staff can only create, reset or switch off accounts whose role holds no permission the
+ * actor lacks, so a Clinic Admin cannot mint an Enquiry Coordinator or Content Reviewer and sign in as it.
+ */
+export function canManageRole(actor: Role | undefined | null, target: Role) {
+  if (!actor || target === "PATIENT") return false;
+  if (actor === "SUPER_ADMIN") return true; // already sees everything any staff role can
+  if (target === "SUPER_ADMIN") return false;
+  return ROLE_PERMISSIONS[target].every((p) => ROLE_PERMISSIONS[actor].includes(p));
+}
+
 export const ROLE_LABELS: Record<Role, string> = {
   SUPER_ADMIN: "Super Admin", DOCTOR_ADMIN: "Clinic Admin", DOCTOR: "Practitioner",
   RECEPTIONIST: "Receptionist", STORE_MANAGER: "Store Manager",

@@ -60,7 +60,11 @@
   "emailChangeRequestedTitle": "email change requested",
   "emailChangeRequestedBody": "A request was made to change the email address of your PARMSUKH patient account to {email}. Nothing changes until the new address is confirmed.",
   "emailChangedTitle": "email address changed",
-  "emailChangedBody": "The email address of your PARMSUKH patient account was changed to {email}."
+  "emailChangedBody": "The email address of your PARMSUKH patient account was changed to {email}.",
+  "registerAttemptTitle": "sign-up attempt with your email",
+  "registerAttemptBody": "Someone tried to create a new PARMSUKH account with this email address, which already has an account. No new account was made. To get in, sign in as usual or use “Forgot password” on the login page.",
+  "registerBlockedTitle": "we could not finish your registration",
+  "registerBlockedBody": "Your PARMSUKH registration could not be completed because the mobile number you entered is already linked to another account or clinic record. Please register with a different mobile number, or contact the clinic for help."
  },
  "code": {
   "subject": "{code} is your PARMSUKH verification code",

@@ -1,4 +1,5 @@
 "use server";
+import { limited } from "@/lib/rate-limit";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { getSession, requirePermission } from "@/lib/auth";
@@ -31,6 +32,8 @@ export async function submitPrivateEnquiry(_: PrivateSubmitState, fd: FormData):
   const t = await getT();
   if (str(fd, "website")) return { ok: true, ref: "MH-0000000", priority: "ROUTINE", guest: true }; // honeypot
   if (!healthDataReady()) return { error: t("mens.err.unavailable") };
+  const wait = await limited("privateEnquiry");
+  if (wait) return { error: t("messages.slowDown", { minutes: Math.ceil(wait / 60) }) };
   const s = await getSession();
   if (s && s.role !== "PATIENT") return { error: t("mens.err.staff") };
   const guest = !s;

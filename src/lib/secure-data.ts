@@ -34,8 +34,10 @@ export function openText(sealed: string): string | null {
   const [v, iv, tag, data] = sealed.split(":");
   if (!key || v !== PREFIX || !iv || !tag || data === undefined) return null;
   try {
-    const d = createDecipheriv("aes-256-gcm", key, Buffer.from(iv, "base64url"));
-    d.setAuthTag(Buffer.from(tag, "base64url"));
+    const tagBytes = Buffer.from(tag, "base64url");
+    if (tagBytes.length !== 16) return null; // a shortened tag would weaken the tamper check
+    const d = createDecipheriv("aes-256-gcm", key, Buffer.from(iv, "base64url"), { authTagLength: 16 });
+    d.setAuthTag(tagBytes);
     return Buffer.concat([d.update(Buffer.from(data, "base64url")), d.final()]).toString("utf8");
   } catch {
     return null;

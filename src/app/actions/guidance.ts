@@ -1,4 +1,5 @@
 "use server";
+import { limited } from "@/lib/rate-limit";
 import { db } from "@/lib/db";
 import { localizeRows } from "@/lib/content-i18n";
 import { getSession } from "@/lib/auth";
@@ -60,6 +61,8 @@ const tx = (t: Tr, text: string) => (TEXT_KEYS[text] ? t.maybe(TEXT_KEYS[text]) 
 export async function runGuidance(_: GuidanceState, fd: FormData): Promise<GuidanceState> {
   const today = istNow().date;
   const t = await getT();
+  const wait = await limited("guidance");
+  if (wait) return { error: t("messages.slowDown", { minutes: Math.ceil(wait / 60) }) };
   const input: GuidanceInput = {
     forWhom: str(fd, "forWhom") as GuidanceInput["forWhom"], dob: str(fd, "dob"), country: str(fd, "country").toUpperCase() || DEFAULT_COUNTRY,
     concern: str(fd, "concern") as GuidanceInput["concern"], duration: str(fd, "duration") as GuidanceInput["duration"],

@@ -2,6 +2,7 @@
 // sale blocking of prescription and unapproved products, the product and library approval workflows,
 // country switches and mobile layouts. Runs against the production build and the isolated e2e database.
 import { expect, test, type Page } from "@playwright/test";
+import { submitStaffLogin } from "./staff";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
 
@@ -13,8 +14,7 @@ async function staffLogin(page: Page, email: string, role: string) {
   await page.goto("/staff-login");
   await page.fill("input[name=email]", email);
   await page.fill("input[name=password]", `${role.toLowerCase()} test passphrase`);
-  await page.click("button[type=submit]");
-  await expect(page).toHaveURL(/\/admin/);
+  await submitStaffLogin(page, email, /\/admin/);
 }
 const STORE = () => ["store@example.com", "STORE_MANAGER"] as const;
 const REVIEWER = () => ["reviewer@example.com", "CONTENT_REVIEWER"] as const;

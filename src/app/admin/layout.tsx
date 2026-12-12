@@ -2,6 +2,7 @@ import { requirePermission } from "@/lib/auth";
 import { PanelShell, type NavItem } from "@/components/panel";
 import { can, ROLE_LABELS, type Permission } from "@/lib/rbac";
 import { getT } from "@/i18n/server";
+import { staffMfaEnabled } from "@/lib/staff-mfa";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +41,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const nav = NAV.filter((n) => can(s.role, n.perm)).map((n) => ({ ...n, label: t.label("admin.nav", n.href.split("/").pop()!, n.label) }));
   return (
     <PanelShell portal={t("admin.portal")} nav={nav} user={{ name: s.name, sub: t.label("admin.role", s.role, ROLE_LABELS[s.role]) }}>
+      {!staffMfaEnabled() && (
+        <p role="alert" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950" data-testid="mfa-off">{t("auth.staff.mfaOff")}</p>
+      )}
       {children}
     </PanelShell>
   );

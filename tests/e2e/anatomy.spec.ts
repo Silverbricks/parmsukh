@@ -2,6 +2,7 @@
 // with labelled areas, another reviewer approves both, and the public page then shows the diagram with its credit,
 // text description and clickable labels. Isolated e2e database only.
 import { expect, test, type Page } from "@playwright/test";
+import { submitStaffLogin } from "./staff";
 import path from "node:path";
 import fs from "node:fs";
 import zlib from "node:zlib";
@@ -16,8 +17,7 @@ async function staffLogin(page: Page, email: string, role: string) {
   await page.goto("/staff-login");
   await page.fill("input[name=email]", email);
   await page.fill("input[name=password]", `${role.toLowerCase()} test passphrase`);
-  await page.click("button[type=submit]");
-  await expect(page).toHaveURL(/\/admin/);
+  await submitStaffLogin(page, email, /\/admin/);
 }
 
 /** A real 200 × 150 grey PNG, so the upload check and the size reader see a proper image. */

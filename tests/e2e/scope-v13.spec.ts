@@ -2,6 +2,7 @@
 // practitioners and physiotherapists, patient reschedule/cancel, family bookings, practitioner self-registration
 // with document verification and admin approval, and product creation blocking. Isolated e2e database only.
 import { expect, test, type Page } from "@playwright/test";
+import { submitStaffLogin } from "./staff";
 import fs from "node:fs";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
@@ -20,8 +21,7 @@ async function staffLogin(page: Page, email: string, password: string, landing: 
   await page.goto("/staff-login");
   await page.fill("input[name=email]", email);
   await page.fill("input[name=password]", password);
-  await page.click("button[type=submit]");
-  await expect(page).toHaveURL(landing);
+  await submitStaffLogin(page, email, landing);
 }
 const asAdmin = (page: Page) => staffLogin(page, "super@example.com", "super_admin test passphrase", /\/admin/);
 const asPhysio = (page: Page) => staffLogin(page, "physio@example.com", "doctor test passphrase", /\/practitioner/);

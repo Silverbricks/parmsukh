@@ -1,6 +1,7 @@
 // Browser tests for Lifestyle Guidance on the shared knowledge engine: hub, sections, sectioned articles, the exercise
 // level filter, device-only tools, the "Need help?" enquiry form, banners managed in admin, crisis lines, sitemap.
 import { expect, test, type Page } from "@playwright/test";
+import { submitStaffLogin } from "./staff";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
 
@@ -13,8 +14,7 @@ async function staffLogin(page: Page, email: string, role: string) {
   await page.goto("/staff-login");
   await page.fill("input[name=email]", email);
   await page.fill("input[name=password]", `${role.toLowerCase()} test passphrase`);
-  await page.click("button[type=submit]");
-  await expect(page).toHaveURL(/\/admin/);
+  await submitStaffLogin(page, email, /\/admin/);
 }
 
 test("hub: eleven sections, crisis support, search, tools, help card and disclaimer", async ({ page }) => {

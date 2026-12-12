@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { audit } from "@/lib/audit";
 import { requirePermission } from "@/lib/auth";
 import { ActionForm } from "@/components/action-form";
 import { Badge, Empty, PageHeader } from "@/components/ui";
@@ -14,13 +15,14 @@ export async function generateMetadata() {
 const TONE: Record<string, string> = { NEW: "PENDING", IN_PROGRESS: "PROCESSING", CLOSED: "CONFIRMED" };
 
 export default async function Enquiries({ searchParams }: { searchParams: Promise<{ status?: string; source?: string }> }) {
-  await requirePermission("appointments:manage");
+  const s = await requirePermission("appointments:manage");
   const t = await getT();
   const intl = LOCALES[await getLocale()].intl;
   const sp = await searchParams;
   const status = sp.status && sp.status in ENQUIRY_STATUSES ? sp.status : undefined;
   const source = (ENQUIRY_SOURCES as readonly string[]).includes(sp.source ?? "") ? sp.source : undefined;
   const rows = await db.enquiry.findMany({ where: { ...(status ? { status } : { status: { in: ["NEW", "IN_PROGRESS"] } }), ...(source ? { source } : {}) }, orderBy: { createdAt: "desc" }, take: 200 });
+  await audit(s, "ENQUIRY_LIST_VIEW", "Enquiry", undefined, { status: status ?? "open", source: source ?? "all", shown: rows.length });
   const exportHref = `/api/admin/enquiries/export?${new URLSearchParams({ ...(status ? { status } : {}), ...(source ? { source } : {}) })}`;
   return (
     <div className="space-y-6">

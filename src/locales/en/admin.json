@@ -468,7 +468,8 @@
   "countryName": "Enter the country name.",
   "countryExists": "That country already exists.",
   "countrySaved": "{name} saved.",
-  "countryAdded": "{name} added (switched off)."
+  "countryAdded": "{name} added (switched off).",
+  "superOnlyEmailChange": "Only a Super Admin can replace a confirmed login email. Ask a Super Admin to do this after checking the patient's identity."
  },
  "status": {
   "REQUESTED": "Requested",

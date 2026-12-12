@@ -3,6 +3,7 @@
 // profile section, Travel Mode, encrypted contacts and a self-reported medical card; notification settings and the
 // public API. Great Britain is used for the approval flow so no other spec depends on its numbers.
 import { expect, test, type Page } from "@playwright/test";
+import { submitStaffLogin } from "./staff";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
 
@@ -15,8 +16,7 @@ async function staffLogin(page: Page) {
   await page.goto("/staff-login");
   await page.fill("input[name=email]", "super@example.com");
   await page.fill("input[name=password]", "super_admin test passphrase");
-  await page.click("button[type=submit]");
-  await expect(page).toHaveURL(/\/admin/);
+  await submitStaffLogin(page, "super@example.com", /\/admin/);
 }
 async function asMember(page: Page) {
   await page.context().clearCookies();

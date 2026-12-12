@@ -1,6 +1,7 @@
 // Browser tests for Physiotherapy on the shared knowledge engine: hub, sections, sectioned article addresses, the
 // body explorer, the exercise difficulty filter, FAQs, the shared practitioner search, admin placement, sitemap.
 import { expect, test, type Page } from "@playwright/test";
+import { submitStaffLogin } from "./staff";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
 
@@ -13,8 +14,7 @@ async function staffLogin(page: Page, email: string, role: string) {
   await page.goto("/staff-login");
   await page.fill("input[name=email]", email);
   await page.fill("input[name=password]", `${role.toLowerCase()} test passphrase`);
-  await page.click("button[type=submit]");
-  await expect(page).toHaveURL(/\/admin/);
+  await submitStaffLogin(page, email, /\/admin/);
 }
 
 test("hub: sections, body areas, red flags with the country's number, booking and disclaimer", async ({ page }) => {

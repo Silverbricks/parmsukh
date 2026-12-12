@@ -1,4 +1,5 @@
 "use server";
+import { limited } from "@/lib/rate-limit";
 import { randomInt } from "crypto";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
@@ -37,6 +38,8 @@ export type EnquiryState = null | { error: string; emergency?: boolean } | { ok:
  */
 export async function submitEnquiry(_: EnquiryState, fd: FormData): Promise<EnquiryState> {
   if (str(fd, "website")) return { ok: true, ref: "ENQ-000000", emergency: false }; // honeypot: bots fill hidden fields
+  const wait = await limited("enquiry");
+  if (wait) return { error: (await getT())("messages.slowDown", { minutes: Math.ceil(wait / 60) }) };
   const s = await getSession();
   const rawMobile = str(fd, "mobile");
   const rawSource = str(fd, "source");

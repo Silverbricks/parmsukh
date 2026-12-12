@@ -2,6 +2,7 @@
 // enquiries end to end – emergencies never stored, guest and member submissions encrypted, guest enquiries linked
 // after sign-in, the coordinator's audited view and identity reveal, referral, the practitioner's reply, erasure.
 import { expect, test, type Page } from "@playwright/test";
+import { submitStaffLogin } from "./staff";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
 
@@ -14,8 +15,7 @@ async function staffLogin(page: Page, email: string, password: string, landing: 
   await page.goto("/staff-login");
   await page.fill("input[name=email]", email);
   await page.fill("input[name=password]", password);
-  await page.click("button[type=submit]");
-  await expect(page).toHaveURL(landing);
+  await submitStaffLogin(page, email, landing);
 }
 async function asMember(page: Page) {
   await page.context().clearCookies();

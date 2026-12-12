@@ -1,6 +1,7 @@
 // End-to-end tests of patient registration and authentication in a real browser against the production
 // build. Emails go to a local fake Resend API (see playwright.config.ts) – nothing is sent.
 import { expect, test, type Page } from "@playwright/test";
+import { submitStaffLogin } from "./staff";
 import fs from "node:fs";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
@@ -235,7 +236,10 @@ test("a session stops working when the account is deactivated or its email becom
 
 test("cannot register with a mobile number on file for a different email", async ({ page }) => {
   await register(page, { email: "impostor@example.com", mobile: "9811100002" });
-  await expect(page.getByText("already on file at the clinic with different details")).toBeVisible();
+  // Security audit 2026-12-12: the page gives the same reply as a fresh registration (no account enumeration);
+  // nothing is created, and the explanation goes only to the inbox.
+  await expect(page.getByText("We've sent a confirmation link to impostor@example.com")).toBeVisible();
+  expect(await db.auditLog.count({ where: { action: "REGISTER_BLOCKED" } })).toBeGreaterThan(0);
   expect(await db.user.findUnique({ where: { email: "impostor@example.com" } })).toBeNull();
 });
 
@@ -311,8 +315,7 @@ test("staff can restore access for an old patient with no email; the patient set
   await page.goto("/staff-login");
   await page.fill("input[name=email]", "reception@example.com");
   await page.fill("input[name=password]", "reception test passphrase");
-  await page.click("button[type=submit]");
-  await expect(page).toHaveURL(/\/admin/);
+  await submitStaffLogin(page, "reception@example.com", /\/admin/);
   await page.goto("/admin/patients");
   await page.fill("input[name=patientCode]", "PAR-NOMAIL1");
   await page.fill("input[name=email]", E);

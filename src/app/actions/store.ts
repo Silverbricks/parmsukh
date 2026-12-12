@@ -1,4 +1,5 @@
 "use server";
+import { limited } from "@/lib/rate-limit";
 import { db } from "@/lib/db";
 import { localizeRows } from "@/lib/content-i18n";
 import { getSession } from "@/lib/auth";
@@ -20,6 +21,7 @@ function parseLines(raw: string): CartLine[] {
 }
 
 export async function quoteCart(lines: CartLine[], coupon?: string) {
+  if (coupon && (await limited("coupon"))) coupon = undefined; // coupon guessing: price without it once over the limit
   const s = await getSession();
   const q = await priceCart(lines, coupon);
   // Product names in the shopper's language (prices and checks always come from the English record).
@@ -40,6 +42,8 @@ export type CheckoutState = null | { error: string } | { ok: true; number: strin
 export async function placeOrder(_: CheckoutState, fd: FormData): Promise<CheckoutState> {
   const s = await getSession();
   const t = await getT();
+  const wait = await limited("order");
+  if (wait) return { error: t("messages.slowDown", { minutes: Math.ceil(wait / 60) }) };
   const lines = parseLines(str(fd, "lines"));
   if (!lines.length) return { error: t("cart.err.empty") };
   const q = await priceCart(lines, str(fd, "coupon"));
@@ -113,6 +117,8 @@ export async function placeOrder(_: CheckoutState, fd: FormData): Promise<Checko
 export async function requestTrackOtp(number: string, emailRaw: string) {
   const email = normaliseEmail(emailRaw);
   if (!email) return { ok: false, error: (await getT())("cart.err.email") };
+  const wait = await limited("otp");
+  if (wait) return { ok: false, error: (await getT())("messages.slowDown", { minutes: Math.ceil(wait / 60) }) };
   const o = await db.order.findUnique({ where: { number: number.trim().toUpperCase() } });
   // Same response whether or not the order exists, to avoid leaking order data.
   if (!o || o.email?.toLowerCase() !== email) return { ok: true, devOtp: undefined };

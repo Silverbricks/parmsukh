@@ -112,5 +112,6 @@
  "notice": {
   "accountLink": "Account link email (link not stored).",
   "accountLinkStaff": "Account access link sent by staff (link not stored)."
- }
+ },
+ "slowDown": "Too many attempts from your connection. Please try again in {minutes} minutes."
 }

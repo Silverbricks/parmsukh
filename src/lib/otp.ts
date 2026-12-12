@@ -1,7 +1,8 @@
 import "server-only";
-import { createHash, randomBytes, randomInt } from "crypto";
+import { createHash, randomBytes, randomInt, timingSafeEqual } from "crypto";
 import { db } from "./db";
 import { emailConfigured, sendOtpEmail } from "./email";
+import { limitMultiplier } from "./rate-limit";
 
 /**
  * 6-digit email codes for guests (booking, checkout, order tracking) – people without an account.
@@ -27,7 +28,7 @@ export function normaliseEmail(input: string | null | undefined) {
 export async function sendOtp(email: string, purpose: string) {
   // Rate limit: max 5 codes per email per 15 minutes.
   const recent = await db.otpVerification.count({ where: { email, createdAt: { gt: new Date(Date.now() - 15 * 60_000) } } });
-  if (recent >= 5) return { ok: false as const, error: "Too many code requests. Please wait a few minutes." };
+  if (recent >= 5 * limitMultiplier()) return { ok: false as const, error: "Too many code requests. Please wait a few minutes." };
   const devMode = process.env.DEV_SHOW_OTP === "true" && process.env.NODE_ENV !== "production";
   if (!devMode && !emailConfigured()) {
     console.error("[OTP] Email is not configured: set RESEND_API_KEY and RESEND_FROM_EMAIL.");
@@ -57,7 +58,8 @@ export async function verifyOtp(email: string, purpose: string, code: string) {
   });
   if (!rec || rec.expiresAt < new Date()) return { ok: false as const, error: "Code expired. Please request a new one." };
   if (rec.attempts >= MAX_ATTEMPTS) return { ok: false as const, error: "Too many attempts. Request a new code." };
-  if (rec.codeHash !== hash(email, code.trim())) {
+  const given = Buffer.from(hash(email, code.trim()), "hex"), stored = Buffer.from(rec.codeHash, "hex");
+  if (given.length !== stored.length || !timingSafeEqual(given, stored)) {
     await db.otpVerification.update({ where: { id: rec.id }, data: { attempts: { increment: 1 } } });
     return { ok: false as const, error: "Incorrect code." };
   }
@@ -72,6 +74,7 @@ export async function consumeOtpToken(token: string | undefined | null, purposes
   const rec = await db.otpVerification.findUnique({ where: { token } });
   if (!rec || rec.consumedAt || !rec.verifiedAt || !purposes.includes(rec.purpose)) return null;
   if (rec.verifiedAt.getTime() < Date.now() - 30 * 60_000) return null;
-  await db.otpVerification.update({ where: { id: rec.id }, data: { consumedAt: new Date() } });
-  return rec.email;
+  // Atomic: two requests racing with the same token cannot both succeed.
+  const r = await db.otpVerification.updateMany({ where: { id: rec.id, consumedAt: null }, data: { consumedAt: new Date() } });
+  return r.count === 1 ? rec.email : null;
 }

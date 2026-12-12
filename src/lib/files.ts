@@ -64,6 +64,28 @@ export function stripImageMetadata(buf: Buffer, mime: string): Buffer {
     }
     return Buffer.concat(parts);
   }
+  if (mime === "image/webp") {
+    // RIFF container: drop the EXIF and XMP chunks, clear their flags in the VP8X header, and fix the RIFF size.
+    if (buf.length < 20 || buf.toString("latin1", 0, 4) !== "RIFF" || buf.toString("latin1", 8, 12) !== "WEBP") return buf;
+    const parts: Buffer[] = [];
+    let i = 12;
+    while (i + 8 <= buf.length) {
+      const type = buf.toString("latin1", i, i + 4);
+      const len = buf.readUInt32LE(i + 4);
+      const end = i + 8 + len + (len % 2); // chunks are padded to an even length
+      if (end > buf.length) return buf; // unexpected structure: leave as is
+      if (type !== "EXIF" && type !== "XMP ") {
+        const chunk = Buffer.from(buf.subarray(i, end));
+        if (type === "VP8X" && chunk.length > 8) chunk[8] &= ~(0x08 | 0x04); // EXIF and XMP flags
+        parts.push(chunk);
+      }
+      i = end;
+    }
+    const body = Buffer.concat(parts);
+    const head = Buffer.alloc(12);
+    head.write("RIFF", 0, "latin1"); head.writeUInt32LE(body.length + 4, 4); head.write("WEBP", 8, "latin1");
+    return Buffer.concat([head, body]);
+  }
   return buf;
 }
 

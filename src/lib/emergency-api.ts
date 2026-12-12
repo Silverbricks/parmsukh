@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { EmergencyRecord } from "@prisma/client";
+import { clientIpFrom, hit } from "./rate-limit";
 
 /**
  * Public emergency API helpers (SRS §13). Read-only, verified records only, no personal data. A simple per-IP
@@ -7,16 +8,11 @@ import type { EmergencyRecord } from "@prisma/client";
  */
 const WINDOW_MS = 60_000;
 const MAX_PER_WINDOW = 60;
-const g = globalThis as unknown as { __emApiHits?: Map<string, { n: number; start: number }> };
-const hits = (g.__emApiHits ??= new Map());
-
+/** The real client IP comes from nginx (X-Real-IP); a visitor-supplied X-Forwarded-For cannot dodge the limit. */
 export function rateLimited(req: Request, now = Date.now()) {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "local";
-  const h = hits.get(ip);
-  if (!h || now - h.start > WINDOW_MS) { hits.set(ip, { n: 1, start: now }); if (hits.size > 10_000) hits.clear(); return null; }
-  h.n += 1;
-  if (h.n <= MAX_PER_WINDOW) return null;
-  return NextResponse.json({ error: "Too many requests" }, { status: 429, headers: { "Retry-After": String(Math.ceil((h.start + WINDOW_MS - now) / 1000)) } });
+  const wait = hit("emergency-api", clientIpFrom(req.headers), MAX_PER_WINDOW, WINDOW_MS, now);
+  if (!wait) return null;
+  return NextResponse.json({ error: "Too many requests" }, { status: 429, headers: { "Retry-After": String(wait) } });
 }
 
 export const json = (data: unknown, status = 200) =>

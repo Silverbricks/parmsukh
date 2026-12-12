@@ -22,7 +22,8 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   return new NextResponse(new Uint8Array(buf), {
     headers: {
       "Content-Type": doc.mimeType,
-      "Content-Disposition": `inline; filename="${doc.fileName.replace(/"/g, "")}"`,
+      // PDFs are downloaded, not opened on this site, so a practitioner's crafted PDF can never act as the reviewing admin.
+      "Content-Disposition": `${doc.mimeType === "application/pdf" ? "attachment" : "inline"}; filename="${doc.fileName.replace(/[^\w.\- ]/g, "_")}"; filename*=UTF-8''${encodeURIComponent(doc.fileName)}`,
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
     },

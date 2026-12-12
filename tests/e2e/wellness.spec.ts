@@ -1,6 +1,7 @@
 // Browser tests for Natural Wellness on the shared knowledge engine: hub, 12 CMS categories, articles with evidence
 // labels, tools, FAQs, separation from the Homoeopathy centre, admin system switcher, Hindi, sitemap. e2e database only.
 import { expect, test, type Page } from "@playwright/test";
+import { submitStaffLogin } from "./staff";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
 
@@ -13,8 +14,7 @@ async function staffLogin(page: Page, email: string, role: string) {
   await page.goto("/staff-login");
   await page.fill("input[name=email]", email);
   await page.fill("input[name=password]", `${role.toLowerCase()} test passphrase`);
-  await page.click("button[type=submit]");
-  await expect(page).toHaveURL(/\/admin/);
+  await submitStaffLogin(page, email, /\/admin/);
 }
 
 test("hub: twelve categories from the CMS, safety, evidence key, tools and the other systems", async ({ page }) => {

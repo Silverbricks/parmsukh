@@ -3,7 +3,7 @@ import { requirePermission } from "@/lib/auth";
 import { ActionForm } from "@/components/action-form";
 import { Badge, Field, PageHeader, Select } from "@/components/ui";
 import { createStaff, resetStaffPassword, toggleUser } from "@/app/actions/admin";
-import { ROLE_LABELS, ROLE_PERMISSIONS } from "@/lib/rbac";
+import { ROLE_LABELS, ROLE_PERMISSIONS, canManageRole } from "@/lib/rbac";
 import type { Role } from "@/lib/session";
 import { fmtDateTime } from "@/lib/format";
 import { getLocale, getT } from "@/i18n/server";
@@ -15,7 +15,8 @@ export default async function Staff() {
   const intl = LOCALES[await getLocale()].intl;
   const role = (r: string) => t.label("admin.role", r, ROLE_LABELS[r as Role]);
   const users = await db.user.findMany({ where: { role: { not: "PATIENT" } }, orderBy: [{ role: "asc" }, { name: "asc" }] });
-  const roles: Role[] = ["DOCTOR_ADMIN", "RECEPTIONIST", "STORE_MANAGER", "ORDER_MANAGER", "CONTENT_REVIEWER", "ENQUIRY_COORDINATOR", ...(s.role === "SUPER_ADMIN" ? ["SUPER_ADMIN" as Role] : [])];
+  // Only roles this staff member may hand out (never more access than they hold themselves).
+  const roles = (["DOCTOR_ADMIN", "RECEPTIONIST", "STORE_MANAGER", "ORDER_MANAGER", "CONTENT_REVIEWER", "ENQUIRY_COORDINATOR", "SUPER_ADMIN"] as Role[]).filter((r) => canManageRole(s.role, r));
   const activity = await db.auditLog.groupBy({ by: ["userId"], _max: { createdAt: true }, _count: true, where: { userId: { in: users.map((u) => u.id) } } });
   return (
     <div className="space-y-6">

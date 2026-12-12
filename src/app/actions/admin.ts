@@ -15,7 +15,7 @@ import { APPT_INCLUDE, bookingLive, sendAppointmentEmail } from "@/lib/appointme
 import { isBookable } from "@/lib/practitioners";
 import { ORDER_STATUSES, SERVICES, SYSTEMS, MODES, MIN_PASSWORD } from "@/lib/constants";
 import { AGE_SUITABILITY, HANDLE_TYPES, PRODUCT_ACTIONS, REVIEWED_FIELDS, SUPPORT_LEVELS, checkProductAction, productProblems, type ProductAction } from "@/lib/catalog";
-import { can } from "@/lib/rbac";
+import { can, canManageRole } from "@/lib/rbac";
 import { fmtDate, num, optStr, str } from "@/lib/format";
 import type { Role } from "@/lib/session";
 import type { FormState } from "./auth";
@@ -38,11 +38,11 @@ export async function createStaff(_: FormState, fd: FormData): Promise<FormState
   const s = await requirePermission("staff:manage");
   const role = str(fd, "role") as Role;
   if (!STAFF_ROLES.includes(role)) return { error: await msg("chooseRole") };
-  if (role === "SUPER_ADMIN" && s.role !== "SUPER_ADMIN") return { error: await msg("superOnly") };
-  const password = str(fd, "password");
+  if (!canManageRole(s.role, role)) return { error: await msg(role === "SUPER_ADMIN" ? "superOnly" : "notAllowed") };
+  const password = String(fd.get("password") ?? "");
   if (password.length < MIN_PASSWORD) return { error: await msg("initialPasswordMin", { min: MIN_PASSWORD }) };
   try {
-    const u = await db.user.create({ data: { role, name: str(fd, "name"), email: str(fd, "email").toLowerCase(), passwordHash: await bcrypt.hash(password, 10) } });
+    const u = await db.user.create({ data: { role, name: str(fd, "name"), email: str(fd, "email").toLowerCase(), passwordHash: await bcrypt.hash(password, 12) } });
     await audit(s, "STAFF_CREATED", "User", u.id, { role });
   } catch (e) {
     if (isUnique(e)) return { error: await msg("emailInUse") };
@@ -55,9 +55,10 @@ export async function createStaff(_: FormState, fd: FormData): Promise<FormState
 export async function toggleUser(fd: FormData) {
   const s = await requirePermission("staff:manage");
   const u = await db.user.findUnique({ where: { id: str(fd, "id") } });
+  // Switching an account off or on reveals no password, so any staff manager may do it (except to a Super Admin).
   if (!u || u.id === s.uid || u.role === "PATIENT") return;
   if (u.role === "SUPER_ADMIN" && s.role !== "SUPER_ADMIN") return;
-  await db.user.update({ where: { id: u.id }, data: { active: !u.active } });
+  await db.user.update({ where: { id: u.id }, data: { active: !u.active, sessionVersion: { increment: 1 } } });
   if (u.role === "DOCTOR") await db.doctor.updateMany({ where: { userId: u.id }, data: { active: !u.active } });
   await audit(s, u.active ? "USER_DEACTIVATED" : "USER_ACTIVATED", "User", u.id);
   revalidatePath("/admin/staff");
@@ -65,11 +66,12 @@ export async function toggleUser(fd: FormData) {
 
 export async function resetStaffPassword(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("staff:manage");
-  const password = str(fd, "password");
+  const password = String(fd.get("password") ?? "");
   if (password.length < MIN_PASSWORD) return { error: await msg("passwordMin", { min: MIN_PASSWORD }) };
   const u = await db.user.findUnique({ where: { id: str(fd, "id") } });
-  if (!u || u.role === "PATIENT" || (u.role === "SUPER_ADMIN" && s.role !== "SUPER_ADMIN")) return { error: await msg("notAllowed") };
-  await db.user.update({ where: { id: u.id }, data: { passwordHash: await bcrypt.hash(password, 10) } });
+  if (!u || !canManageRole(s.role, u.role as Role)) return { error: await msg("notAllowed") };
+  // A reset signs the account out everywhere, so a stolen session stops working at once.
+  await db.user.update({ where: { id: u.id }, data: { passwordHash: await bcrypt.hash(password, 12), sessionVersion: { increment: 1 } } });
   await audit(s, "PASSWORD_RESET", "User", u.id);
   return { message: await msg("passwordReset", { name: u.name }) };
 }
@@ -404,7 +406,7 @@ export async function sendPatientAccessLink(_: FormState, fd: FormData): Promise
   const s = await requirePermission("patients:create");
   const { normaliseEmail } = await import("@/lib/otp");
   const { issueToken, linkRateLimited, TOKEN_TTL_MIN } = await import("@/lib/tokens");
-  const { emailConfigured, sendLinkEmail } = await import("@/lib/email");
+  const { emailConfigured, emailLang, maskEmail, sendLinkEmail, sendSecurityNotice } = await import("@/lib/email");
   const code = str(fd, "patientCode").toUpperCase();
   const email = normaliseEmail(str(fd, "email"));
   if (fd.get("identityChecked") !== "on") return { error: await msg("confirmIdentity") };
@@ -420,10 +422,14 @@ export async function sendPatientAccessLink(_: FormState, fd: FormData): Promise
   }
   if (p.user.role !== "PATIENT" || !p.user.active) return { error: await msg("portalInactive") };
   if (!emailConfigured()) return { error: await msg("emailNotConfigured") };
+  // Security audit 2026-12-12: replacing a CONFIRMED login email hands the account to whoever owns the new address,
+  // so only a Super Admin may do it, the old address is told, and every existing sign-in ends.
+  const oldEmail = p.user.email, replacing = !!oldEmail && oldEmail !== email;
+  if (replacing && p.user.emailVerifiedAt && s.role !== "SUPER_ADMIN") return { error: await msg("superOnlyEmailChange") };
   if (await linkRateLimited(p.user.id, "RESET_PASSWORD")) return { error: await msg("linkRecent") };
   await db.$transaction([
     // The address is unconfirmed until the patient opens the link.
-    db.user.update({ where: { id: p.user.id }, data: { email, ...(p.user.email !== email ? { emailVerifiedAt: null } : {}) } }),
+    db.user.update({ where: { id: p.user.id }, data: { email, ...(replacing ? { emailVerifiedAt: null, sessionVersion: { increment: 1 } } : {}) } }),
     db.patient.update({ where: { id: p.id }, data: { email } }),
   ]);
   const { token, id } = await issueToken(p.user.id, "RESET_PASSWORD", email);
@@ -433,6 +439,10 @@ export async function sendPatientAccessLink(_: FormState, fd: FormData): Promise
     return { error: await msg("couldNotSend", { error: String(r.error) }) };
   }
   await db.notification.create({ data: { userId: p.user.id, email, channel: "EMAIL", subject: "RESET_PASSWORD", message: "Account access link sent by staff (link not stored).", status: "SENT", providerMessageId: r.id } });
-  await audit(s, "PATIENT_ACCESS_LINK_SENT", "Patient", p.id);
+  if (replacing && oldEmail) {
+    const { t } = await emailLang(p.user.locale);
+    await sendSecurityNotice(oldEmail, t("emails.security.emailChangedTitle"), t("emails.security.emailChangedBody", { email: maskEmail(email) }), p.user.locale);
+  }
+  await audit(s, "PATIENT_ACCESS_LINK_SENT", "Patient", p.id, { emailReplaced: replacing });
   return { message: await msg("linkSent", { email, minutes: TOKEN_TTL_MIN }) };
 }

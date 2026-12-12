@@ -21,7 +21,8 @@ export default async function PatientRegistry({ searchParams }: { searchParams: 
     select: { id: true, patientCode: true, firstName: true, lastName: true, mobile: true, email: true, dob: true, city: true, createdAt: true, userId: true, _count: { select: { appointments: true } } },
     orderBy: { createdAt: "desc" }, take: 100,
   });
-  if (term) await audit(s, "PATIENT_REGISTRY_SEARCH", "Patient", undefined, { term });
+  // Audited without the search words themselves (they are often a name or phone number): kind of search + result count.
+  await audit(s, term ? "PATIENT_REGISTRY_SEARCH" : "PATIENT_REGISTRY_VIEW", "Patient", undefined, { kind: term ? (/^[0-9+ ]+$/.test(term) ? "number" : term.includes("@") ? "email" : "text") : "list", results: patients.length });
   return (
     <div className="space-y-6">
       <PageHeader title={t("admin.nav.patients")} sub={t("admin.patients.sub")} />

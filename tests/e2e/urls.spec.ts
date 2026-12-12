@@ -2,6 +2,7 @@
 // language prefix kept), new addresses answer 200 with a single canonical tag, and the Super Admin can test, add and
 // switch off redirects. Changing a published item's address leaves a 301 behind and is recorded in the history.
 import { expect, test, type Page } from "@playwright/test";
+import { submitStaffLogin } from "./staff";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
 
@@ -14,8 +15,7 @@ async function staffLogin(page: Page, email: string, role: string, landing = /\/
   await page.goto("/staff-login");
   await page.fill("input[name=email]", email);
   await page.fill("input[name=password]", `${role.toLowerCase()} test passphrase`);
-  await page.click("button[type=submit]");
-  await expect(page).toHaveURL(landing);
+  await submitStaffLogin(page, email, landing);
 }
 
 const OLD_TO_NEW: [string, string][] = [

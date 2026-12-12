@@ -14,18 +14,13 @@ export async function updateProfile(_: FormState, fd: FormData): Promise<FormSta
   const t = await getT();
   const firstName = str(fd, "firstName");
   if (!firstName) return { error: t("auth.msg.firstNameRequired") };
-  const pin = optStr(fd, "pinCode");
-  if (pin && !/^\d{6}$/.test(pin)) return { error: t("account.pinInvalid") };
   await db.patient.update({
     where: { id: patient.id },
     data: {
       firstName, lastName: str(fd, "lastName"), dob: optStr(fd, "dob"), sex: optStr(fd, "sex"), genderIdentity: optStr(fd, "genderIdentity"),
       whatsapp: optStr(fd, "whatsapp"), language: optStr(fd, "language"),
-      // The residential address and emergency contacts now have their own encrypted pages (Emergency Services SRS);
-      // the older plain fields are only changed when a form still sends them, so nothing stored is wiped.
-      ...(fd.has("address") ? { address: optStr(fd, "address") } : {}), ...(fd.has("city") ? { city: optStr(fd, "city") } : {}),
-      ...(fd.has("state") ? { state: optStr(fd, "state") } : {}), ...(fd.has("pinCode") ? { pinCode: pin } : {}),
-      ...(fd.has("emergencyContact") ? { emergencyContact: optStr(fd, "emergencyContact") } : {}),
+      // The residential address and emergency contacts live only on their own encrypted pages (Emergency Services
+      // SRS). The old plain-text columns are never written any more (security audit 2026-12-12).
       occupation: optStr(fd, "occupation"), gpDetails: optStr(fd, "gpDetails"),
     },
   });

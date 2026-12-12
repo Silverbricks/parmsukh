@@ -1,4 +1,5 @@
 "use server";
+import { limited } from "@/lib/rate-limit";
 import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
@@ -28,6 +29,7 @@ export async function getSlots(doctorId: string, date: string) {
 }
 
 export async function previewCoupon(code: string, fee: number) {
+  if (await limited("coupon")) return { ok: false, discount: 0 };
   const c = await findCoupon(code, "CONSULTATION");
   if (!c) return { ok: false, discount: 0 };
   return { ok: true, discount: couponDiscount(fee, c) };
@@ -41,6 +43,8 @@ export type BookingState =
 const isUnique = (e: unknown) => e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002";
 
 export async function bookAppointment(_: BookingState, fd: FormData): Promise<BookingState> {
+  const wait = await limited("booking");
+  if (wait) return { error: (await getT())("messages.slowDown", { minutes: Math.ceil(wait / 60) }) };
   const s = await getSession();
   const doctorId = str(fd, "doctorId"), date = str(fd, "date"), time = str(fd, "time");
   const system = str(fd, "system"), service = str(fd, "service"), mode = str(fd, "mode");

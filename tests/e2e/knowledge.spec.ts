@@ -1,6 +1,7 @@
 // Browser tests for the Homoeopathy Knowledge Centre: hub, search, articles, FAQs, tools, Ask PARMSUKH,
 // the two-person review of articles, enquiry admin and Hindi/Punjabi rendering. Isolated e2e database only.
 import { expect, test, type Page } from "@playwright/test";
+import { submitStaffLogin } from "./staff";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
 
@@ -13,8 +14,7 @@ async function staffLogin(page: Page, email: string, role: string) {
   await page.goto("/staff-login");
   await page.fill("input[name=email]", email);
   await page.fill("input[name=password]", `${role.toLowerCase()} test passphrase`);
-  await page.click("button[type=submit]");
-  await expect(page).toHaveURL(/\/admin/);
+  await submitStaffLogin(page, email, /\/admin/);
 }
 
 test("hub: hero, guiding message, topic cards, safety, FAQ teaser and disclaimer", async ({ page }) => {

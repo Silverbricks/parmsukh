@@ -10,6 +10,8 @@ export const ready = ensureReferenceData().catch((e) => {
 
 // Report email configuration problems early (never prints secrets).
 if (process.env.NODE_ENV === "production") {
+  if (process.env.RATE_LIMIT_MULTIPLIER && Number(process.env.RATE_LIMIT_MULTIPLIER) > 1)
+    console.error("[config] WARNING: RATE_LIMIT_MULTIPLIER is set – abuse limits are loosened. Remove it on the live site.");
   checkEmailConfig({ connect: true }).then((problems) => {
     if (problems.length) console.error(`[config] Email is NOT ready – patients cannot register, confirm their email or reset passwords:\n  - ${problems.join("\n  - ")}`);
     else console.log("[config] Email configuration OK (Resend API key accepted).");

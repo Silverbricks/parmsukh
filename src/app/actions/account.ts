@@ -1,4 +1,5 @@
 "use server";
+import { limited } from "@/lib/rate-limit";
 import bcrypt from "bcryptjs";
 import { createHash } from "crypto";
 import { redirect } from "next/navigation";
@@ -30,6 +31,8 @@ const withFields = (r: AuthState, fd: FormData, names: string[]): AuthState => (
 const BCRYPT_COST = 12;
 const PENDING_MINUTES = TOKEN_TTL_MIN; // an unconfirmed registration holds its email/mobile this long
 const LOGIN_FAILS = { max: 8, windowMin: 15 };
+/** Where a sign-in may return to: a plain path on this site (no "//", backslashes, tabs or other control characters). */
+const SAFE_NEXT = /^\/(?![/\\])[\w\-/?=&.%~+,]*$/;
 
 // Development only (never in production): show links on screen so the flows work without an email provider.
 const devMode = () => process.env.DEV_SHOW_OTP === "true" && process.env.NODE_ENV !== "production";
@@ -106,6 +109,8 @@ export async function registerPatient(s: AuthState, fd: FormData): Promise<AuthS
 
 async function register(_: AuthState, fd: FormData): Promise<AuthState> {
   const t = await getT();
+  const wait = await limited("register");
+  if (wait) return { error: t("messages.slowDown", { minutes: Math.ceil(wait / 60) }) };
   const email = normaliseEmail(str(fd, "email"));
   // Mobile with its country code (Emergency Services SRS §3.1): stored as E.164, Indian numbers keep the 10-digit key.
   const phone = readMobile(str(fd, "dialCode"), str(fd, "mobile"));
@@ -126,23 +131,36 @@ async function register(_: AuthState, fd: FormData): Promise<AuthState> {
     return { error: t("auth.msg.consentRequired") };
   if (!emailReady() && !devMode()) return { error: t("auth.msg.notReady") };
 
+  // Security audit 2026-12-12: the page never reveals whether an email or mobile is already registered. Every outcome
+  // below shows the same "check your email" reply; what actually happened is explained only in an email to the inbox.
+  const sameReply: AuthState = { message: t("auth.msg.registered", { email, minutes: TOKEN_TTL_MIN }), unverifiedEmail: email };
+  const blocked = async (why: string) => {
+    await audit(null, "REGISTER_BLOCKED", "EmailHash", emailKey(email), { why });
+    if (emailConfigured()) await notice(email, await getLocale(), "registerBlockedTitle", "registerBlockedBody");
+    return sameReply;
+  };
   const byEmail = await db.user.findUnique({ where: { email } });
   if (byEmail) {
-    if (!(await isPendingRegistration(byEmail))) return { error: t("auth.msg.emailExists") };
-    if (!isStale(byEmail)) return { error: t("auth.msg.emailPending"), unverifiedEmail: email };
+    if (!(await isPendingRegistration(byEmail))) {
+      await audit(null, "REGISTER_EXISTING_EMAIL", "User", byEmail.id);
+      if (emailConfigured()) await notice(email, byEmail.locale, "registerAttemptTitle", "registerAttemptBody");
+      return sameReply;
+    }
+    if (!isStale(byEmail)) return sameReply; // an unconfirmed registration is waiting; "send again" is offered
+
     await db.user.delete({ where: { id: byEmail.id } }); // expired, never-confirmed registration: holds no data
   }
   const byMobile = await db.user.findUnique({ where: { mobile } });
   if (byMobile) {
-    if (!(await isPendingRegistration(byMobile))) return { error: t("auth.msg.mobileExists") };
-    if (!isStale(byMobile)) return { error: t("auth.msg.mobilePending", { minutes: PENDING_MINUTES }) };
+    if (!(await isPendingRegistration(byMobile))) return blocked("mobile");
+    if (!isStale(byMobile)) return blocked("mobilePending");
     await db.user.delete({ where: { id: byMobile.id } });
   }
   // Never attach an account to a clinic record for this mobile unless the email on that record matches.
   const onFile = await db.patient.findUnique({ where: { mobile } });
   if (onFile && (onFile.userId || onFile.email?.trim().toLowerCase() !== email)) {
     await audit(null, "REGISTER_MOBILE_CONFLICT", "Patient", onFile.id);
-    return { error: t("auth.msg.mobileConflict") };
+    return blocked("clinicRecord");
   }
 
   const consents = Object.fromEntries(Object.keys(CONSENT_TYPES).map((k) => [k, fd.get(`consent_${k}`) === "on"]));
@@ -162,6 +180,8 @@ async function register(_: AuthState, fd: FormData): Promise<AuthState> {
 
 export async function resendVerification(_: AuthState, fd: FormData): Promise<AuthState> {
   const t = await getT();
+  const wait = await limited("passwordReset");
+  if (wait) return { error: t("messages.slowDown", { minutes: Math.ceil(wait / 60) }) };
   const email = normaliseEmail(str(fd, "email"));
   if (!email) return { error: t("auth.msg.emailInvalid") };
   if (!emailReady() && !devMode()) return { error: t("auth.msg.notReady") };
@@ -222,6 +242,8 @@ export async function confirmEmailVerification(_: AuthState, fd: FormData): Prom
 /** From an expired (or already replaced) verification link: email a fresh one. Same answer in every case. */
 export async function resendExpiredVerification(_: AuthState, fd: FormData): Promise<AuthState> {
   const t = await getT();
+  const wait = await limited("passwordReset");
+  if (wait) return { error: t("messages.slowDown", { minutes: Math.ceil(wait / 60) }) };
   const generic = t("auth.msg.expiredGeneric", { minutes: TOKEN_TTL_MIN, rate: t("auth.msg.rateNote") });
   if (!emailReady() && !devMode()) return { error: t("auth.msg.notReady") };
   const tok = await findToken(str(fd, "token"));
@@ -244,6 +266,8 @@ async function login(_: AuthState, fd: FormData): Promise<AuthState> {
   const email = normaliseEmail(str(fd, "email"));
   const password = String(fd.get("password") ?? "");
   if (!email || !password) return { error: t("auth.msg.loginMissing") };
+  const wait = await limited("patientLogin");
+  if (wait) return { error: t("messages.slowDown", { minutes: Math.ceil(wait / 60) }) };
   if (await loginThrottled(email)) return { error: t("auth.msg.throttled", { minutes: LOGIN_FAILS.windowMin }) };
   const u = await db.user.findUnique({ where: { email } });
   const ok = await passwordMatches(u?.role === "PATIENT" ? u.passwordHash : null, password);
@@ -259,13 +283,15 @@ async function login(_: AuthState, fd: FormData): Promise<AuthState> {
   await linkGuestRecords(patient.id, u.id, email);
   await audit({ uid: u.id, role: "PATIENT" }, "LOGIN", "User", u.id);
   const next = str(fd, "next");
-  redirect(next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/account");
+  redirect(SAFE_NEXT.test(next) ? next : "/account");
 }
 
 // ───────────────────────── Forgot / reset / change password ─────────────────────────
 
 export async function requestPasswordReset(_: AuthState, fd: FormData): Promise<AuthState> {
   const t = await getT();
+  const wait = await limited("passwordReset");
+  if (wait) return { error: t("messages.slowDown", { minutes: Math.ceil(wait / 60) }) };
   const email = normaliseEmail(str(fd, "email"));
   if (!email) return { error: t("auth.msg.emailInvalid") };
   if (!emailReady() && !devMode()) return { error: t("auth.msg.notReady") };
@@ -366,15 +392,20 @@ export async function confirmEmailChange(_: AuthState, fd: FormData): Promise<Au
   const used = await consumeToken(raw, "CHANGE_EMAIL");
   if (!used.ok) return { error: tokenError(t, used.reason) };
   const oldEmail = u.email;
+  const here = await getSession(); // read before the change: the device confirming it stays signed in
   await db.$transaction([
-    db.user.update({ where: { id: u.id }, data: { email: newEmail, emailVerifiedAt: new Date() } }),
+    // A new sign-in email signs the account out on every other device.
+    db.user.update({ where: { id: u.id }, data: { email: newEmail, emailVerifiedAt: new Date(), sessionVersion: { increment: 1 } } }),
     db.patient.updateMany({ where: { userId: u.id }, data: { email: newEmail } }),
     db.authToken.updateMany({ where: { userId: u.id, usedAt: null, purpose: { in: ["RESET_PASSWORD", "VERIFY_EMAIL"] } }, data: { usedAt: new Date() } }),
   ]);
   await audit({ uid: u.id, role: "PATIENT" }, "EMAIL_CHANGED", "User", u.id);
   if (emailConfigured() && oldEmail) await notice(oldEmail, u.locale, "emailChangedTitle", "emailChangedBody", { email: maskEmail(newEmail) });
-  const s = await getSession();
-  redirect(s?.uid === u.id ? "/account/profile?email=changed" : "/login?emailChanged=1");
+  if (here?.uid === u.id) {
+    const fresh = await db.user.findUnique({ where: { id: u.id } });
+    if (fresh) await startSession(fresh);
+  }
+  redirect(here?.uid === u.id ? "/account/profile?email=changed" : "/login?emailChanged=1");
 }
 
 // ───────────────────────── Practitioner self-registration (SRS v1.3 §8) ─────────────────────────
@@ -390,6 +421,8 @@ export async function registerPractitioner(s: AuthState, fd: FormData): Promise<
  */
 async function registerPractitionerInner(_: AuthState, fd: FormData): Promise<AuthState> {
   const t = await getT();
+  const wait = await limited("register");
+  if (wait) return { error: t("messages.slowDown", { minutes: Math.ceil(wait / 60) }) };
   const practiceType = str(fd, "practiceType");
   const name = str(fd, "name").slice(0, 120);
   const email = normaliseEmail(str(fd, "email"));
@@ -409,7 +442,12 @@ async function registerPractitionerInner(_: AuthState, fd: FormData): Promise<Au
   for (const existing of [await db.user.findUnique({ where: { email } }), await db.user.findUnique({ where: { mobile } })]) {
     if (!existing) continue;
     const pending = existing.role === "DOCTOR" && !existing.emailVerifiedAt && (await db.doctor.findUnique({ where: { userId: existing.id } }))?.selfRegistered;
-    if (!pending || !isStale(existing)) return { error: t("auth.msg.practitionerExists") };
+    if (!pending || !isStale(existing)) {
+      // Same reply as a new registration; the inbox owner is told by email (security audit 2026-12-12).
+      await audit(null, "REGISTER_BLOCKED", "EmailHash", emailKey(email), { why: "practitionerExists" });
+      if (emailConfigured()) await notice(email, await getLocale(), existing.email === email ? "registerAttemptTitle" : "registerBlockedTitle", existing.email === email ? "registerAttemptBody" : "registerBlockedBody");
+      return { message: t("auth.msg.practitionerRegistered", { email, minutes: TOKEN_TTL_MIN }) };
+    }
     // An expired, never-confirmed practitioner registration holds no bookings: remove it.
     await db.doctor.deleteMany({ where: { userId: existing.id } });
     await db.user.delete({ where: { id: existing.id } });

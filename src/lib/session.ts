@@ -19,6 +19,8 @@ export const SESSION_HOURS: Record<Role, number> = {
 function key() {
   const s = process.env.AUTH_SECRET;
   if (!s || s.length < 32) throw new Error("AUTH_SECRET must be set (32+ chars)");
+  // The example value from .env.example is public: never accept it on the live site.
+  if (process.env.NODE_ENV === "production" && s.startsWith("dev-only-change-me")) throw new Error("AUTH_SECRET is the public example value; set a random secret");
   return new TextEncoder().encode(s);
 }
 
@@ -33,7 +35,7 @@ export async function signSession(p: SessionPayload) {
 export async function verifySession(token?: string): Promise<SessionPayload | null> {
   if (!token) return null;
   try {
-    const { payload } = await jwtVerify(token, key());
+    const { payload } = await jwtVerify(token, key(), { algorithms: ["HS256"] });
     return { uid: String(payload.uid), role: payload.role as Role, name: String(payload.name ?? ""), sv: Number(payload.sv ?? 0) };
   } catch {
     return null;
