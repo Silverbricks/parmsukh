@@ -112,13 +112,13 @@ async function register(_: AuthState, fd: FormData): Promise<AuthState> {
   const wait = await limited("register");
   if (wait) return { error: t("messages.slowDown", { minutes: Math.ceil(wait / 60) }) };
   const email = normaliseEmail(str(fd, "email"));
-  // Mobile with its country code (Emergency Services SRS §3.1): stored as E.164, Indian numbers keep the 10-digit key.
+  // Mobile with its country code: stored as E.164, Indian numbers keep the 10-digit key.
   const phone = readMobile(str(fd, "dialCode"), str(fd, "mobile"));
   const mobile = phone?.key ?? null;
   const firstName = str(fd, "firstName").slice(0, 80), lastName = str(fd, "lastName").slice(0, 80);
   const dob = str(fd, "dob");
   const addr = await readAddressForm(fd);
-  if ("problem" in addr) return { error: t(`emergency.reg.err.${addr.problem}`) };
+  if ("problem" in addr) return { error: t(`address.reg.err.${addr.problem}`) };
   const password = String(fd.get("password") ?? ""), confirm = String(fd.get("confirmPassword") ?? "");
   if (!firstName) return { error: t("auth.msg.firstNameRequired") };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dob) || new Date(dob) > new Date() || new Date(dob) < new Date("1900-01-01")) return { error: t("auth.msg.dobInvalid") };

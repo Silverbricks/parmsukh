@@ -1,7 +1,7 @@
 import { db } from "./db";
 import { sendNotificationEmail } from "./email";
 import { sendTemplateSms, type SmsTemplate } from "./sms";
-import { allowedToSend } from "./emergency-rules";
+import { allowedToSend } from "./notification-rules";
 
 type Channel = "SMS" | "EMAIL" | "WHATSAPP" | "IN_APP";
 
@@ -20,7 +20,7 @@ export async function notify(n: {
   /** Recipient's language for the email's surrounding text (subject and message are already written in it). */
   locale?: string | null;
   /**
-   * Notification category (Emergency Services SRS §7.1). Optional categories respect the member's preferences per
+   * Notification category. Optional categories respect the member's preferences per
    * channel; ACCOUNT, SECURITY and RECEIPTS (and messages without a category) are always sent.
    */
   category?: string;

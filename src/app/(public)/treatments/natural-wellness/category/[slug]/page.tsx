@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getLocale, getT } from "@/i18n/server";
-import { LOCALES } from "@/i18n/config";
+import { getT } from "@/i18n/server";
 import { siteUrl } from "@/lib/site";
-import { helpCountries, listKnowledgeArticles, listKnowledgeCategories } from "@/lib/knowledge-data";
+import { listKnowledgeArticles, listKnowledgeCategories } from "@/lib/knowledge-data";
 import { knowledgeHref } from "@/lib/knowledge-systems";
 import { KnowledgeDisclaimer } from "@/components/knowledge/article-body";
 import { Breadcrumbs, SafetyBanner } from "@/components/knowledge/chrome";
-import { emergencyFor, systemChrome } from "@/components/knowledge/system-chrome";
+import { localEmergency, systemChrome } from "@/components/knowledge/system-chrome";
 import { wellnessIcon } from "@/components/knowledge/wellness-icons";
 
 export const dynamic = "force-dynamic";
@@ -24,9 +23,9 @@ export async function generateMetadata({ params }: P) {
 
 export default async function WellnessCategory({ params }: P) {
   const { slug } = await params;
-  const [t, c, locale] = await Promise.all([getT(), category(slug), getLocale()]);
+  const [t, c] = await Promise.all([getT(), category(slug)]);
   if (!c) notFound();
-  const [articles, countries] = await Promise.all([listKnowledgeArticles({ system: "WELLNESS", categorySlug: slug }), helpCountries(LOCALES[locale].intl)]);
+  const articles = await listKnowledgeArticles({ system: "WELLNESS", categorySlug: slug });
   const chrome = systemChrome("WELLNESS", t);
   const Icon = wellnessIcon(c.slug);
   return (
@@ -37,7 +36,7 @@ export default async function WellnessCategory({ params }: P) {
         <h1 className="text-4xl font-semibold">{c.name}</h1>
       </div>
       <p className="mt-3 max-w-3xl text-lg text-charcoal-700">{c.description}</p>
-      <div className="mt-4"><SafetyBanner t={t} number={emergencyFor("WELLNESS", countries, t)} textKey="wellness.safetyBanner" /></div>
+      <div className="mt-4"><SafetyBanner t={t} number={localEmergency(t)} textKey="wellness.safetyBanner" /></div>
       {articles.length === 0 ? <p className="mt-8 italic text-charcoal-600" data-testid="category-empty">{t("wellness.comingSoon")}</p> : (
         <ul className="mt-8 grid gap-4 md:grid-cols-2" data-testid="category-articles">
           {articles.map((a) => (

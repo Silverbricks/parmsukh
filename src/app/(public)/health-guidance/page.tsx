@@ -1,9 +1,7 @@
 import { listCountries, DEFAULT_COUNTRY } from "@/lib/countries";
 import { GuidanceForm } from "./form";
 import { PrivacyNote } from "@/components/privacy-note";
-import { getLocale, getT } from "@/i18n/server";
-import { currentLocation, emergencyInfo, verifiedNationalNumbers } from "@/lib/emergency";
-import { EmergencyCard, LocationChooser } from "@/components/emergency/card";
+import { getT } from "@/i18n/server";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata() {
@@ -11,23 +9,19 @@ export async function generateMetadata() {
 }
 
 /**
- * Health Guidance (SRS v1.3, Emergency Services SRS §6): the emergency information for the visitor's current
- * location comes first, before any question; the rule-based red-flag check runs before general guidance.
+ * Health Guidance (SRS v1.3): the emergency warning comes first, before any question; the rule-based red-flag check
+ * runs before general guidance. PARMSUKH is not an emergency service: emergencies go to the local emergency number.
  */
 export default async function Guidance() {
-  const [countries, t, locale, loc, numbers] = await Promise.all([listCountries(), getT(), getLocale(), currentLocation(), verifiedNationalNumbers()]);
-  const info = loc.country ? await emergencyInfo(loc.country, loc.region, locale) : null;
+  const [countries, t] = await Promise.all([listCountries(), getT()]);
   return (
     <div className="container-p max-w-4xl py-10">
       <h1 className="text-4xl font-semibold">{t("guidance.title")}</h1>
-      <div className="mt-4" data-testid="guidance-emergency">
-        {info ? <EmergencyCard info={info} source={loc.source} compact /> : <LocationChooser next="/health-guidance" suggestion={loc.suggestion} />}
-      </div>
       <p className="mt-6 text-charcoal-600">
         {t("guidance.intro")}
       </p>
       <div className="mt-3"><PrivacyNote compact /></div>
-      <GuidanceForm countries={countries.map((c) => ({ code: c.code, name: c.name, emergency: numbers[c.code] ?? "" }))} defaultCountry={loc.country && countries.some((c) => c.code === loc.country) ? loc.country : DEFAULT_COUNTRY} />
+      <GuidanceForm countries={countries.map((c) => ({ code: c.code, name: c.name }))} defaultCountry={DEFAULT_COUNTRY} />
     </div>
   );
 }

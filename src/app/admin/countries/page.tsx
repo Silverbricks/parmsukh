@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requirePermission } from "@/lib/auth";
 import { listCountries, COUNTRY_FEATURES, FEATURE_LABELS, PAYMENT_PROVIDERS } from "@/lib/countries";
 import { ActionForm } from "@/components/action-form";
@@ -13,6 +14,7 @@ export default async function Countries() {
     <div className="space-y-6">
       <PageHeader title={t("admin.nav.countries")} sub={t("admin.countries.sub")} />
       <Notice tone="warn">{t("admin.countries.warn")}</Notice>
+      <Link href="/admin/countries/addresses" className="text-sm font-medium text-forest-800 underline" data-testid="address-countries-link">{t("address.admin.countries")} →</Link>
       <div className="grid gap-4 lg:grid-cols-2">
         {countries.map((c) => (
           <div key={c.code} className="card" data-testid={`country-${c.code}`}>

@@ -9,7 +9,7 @@ import { ArticleBody, KnowledgeDisclaimer } from "./article-body";
 import { Breadcrumbs, SafetyBanner, jsonLdScript } from "./chrome";
 import { FaqList } from "./faq-list";
 import { articleHref, knowledgeHref, type KnowledgeSystem } from "@/lib/knowledge-systems";
-import { emergencyFor, systemChrome } from "./system-chrome";
+import { localEmergency, systemChrome } from "./system-chrome";
 
 /** FAQ page shared by every knowledge system. intro/title keys let each system word its own page. */
 export async function KnowledgeFaqView({ system, titleKey = "knowledge.faqs.title", introKey = "knowledge.faqs.intro" }: { system: KnowledgeSystem; titleKey?: string; introKey?: string }) {
@@ -39,7 +39,7 @@ export async function KnowledgeFaqView({ system, titleKey = "knowledge.faqs.titl
       <Breadcrumbs t={t} base={siteUrl()} root={chrome.root} items={[{ name: t(titleKey) }]} />
       <h1 className="text-4xl font-semibold">{t(titleKey)}</h1>
       <p className="mt-2 text-charcoal-700">{t(introKey)}</p>
-      <div className="mt-4"><SafetyBanner t={t} number={emergencyFor(system, countries, t)} textKey={chrome.safetyKey} /></div>
+      <div className="mt-4"><SafetyBanner t={t} number={localEmergency(t)} textKey={chrome.safetyKey} /></div>
       <div className="mt-6"><FaqList items={items} /></div>
       <div className="mt-8 rounded-xl bg-forest-50 p-4">
         <div className="font-semibold">{t("knowledge.hub.askTitle")}</div>

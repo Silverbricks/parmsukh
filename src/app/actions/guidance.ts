@@ -8,12 +8,11 @@ import { DEFAULT_COUNTRY } from "@/lib/countries";
 import { EQUIPMENT_CATEGORIES } from "@/lib/catalog";
 import { getT } from "@/i18n/server";
 import { DISCLAIMER, OUTCOME_TEXT, assess, selectEntries, validateInput, type GuidanceInput, type Outcome } from "@/lib/guidance";
-import { verifiedNationalNumbers } from "@/lib/emergency";
 
 export type GuidanceResult = {
   outcome: Outcome; title: string; text: string; reasons: string[];
   rules: { id: string; title: string; urgency: string }[];
-  emergencyNumber: string; urgentNumber: string; countryName: string; countryLive: boolean;
+  urgentNumber: string; countryName: string; countryLive: boolean;
   cautions: string[];
   entries: { slug: string; title: string; system: string; summary: string; evidenceLabel: string; safety: string }[];
   practitionerSystems: string[]; equipment: { slug: string; name: string }[];
@@ -73,8 +72,8 @@ export async function runGuidance(_: GuidanceState, fd: FormData): Promise<Guida
   };
   const found = await db.country.findUnique({ where: { code: input.country } });
   if (!found) return { error: t("guidance.err.country") };
-  // Only a verified number is ever shown (Emergency Services SRS §6, §10.2); "" means "your local emergency number".
-  const country = { ...found, emergencyNumber: (await verifiedNationalNumbers())[found.code] ?? "" };
+  // PARMSUKH is not an emergency directory: an emergency answer always says "call your local emergency number".
+  const country = found;
   // Emergency screening runs even before the rest of the form is validated: a red flag always gets an answer.
   const invalid = validateInput(input, today);
   const a = invalid ? null : assess(input, today);
@@ -102,7 +101,7 @@ export async function runGuidance(_: GuidanceState, fd: FormData): Promise<Guida
 
 function build(
   tr: Tr, a: ReturnType<typeof assess>, input: GuidanceInput,
-  country: { name: string; emergencyNumber: string; urgentNumber: string; enabled: boolean; guidanceEnabled: boolean; equipmentEnabled: boolean },
+  country: { name: string; urgentNumber: string; enabled: boolean; guidanceEnabled: boolean; equipmentEnabled: boolean },
   entries: { slug: string; title: string; system: string; summary: string; evidenceLabel: string; safety: string }[], saved: boolean,
 ): GuidanceResult {
   const t = OUTCOME_TEXT[a.outcome];
@@ -116,7 +115,7 @@ function build(
     outcome: a.outcome, title: tr.label("guidance.outcome", `${a.outcome}.title`, t.title), text: tr.label("guidance.outcome", `${a.outcome}.text`, t.text),
     reasons: a.reasons.map((x) => tx(tr, x)),
     rules: a.rules.map((r) => ({ id: r.id, title: tr.label("guidance.rule", `${r.id}.title`, r.title), urgency: r.urgency })),
-    emergencyNumber: country.emergencyNumber, urgentNumber: country.urgentNumber, countryName: country.name, countryLive: live,
+    urgentNumber: country.urgentNumber, countryName: country.name, countryLive: live,
     cautions: a.showLibrary ? a.cautions.map((x) => tx(tr, x)) : [],
     entries: entries.map((e) => ({ slug: e.slug, title: e.title, system: e.system, summary: e.summary, evidenceLabel: e.evidenceLabel, safety: e.safety })),
     practitionerSystems: a.outcome === "EMERGENCY" || a.outcome === "URGENT" ? [] : systems,

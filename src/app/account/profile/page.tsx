@@ -6,7 +6,8 @@ import { deleteAddress, saveAddress, updateProfile } from "@/app/actions/patient
 import { ChangeEmailForm, ChangePasswordForm } from "@/components/account-forms";
 import { LanguagePreference } from "@/components/language-preference";
 import { getT } from "@/i18n/server";
-import { EmergencySection } from "@/components/emergency/profile-section";
+import Link from "next/link";
+import { loadAddress } from "@/lib/user-address";
 
 // Stored values stay in English; only what is shown is translated.
 const SEX = [["Male", "sexMale"], ["Female", "sexFemale"], ["Intersex", "sexIntersex"], ["Prefer not to say", "sexNotSay"]] as const;
@@ -15,8 +16,9 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
   const { email: emailStatus } = await searchParams;
   const { session, patient: p } = await requirePatient();
   const t = await getT();
-  // Each part loads on its own: if one fails, the rest (above all the emergency section) still shows (SRS §8.3).
+  // Each part loads on its own: if one fails, the rest still shows.
   const me = await db.user.findUnique({ where: { id: session.uid }, select: { email: true } }).catch(() => null);
+  const home = await loadAddress(session.uid).catch(() => null);
   const addresses = await db.address.findMany({ where: { userId: session.uid }, orderBy: { isDefault: "desc" } }).catch(() => []);
   return (
     <div className="space-y-6">
@@ -37,7 +39,12 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
         </ActionForm>
       </div>
 
-      <EmergencySection userId={session.uid} />
+      <div className="card space-y-2" data-testid="profile-address">
+        <h2 className="section-title">{t("address.page.title")}</h2>
+        {home && <p className="text-sm">{[home.city, home.regionName, home.countryName].filter(Boolean).join(", ")}</p>}
+        <p className="text-xs text-charcoal-500">{t("address.page.sub")}</p>
+        <Link href="/account/address" className="btn-outline btn-sm">{t("address.page.update")}</Link>
+      </div>
 
       <LanguagePreference userId={session.uid} />
 

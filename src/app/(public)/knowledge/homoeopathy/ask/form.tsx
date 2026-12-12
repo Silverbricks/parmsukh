@@ -7,7 +7,7 @@ import { ENQUIRY_MAX_LENGTH, topicLabelNs, topicsFor } from "@/lib/enquiries";
 import { LOCALES } from "@/i18n/config";
 import { Rich, useLocale, useT } from "@/i18n/client";
 
-type Country = { code: string; name: string; emergency: string };
+type Country = { code: string; name: string };
 
 /**
  * Knowledge Centre "Ask PARMSUKH" form (SRS §11), also the Lifestyle Guidance "Need help?" form (source "lifestyle":
@@ -20,7 +20,7 @@ export function KnowledgeAskForm({ name, email, countries, topic, source = "know
   const locale = useLocale();
   const [state, action] = useActionState<EnquiryState, FormData>(submitEnquiry, null);
   const [country, setCountry] = useState("IN");
-  const emergency = countries.find((c) => c.code === country)?.emergency || t("emergency.localNumber"); // only verified numbers
+  const emergency = t("common.localEmergencyNumber");
   if (state && "ok" in state) {
     return (
       <div className="space-y-3 rounded-lg bg-forest-50 p-4 text-forest-900" role="status" data-testid="enquiry-done">

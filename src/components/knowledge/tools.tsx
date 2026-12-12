@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { LifeBuoy, Phone } from "lucide-react";
+import { LifeBuoy } from "lucide-react";
 import { useT } from "@/i18n/client";
 import { expiryState, ingredientFlags, likelyNoMoleculesLeft, nominalDilutionExponent, parsePotency, registrationKind } from "@/lib/knowledge";
 
@@ -126,27 +126,24 @@ export function LabelTool() {
   );
 }
 
-export type HelpCountry = { code: string; name: string; emergency: string; crisis?: string; enabled?: boolean };
+export type HelpCountry = { code: string; name: string; crisis?: string; enabled?: boolean };
 const HELP_LINKS: Record<string, { key: string; href: string }[]> = {
   IN: [{ key: "knowledge.help.book", href: "/appointments/book" }],
   AU: [{ key: "knowledge.help.healthdirect", href: "https://www.healthdirect.gov.au/" }],
   GB: [{ key: "knowledge.help.nhs", href: "https://111.nhs.uk/" }],
 };
 
-/** "Find Medical Help": emergency number and services for the chosen country (country packs, India by default). */
+/** "Find Medical Help": what to do in an emergency, and help services for the chosen country (India by default). */
 export function FindHelp({ countries, defaultCountry = "IN" }: { countries: HelpCountry[]; defaultCountry?: string }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState(defaultCountry);
   const c = countries.find((x) => x.code === code) ?? countries[0];
-  const emergency = c?.emergency || t("emergency.localNumber"); // only verified numbers
+  const emergency = t("common.localEmergencyNumber");
   const services = t.maybe(`knowledge.help.${c?.code}`);
   return (
     <section className="my-6 rounded-xl border-2 border-red-700 bg-red-50 p-4 text-red-950" data-testid="find-help" aria-labelledby="find-help-title">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 id="find-help-title" className="flex items-center gap-2 text-lg font-semibold"><LifeBuoy size={20} aria-hidden="true" />{t("knowledge.help.title")}</h3>
-        <a href={`tel:${emergency}`} className="inline-flex items-center gap-2 rounded-lg bg-red-700 px-4 py-2 font-semibold text-white hover:bg-red-800"><Phone size={16} aria-hidden="true" />{emergency}</a>
-      </div>
+      <h3 id="find-help-title" className="flex items-center gap-2 text-lg font-semibold"><LifeBuoy size={20} aria-hidden="true" />{t("knowledge.help.title")}</h3>
       <p className="mt-2 font-semibold">{t("knowledge.help.emergency", { number: emergency })}</p>
       {c?.crisis && <p className="mt-1" data-testid="crisis-line">{t("knowledge.help.crisis", { line: c.crisis })}</p>}
       <button type="button" className="btn mt-3 bg-red-700 text-white hover:bg-red-800" aria-expanded={open} aria-controls="find-help-panel" onClick={() => setOpen(!open)}>{t("knowledge.help.button")}</button>

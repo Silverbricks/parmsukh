@@ -5,7 +5,7 @@ import { requirePatient, requirePermission } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { notify } from "@/lib/notify";
 import { getT } from "@/i18n/server";
-import { NOTIFICATION_CATEGORIES, NOTIFICATION_CHANNELS, type NotificationCategory } from "@/lib/emergency-rules";
+import { NOTIFICATION_CATEGORIES, NOTIFICATION_CHANNELS, type NotificationCategory } from "@/lib/notification-rules";
 
 type State = { error?: string; message?: string } | null;
 
@@ -41,7 +41,7 @@ export async function saveNotificationPreferences(_: State, fd: FormData): Promi
   })));
   await audit(session, "NOTIFICATION_PREFERENCES", "User", session.uid, { off: rows.filter((r) => !r.enabled).map((r) => `${r.category}:${r.channel}`) });
   revalidatePath("/account/notifications/settings");
-  return { message: t("emergency.notifications.saved") };
+  return { message: t("notifications.centre.saved") };
 }
 
 /**
@@ -54,11 +54,11 @@ export async function sendAnnouncement(_: State, fd: FormData): Promise<State> {
   const subject = String(fd.get("subject") ?? "").trim().slice(0, 120);
   const message = String(fd.get("message") ?? "").trim().slice(0, 1000);
   const category = String(fd.get("category") ?? "GENERAL") as NotificationCategory;
-  if (subject.length < 3 || message.length < 3) return { error: t("emergency.admin.announceEmpty") };
-  if (!["GENERAL", "EMERGENCY"].includes(category)) return { error: t("emergency.admin.announceEmpty") };
+  if (subject.length < 3 || message.length < 3) return { error: t("notifications.admin.announceEmpty") };
+  if (category !== "GENERAL") return { error: t("notifications.admin.announceEmpty") };
   const users = await db.user.findMany({ where: { role: "PATIENT", active: true }, select: { id: true } });
   for (const u of users) await notify({ channel: "IN_APP", userId: u.id, subject, message, category });
   await audit(s, "ANNOUNCEMENT_SENT", "Notification", undefined, { subject, category, recipients: users.length });
   revalidatePath("/admin/notifications");
-  return { message: t("emergency.admin.announceSent", { count: users.length }) };
+  return { message: t("notifications.admin.announceSent", { count: users.length }) };
 }

@@ -386,7 +386,8 @@ test.describe("Global Multilingual SRS", () => {
 
   test("country names and practitioner languages are shown in the visitor's language", async ({ page }) => {
     await page.goto("/hi/guidance");
-    // Both the emergency location chooser and the guidance form name countries in Hindi.
+    // The guidance form names countries in Hindi.
+    await expect(page.locator("select[name=country] option[value=IN]")).toHaveCount(1);
     for (const o of await page.locator("select[name=country] option[value=IN]").all()) await expect(o).toHaveText("भारत");
     await page.goto("/pa/practitioners");
     await expect(page.locator("body")).toContainText("ਪੰਜਾਬੀ");

@@ -1,17 +1,16 @@
 import Link from "next/link";
 import { MessageCircleQuestion, Wrench } from "lucide-react";
 import { db } from "@/lib/db";
-import { getLocale, getT } from "@/i18n/server";
-import { LOCALES } from "@/i18n/config";
+import { getT } from "@/i18n/server";
 import { siteUrl } from "@/lib/site";
-import { helpCountries, listKnowledgeArticles, listKnowledgeCategories, listKnowledgeFaqs, searchKnowledge } from "@/lib/knowledge-data";
+import { listKnowledgeArticles, listKnowledgeCategories, listKnowledgeFaqs, searchKnowledge } from "@/lib/knowledge-data";
 import { localizeRows } from "@/lib/content-i18n";
 import { knowledgeHref } from "@/lib/knowledge-systems";
 import { parseInline } from "@/lib/knowledge-markup";
 import { Inl, KnowledgeDisclaimer } from "@/components/knowledge/article-body";
 import { Breadcrumbs, SafetyBanner } from "@/components/knowledge/chrome";
 import { EvidenceKey } from "@/components/knowledge/evidence";
-import { emergencyFor, OtherSystems, systemChrome } from "@/components/knowledge/system-chrome";
+import { localEmergency, OtherSystems, systemChrome } from "@/components/knowledge/system-chrome";
 import { wellnessIcon } from "@/components/knowledge/wellness-icons";
 
 export const dynamic = "force-dynamic";
@@ -22,15 +21,15 @@ export async function generateMetadata() {
 
 export default async function NaturalWellnessHub({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const q = ((await searchParams).q ?? "").slice(0, 100).trim();
-  const [t, locale] = await Promise.all([getT(), getLocale()]);
-  const [cats, articles, faqs, results, countries, entries] = await Promise.all([
+  const t = await getT();
+  const [cats, articles, faqs, results, entries] = await Promise.all([
     listKnowledgeCategories("WELLNESS"), listKnowledgeArticles({ system: "WELLNESS" }), listKnowledgeFaqs("WELLNESS"),
-    q ? searchKnowledge(q, "WELLNESS") : null, helpCountries(LOCALES[locale].intl),
+    q ? searchKnowledge(q, "WELLNESS") : null,
     db.libraryEntry.findMany({ where: { status: "PUBLISHED", system: "WELLNESS" }, orderBy: { title: "asc" }, select: { id: true, slug: true, title: true, summary: true } }).then((r) => localizeRows("library", r)),
   ]);
   const chrome = systemChrome("WELLNESS", t);
   const byCat = (id: string) => articles.filter((a) => a.category.id === id);
-  const emergency = emergencyFor("WELLNESS", countries, t);
+  const emergency = localEmergency(t);
   const base = knowledgeHref("WELLNESS");
   return (
     <div className="container-p max-w-6xl py-8">

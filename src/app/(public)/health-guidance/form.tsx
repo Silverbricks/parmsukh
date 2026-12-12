@@ -10,7 +10,7 @@ import { CONCERNS, EVIDENCE_LABELS, LIBRARY_SYSTEMS, type EvidenceLabel, type Li
 import { DURATIONS, EMERGENCY_QUESTIONS, FOR_WHOM, PREFERENCES, PREGNANCY, SEVERITIES } from "@/lib/guidance";
 import { equipmentCategoryHref } from "@/lib/url-map";
 
-type Country = { code: string; name: string; emergency: string };
+type Country = { code: string; name: string };
 
 /** Option labels for a radio group, translated by code (English kept as the fallback). */
 const opts = (t: T, prefix: string, o: Record<string, string>) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, t.label(prefix, k, v)]));
@@ -34,13 +34,12 @@ export function GuidanceForm({ countries, defaultCountry }: { countries: Country
   const [key, setKey] = useState(0);
   const [country, setCountry] = useState(defaultCountry);
   const [flagged, setFlagged] = useState(false);
-  const emergency = countries.find((c) => c.code === country)?.emergency ?? ""; // "" = no verified number yet
   if (state && "result" in state) return <Result r={state.result} onRestart={() => { setKey((k) => k + 1); window.location.reload(); }} />;
   // A red flag must always reach the emergency answer, so the browser's required-field checks are switched off.
   return (
     <form key={key} action={action} noValidate={flagged} className="mt-8 space-y-6" aria-label={t("guidance.form.aria")}>
       <div role="note" className="rounded-xl border-2 border-red-700 bg-red-50 p-4 text-sm text-red-900">
-        <b>{emergency ? t("guidance.form.emergencyBanner", { number: emergency }) : t("guidance.form.emergencyBannerLocal")}</b>{" "}<a href="/emergency-services" className="underline">{t("guidance.form.emergencyPage")}</a>
+        <b>{t("guidance.form.emergencyBannerLocal")}</b>
       </div>
       <section className="card space-y-3">
         <h2 className="section-title">{t("guidance.form.s1")}</h2>
@@ -59,7 +58,7 @@ export function GuidanceForm({ countries, defaultCountry }: { countries: Country
         <div className="grid gap-2 sm:grid-cols-2" onChange={(e) => setFlagged(!!(e.currentTarget as HTMLDivElement).querySelector("input:checked"))}>
           {EMERGENCY_QUESTIONS.map((q) => <label key={q.id} className="flex items-start gap-2 text-sm"><input type="checkbox" name="emergency" value={q.id} className="mt-1" /> {t.label("guidance.q", q.id, q.label)}</label>)}
         </div>
-        {flagged && <div role="alert" data-testid="emergency-now" className="rounded-xl border-2 border-red-700 bg-red-50 p-4 text-red-900"><p className="text-2xl font-bold">{emergency ? t("guidance.form.emergencyNow", { number: emergency }) : t("guidance.form.emergencyNowLocal")}</p><p className="mt-1 text-sm">{t("guidance.form.emergencyNowText")}</p></div>}
+        {flagged && <div role="alert" data-testid="emergency-now" className="rounded-xl border-2 border-red-700 bg-red-50 p-4 text-red-900"><p className="text-2xl font-bold">{t("guidance.form.emergencyNowLocal")}</p><p className="mt-1 text-sm">{t("guidance.form.emergencyNowText")}</p></div>}
       </section>
       <section className="card space-y-4">
         <h2 className="section-title">{t("guidance.form.s4")}</h2>
@@ -107,14 +106,13 @@ function Result({ r, onRestart }: { r: GuidanceResult; onRestart: () => void }) 
     <div className="mt-8 space-y-6" data-testid="guidance-result" data-outcome={r.outcome}>
       <div role={urgent ? "alert" : undefined} className={`rounded-xl border-2 p-5 ${TONE[r.outcome]}`}>
         <h2 className="text-2xl font-semibold">{r.title}</h2>
-        {r.outcome === "EMERGENCY" && <p className="mt-2 text-3xl font-bold">{r.emergencyNumber ? <a href={`tel:${r.emergencyNumber}`} className="underline">{t("guidance.result.call", { number: r.emergencyNumber })}</a> : t("guidance.result.callLocal")}</p>}
-        {r.outcome === "EMERGENCY" && <p className="mt-1 text-sm"><a href="/emergency-services" className="font-semibold underline">{t("guidance.form.emergencyPage")}</a></p>}
+        {r.outcome === "EMERGENCY" && <p className="mt-2 text-3xl font-bold">{t("guidance.result.callLocal")}</p>}
         {r.outcome === "URGENT" && r.urgentNumber && <p className="mt-2 text-lg font-semibold">{t("guidance.result.urgentAlso", { country: r.countryName, number: r.urgentNumber })}</p>}
         <p className="mt-2">{r.text}</p>
         {r.rules.length > 0 && <ul className="mt-2 list-disc pl-5 text-sm">{r.rules.map((x) => <li key={x.id}>{x.title}</li>)}</ul>}
         {r.reasons.length > 0 && <ul className="mt-2 list-disc pl-5 text-sm">{r.reasons.map((x) => <li key={x}>{x}</li>)}</ul>}
       </div>
-      {!r.countryLive && !urgent && <p className="rounded-lg bg-ivory-100 p-3 text-sm">{r.emergencyNumber ? t("guidance.result.notLive", { country: r.countryName, number: r.emergencyNumber }) : t("guidance.result.notLiveLocal", { country: r.countryName })}</p>}
+      {!r.countryLive && !urgent && <p className="rounded-lg bg-ivory-100 p-3 text-sm">{t("guidance.result.notLiveLocal", { country: r.countryName })}</p>}
       {r.cautions.length > 0 && (
         <section className="card"><h3 className="section-title">{t("guidance.result.safetyPoints")}</h3><ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{r.cautions.map((c) => <li key={c}>{c}</li>)}</ul></section>
       )}

@@ -28,5 +28,6 @@
  "emergencyShort": "In an emergency call your local emergency number.",
  "notFoundTitle": "Page not found",
  "notFoundText": "The page you are looking for does not exist or has moved.",
- "goHome": "Go to the home page"
+ "goHome": "Go to the home page",
+ "localEmergencyNumber": "your local emergency number"
 }

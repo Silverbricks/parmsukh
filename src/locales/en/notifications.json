@@ -20,5 +20,54 @@
   "needsConfirm": " The practitioner will confirm the new time.",
   "declinedSubject": "Booking request declined",
   "declined": "your request for a {appointment} could not be accepted. Reason: {note}. Please choose another time or practitioner."
+ },
+ "centre": {
+  "title": "Notifications",
+  "sub": "Messages from PARMSUKH about your account, appointments and orders.",
+  "settings": "Notification settings",
+  "markAll": "Mark all {count} as read",
+  "markRead": "Mark as read",
+  "none": "You have no notifications.",
+  "settingsTitle": "Notification settings",
+  "settingsSub": "Choose how we contact you about each topic. Account, security and receipt messages are always sent.",
+  "category": "Topic",
+  "locked": "Always on",
+  "notConfigured": "not available yet",
+  "save": "Save settings",
+  "saved": "Notification settings saved.",
+  "privacy": "We never put private health information in email subjects, text messages or notification previews.",
+  "cat": {
+   "ACCOUNT": "Account",
+   "SECURITY": "Security",
+   "APPOINTMENTS": "Appointments",
+   "HEALTH": "Private health enquiries",
+   "ORDERS": "Orders and delivery",
+   "PAYMENTS": "Payments",
+   "RECEIPTS": "Receipts",
+   "PRESCRIPTIONS": "Prescriptions",
+   "GENERAL": "News and announcements"
+  },
+  "channel": {
+   "IN_APP": "In app",
+   "EMAIL": "Email",
+   "SMS": "Text (SMS)",
+   "PUSH": "Push"
+  }
+ },
+ "admin": {
+  "notifTitle": "Notifications",
+  "notifSub": "Send an in-app announcement to members and see delivery counts for the last 30 days.",
+  "notifRule": "Never include anyone's health information. Members who switched this topic off will not receive it.",
+  "announce": "New announcement",
+  "announceSend": "Send to all members",
+  "announceEmpty": "Enter a subject and a message.",
+  "announceSent": "Sent to {count} member(s).",
+  "delivery": "Delivery (30 days)",
+  "sent": "Sent announcements",
+  "f": {
+   "category": "Topic",
+   "subject": "Subject",
+   "message": "Message"
+  }
  }
 }

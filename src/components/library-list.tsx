@@ -1,4 +1,3 @@
-import { localEmergencyNumber } from "@/lib/emergency";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { LIBRARY_SYSTEMS, libraryHubHref, type LibrarySystem } from "@/lib/library";
@@ -27,7 +26,7 @@ export async function LibraryList({ system, q: rawQ }: { system?: LibrarySystem;
   const t = await getT();
   if (!(await featureLive(DEFAULT_COUNTRY, "libraryEnabled"))) return <FeatureOff title={t("library.title")} what={t("library.featureWhat")} />;
   const q = rawQ?.slice(0, 80);
-  const emergency = (await localEmergencyNumber()) ?? t("emergency.localNumber"); // verified only (Emergency Services SRS)
+  const emergency = t("common.localEmergencyNumber");
   const here = system ? libraryHubHref(system) : "/knowledge/health-library";
   const inTranslation = q ? await translatedMatches("library", q) : [];
   const entries = await localizeRows("library", await db.libraryEntry.findMany({

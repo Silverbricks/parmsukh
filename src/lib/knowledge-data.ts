@@ -84,13 +84,9 @@ export async function locateKnowledgeArticle(slug: string) {
 /** Countries for the Find Medical Help panel, with names in the reader's language. */
 export async function helpCountries(intl: string) {
   const { regionName } = await import("@/i18n/format");
-  const { verifiedNationalNumbers } = await import("@/lib/emergency");
-  const [rows, verified] = await Promise.all([
-    db.country.findMany({ orderBy: [{ enabled: "desc" }, { name: "asc" }], select: { code: true, name: true, crisisLine: true, enabled: true } }),
-    verifiedNationalNumbers(),
-  ]);
-  // Emergency Services SRS: only numbers a Super Admin has verified; "" means none is verified yet (never a guess).
-  return rows.map((c) => ({ code: c.code, name: regionName(c.code, intl, c.name), emergency: verified[c.code] ?? "", crisis: c.crisisLine, enabled: c.enabled }));
+  const rows = await db.country.findMany({ orderBy: [{ enabled: "desc" }, { name: "asc" }], select: { code: true, name: true, crisisLine: true, enabled: true } });
+  // PARMSUKH is not an emergency directory: readers are told to call their local emergency number.
+  return rows.map((c) => ({ code: c.code, name: regionName(c.code, intl, c.name), crisis: c.crisisLine, enabled: c.enabled }));
 }
 
 /** Body explorer index: for each body region, the visible pages of the categories that cover it. */

@@ -1,15 +1,14 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
-import { getLocale, getT } from "@/i18n/server";
-import { LOCALES } from "@/i18n/config";
+import { getT } from "@/i18n/server";
 import { siteUrl } from "@/lib/site";
 import { db } from "@/lib/db";
-import { helpCountries, listKnowledgeArticles, listKnowledgeCategories } from "@/lib/knowledge-data";
+import { listKnowledgeArticles, listKnowledgeCategories } from "@/lib/knowledge-data";
 import { knowledgeHref, levelSection, parseFacts, sectionHref, sectionKey, systemNs, systemSections, type KnowledgeSystem } from "@/lib/knowledge-systems";
 import { KnowledgeDisclaimer } from "@/components/knowledge/article-body";
 import { Breadcrumbs, SafetyBanner } from "@/components/knowledge/chrome";
-import { emergencyFor, systemChrome } from "@/components/knowledge/system-chrome";
+import { localEmergency, systemChrome } from "@/components/knowledge/system-chrome";
 
 /**
  * Section pages of the sectioned knowledge systems (Physiotherapy, Lifestyle Guidance): each lists the section's CMS
@@ -28,8 +27,8 @@ export async function sectionMetadata(system: KnowledgeSystem, section: string) 
 export async function SectionPage({ system, section, level: rawLevel, intro, footer }: { system: KnowledgeSystem; section: string; level?: string; intro?: ReactNode; footer?: ReactNode }) {
   if (!isSection(system, section)) notFound();
   const ns = systemNs(system);
-  const [t, locale] = await Promise.all([getT(), getLocale()]);
-  const [cats, articles, countries] = await Promise.all([listKnowledgeCategories(system), listKnowledgeArticles({ system }), helpCountries(LOCALES[locale].intl)]);
+  const t = await getT();
+  const [cats, articles] = await Promise.all([listKnowledgeCategories(system), listKnowledgeArticles({ system })]);
   const mine = cats.filter((c) => c.section === section);
   // Exercise sections can be narrowed by difficulty, read from each page's "Difficulty:" line (CMS "At a glance").
   const withLevels = levelSection(system, section);
@@ -46,7 +45,7 @@ export async function SectionPage({ system, section, level: rawLevel, intro, foo
       <Breadcrumbs t={t} base={siteUrl()} root={chrome.root} items={[{ name: t(sectionKey(system, section)) }]} />
       <h1 className="text-4xl font-semibold">{t(sectionKey(system, section))}</h1>
       <p className="mt-3 max-w-3xl text-lg text-charcoal-700">{t(sectionKey(system, section, "intro"))}</p>
-      {chrome.safetyKey && <div className="mt-4"><SafetyBanner t={t} number={emergencyFor(system, countries, t)} textKey={chrome.safetyKey} /></div>}
+      {chrome.safetyKey && <div className="mt-4"><SafetyBanner t={t} number={localEmergency(t)} textKey={chrome.safetyKey} /></div>}
       {intro}
       {withLevels && (
         <nav className="mt-4 flex flex-wrap gap-2" aria-label={t(`${ns}.difficulty`)} data-testid="level-filter">

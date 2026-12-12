@@ -1,4 +1,3 @@
-import { localEmergencyNumber } from "@/lib/emergency";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -53,8 +52,7 @@ export default async function ConditionPage({ params }: { params: Promise<{ slug
   }
   const systems = splitCsv(c.practitionerSystems);
   const slugs = splitCsv(c.relatedEntries);
-  const [emergencyNumber, practitioners, entries, locale] = await Promise.all([
-    localEmergencyNumber(),
+  const [practitioners, entries, locale] = await Promise.all([
     systems.length ? db.doctor.findMany({ where: { ...BOOKABLE_PRACTITIONER }, include: { user: { select: { name: true } } }, take: 20 }) : Promise.resolve([]),
     slugs.length ? db.libraryEntry.findMany({ where: { slug: { in: slugs }, status: "PUBLISHED" }, select: contentSelect("library", { slug: true }) }).then((r) => localizeRows("library", r)) : Promise.resolve([]),
     getLocale(),
@@ -72,7 +70,7 @@ export default async function ConditionPage({ params }: { params: Promise<{ slug
       <div className="max-w-3xl">
         <Link href={conditionCategoryHref(c.category)} className="text-sm text-forest-700 underline">{t("conditions.page.back")}</Link>
         <div className="mt-4"><EnglishOnlyNote translated={c.translated} /></div>
-        <div className="mt-4"><ConditionView c={c} emergencyNumber={emergencyNumber ?? undefined} /></div>
+        <div className="mt-4"><ConditionView c={c} /></div>
         <p className="mt-6 text-xs text-charcoal-500">{t("conditions.page.reviewed", {
           date: fmtDate((c.publishedAt ?? c.updatedAt).toISOString().slice(0, 10), intl),
           next: c.reviewDue ? t("conditions.page.nextReview", { date: fmtDate(c.reviewDue, intl) }) : "",

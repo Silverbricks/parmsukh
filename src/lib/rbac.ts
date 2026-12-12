@@ -16,21 +16,21 @@ export type Permission =
   | "private:manage" | "private:identity"
   // URL SRS: reviewing and managing redirects is a Super Admin task.
   | "urls:manage"
-  // Emergency Services SRS §12: emergency records and member announcements are Super Admin tasks.
-  | "emergency:manage" | "notifications:manage";
+  // Member announcements are a Super Admin task.
+  | "notifications:manage";
 
 const ADMIN_ALL: Permission[] = [
   "admin:access", "doctors:manage", "staff:manage", "clinic:manage", "products:manage",
   "orders:manage", "appointments:manage", "patients:read", "patients:create",
   "reports:view", "audit:view", "products:approve", "content:edit", "content:review", "countries:manage",
   "translations:edit", "languages:manage", "private:manage", "private:identity", "urls:manage",
-  "emergency:manage", "notifications:manage",
+  "notifications:manage",
 ];
 
 export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   SUPER_ADMIN: ADMIN_ALL,
   // Private enquiries are limited to the Super Admin and Enquiry Coordinators (least privilege, SRS §7).
-  DOCTOR_ADMIN: ADMIN_ALL.filter((p) => p !== "audit:view" && p !== "countries:manage" && p !== "languages:manage" && p !== "urls:manage" && p !== "emergency:manage" && p !== "notifications:manage" && !p.startsWith("private:")),
+  DOCTOR_ADMIN: ADMIN_ALL.filter((p) => p !== "audit:view" && p !== "countries:manage" && p !== "languages:manage" && p !== "urls:manage" && p !== "notifications:manage" && !p.startsWith("private:")),
   DOCTOR: ["doctor:panel"],
   RECEPTIONIST: ["admin:access", "appointments:manage", "patients:read", "patients:create"],
   STORE_MANAGER: ["admin:access", "products:manage"],

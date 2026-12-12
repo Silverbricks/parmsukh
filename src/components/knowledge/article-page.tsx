@@ -12,7 +12,7 @@ import { Breadcrumbs, SafetyBanner, jsonLdScript } from "@/components/knowledge/
 import { EnglishOnlyNote } from "@/components/english-only";
 import { PrintButton } from "@/components/print-button";
 import { articleHref, knowledgeCategoryHref, parseFacts, type KnowledgeSystem } from "@/lib/knowledge-systems";
-import { emergencyFor, systemChrome, PrivateHelpCard } from "./system-chrome";
+import { localEmergency, systemChrome, PrivateHelpCard } from "./system-chrome";
 
 /** Metadata for an article page of any knowledge system. */
 export async function knowledgeArticleMetadata(system: KnowledgeSystem, slug: string): Promise<Metadata> {
@@ -41,7 +41,7 @@ export async function KnowledgeArticleView({ system, slug }: { system: Knowledge
   const refs = referenceList(a.references);
   const date = (d: Date | null) => (d ? new Intl.DateTimeFormat(intl, { dateStyle: "long", timeZone: "Asia/Kolkata" }).format(d) : null);
   const base = siteUrl();
-  const emergency = emergencyFor(system, countries, t);
+  const emergency = localEmergency(t);
   const facts = parseFacts(a.facts ?? "");
   const jsonLd = {
     "@context": "https://schema.org", "@type": "MedicalWebPage", headline: a.title, name: a.title, description: a.seoDescription || a.summary,

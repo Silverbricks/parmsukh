@@ -42,14 +42,9 @@ export function systemChrome(system: KnowledgeSystem, t: T): { root?: Crumb[]; a
   return { askHref: "/knowledge/homoeopathy/ask", otherSystems: null };
 }
 
-/**
- * Emergency number(s) for the safety line (Emergency Services SRS: no number is used for every country). Lists the
- * verified number of each country the platform is switched on in, labelled with the country (e.g. "112 (India),
- * 000 (Australia)"); with none verified yet it says "your local emergency number" instead of guessing.
- */
-export function emergencyFor(_system: string, countries: { code: string; name: string; emergency: string; enabled?: boolean }[], t: (key: string, vars?: Record<string, string | number>) => string) {
-  const on = countries.filter((c) => c.enabled && c.emergency);
-  return on.length ? t("emergency.orLocal", { numbers: on.map((c) => `${c.emergency} (${c.name})`).join(", ") }) : t("emergency.localNumber");
+/** The safety line's wording. PARMSUKH is not an emergency directory, so readers are told to call their local emergency number. */
+export function localEmergency(t: (key: string, vars?: Record<string, string | number>) => string) {
+  return t("common.localEmergencyNumber");
 }
 
 /** Physiotherapy pages end with the way to a verified physiotherapist. */

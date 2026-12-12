@@ -1,14 +1,13 @@
 import Link from "next/link";
 import { Accessibility, Activity, BookOpen, CircleHelp, Dumbbell, HeartPulse, Layers, MessageCircleQuestion, PersonStanding, ShieldAlert, Stethoscope, Users, Wrench } from "lucide-react";
-import { getLocale, getT } from "@/i18n/server";
-import { LOCALES } from "@/i18n/config";
+import { getT } from "@/i18n/server";
 import { Rich } from "@/i18n/rich";
 import { siteUrl } from "@/lib/site";
-import { helpCountries, listKnowledgeArticles, listKnowledgeCategories, listKnowledgeFaqs, searchKnowledge } from "@/lib/knowledge-data";
+import { listKnowledgeArticles, listKnowledgeCategories, listKnowledgeFaqs, searchKnowledge } from "@/lib/knowledge-data";
 import { ALL_BODY_PARTS, PHYSIO_SECTIONS, knowledgeHref, sectionHref } from "@/lib/knowledge-systems";
 import { KnowledgeDisclaimer } from "@/components/knowledge/article-body";
 import { Breadcrumbs, SafetyBanner } from "@/components/knowledge/chrome";
-import { emergencyFor } from "@/components/knowledge/system-chrome";
+import { localEmergency } from "@/components/knowledge/system-chrome";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata() {
@@ -27,10 +26,10 @@ const SECTION_ICON: Record<string, typeof BookOpen> = {
  */
 export default async function Physiotherapy({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const q = ((await searchParams).q ?? "").slice(0, 100).trim();
-  const [t, locale] = await Promise.all([getT(), getLocale()]);
-  const [cats, articles, faqs, results, countries] = await Promise.all([
+  const t = await getT();
+  const [cats, articles, faqs, results] = await Promise.all([
     listKnowledgeCategories("PHYSIOTHERAPY"), listKnowledgeArticles({ system: "PHYSIOTHERAPY" }), listKnowledgeFaqs("PHYSIOTHERAPY"),
-    q ? searchKnowledge(q, "PHYSIOTHERAPY") : null, helpCountries(LOCALES[locale].intl),
+    q ? searchKnowledge(q, "PHYSIOTHERAPY") : null,
   ]);
   const count = (section: string) => articles.filter((a) => a.category.section === section).length;
   const common = articles.filter((a) => a.category.section === "conditions").slice(0, 8);
@@ -55,7 +54,7 @@ export default async function Physiotherapy({ searchParams }: { searchParams: Pr
         </form>
       </section>
 
-      <div className="mt-6"><SafetyBanner t={t} number={emergencyFor("PHYSIOTHERAPY", countries, t)} textKey="physio.safetyBanner" /></div>
+      <div className="mt-6"><SafetyBanner t={t} number={localEmergency(t)} textKey="physio.safetyBanner" /></div>
 
       {results && (
         <section className="mt-8" data-testid="physio-results" aria-live="polite">
@@ -146,7 +145,7 @@ export default async function Physiotherapy({ searchParams }: { searchParams: Pr
           <div className="card border-red-200 bg-red-50" data-testid="physio-red-flags">
             <h2 className="flex items-center gap-2 text-xl font-semibold text-red-900"><HeartPulse size={20} aria-hidden="true" />{t("physio.redFlagsTitle")}</h2>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-red-900">{[1, 2, 3, 4, 5, 6].map((i) => <li key={i}>{t(`physio.redFlags.${i}`)}</li>)}</ul>
-            <p className="mt-2 text-sm font-semibold text-red-900">{t("physio.redFlagsCall", { number: emergencyFor("PHYSIOTHERAPY", countries, t) })}</p>
+            <p className="mt-2 text-sm font-semibold text-red-900">{t("physio.redFlagsCall", { number: localEmergency(t) })}</p>
             <Link href="/treatments/physiotherapy/safety" className="mt-2 inline-block text-sm font-medium text-red-900 underline">{t("physio.readSafety")}</Link>
           </div>
           <div className="card">

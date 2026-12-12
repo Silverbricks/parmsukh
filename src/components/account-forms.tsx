@@ -9,7 +9,7 @@ import { FormMessage, Submit } from "./submit";
 import { Field } from "./ui";
 import { CONSENT_TYPES } from "@/lib/constants";
 import { Rich, useT } from "@/i18n/client";
-import { AddressFields, type RegionsByCountry } from "./emergency/client";
+import { AddressFields, type RegionsByCountry } from "./address-fields";
 
 type AddressCountry = { code: string; name: string; dialCode: string; hasRegions: boolean; postcodeRequired: boolean };
 
@@ -105,8 +105,8 @@ export function RegisterForm({ countries, regions }: { countries: AddressCountry
         <PasswordFields />
       </div>
       <fieldset className="space-y-2">
-        <legend className="text-sm font-semibold">{t("emergency.reg.legend")}</legend>
-        <p className="text-xs text-charcoal-600">{t("emergency.reg.why")}</p>
+        <legend className="text-sm font-semibold">{t("address.reg.legend")}</legend>
+        <p className="text-xs text-charcoal-600">{t("address.reg.why")}</p>
         <AddressFields countries={countries} regions={regions} withPhone phoneLabel={t("auth.form.mobile")}
           values={{ country: f?.country, region: f?.region, city: f?.city, street: f?.street, postcode: f?.postcode, mobile: f?.mobile, dialCode: f?.dialCode }} />
       </fieldset>

@@ -16,29 +16,28 @@ export default async function AdminNotifications() {
   ]);
   return (
     <div className="space-y-6">
-      <PageHeader title={t("emergency.admin.notifTitle")} sub={t("emergency.admin.notifSub")} />
-      <Notice tone="warn">{t("emergency.admin.notifRule")}</Notice>
+      <PageHeader title={t("notifications.admin.notifTitle")} sub={t("notifications.admin.notifSub")} />
+      <Notice tone="warn">{t("notifications.admin.notifRule")}</Notice>
       <div className="card">
-        <h2 className="section-title">{t("emergency.admin.announce")}</h2>
-        <ActionForm action={sendAnnouncement} submit={t("emergency.admin.announceSend")} resetOnSuccess className="mt-3 space-y-3">
-          <label className="block"><span className="label">{t("emergency.admin.f.category")}</span>
+        <h2 className="section-title">{t("notifications.admin.announce")}</h2>
+        <ActionForm action={sendAnnouncement} submit={t("notifications.admin.announceSend")} resetOnSuccess className="mt-3 space-y-3">
+          <label className="block"><span className="label">{t("notifications.admin.f.category")}</span>
             <select className="input max-w-xs" name="category" defaultValue="GENERAL">
-              <option value="GENERAL">{t.label("emergency.notifications.cat", "GENERAL", "General")}</option>
-              <option value="EMERGENCY">{t.label("emergency.notifications.cat", "EMERGENCY", "Emergency")}</option>
+              <option value="GENERAL">{t.label("notifications.centre.cat", "GENERAL", "General")}</option>
             </select></label>
-          <label className="block"><span className="label">{t("emergency.admin.f.subject")}</span><input className="input" name="subject" maxLength={120} required /></label>
-          <label className="block"><span className="label">{t("emergency.admin.f.message")}</span><textarea className="input min-h-24" name="message" maxLength={1000} required /></label>
+          <label className="block"><span className="label">{t("notifications.admin.f.subject")}</span><input className="input" name="subject" maxLength={120} required /></label>
+          <label className="block"><span className="label">{t("notifications.admin.f.message")}</span><textarea className="input min-h-24" name="message" maxLength={1000} required /></label>
         </ActionForm>
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="card">
-          <h2 className="section-title">{t("emergency.admin.delivery")}</h2>
+          <h2 className="section-title">{t("notifications.admin.delivery")}</h2>
           <table className="mt-2 w-full text-sm"><tbody>
             {byStatus.map((b) => <tr key={`${b.channel}${b.status}`} className="border-t border-stone-200"><td className="py-1">{b.channel}</td><td>{b.status}</td><td className="text-right">{b._count}</td></tr>)}
           </tbody></table>
         </div>
         <div className="card">
-          <h2 className="section-title">{t("emergency.admin.sent")}</h2>
+          <h2 className="section-title">{t("notifications.admin.sent")}</h2>
           <ul className="mt-2 space-y-1 text-sm">
             {recent.map((r) => { const m = JSON.parse(r.meta ?? "{}") as { subject?: string; recipients?: number };
               return <li key={r.id}>{fmtDateTime(r.createdAt)} · {m.subject} · {m.recipients}</li>; })}

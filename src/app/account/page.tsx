@@ -7,7 +7,6 @@ import { MODES, SYSTEM_LABELS } from "@/lib/constants";
 import { getLocale, getT } from "@/i18n/server";
 import { Rich } from "@/i18n/rich";
 import { LOCALES } from "@/i18n/config";
-import { DashboardEmergencyCard } from "@/components/emergency/profile-section";
 
 /** Fixed record texts stored in English (no link or token is ever stored), shown in the patient's language. */
 const NOTICE_KEYS: Record<string, string> = {
@@ -36,7 +35,6 @@ export default async function PatientHome({ searchParams }: { searchParams: Prom
         actions={<><Link href="/appointments/book" className="btn-primary">{t("dashboard.home.bookAppointment")}</Link><Link href="/health-guidance" className="btn-outline">{t("dashboard.home.healthGuidance")}</Link><Link href="/shop" className="btn-ghost">{t("dashboard.home.shop")}</Link></>} />
       {welcome && <Notice tone="ok">{t("dashboard.home.ready")}</Notice>}
 
-      <DashboardEmergencyCard />
       <div className="grid gap-4 sm:grid-cols-3">
         <Stat label={t("dashboard.home.upcoming")} value={upcoming.length} href="/account/appointments" />
         <Stat label={t("dashboard.home.family")} value={family} href="/account/family" tone="gold" />

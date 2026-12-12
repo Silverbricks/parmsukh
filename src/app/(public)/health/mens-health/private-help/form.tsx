@@ -7,7 +7,7 @@ import { DETAILS_MAX, NICKNAME_MAX, RED_FLAGS } from "@/lib/private-enquiries";
 import { LOCALES } from "@/i18n/config";
 import { Rich, useLocale, useT } from "@/i18n/client";
 
-type Country = { code: string; name: string; emergency: string };
+type Country = { code: string; name: string };
 type Choice = { slug: string; title: string; group: string };
 
 /**
@@ -20,7 +20,7 @@ export function PrivateHelpForm({ member, choices, concern, countries }: { membe
   const [state, action] = useActionState<PrivateSubmitState, FormData>(submitPrivateEnquiry, null);
   const [country, setCountry] = useState("IN");
   const [pref, setPref] = useState(member ? "ACCOUNT" : "EMAIL");
-  const emergency = countries.find((c) => c.code === country)?.emergency || t("emergency.localNumber"); // only verified numbers
+  const emergency = t("common.localEmergencyNumber");
 
   if (state && "ok" in state) {
     return (

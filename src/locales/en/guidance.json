@@ -3,7 +3,6 @@
  "intro": "Answer a few questions to get general information about natural approaches, safety points to watch, and which kind of practitioner could help. It is education, not a diagnosis or prescription. No account is needed, and we do not keep your name or anything you type in the description.",
  "form": {
   "aria": "Health guidance questions",
-  "emergencyBanner": "In an emergency, do not use this form. Call {number} now.",
   "s1": "1. Who needs help?",
   "s2": "2. About the person",
   "dob": "Date of birth",
@@ -11,7 +10,6 @@
   "guardian": "If the person is under 18: I am their parent or guardian, or they are completing this with one.",
   "s3": "3. Does the person have any of these right now?",
   "s3note": "Tick any that apply. If you tick one, we will tell you to get emergency help.",
-  "emergencyNow": "Get emergency help now: call {number}",
   "emergencyNowText": "Or go to the nearest emergency department. Do not wait and do not use natural remedies instead.",
   "s4": "4. The concern",
   "concern": "Main concern",
@@ -30,8 +28,7 @@
   "checking": "Checking…",
   "show": "Show guidance",
   "emergencyBannerLocal": "In an emergency, do not use this form. Call your local emergency number now.",
-  "emergencyNowLocal": "Get emergency help now: call your local emergency number",
-  "emergencyPage": "Emergency numbers for your location"
+  "emergencyNowLocal": "Get emergency help now: call your local emergency number"
  },
  "q": {
   "breathing": "Severe difficulty breathing",
@@ -66,9 +63,7 @@
   }
  },
  "result": {
-  "call": "Call {number}",
   "urgentAlso": "In {country} you can also call {number} for urgent advice.",
-  "notLive": "PARMSUKH guidance content is not available in {country} yet. Please speak to a local qualified practitioner. Emergency number: {number}.",
   "safetyPoints": "Safety points",
   "generalInfo": "General information",
   "generalInfoNote": "Education from our reviewed library. None of this is a recommendation for you personally; talk to a practitioner before using any product.",

@@ -1,14 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getLocale, getT } from "@/i18n/server";
-import { LOCALES } from "@/i18n/config";
+import { getT } from "@/i18n/server";
 import { siteUrl } from "@/lib/site";
-import { helpCountries, listKnowledgeArticles, listKnowledgeCategories } from "@/lib/knowledge-data";
+import { listKnowledgeArticles, listKnowledgeCategories } from "@/lib/knowledge-data";
 import { articleHref, knowledgeCategoryHref, knowledgeHref, parseFacts } from "@/lib/knowledge-systems";
 import { mensCategorySlug } from "@/lib/url-map";
 import { KnowledgeDisclaimer } from "@/components/knowledge/article-body";
 import { Breadcrumbs, SafetyBanner } from "@/components/knowledge/chrome";
-import { PrivateHelpCard, emergencyFor, systemChrome } from "@/components/knowledge/system-chrome";
+import { PrivateHelpCard, localEmergency, systemChrome } from "@/components/knowledge/system-chrome";
 
 export const dynamic = "force-dynamic";
 type P = { params: Promise<{ slug: string }>; searchParams: Promise<{ q?: string }> };
@@ -28,9 +27,9 @@ export async function generateMetadata({ params }: P) {
 export default async function MensHealthCategory({ params, searchParams }: P) {
   const [{ slug }, sp] = await Promise.all([params, searchParams]);
   const q = (sp.q ?? "").slice(0, 60).trim().toLocaleLowerCase();
-  const [t, c, locale] = await Promise.all([getT(), category(slug), getLocale()]);
+  const [t, c] = await Promise.all([getT(), category(slug)]);
   if (!c) notFound();
-  const [all, countries] = await Promise.all([listKnowledgeArticles({ system: "MENS_HEALTH", categorySlug: c.slug }), helpCountries(LOCALES[locale].intl)]);
+  const all = await listKnowledgeArticles({ system: "MENS_HEALTH", categorySlug: c.slug });
   const articles = q ? all.filter((a) => `${a.title} ${a.summary}`.toLocaleLowerCase().includes(q)) : all;
   const chrome = systemChrome("MENS_HEALTH", t);
   const signs = (facts: string | null) => parseFacts(facts ?? "").find((f) => /^common signs$/i.test(f.label))?.value;
@@ -39,7 +38,7 @@ export default async function MensHealthCategory({ params, searchParams }: P) {
       <Breadcrumbs t={t} base={siteUrl()} root={chrome.root} items={[{ name: c.name }]} />
       <h1 className="text-4xl font-semibold">{c.name}</h1>
       <p className="mt-3 max-w-3xl text-lg text-charcoal-700">{c.description}</p>
-      <div className="mt-4"><SafetyBanner t={t} number={emergencyFor("MENS_HEALTH", countries, t)} textKey="mens.safetyBanner" /></div>
+      <div className="mt-4"><SafetyBanner t={t} number={localEmergency(t)} textKey="mens.safetyBanner" /></div>
       {all.length > 6 && (
         <form method="get" role="search" className="mt-6 flex max-w-md gap-2">
           <label htmlFor="cat-q" className="sr-only">{t("mens.filterLabel")}</label>

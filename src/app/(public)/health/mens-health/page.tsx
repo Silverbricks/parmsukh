@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { EyeOff, HeartPulse, Lock, ShieldCheck } from "lucide-react";
-import { getLocale, getT } from "@/i18n/server";
-import { LOCALES } from "@/i18n/config";
+import { getT } from "@/i18n/server";
 import { siteUrl } from "@/lib/site";
-import { helpCountries, listKnowledgeArticles, listKnowledgeCategories, listKnowledgeFaqs, searchKnowledge } from "@/lib/knowledge-data";
+import { listKnowledgeArticles, listKnowledgeCategories, listKnowledgeFaqs, searchKnowledge } from "@/lib/knowledge-data";
 import { articleHref, knowledgeCategoryHref, knowledgeHref, parseFacts } from "@/lib/knowledge-systems";
 import { KnowledgeDisclaimer } from "@/components/knowledge/article-body";
 import { Breadcrumbs, SafetyBanner } from "@/components/knowledge/chrome";
-import { emergencyFor, systemChrome } from "@/components/knowledge/system-chrome";
+import { localEmergency, systemChrome } from "@/components/knowledge/system-chrome";
 import { Banners } from "@/components/banners";
 
 export const dynamic = "force-dynamic";
@@ -22,13 +21,13 @@ const COMMON = ["erectile-dysfunction", "premature-ejaculation", "low-libido", "
 /** Men's Health hub (SRS §3): hero, categories, common concerns, confidential help, red flags. */
 export default async function MensHealthHub({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const q = ((await searchParams).q ?? "").slice(0, 100).trim();
-  const [t, locale] = await Promise.all([getT(), getLocale()]);
-  const [cats, articles, faqs, results, countries] = await Promise.all([
+  const t = await getT();
+  const [cats, articles, faqs, results] = await Promise.all([
     listKnowledgeCategories("MENS_HEALTH"), listKnowledgeArticles({ system: "MENS_HEALTH" }), listKnowledgeFaqs("MENS_HEALTH"),
-    q ? searchKnowledge(q, "MENS_HEALTH") : null, helpCountries(LOCALES[locale].intl),
+    q ? searchKnowledge(q, "MENS_HEALTH") : null,
   ]);
   const chrome = systemChrome("MENS_HEALTH", t);
-  const emergency = emergencyFor("MENS_HEALTH", countries, t);
+  const emergency = localEmergency(t);
   const base = knowledgeHref("MENS_HEALTH");
   const count = (id: string) => articles.filter((a) => a.category.id === id).length;
   const common = COMMON.map((s) => articles.find((a) => a.slug === s)).filter((a): a is (typeof articles)[number] => !!a);

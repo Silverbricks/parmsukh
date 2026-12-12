@@ -1,0 +1,61 @@
+{
+ "choose": {
+  "country": "Country",
+  "searchCountry": "Search countries",
+  "pick": "Choose a country",
+  "region": "State, province or territory",
+  "wholeCountry": "Whole country",
+  "regionRequired": "Choose your state, province or territory"
+ },
+ "reg": {
+  "legend": "Where you live",
+  "why": "Your country and state are kept with your account. Your street address is encrypted and never shown publicly.",
+  "addressPrivate": "Only you can see your address.",
+  "city": "City or town",
+  "street": "Street address",
+  "postcode": "Postcode / PIN code",
+  "postcodeOptional": "Postcode (optional)",
+  "dialCode": "Country code",
+  "mobile": "Mobile number",
+  "mobileHint": "For contact only. We do not send verification codes by text.",
+  "err": {
+   "country": "Choose your country.",
+   "region": "Choose your state, province or territory.",
+   "city": "Enter your city or town.",
+   "street": "Enter your street address.",
+   "postcode": "Enter a valid postcode for your country.",
+   "notReady": "Secure storage is not set up yet, so we cannot save addresses. Please try again later."
+  }
+ },
+ "page": {
+  "title": "Your address",
+  "saved": "Address saved.",
+  "sub": "Encrypted and visible only to you.",
+  "update": "Update address"
+ },
+ "admin": {
+  "countries": "Countries for addresses",
+  "countriesSub": "Choose which countries appear in registration and address forms, set the dialling code and postcode rule, and manage regions (ISO 3166-2).",
+  "regions": "Regions ({count})",
+  "save": "Save",
+  "saved": "Saved.",
+  "saveRegion": "Save region",
+  "f": {
+   "dialCode": "Dialling code",
+   "postcodePattern": "Postcode pattern (regular expression)",
+   "hasRegions": "Has regions",
+   "postcodeRequired": "Postcode required",
+   "regionCode": "Region code",
+   "name": "Name",
+   "active": "Active",
+   "listed": "Listed in registration and address forms"
+  },
+  "err": {
+   "country": "Unknown country.",
+   "regionCode": "Use an ISO 3166-2 code that starts with the country code, e.g. AU-NSW.",
+   "dialCode": "Enter a dialling code of 1–4 digits.",
+   "pattern": "The postcode pattern is not a valid regular expression.",
+   "name": "Enter a name."
+  }
+ }
+}

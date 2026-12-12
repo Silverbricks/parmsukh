@@ -3,11 +3,11 @@ import { requirePatient } from "@/lib/auth";
 import { PageHeader } from "@/components/ui";
 import { ActionForm } from "@/components/action-form";
 import { getT } from "@/i18n/server";
-import { allowedToSend, NOTIFICATION_CATEGORIES, NOTIFICATION_CHANNELS } from "@/lib/emergency-rules";
+import { allowedToSend, NOTIFICATION_CATEGORIES, NOTIFICATION_CHANNELS } from "@/lib/notification-rules";
 import { saveNotificationPreferences } from "@/app/actions/notifications";
 
 export async function generateMetadata() {
-  return { title: (await getT())("emergency.notifications.settingsTitle") };
+  return { title: (await getT())("notifications.centre.settingsTitle") };
 }
 
 /** SMS and push go live with their providers (API keys are added last); until then the switches are stored. */
@@ -19,23 +19,23 @@ export default async function NotificationSettingsPage() {
   const [t, prefs] = await Promise.all([getT(), db.notificationPreference.findMany({ where: { userId: session.uid } })]);
   return (
     <div className="space-y-6">
-      <PageHeader title={t("emergency.notifications.settingsTitle")} sub={t("emergency.notifications.settingsSub")} />
+      <PageHeader title={t("notifications.centre.settingsTitle")} sub={t("notifications.centre.settingsSub")} />
       <div className="card overflow-x-auto">
-        <ActionForm action={saveNotificationPreferences} submit={t("emergency.notifications.save")}>
+        <ActionForm action={saveNotificationPreferences} submit={t("notifications.centre.save")}>
           <table className="w-full text-sm" data-testid="notification-matrix">
             <thead><tr className="text-left">
-              <th className="py-2 pr-4">{t("emergency.notifications.category")}</th>
+              <th className="py-2 pr-4">{t("notifications.centre.category")}</th>
               {NOTIFICATION_CHANNELS.map((ch) => (
-                <th key={ch} className="px-2 py-2 text-center">{t.label("emergency.notifications.channel", ch, ch)}
-                  {!providerReady(ch) && <span className="block text-[11px] font-normal text-charcoal-500">{t("emergency.notifications.notConfigured")}</span>}</th>
+                <th key={ch} className="px-2 py-2 text-center">{t.label("notifications.centre.channel", ch, ch)}
+                  {!providerReady(ch) && <span className="block text-[11px] font-normal text-charcoal-500">{t("notifications.centre.notConfigured")}</span>}</th>
               ))}
             </tr></thead>
             <tbody>
               {Object.entries(NOTIFICATION_CATEGORIES).map(([cat, c]) => (
                 <tr key={cat} className="border-t border-stone-200" data-testid={`pref-${cat}`}>
                   <td className="py-2 pr-4">
-                    <span className="font-medium">{t.label("emergency.notifications.cat", cat, cat)}</span>
-                    {c.locked && <span className="block text-xs text-charcoal-500">{t("emergency.notifications.locked")}</span>}
+                    <span className="font-medium">{t.label("notifications.centre.cat", cat, cat)}</span>
+                    {c.locked && <span className="block text-xs text-charcoal-500">{t("notifications.centre.locked")}</span>}
                   </td>
                   {NOTIFICATION_CHANNELS.map((ch) => (
                     <td key={ch} className="px-2 py-2 text-center">
@@ -48,7 +48,7 @@ export default async function NotificationSettingsPage() {
               ))}
             </tbody>
           </table>
-          <p className="text-xs text-charcoal-500">{t("emergency.notifications.privacy")}</p>
+          <p className="text-xs text-charcoal-500">{t("notifications.centre.privacy")}</p>
         </ActionForm>
       </div>
     </div>

@@ -1,11 +1,11 @@
 import { db } from "./db";
 import { healthDataReady, openText, sealText } from "./secure-data";
-import { postcodeValid, toE164 } from "./emergency-rules";
+import { postcodeValid, toE164 } from "./address-rules";
 import { normaliseMobile } from "./otp";
 
 /**
- * Residential address (Emergency Services SRS §3): validated against the chosen country, stored with street, city and
- * postcode encrypted at rest. Country and region stay readable because they select the emergency numbers.
+ * Residential address: validated against the chosen country, stored with street, city and
+ * postcode encrypted at rest. Country and region stay readable (they decide which form fields apply).
  */
 export type AddressValue = { country: string; region: string; city: string; street: string; postcode: string };
 type Problem = "country" | "region" | "city" | "street" | "postcode" | "notReady";
@@ -35,16 +35,10 @@ export function openAddress(sealed: string): AddressValue | null {
   try { return raw ? (JSON.parse(raw) as AddressValue) : null; } catch { return null; }
 }
 
-/** Saves the address. Returns whether the country changed (the member is then asked to confirm their location). */
+/** Saves the address (street, city and postcode encrypted). */
 export async function storeAddress(userId: string, a: AddressValue) {
-  const before = await db.userAddress.findUnique({ where: { userId } });
   const data = { countryCode: a.country, regionCode: a.region, cityEnc: sealText(a.city), streetEnc: sealText(a.street), postcodeEnc: sealText(a.postcode) };
   await db.userAddress.upsert({ where: { userId }, update: data, create: { userId, ...data } });
-  const changed = !!before && before.countryCode !== a.country;
-  if (changed) {
-    await db.userEmergencyLocation.upsert({ where: { userId }, update: { needsConfirm: true, confirmedCountry: null, confirmedRegion: "", confirmedAt: null }, create: { userId, needsConfirm: true } });
-  }
-  return { changed };
 }
 
 /** The address for the member's own eyes only (never shown to anyone else, never sent in messages). */
@@ -62,7 +56,7 @@ export async function loadAddress(userId: string) {
 }
 
 /**
- * Mobile number from a dial code and what was typed, as E.164 (SRS §3.1). The account key keeps the existing format for
+ * Mobile number from a dial code and what was typed, as E.164. The account key keeps the existing format for
  * Indian numbers (10 digits, used by SMS and clinic records); other countries use the E.164 value itself.
  */
 export function readMobile(dialCode: string, input: string): { e164: string; key: string } | null {

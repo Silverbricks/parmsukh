@@ -46,3 +46,42 @@ export async function addCountry(_: FormState, fd: FormData): Promise<FormState>
   revalidatePath("/admin/countries");
   return { message: await say("countryAdded", { name }) };
 }
+
+const addressRefresh = () => { revalidatePath("/admin/countries", "layout"); revalidatePath("/register"); revalidatePath("/account/address"); };
+
+/** Address settings of a country: listed in registration and address forms, dial code, regions and postcode rule. */
+export async function saveAddressCountry(_: FormState, fd: FormData): Promise<FormState> {
+  const s = await requirePermission("countries:manage");
+  const t = await getT();
+  const code = str(fd, "code").slice(0, 2).toUpperCase();
+  const before = await db.country.findUnique({ where: { code } });
+  if (!before) return { error: t("address.admin.err.country") };
+  const dialCode = str(fd, "dialCode").slice(0, 4).replace(/\D/g, "");
+  const postcodePattern = str(fd, "postcodePattern").slice(0, 200);
+  if (!/^\d{1,4}$/.test(dialCode)) return { error: t("address.admin.err.dialCode") };
+  if (postcodePattern) { try { new RegExp(postcodePattern); } catch { return { error: t("address.admin.err.pattern") }; } }
+  // The "listed" switch is stored in the emergencyActive column (original name kept; no data migration needed).
+  const data = { emergencyActive: fd.get("listed") === "on", dialCode, hasRegions: fd.get("hasRegions") === "on", postcodeRequired: fd.get("postcodeRequired") === "on", postcodePattern };
+  await db.country.update({ where: { code }, data });
+  const pick = (c: typeof before) => ({ listed: c.emergencyActive, dialCode: c.dialCode, hasRegions: c.hasRegions, postcodeRequired: c.postcodeRequired, postcodePattern: c.postcodePattern });
+  await audit(s, "ADDRESS_COUNTRY_UPDATE", "Country", code, { before: pick(before), after: { ...data, listed: data.emergencyActive } });
+  addressRefresh();
+  return { message: t("address.admin.saved") };
+}
+
+/** Add a region (ISO 3166-2 code) or switch one on or off. */
+export async function saveRegion(_: FormState, fd: FormData): Promise<FormState> {
+  const s = await requirePermission("countries:manage");
+  const t = await getT();
+  const countryCode = str(fd, "countryCode").slice(0, 2).toUpperCase();
+  const code = str(fd, "code").slice(0, 10).toUpperCase();
+  const name = str(fd, "name").slice(0, 100);
+  if (!/^[A-Z]{2}-[A-Z0-9]{1,3}$/.test(code) || !code.startsWith(`${countryCode}-`)) return { error: t("address.admin.err.regionCode") };
+  if (name.length < 2) return { error: t("address.admin.err.name") };
+  if (!(await db.country.findUnique({ where: { code: countryCode } }))) return { error: t("address.admin.err.country") };
+  const before = await db.region.findUnique({ where: { code } });
+  const after = await db.region.upsert({ where: { code }, create: { code, countryCode, name, active: fd.get("active") === "on" }, update: { name, active: fd.get("active") === "on" } });
+  await audit(s, before ? "REGION_UPDATE" : "REGION_CREATE", "Region", code, { before, after });
+  addressRefresh();
+  return { message: t("address.admin.saved") };
+}

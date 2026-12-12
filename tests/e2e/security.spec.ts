@@ -117,7 +117,7 @@ test("security headers are sent on every page", async ({ request }) => {
   expect(h["strict-transport-security"]).toContain("max-age=");
   expect(h["x-frame-options"]).toBe("DENY");
   expect(h["x-content-type-options"]).toBe("nosniff");
-  expect(h["permissions-policy"]).toContain("geolocation=(self)");
+  expect(h["permissions-policy"]).toContain("geolocation=()"); // nothing uses location since Emergency Services was removed
   expect(h["cross-origin-opener-policy"]).toBe("same-origin");
   expect(h["x-powered-by"]).toBeUndefined();
 });

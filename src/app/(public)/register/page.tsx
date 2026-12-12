@@ -2,8 +2,7 @@ import Link from "next/link";
 import { RegisterForm } from "@/components/account-forms";
 import { LanguageChoices } from "@/components/language-switcher";
 import { getT } from "@/i18n/server";
-import { emergencyCountries } from "@/lib/emergency";
-import { regionsByCountry } from "@/components/emergency/card";
+import { addressCountries, regionsByCountry } from "@/lib/address-countries";
 import { Rich } from "@/i18n/rich";
 
 export async function generateMetadata() {
@@ -11,7 +10,7 @@ export async function generateMetadata() {
 }
 
 export default async function Register() {
-  const [t, countries, regions] = await Promise.all([getT(), emergencyCountries(), regionsByCountry()]);
+  const [t, countries, regions] = await Promise.all([getT(), addressCountries(), regionsByCountry()]);
   return (
     <div className="container-p max-w-2xl py-12">
       <div className="card">

@@ -77,9 +77,9 @@ const RULES: Rule[] = [
   [/^\/doctors$/, (_m, q) => withQuery("/find-care/practitioners", q)],
   [new RegExp(`^/doctors/${SEG}$`), (m) => `/practitioners/${m[1]}`],
   [/^\/dashboard\/consultations$/, () => "/account/appointments"],
-  // ---- Emergency Services SRS: its /profile and /notifications addresses live in the member area.
+  // ---- /profile and /notifications addresses live in the member area.
   [/^\/profile$/, () => "/account/profile"],
-  [/^\/profile\/(address|emergency-contacts|medical-card)$/, (m) => `/account/${m[1]}`],
+  [/^\/profile\/address$/, () => "/account/address"],
   [/^\/notifications(\/settings)?$/, (m) => `/account/notifications${m[1] ?? ""}`],
   [/^\/guidance$/, (_m, q) => withQuery("/health-guidance", q)],
 

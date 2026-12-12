@@ -18,7 +18,6 @@
   "privacy": "Privacy & Settings",
   "help": "Help & Support",
   "privateEnquiries": "Private enquiries",
-  "emergency": "Emergency Services",
   "notifications": "Notifications"
  },
  "home": {
@@ -142,7 +141,6 @@
   "city": "City",
   "state": "State",
   "pin": "PIN code",
-  "emergencyContact": "Emergency contact (name & number)",
   "gp": "GP / family doctor details",
   "security": "Login & security",
   "emailChanged": "Your email address has been changed.",

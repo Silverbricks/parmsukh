@@ -19,8 +19,8 @@ export async function updateProfile(_: FormState, fd: FormData): Promise<FormSta
     data: {
       firstName, lastName: str(fd, "lastName"), dob: optStr(fd, "dob"), sex: optStr(fd, "sex"), genderIdentity: optStr(fd, "genderIdentity"),
       whatsapp: optStr(fd, "whatsapp"), language: optStr(fd, "language"),
-      // The residential address and emergency contacts live only on their own encrypted pages (Emergency Services
-      // SRS). The old plain-text columns are never written any more (security audit 2026-12-12).
+      // The residential address lives only on its own encrypted page (/account/address).
+      // The old plain-text address and emergency-contact columns are never written any more (security audit 2026-12-12).
       occupation: optStr(fd, "occupation"), gpDetails: optStr(fd, "gpDetails"),
     },
   });
