@@ -5,7 +5,7 @@ import path from "node:path";
 import bcrypt from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
 import { latestCode, staffLogin } from "./staff";
-import { fillAddress } from "./address";
+import { fillAddress, fillRegistryBasics } from "./address";
 
 const db = new PrismaClient({ datasources: { db: { url: `file:${path.resolve("tmp-e2e/e2e.db").split(path.sep).join("/")}` } } });
 test.describe.configure({ mode: "serial" });
@@ -85,9 +85,8 @@ test("registering with an email that already has an account gives the same reply
     await page.fill("input[name=email]", email);
     await page.fill("input[name=password]", "a-strong-passphrase-42");
     await page.fill("input[name=confirmPassword]", "a-strong-passphrase-42");
-    await page.check("input[name=consent_PRIVACY_POLICY]");
-    await page.check("input[name=consent_HEALTH_DATA]");
-    await page.click("button:has-text('Create account')");
+    await fillRegistryBasics(page);
+    await page.click("button:has-text('Register now')");
     const msg = page.getByText(/We've sent a confirmation link to/);
     await expect(msg).toBeVisible();
     return (await msg.textContent())!.replace(email, "<email>");

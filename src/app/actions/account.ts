@@ -12,6 +12,8 @@ import { emailConfigured, emailLang, linkFor, maskEmail, sendLinkEmail, sendSecu
 import { str } from "@/lib/format";
 import { normaliseEmail, normaliseMobile } from "@/lib/otp";
 import { openAddress, readAddressForm, readMobile, sealAddress, storeAddress } from "@/lib/user-address";
+import { POLICY_VERSIONS, isGender, isTitle, readConcerns } from "@/lib/registry-rules";
+import { sealText } from "@/lib/secure-data";
 import { checkToken, consumeToken, findToken, issueToken, linkRateLimited, TOKEN_TTL_MIN, type TokenPurpose } from "@/lib/tokens";
 import { getLocale, getT } from "@/i18n/server";
 import type { T, Vars } from "@/i18n/format";
@@ -102,7 +104,7 @@ async function sendLink(userId: string, purpose: TokenPurpose, to: string, data?
 
 // ───────────────────────── Registration & email confirmation ─────────────────────────
 
-const REGISTER_FIELDS = ["firstName", "lastName", "dob", "mobile", "dialCode", "email", "country", "region", "city", "street", "postcode", ...Object.keys(CONSENT_TYPES).map((k) => `consent_${k}`)];
+const REGISTER_FIELDS = ["title", "gender", "firstName", "middleName", "lastName", "otherConcern", "comments", "consent_TERMS_PRIVACY", "dob", "mobile", "dialCode", "email", "country", "region", "city", "street", "postcode", ...Object.keys(CONSENT_TYPES).map((k) => `consent_${k}`)];
 export async function registerPatient(s: AuthState, fd: FormData): Promise<AuthState> {
   return withFields(await register(s, fd), fd, REGISTER_FIELDS);
 }
@@ -115,20 +117,27 @@ async function register(_: AuthState, fd: FormData): Promise<AuthState> {
   // Mobile with its country code: stored as E.164, Indian numbers keep the 10-digit key.
   const phone = readMobile(str(fd, "dialCode"), str(fd, "mobile"));
   const mobile = phone?.key ?? null;
-  const firstName = str(fd, "firstName").slice(0, 80), lastName = str(fd, "lastName").slice(0, 80);
+  const firstName = str(fd, "firstName").slice(0, 80), lastName = str(fd, "lastName").slice(0, 80), middleName = str(fd, "middleName").slice(0, 80);
+  const title = str(fd, "title"), gender = str(fd, "gender");
   const dob = str(fd, "dob");
-  const addr = await readAddressForm(fd);
-  if ("problem" in addr) return { error: t(`address.reg.err.${addr.problem}`) };
+  // Patient Registry SRS: the whole address is optional. When any part is filled in, it is checked as a whole.
+  const anyAddress = ["city", "street", "postcode"].some((k) => str(fd, k));
+  const addr = anyAddress ? await readAddressForm(fd) : null;
+  if (addr && "problem" in addr) return { error: t(`address.reg.err.${addr.problem}`) };
   const password = String(fd.get("password") ?? ""), confirm = String(fd.get("confirmPassword") ?? "");
+  if (!isTitle(title)) return { error: t("registry.err.title") };
   if (!firstName) return { error: t("auth.msg.firstNameRequired") };
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dob) || new Date(dob) > new Date() || new Date(dob) < new Date("1900-01-01")) return { error: t("auth.msg.dobInvalid") };
+  if (!lastName) return { error: t("registry.err.lastName") };
+  if (!isGender(gender)) return { error: t("registry.err.gender") };
+  if (dob && (!/^\d{4}-\d{2}-\d{2}$/.test(dob) || new Date(dob) > new Date() || new Date(dob) < new Date("1900-01-01"))) return { error: t("auth.msg.dobInvalid") };
+  const concerns = readConcerns(fd.getAll("concerns").map(String), fd.get("otherConcern"), fd.get("comments"));
+  if (concerns.concerns.includes("OTHER") && !concerns.other) return { error: t("registry.err.other") };
   if (!email) return { error: t("auth.msg.emailInvalid") };
   if (!mobile) return { error: t("auth.msg.mobileInvalid") };
   const pwErr = passwordProblem(t, password, email);
   if (pwErr) return { error: pwErr };
   if (password !== confirm) return { error: t("auth.msg.pwMismatch") };
-  if (fd.get("consent_PRIVACY_POLICY") !== "on" || fd.get("consent_HEALTH_DATA") !== "on")
-    return { error: t("auth.msg.consentRequired") };
+  if (fd.get("consent_TERMS_PRIVACY") !== "on") return { error: t("registry.err.consent") };
   if (!emailReady() && !devMode()) return { error: t("auth.msg.notReady") };
 
   // Security audit 2026-12-12: the page never reveals whether an email or mobile is already registered. Every outcome
@@ -163,13 +172,18 @@ async function register(_: AuthState, fd: FormData): Promise<AuthState> {
     return blocked("clinicRecord");
   }
 
-  const consents = Object.fromEntries(Object.keys(CONSENT_TYPES).map((k) => [k, fd.get(`consent_${k}`) === "on"]));
+  // One required box covers the Terms and the Privacy Policy (recorded as two consents, each with its version).
+  const consents = Object.fromEntries(Object.keys(CONSENT_TYPES).map((k) => [k, k === "TERMS" || k === "PRIVACY_POLICY" ? true : fd.get(`consent_${k}`) === "on"]));
   const locale = await getLocale(); // the language they registered in becomes their saved language (emails use it)
   const user = await db.user.create({
     data: { role: "PATIENT", name: `${firstName} ${lastName}`.trim(), email, mobile, locale, passwordHash: await bcrypt.hash(password, BCRYPT_COST) },
   });
   // The address waits, encrypted, in the verification token until the email address is confirmed.
-  const r = await sendLink(user.id, "VERIFY_EMAIL", email, { firstName, lastName, dob, consents, address: sealAddress(addr.value), phone: phone!.e164 }, { locale });
+  const r = await sendLink(user.id, "VERIFY_EMAIL", email, {
+    firstName, lastName, middleName, title, gender, dob, consents, consentAt: new Date().toISOString(), versions: POLICY_VERSIONS,
+    address: addr && "value" in addr ? sealAddress(addr.value) : null, phone: phone!.e164,
+    concerns: concerns.concerns.length || concerns.comments ? sealText(JSON.stringify(concerns)) : "",
+  }, { locale });
   if (!r.sent && !devMode()) {
     await db.user.delete({ where: { id: user.id } });
     return { error: t("auth.msg.sendFailed") };
@@ -205,7 +219,10 @@ export async function confirmEmailVerification(_: AuthState, fd: FormData): Prom
   if (u.role !== "PATIENT" || u.email !== c.token.email) return { error: tokenError(t, "invalid") };
   if (u.emailVerifiedAt) { await consumeToken(raw, "VERIFY_EMAIL"); redirect("/login?verified=1"); }
 
-  const reg = (c.token.data ? JSON.parse(c.token.data) : {}) as { firstName?: string; lastName?: string; dob?: string; consents?: Record<string, boolean>; address?: string; phone?: string };
+  const reg = (c.token.data ? JSON.parse(c.token.data) : {}) as {
+    firstName?: string; lastName?: string; middleName?: string; title?: string; gender?: string; dob?: string; consents?: Record<string, boolean>;
+    consentAt?: string; versions?: { terms: string; privacy: string }; address?: string | null; phone?: string; concerns?: string;
+  };
   let patient = await db.patient.findUnique({ where: { userId: u.id } });
   if (!patient) {
     if (!u.mobile) return { error: t("auth.msg.noMobile") };
@@ -220,15 +237,35 @@ export async function confirmEmailVerification(_: AuthState, fd: FormData): Prom
   if (!used.ok) return { error: tokenError(t, used.reason) };
 
   const isNewLink = !patient.userId;
+  const address = reg.address ? openAddress(reg.address) : null;
+  const consentAt = reg.consentAt ? new Date(reg.consentAt) : new Date();
+  const version = (type: string) => (type === "TERMS" ? reg.versions?.terms : type === "PRIVACY_POLICY" ? reg.versions?.privacy : undefined) ?? null;
+  // Exactly what was submitted, kept encrypted and never changed (later admin edits are logged separately).
+  const original = sealText(JSON.stringify({
+    method: patient.registrationMethod ?? "ONLINE", submittedAt: consentAt.toISOString(),
+    title: reg.title ?? "", firstName: reg.firstName ?? "", middleName: reg.middleName ?? "", lastName: reg.lastName ?? "", gender: reg.gender ?? "", dob: reg.dob ?? "",
+    email: u.email, mobile: reg.phone ?? u.mobile,
+    address: address ? { city: address.city, region: address.region, country: address.country } : null,
+    concerns: reg.concerns ?? "", consents: reg.consents ?? {}, versions: reg.versions ?? null,
+  }));
   await db.$transaction([
     db.user.update({ where: { id: u.id }, data: { emailVerifiedAt: new Date() } }),
-    db.patient.update({ where: { id: patient.id }, data: { userId: u.id, email: u.email, dob: patient.dob ?? reg.dob ?? null } }),
+    db.patient.update({
+      where: { id: patient.id },
+      data: {
+        userId: u.id, email: u.email, dob: patient.dob ?? (reg.dob || null),
+        ...(isNewLink && reg.title ? {
+          title: reg.title, middleName: reg.middleName || null, gender: reg.gender ?? null, lastName: reg.lastName || patient.lastName,
+          registrationMethod: patient.registrationMethod ?? "ONLINE", concernsEnc: reg.concerns ?? "",
+          originalEnc: patient.originalEnc || original, consentAt, termsVersion: reg.versions?.terms ?? null, privacyVersion: reg.versions?.privacy ?? null,
+        } : {}),
+      },
+    }),
     ...(isNewLink && reg.consents
-      ? Object.keys(CONSENT_TYPES).map((type) => db.consent.create({ data: { patientId: patient.id, mobile: patient.mobile, type, granted: !!reg.consents![type], source: "REGISTRATION" } }))
+      ? Object.keys(CONSENT_TYPES).filter((type) => type in reg.consents!).map((type) => db.consent.create({ data: { patientId: patient.id, mobile: patient.mobile, type, granted: !!reg.consents![type], source: "REGISTRATION", version: version(type), createdAt: consentAt } }))
       : []),
   ]);
   await linkGuestRecords(patient.id, u.id, u.email!);
-  const address = reg.address ? openAddress(reg.address) : null;
   if (address) {
     await storeAddress(u.id, address);
     const country = await db.country.findUnique({ where: { code: address.country }, select: { name: true } });
@@ -459,7 +496,8 @@ async function registerPractitionerInner(_: AuthState, fd: FormData): Promise<Au
   const user = await db.user.create({ data: { role: "DOCTOR", name, email, mobile, locale, passwordHash: await bcrypt.hash(password, BCRYPT_COST) } });
   const doctor = await db.doctor.create({
     data: {
-      userId: user.id, code: await nextDoctorCode(), slug, title: "", qualifications: "", specialisations: "", fee: 0, followUpFee: 0, slotMinutes: 30,
+      userId: user.id, code: await nextDoctorCode(), practitionerNo: await (await import("@/lib/practitioner-admin")).nextPractitionerNo(),
+      slug, title: "", qualifications: "", specialisations: "", fee: 0, followUpFee: 0, slotMinutes: 30,
       systems: practiceType === "PHYSIOTHERAPY" ? "PHYSIOTHERAPY" : "", practiceType, status: "DRAFT", verified: false, selfRegistered: true,
       bookingMode: practiceType === "PHYSIOTHERAPY" ? "REQUEST" : "INSTANT", languages: "English, Hindi", clinicLocation: "",
       onlineAvailable: false, phoneAvailable: false, inPersonAvailable: true,
@@ -481,4 +519,35 @@ async function confirmPractitionerEmail(raw: string, userId: string): Promise<Au
   await db.user.update({ where: { id: userId }, data: { emailVerifiedAt: new Date() } });
   await audit({ uid: userId, role: "DOCTOR" }, "EMAIL_VERIFIED", "User", userId);
   redirect("/staff-login?verified=1");
+}
+
+// ───────────────────────── Practitioner invitation / admin reset link ─────────────────────────
+
+/**
+ * Manage Practitioners SRS §3: the practitioner opens the single-use link, accepts the platform terms (invitations) and
+ * sets their own password. The link works once and expires; a reset also signs out every device. Accepting an invitation
+ * confirms the email address but grants no clinical access: the profile stays DRAFT until verified and approved.
+ */
+export async function acceptPractitionerLink(_: AuthState, fd: FormData): Promise<AuthState> {
+  const t = await getT();
+  const wait = await limited("passwordReset");
+  if (wait) return { error: t("messages.slowDown", { minutes: Math.ceil(wait / 60) }) };
+  const { consumePractitionerLink, findPractitionerLink } = await import("@/lib/practitioner-admin");
+  const found = await findPractitionerLink(str(fd, "token"));
+  if ("error" in found) return { error: t(`practMgmt.link.${found.error}`) };
+  const { inv } = found;
+  const u = inv.doctor.user;
+  if (u.role !== "DOCTOR" || !u.active) return { error: t("practMgmt.link.invalid") };
+  const password = String(fd.get("password") ?? ""), confirm = String(fd.get("confirmPassword") ?? "");
+  const pwErr = passwordProblem(t, password, u.email);
+  if (pwErr) return { error: pwErr };
+  if (password !== confirm) return { error: t("auth.msg.pwMismatch") };
+  if (inv.kind === "INVITE" && (fd.get("acceptTerms") !== "on" || fd.get("declaration") !== "on")) return { error: t("practMgmt.err.acceptTerms") };
+  if (!(await consumePractitionerLink(inv.id))) return { error: t("practMgmt.link.used") };
+  await db.user.update({
+    where: { id: u.id },
+    data: { passwordHash: await bcrypt.hash(password, BCRYPT_COST), emailVerifiedAt: u.emailVerifiedAt ?? new Date(), sessionVersion: { increment: 1 }, locale: u.locale ?? (await getLocale()) },
+  });
+  await audit({ uid: u.id, role: "DOCTOR" }, inv.kind === "INVITE" ? "PRACTITIONER_INVITE_ACCEPTED" : "PRACTITIONER_LOGIN_RESET_DONE", "Doctor", inv.doctorId, inv.kind === "INVITE" ? { termsVersion: (await import("@/lib/registry-rules")).POLICY_VERSIONS.terms } : undefined);
+  redirect(`/staff-login?${inv.kind === "INVITE" ? "invited" : "reset"}=1`);
 }

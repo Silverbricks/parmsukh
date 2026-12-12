@@ -1,4 +1,5 @@
 "use client";
+import { feeFor } from "@/lib/practitioner-rules";
 import Link from "next/link";
 import { useActionState, useEffect, useMemo, useState, useTransition } from "react";
 import { bookAppointment, getSlots, previewCoupon } from "@/app/actions/booking";
@@ -9,7 +10,7 @@ import { MODES, SERVICES, SYSTEMS } from "@/lib/constants";
 import { useLocale, useT } from "@/i18n/client";
 import { LOCALES } from "@/i18n/config";
 
-type Doc = { id: string; name: string; systems: string[]; fee: number; followUpFee: number; modes: string[]; specialisations: string; practiceType: string; requests: boolean; locations: { id: string; label: string }[] };
+type Doc = { id: string; name: string; systems: string[]; fee: number; onlineFee: number; followUpFee: number; modes: string[]; specialisations: string; practiceType: string; requests: boolean; locations: { id: string; label: string }[] };
 type Member = { id: string; name: string; minor: boolean };
 
 const inr = (n: number) => "₹" + n.toLocaleString("en-IN");
@@ -66,7 +67,7 @@ export function BookingWizard({ doctors, loggedIn, family, initial }: { doctors:
   const offered = useMemo(() => Object.entries(SYSTEMS).filter(([k]) => doctors.some((d) => d.systems.includes(k))), [doctors]);
   const eligible = useMemo(() => doctors.filter((d) => !system || d.systems.includes(system)), [doctors, system]);
   const doctor = doctors.find((d) => d.id === doctorId);
-  const fee = doctor ? (service === "FOLLOW_UP" && doctor.followUpFee ? doctor.followUpFee : doctor.fee) : 0;
+  const fee = doctor ? feeFor(doctor, mode, service) : 0;
   const days = useMemo(() => nextDays(14, intl, (d) => t(`booking.weekdayShort.${d}`)), [intl, t]);
 
   useEffect(() => {

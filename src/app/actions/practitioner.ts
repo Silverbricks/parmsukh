@@ -6,7 +6,9 @@ import { audit } from "@/lib/audit";
 import { storeUpload } from "@/lib/files";
 import { notify } from "@/lib/notify";
 import { APPT_INCLUDE, sendAppointmentEmail } from "@/lib/appointments";
-import { credentialsChanged, locationFromForm, profileFromForm, saveHours, verificationState } from "@/lib/practitioner-data";
+import { credentialsChanged, freeUsername, homeAddressFromForm, locationFromForm, practiceTypeFor, profileFromForm, profileProblem, saveHours, verificationState } from "@/lib/practitioner-data";
+import { displayNameFor } from "@/lib/practitioner-rules";
+import { healthDataReady } from "@/lib/secure-data";
 import {
   APPOINTMENT_ACTIONS, checkAppointmentAction, checkPractitionerAction, DOCUMENT_KINDS, isBookable, type AppointmentAction,
 } from "@/lib/practitioners";
@@ -28,13 +30,19 @@ const refresh = () => { for (const p of ["/practitioner", "/practitioner/appoint
 
 export async function saveMyProfile(_: FormState, fd: FormData): Promise<FormState> {
   const { session, doctor } = await requireDoctor();
-  const data = profileFromForm(fd, doctor.practiceType, doctor);
-  const name = str(fd, "name").slice(0, 120);
-  if (!name) return { error: await M("enterName") };
-  const reverify = ["APPROVED", "SUBMITTED"].includes(doctor.status) && credentialsChanged(doctor, data);
+  const practiceType = practiceTypeFor(str(fd, "category"), doctor.practiceType);
+  const data = profileFromForm(fd, practiceType, doctor);
+  const problem = await profileProblem(doctor.id, data);
+  if (problem) return { error: (await getT())(`practMgmt.err.${problem}`) };
+  if (!healthDataReady()) return { error: (await getT())("practMgmt.err.notReady") };
+  const name = displayNameFor(data).slice(0, 120);
+  const reverify = ["APPROVED", "SUBMITTED"].includes(doctor.status) && (credentialsChanged(doctor, data) || practiceType !== doctor.practiceType);
   await db.doctor.update({
     where: { id: doctor.id },
-    data: { ...data, ...(reverify ? { status: "SUBMITTED", verified: false, submittedAt: new Date(), statusNote: "Credentials changed: waiting for verification again." } : {}) },
+    data: {
+      ...data, practiceType, homeAddressEnc: homeAddressFromForm(fd), username: doctor.username ?? (await freeUsername(data.title, data.firstName, data.lastName)),
+      ...(reverify ? { status: "SUBMITTED", verified: false, submittedAt: new Date(), statusNote: "Credentials changed: waiting for verification again." } : {}),
+    },
   });
   await db.user.update({ where: { id: session.uid }, data: { name } });
   await audit(session, reverify ? "PRACTITIONER_CREDENTIALS_CHANGED" : "PRACTITIONER_PROFILE_UPDATED", "Doctor", doctor.id);

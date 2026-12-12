@@ -38,6 +38,7 @@ export const APPOINTMENT_STATUSES = ["REQUESTED", "CONFIRMED", "COMPLETED", "CAN
 export const ORDER_STATUSES = ["PENDING", "CONFIRMED", "PROCESSING", "DISPATCHED", "DELIVERED", "CANCELLED", "RETURN_REQUESTED", "RETURNED"] as const;
 
 export const CONSENT_TYPES = {
+  TERMS: "I agree to the Terms & Conditions",
   PRIVACY_POLICY: "I have read and accept the Privacy Policy",
   HEALTH_DATA: "I consent to PARMSUKH collecting and processing my health information for my care",
   TELECONSULTATION: "I consent to online / telephone appointments",

@@ -56,5 +56,27 @@
   "p2": "We ask only for what we need to reply or provide the service you asked for.",
   "p3": "We do not sell your information or use advertising trackers.",
   "more": "How we protect your information"
+ },
+ "terms": {
+  "title": "Terms & Conditions",
+  "version": "Version {version}",
+  "draft": "Draft – must be reviewed by a legal adviser before launch.",
+  "aboutTitle": "About PARMSUKH",
+  "about": "PARMSUKH provides general health information, natural healthcare consultations with independent registered practitioners, and a store for wellness products. By creating an account you agree to these terms.",
+  "notEmergencyTitle": "Not an emergency service",
+  "notEmergency": "PARMSUKH does not provide emergency services. In an emergency, call your local emergency number or go to the nearest hospital straight away.",
+  "noAdviceTitle": "Health information is not a diagnosis",
+  "noAdvice": "Information on this website, and the health concerns you select when you register, are general and preliminary. They are not a diagnosis or medical advice. Only a consultation with a qualified practitioner can give advice about your health.",
+  "accountTitle": "Your account",
+  "account": "Keep your password private and tell us if you think someone else has used your account. You must give accurate details. We may switch off an account that is misused.",
+  "practitionersTitle": "Practitioners",
+  "practitioners": "Practitioners listed on PARMSUKH are checked for qualifications and registration before they are approved. Each practitioner is responsible for the care they provide.",
+  "recordsTitle": "Your records",
+  "records": "Your clinical records are created by your treating practitioner and are visible only to authorised treating practitioners. You can ask for a copy of your information or for a correction from your dashboard.",
+  "storeTitle": "Store",
+  "store": "Products in the store are wellness products. Prescription medicines are never sold through the store.",
+  "changesTitle": "Changes to these terms",
+  "changes": "When these terms change, the version date above changes and we will ask you to accept the new version where the law requires it.",
+  "privacyLink": "Read our Privacy Policy"
  }
 }

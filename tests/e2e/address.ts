@@ -8,3 +8,10 @@ export async function fillAddress(page: Page, o: { country?: string; region?: st
   await page.fill("input[name=street]", o.street ?? "12 Test Street");
   await page.fill("input[name=postcode]", o.postcode ?? "151001");
 }
+
+/** Patient Registry SRS fields on /register: title, gender and the single Terms + Privacy consent. */
+export async function fillRegistryBasics(page: Page, o: { title?: string; gender?: string } = {}) {
+  await page.selectOption("select[name=title]", o.title ?? "MR");
+  await page.selectOption("select[name=gender]", o.gender ?? "MALE");
+  await page.check("input[name=consent_TERMS_PRIVACY]");
+}

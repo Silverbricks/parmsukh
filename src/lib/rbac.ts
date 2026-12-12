@@ -6,6 +6,8 @@ export type Permission =
   | "admin:access" | "doctors:manage" | "staff:manage" | "clinic:manage"
   | "products:manage" | "orders:manage" | "appointments:manage"
   | "patients:read" | "patients:create" | "reports:view" | "audit:view"
+  // Patient Registry SRS: switching a patient's login off or on (Super Admin and Clinic Admin).
+  | "patients:manage"
   | "doctor:panel" | "patient:portal"
   // v4.1: approving products is separate from editing them, and library content needs a second person to
   // review it. The author of an entry or the submitter of a product can never approve it themselves.
@@ -21,7 +23,7 @@ export type Permission =
 
 const ADMIN_ALL: Permission[] = [
   "admin:access", "doctors:manage", "staff:manage", "clinic:manage", "products:manage",
-  "orders:manage", "appointments:manage", "patients:read", "patients:create",
+  "orders:manage", "appointments:manage", "patients:read", "patients:create", "patients:manage",
   "reports:view", "audit:view", "products:approve", "content:edit", "content:review", "countries:manage",
   "translations:edit", "languages:manage", "private:manage", "private:identity", "urls:manage",
   "notifications:manage",

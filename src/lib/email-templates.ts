@@ -126,3 +126,15 @@ export function notification(subject: string, message: string, l: EmailLang = EM
     text: text(l, [message]),
   };
 }
+
+/** Practitioner invitation (INVITE) or admin "Reset login" (RESET). Never contains a password: the practitioner sets their own. */
+export function practitionerLink(kind: "INVITE" | "RESET", link: string, validFor: string, name: string, l: EmailLang = EMAIL_EN): EmailContent {
+  const { t } = l;
+  const k = kind === "INVITE" ? "invite" : "practReset";
+  const note = `${h(l, `emails.${k}.validFor`, { validFor })} ${h(l, "emails.ignore")}`;
+  return {
+    subject: t(`emails.${k}.subject`),
+    html: layout(l, { preheader: t(`emails.${k}.preheader`), heading: t(`emails.${k}.heading`), paragraphs: [h(l, "emails.helloName", { name }), h(l, `emails.${k}.body`), h(l, `emails.${k}.body2`)], button: { label: t(`emails.${k}.button`), url: link }, note }),
+    text: text(l, [t("emails.helloName", { name }), p(l, `emails.${k}.body`), p(l, `emails.${k}.body2`), `${t(`emails.${k}.button`)}: ${link}`, `${p(l, `emails.${k}.validFor`, { validFor })} ${t("emails.ignore")}`]),
+  };
+}

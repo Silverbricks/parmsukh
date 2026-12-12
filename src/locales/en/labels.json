@@ -35,7 +35,8 @@
   "PRIVACY_POLICY": "I have read and accept the Privacy Policy",
   "HEALTH_DATA": "I consent to PARMSUKH collecting and processing my health information for my care",
   "TELECONSULTATION": "I consent to online / telephone appointments",
-  "MARKETING": "I would like to receive health tips and offers (optional)"
+  "MARKETING": "I would like to receive health tips and offers (optional)",
+  "TERMS": "I agree to the Terms & Conditions"
  },
  "enquiryTopic": {
   "BOOKING": "Booking or changing an appointment",
@@ -133,7 +134,9 @@
   "QUALIFICATION": "Qualification certificate",
   "REGISTRATION": "Professional registration certificate",
   "IDENTITY": "Photo identity",
-  "OTHER": "Other supporting document"
+  "OTHER": "Other supporting document",
+  "EXPERIENCE": "Experience certificate",
+  "PHOTO": "Profile photo"
  },
  "relationship": {
   "CHILD": "Child",

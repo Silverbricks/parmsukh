@@ -30,7 +30,7 @@ export async function BookPage({ searchParams }: { searchParams: Promise<{ docto
   })));
   const today = istNow().date;
   const bookable = doctors.map((d, i) => ({
-    id: d.id, name: d.user.name, fee: d.fee, followUpFee: d.followUpFee, specialisations: d.specialisations, practiceType: d.practiceType,
+    id: d.id, name: d.user.name, fee: d.fee, onlineFee: d.onlineFee, followUpFee: d.followUpFee, specialisations: d.specialisations, practiceType: d.practiceType,
     systems: d.systems.split(",").filter((x) => x in SYSTEMS && (x === "PHYSIOTHERAPY" ? live[i].physio : live[i].natural)),
     modes: [d.inPersonAvailable && "IN_PERSON", d.onlineAvailable && "ONLINE", d.phoneAvailable && "PHONE"].filter(Boolean) as string[],
     requests: d.bookingMode === "REQUEST",

@@ -26,7 +26,7 @@ export function StaffLoginForm({ next }: { next: string }) {
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="next" value={next} />
-      <Field label={t("auth.form.email")} name="email" type="email" required autoComplete="username" />
+      <Field label={t("practMgmt.loginField")} name="email" type="text" required autoComplete="username" autoCapitalize="none" spellCheck={false} />
       <Field label={t("auth.form.password")} name="password" type="password" required autoComplete="current-password" />
       <FormMessage state={state} />
       <Submit pendingText={t("auth.staff.signingIn")} className="btn-primary w-full">{t("auth.staff.signIn")}</Submit>

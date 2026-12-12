@@ -73,5 +73,23 @@
   "intro": "Your PARMSUKH verification code is",
   "text": "Your PARMSUKH verification code is {code}.",
   "valid": "It is valid for {minutes} minutes."
+ },
+ "invite": {
+  "subject": "Activate your PARMSUKH practitioner account",
+  "preheader": "Accept the terms and set your password.",
+  "heading": "You are invited to join PARMSUKH",
+  "body": "The PARMSUKH team has created a practitioner account for you.",
+  "body2": "Use the button to accept the terms and set your own password. Your profile is verified and approved before any clinical access is given.",
+  "button": "Activate my account",
+  "validFor": "This link can be used once and is valid for {validFor}."
+ },
+ "practReset": {
+  "subject": "Reset your PARMSUKH practitioner login",
+  "preheader": "Set a new password for your practitioner account.",
+  "heading": "Reset your login",
+  "body": "A PARMSUKH administrator has sent you a link to set a new password.",
+  "body2": "Your current password keeps working until you use the link.",
+  "button": "Set a new password",
+  "validFor": "This link can be used once and is valid for {validFor}."
  }
 }

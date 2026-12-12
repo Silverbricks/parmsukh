@@ -76,41 +76,67 @@ model OtpVerification {
 // ───────────────────────── Doctors ─────────────────────────
 
 model Doctor {
-  id                String    @id @default(cuid())
-  userId            String    @unique
-  user              User      @relation(fields: [userId], references: [id])
-  code              String    @unique // DOC-001
-  slug              String    @unique
-  title             String    @default("Dr")
-  qualifications    String
-  registrationNo    String?
-  registrationBody  String?
-  specialisations   String // comma separated
-  systems           String // HOMOEOPATHY,AYURVEDA,GENERAL
-  experienceYears   Int       @default(0)
-  languages         String    @default("English, Hindi, Punjabi")
-  fee               Int // INR
-  followUpFee       Int       @default(0)
-  slotMinutes       Int       @default(20)
-  onlineAvailable   Boolean   @default(true)
-  inPersonAvailable Boolean   @default(true)
-  phoneAvailable    Boolean   @default(true)
-  clinicLocation    String    @default("PARMSUKH, Bhatti Road, Bathinda")
-  bio               String    @default("")
-  photoUrl          String?
-  verified          Boolean   @default(false)
-  active            Boolean   @default(true)
-  createdAt         DateTime  @default(now())
+  id                  String               @id @default(cuid())
+  userId              String               @unique
+  user                User                 @relation(fields: [userId], references: [id])
+  code                String               @unique // DOC-001
+  slug                String               @unique
+  title               String               @default("Dr")
+  qualifications      String
+  registrationNo      String?
+  registrationBody    String?
+  specialisations     String // comma separated
+  systems             String // HOMOEOPATHY,AYURVEDA,GENERAL
+  experienceYears     Int                  @default(0)
+  languages           String               @default("English, Hindi, Punjabi")
+  fee                 Int // INR
+  followUpFee         Int                  @default(0)
+  slotMinutes         Int                  @default(20)
+  onlineAvailable     Boolean              @default(true)
+  inPersonAvailable   Boolean              @default(true)
+  phoneAvailable      Boolean              @default(true)
+  clinicLocation      String               @default("PARMSUKH, Bhatti Road, Bathinda")
+  bio                 String               @default("")
+  photoUrl            String?
+  verified            Boolean              @default(false)
+  active              Boolean              @default(true)
+  createdAt           DateTime             @default(now())
   // SRS v1.3: two practitioner categories. Only APPROVED, verified and active practitioners can be booked.
-  practiceType      String    @default("NATURAL") // NATURAL | PHYSIOTHERAPY
-  status            String    @default("APPROVED") // DRAFT | SUBMITTED | APPROVED | REJECTED | SUSPENDED (admin-created practitioners stay as before)
-  selfRegistered    Boolean   @default(false)
-  statusNote        String    @default("")
-  submittedAt       DateTime?
-  reviewedById      String?
-  reviewedAt        DateTime?
-  bookingMode       String    @default("INSTANT") // INSTANT: confirmed at once | REQUEST: practitioner accepts or declines
-  countryCode       String    @default("IN")
+  practiceType        String               @default("NATURAL") // NATURAL | PHYSIOTHERAPY
+  status              String               @default("APPROVED") // DRAFT | SUBMITTED | APPROVED | REJECTED | SUSPENDED (admin-created practitioners stay as before)
+  selfRegistered      Boolean              @default(false)
+  statusNote          String               @default("")
+  submittedAt         DateTime?
+  reviewedById        String?
+  reviewedAt          DateTime?
+  bookingMode         String               @default("INSTANT") // INSTANT: confirmed at once | REQUEST: practitioner accepts or declines
+  countryCode         String               @default("IN")
+  // Manage Practitioners SRS (2026-12-12). Qualification and experience are separate: experience is never proof of
+  // qualification or registration. Creating an account or accepting an invitation never grants clinical access.
+  practitionerNo      String?              @unique // PAR-PR-00001
+  firstName           String               @default("")
+  middleName          String               @default("")
+  lastName            String               @default("")
+  displayName         String               @default("") // empty: title + first + last name
+  gender              String?
+  dob                 String?
+  category            String               @default("") // HOMOEOPATHIC | AYURVEDIC | HERBAL | NATUROPATH | PHYSIOTHERAPIST | NUTRITIONIST | YOGA | OTHER
+  categoryOther       String               @default("")
+  professionalStatus  String               @default("") // QUALIFIED | EXPERIENCED | BOTH
+  specialtyCodes      String               @default("") // comma list of SPECIALTIES codes
+  specialtyCustom     String               @default("")
+  experienceMonths    Int                  @default(0)
+  registrationExpiry  String? // YYYY-MM-DD
+  expiryAlertedAt     DateTime?
+  previousWorkplace   String               @default("")
+  onlineFee           Int                  @default(0) // 0: same as the in-person fee
+  officialEmail       String?
+  alternateMobile     String?
+  whatsapp            String?
+  homeAddressEnc      String               @default("") // encrypted JSON {street, city, state, country, postcode}
+  username            String?              @unique // dr.firstname.lastname
+  clinicalPermissions String? // comma list of PRACTITIONER_PERMISSIONS; null = the category's defaults
+  invites             PractitionerInvite[]
 
   availability  DoctorAvailability[]
   locations     PractitionerLocation[]
@@ -138,16 +164,42 @@ model PractitionerLocation {
 
 // Qualification and registration documents a practitioner submits for verification. Files live outside the web root.
 model PractitionerDocument {
-  id         String   @id @default(cuid())
-  doctorId   String
-  doctor     Doctor   @relation(fields: [doctorId], references: [id], onDelete: Cascade)
-  kind       String // QUALIFICATION | REGISTRATION | IDENTITY | OTHER
-  title      String
-  fileName   String
-  storedName String
-  mimeType   String
-  sizeBytes  Int
-  createdAt  DateTime @default(now())
+  id           String    @id @default(cuid())
+  doctorId     String
+  doctor       Doctor    @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  kind         String // QUALIFICATION | REGISTRATION | EXPERIENCE | IDENTITY | PHOTO | OTHER
+  title        String
+  fileName     String
+  storedName   String
+  mimeType     String
+  sizeBytes    Int
+  createdAt    DateTime  @default(now())
+  // Review of this document: PENDING | UNDER_REVIEW | VERIFIED | REJECTED | EXPIRED
+  status       String    @default("PENDING")
+  reviewNote   String    @default("")
+  reviewedById String?
+  reviewedAt   DateTime?
+  expiresAt    String? // YYYY-MM-DD, for documents that expire
+}
+
+// Single-use, time-limited links: INVITE (set up an account created by an admin) or RESET (admin "Reset login").
+// Only a SHA-256 hash of the link is stored; the link itself is emailed (and shown once to the admin to copy).
+model PractitionerInvite {
+  id          String    @id @default(cuid())
+  doctorId    String
+  doctor      Doctor    @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  kind        String    @default("INVITE") // INVITE | RESET
+  tokenHash   String    @unique
+  email       String
+  expiresAt   DateTime
+  createdById String
+  createdAt   DateTime  @default(now())
+  sentAt      DateTime?
+  sendStatus  String    @default("NOT_SENT") // NOT_SENT | SENT | FAILED
+  revokedAt   DateTime?
+  acceptedAt  DateTime?
+
+  @@index([doctorId])
 }
 
 model DoctorAvailability {
@@ -170,30 +222,47 @@ model DoctorLeave {
 // ───────────────────────── Patients & patient-submitted history ─────────────────────────
 
 model Patient {
-  id               String   @id @default(cuid())
-  patientCode      String   @unique // PAR-000001
-  userId           String?  @unique
-  user             User?    @relation(fields: [userId], references: [id])
-  firstName        String
-  lastName         String   @default("")
-  dob              String? // YYYY-MM-DD
-  sex              String? // sex assigned at birth, where clinically relevant
-  genderIdentity   String?
-  mobile           String   @unique
-  whatsapp         String?
-  email            String?
-  address          String?
-  city             String?
-  state            String?
-  pinCode          String?
-  country          String   @default("India")
-  language         String?
-  emergencyContact String?
-  occupation       String?
-  gpDetails        String?
-  createdById      String?
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  id                  String                @id @default(cuid())
+  patientCode         String                @unique // PAR-000001
+  userId              String?               @unique
+  user                User?                 @relation(fields: [userId], references: [id])
+  firstName           String
+  lastName            String                @default("")
+  dob                 String? // YYYY-MM-DD
+  sex                 String? // sex assigned at birth, where clinically relevant
+  genderIdentity      String?
+  mobile              String                @unique
+  whatsapp            String?
+  email               String?
+  address             String?
+  city                String?
+  state               String?
+  pinCode             String?
+  country             String                @default("India")
+  language            String?
+  emergencyContact    String?
+  occupation          String?
+  gpDetails           String?
+  createdById         String?
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+  // Patient Registry SRS (2026-12-12). Registration details only – never a clinical record.
+  title               String? // MR | MRS | MS | MISS | DR | MASTER | OTHER
+  middleName          String?
+  gender              String? // MALE | FEMALE | NON_BINARY | OTHER | PREFER_NOT
+  registrationMethod  String? // ONLINE | ADMIN | GUEST (null: registered before this was recorded)
+  // Encrypted (sealText) JSON {concerns, other, comments}: preliminary concerns chosen at registration, not a diagnosis.
+  concernsEnc         String                @default("")
+  // Encrypted JSON snapshot of exactly what was submitted at registration; later admin edits are in PatientRecordChange.
+  originalEnc         String                @default("")
+  consentAt           DateTime?
+  termsVersion        String?
+  privacyVersion      String?
+  // "Verify" in the registry: a staff member checked the patient's identity (in person, by phone or from a document).
+  identityCheckedAt   DateTime?
+  identityCheckedById String?
+  identityMethod      String? // IN_PERSON | PHONE | DOCUMENT
+  recordChanges       PatientRecordChange[]
 
   medicalHistory MedicalHistory?
   complaints     HealthComplaint[]
@@ -478,10 +547,27 @@ model Consent {
   patientId String?
   patient   Patient? @relation(fields: [patientId], references: [id], onDelete: Cascade)
   mobile    String?
-  type      String // PRIVACY_POLICY | HEALTH_DATA | SENSITIVE_DATA | PHOTOGRAPHS | TELECONSULTATION | INFO_SHARING | MARKETING
+  type      String // TERMS | PRIVACY_POLICY | HEALTH_DATA | SENSITIVE_DATA | PHOTOGRAPHS | TELECONSULTATION | INFO_SHARING | MARKETING
   granted   Boolean
   source    String   @default("WEB")
+  version   String? // policy version accepted (TERMS, PRIVACY_POLICY), e.g. "2026-12-12"
   createdAt DateTime @default(now())
+}
+
+// Administrative changes to a patient's registration details: append-only, never edited. The before/after values are
+// encrypted (sealText JSON [{field, from, to}]) because they are personal details.
+model PatientRecordChange {
+  id          String   @id @default(cuid())
+  patientId   String
+  patient     Patient  @relation(fields: [patientId], references: [id])
+  changedById String
+  role        String
+  fields      String // field names only (readable, for listing): "firstName,mobile"
+  diffEnc     String
+  reasonEnc   String   @default("")
+  createdAt   DateTime @default(now())
+
+  @@index([patientId])
 }
 
 // ───────────────────────── Store, inventory & orders ─────────────────────────
@@ -1237,4 +1323,160 @@ model AnatomyDiagram {
   updatedAt    DateTime    @updatedAt
 
   @@index([pageId, status])
+}
+
+// ───────────── Manage Patients: clinical records (approved 2026-12-12) ─────────────
+// Every clinical field is encrypted (sealText with HEALTH_DATA_KEY; column names end in "Enc"). Access: the treating
+// practitioner (assigned, or with a booking for the patient) holding the matching permission; a Super Admin only through
+// an audited break-glass grant with a reason. Reception and coordinators never see clinical content. Every read and write
+// is audited (CLINICAL_*). Issued records are never deleted or silently edited: changes add a new row or version.
+// The pre-v1.3 plaintext tables (MedicalHistory, Consultation, Prescription, FollowUp, PatientDocument) are not used.
+
+model PatientCareAssignment {
+  id           String    @id @default(cuid())
+  patientId    String
+  doctorId     String
+  active       Boolean   @default(true)
+  assignedById String
+  createdAt    DateTime  @default(now())
+  endedAt      DateTime?
+
+  @@unique([patientId, doctorId])
+  @@index([doctorId])
+}
+
+model CaseStudy {
+  id            String    @id @default(cuid())
+  number        String    @unique // CS-000001
+  patientId     String
+  doctorId      String
+  status        String    @default("DRAFT") // DRAFT | SUBMITTED | REVIEWED
+  dataEnc       String    @default("") // sections 1–10 and 12 (JSON)
+  assessmentEnc String    @default("") // section 11: doctor-only assessment (JSON)
+  safetyEnc     String    @default("") // emergency screen answers and flags (JSON)
+  step          Int       @default(1)
+  createdById   String
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  submittedAt   DateTime?
+  reviewedAt    DateTime?
+
+  @@index([patientId])
+}
+
+// Append-only case history: notes, assessments, improvements and corrections. Never updated; a correction is a new entry.
+model CaseEntry {
+  id           String   @id @default(cuid())
+  patientId    String
+  doctorId     String
+  caseStudyId  String?
+  kind         String // NOTE | ASSESSMENT | IMPROVEMENT | CORRECTION
+  bodyEnc      String
+  supersedesId String?
+  createdById  String
+  createdRole  String
+  createdAt    DateTime @default(now())
+
+  @@index([patientId])
+}
+
+model CareConsultation {
+  id            String    @id @default(cuid())
+  number        String    @unique // CC-000001
+  patientId     String
+  doctorId      String
+  appointmentId String?   @unique
+  status        String    @default("SCHEDULED") // SCHEDULED | IN_PROGRESS | COMPLETED | CANCELLED | NO_SHOW
+  date          String // YYYY-MM-DD
+  time          String    @default("")
+  mode          String    @default("IN_PERSON")
+  notesEnc      String    @default("") // complaint and SOAP notes (JSON)
+  createdById   String
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  completedAt   DateTime?
+
+  @@index([patientId])
+}
+
+model CarePrescription {
+  id             String    @id @default(cuid())
+  number         String // RXC-000001 (the same number across its versions)
+  version        Int       @default(1)
+  patientId      String
+  doctorId       String
+  consultationId String?
+  previousId     String?   @unique
+  status         String    @default("DRAFT") // DRAFT | ISSUED | SUPERSEDED | CANCELLED
+  bodyEnc        String // items, instructions, precautions, review date (JSON)
+  amendReasonEnc String    @default("")
+  shared         Boolean   @default(false) // visible to the patient in their dashboard
+  createdById    String
+  createdAt      DateTime  @default(now())
+  issuedAt       DateTime?
+  cancelledAt    DateTime?
+
+  @@unique([number, version])
+  @@index([patientId])
+}
+
+model TreatmentPlan {
+  id              String   @id @default(cuid())
+  patientId       String
+  doctorId        String
+  version         Int
+  previousId      String?  @unique
+  status          String   @default("ACTIVE") // ACTIVE | SUPERSEDED | ENDED
+  bodyEnc         String // goals, therapies, diet, lifestyle, review date (JSON)
+  changeReasonEnc String   @default("")
+  createdById     String
+  createdAt       DateTime @default(now())
+
+  @@index([patientId])
+}
+
+model CareFollowUp {
+  id             String    @id @default(cuid())
+  patientId      String
+  doctorId       String
+  dueDate        String // YYYY-MM-DD
+  status         String    @default("DUE") // DUE | BOOKED | DONE | MISSED | CANCELLED
+  purposeEnc     String    @default("")
+  outcomeEnc     String    @default("")
+  reminderSentAt DateTime?
+  createdById    String
+  createdAt      DateTime  @default(now())
+  completedAt    DateTime?
+
+  @@index([patientId])
+  @@index([dueDate, status])
+}
+
+// Clinical documents: the file is stored encrypted (sealBytes); title and file name are encrypted too.
+model CareDocument {
+  id           String   @id @default(cuid())
+  patientId    String
+  category     String // LAB_REPORT | IMAGING | PRESCRIPTION | REFERRAL | PHOTO | CONSENT | OTHER
+  titleEnc     String
+  fileNameEnc  String
+  storedName   String
+  mimeType     String
+  sizeBytes    Int
+  uploadedById String
+  uploaderRole String
+  createdAt    DateTime @default(now())
+
+  @@index([patientId])
+}
+
+// Break-glass: a Super Admin opens one patient's clinical record for a limited time, with a recorded reason.
+model ClinicalAccessGrant {
+  id        String   @id @default(cuid())
+  patientId String
+  userId    String
+  reasonEnc String
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  @@index([userId, patientId])
 }

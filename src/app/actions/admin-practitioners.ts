@@ -1,6 +1,4 @@
 "use server";
-import { MIN_PASSWORD } from "@/lib/constants";
-import bcrypt from "bcryptjs";
 import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -11,7 +9,12 @@ import { storeUpload } from "@/lib/files";
 import { notify } from "@/lib/notify";
 import { nextDoctorCode } from "@/lib/ids";
 import { normaliseEmail, normaliseMobile } from "@/lib/otp";
-import { credentialsChanged, locationFromForm, profileFromForm, saveHours, verificationState } from "@/lib/practitioner-data";
+import { credentialsChanged, freeUsername, homeAddressFromForm, locationFromForm, practiceTypeFor, profileFromForm, profileProblem, saveHours, verificationState } from "@/lib/practitioner-data";
+import {
+  categoryOf, cleanPermissions, displayNameFor, DOC_STATUSES, verificationStatus, INVITE_EXPIRY_DAYS, isCategory, PRACTITIONER_CATEGORIES,
+} from "@/lib/practitioner-rules";
+import { inviteUrl, issuePractitionerLink, nextPractitionerNo, RESET_HOURS } from "@/lib/practitioner-admin";
+import { healthDataReady } from "@/lib/secure-data";
 import { checkPractitionerAction, DOCUMENT_KINDS, PRACTITIONER_ACTIONS, type PractitionerAction } from "@/lib/practitioners";
 import { optStr, str } from "@/lib/format";
 import type { FormState } from "./auth";
@@ -27,42 +30,141 @@ const slugify = (s: string) => s.toLowerCase().replace(/^dr\.?\s+/, "").replace(
 const isUnique = (e: unknown) => e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002";
 const refresh = (id: string) => { revalidatePath(`/admin/practitioners/${id}`); revalidatePath("/admin/practitioners"); };
 
-/** Creates a practitioner (e.g. one who registered on paper). They still need documents and approval before they can be booked. */
-export async function createPractitioner(_: FormState, fd: FormData): Promise<FormState> {
+/**
+ * Add Practitioner (Manage Practitioners SRS §1–2): the admin enters the professional and contact details; the account has
+ * no password. An invitation (single-use, time-limited link) lets the practitioner accept the terms and set their own
+ * password. Nothing here grants clinical access: the practitioner is DRAFT until documents are verified and approved.
+ */
+export async function createPractitioner(_: FormState, fd: FormData): Promise<FormState & { inviteLink?: string }> {
   const s = await requirePermission("doctors:manage");
-  const practiceType = str(fd, "practiceType");
-  if (practiceType !== "NATURAL" && practiceType !== "PHYSIOTHERAPY") return { error: await say("chooseCategoryPr") };
-  const name = str(fd, "name"), email = normaliseEmail(str(fd, "email")), password = str(fd, "password");
-  if (!name || !email) return { error: await say("nameEmailRequired") };
-  if (password.length < MIN_PASSWORD) return { error: await say("initialPasswordMin", { min: MIN_PASSWORD }) };
-  const mobile = optStr(fd, "mobile") ? normaliseMobile(str(fd, "mobile")) : null;
+  const tr = await getT();
+  const e = (k: string, v?: Record<string, string | number>) => ({ error: tr(`practMgmt.err.${k}`, v) });
+  if (!healthDataReady()) return e("notReady");
+  const category = str(fd, "category");
+  if (!isCategory(category)) return e("category");
+  const practiceType = PRACTITIONER_CATEGORIES[category].practiceType;
+  const email = normaliseEmail(str(fd, "email"));
+  if (!email) return e("email");
+  const mobile = str(fd, "mobile") ? normaliseMobile(str(fd, "mobile")) : null;
+  if (str(fd, "mobile") && !mobile) return e("mobile");
+  const data = profileFromForm(fd, practiceType, { fee: 0 });
+  if (!data.systems) data.systems = PRACTITIONER_CATEGORIES[category].systems.join(",");
+  const problem = await profileProblem(null, data);
+  if (problem) return e(problem);
+  // Duplicate detection: login email, mobile and registration number (the last is checked in profileProblem).
+  if (await db.user.findUnique({ where: { email } })) return e("emailUsed");
+  if (mobile && (await db.user.findUnique({ where: { mobile } }))) return e("mobileUsed");
+  const days = Number(str(fd, "inviteDays"));
+  const inviteDays = (INVITE_EXPIRY_DAYS as readonly number[]).includes(days) ? days : 7;
   let doctorId: string;
   try {
-    const user = await db.user.create({ data: { role: "DOCTOR", name, email, mobile, passwordHash: await bcrypt.hash(password, 12), emailVerifiedAt: new Date() } });
+    const user = await db.user.create({ data: { role: "DOCTOR", name: displayNameFor(data).slice(0, 120), email, mobile } });
     const d = await db.doctor.create({
       data: {
-        userId: user.id, code: await nextDoctorCode(), slug: `${slugify(name)}-${Math.random().toString(36).slice(2, 6)}`, title: "",
-        ...profileFromForm(fd, practiceType, { fee: 500 }), practiceType, status: "DRAFT", verified: false, clinicLocation: "",
+        userId: user.id, code: await nextDoctorCode(), practitionerNo: await nextPractitionerNo(), slug: `${slugify(`${data.firstName} ${data.lastName}`)}-${Math.random().toString(36).slice(2, 6)}`,
+        ...data, practiceType, status: "DRAFT", verified: false, clinicLocation: "", homeAddressEnc: homeAddressFromForm(fd),
+        username: await freeUsername(data.title, data.firstName, data.lastName),
       },
     });
     doctorId = d.id;
-  } catch (e) {
-    if (isUnique(e)) return { error: await say("emailMobileInUse") };
-    throw e;
+  } catch (err) {
+    if (isUnique(err)) return e("emailUsed");
+    throw err;
   }
-  await audit(s, "PRACTITIONER_CREATED", "Doctor", doctorId);
-  redirect(`/admin/practitioners/${doctorId}`);
+  await audit(s, "PRACTITIONER_CREATED", "Doctor", doctorId, { category });
+  if (fd.get("sendInvite") === "on") {
+    const r = await issuePractitionerLink(doctorId, "INVITE", s.uid, inviteDays * 24);
+    await audit(s, "PRACTITIONER_INVITE_SENT", "Doctor", doctorId, { days: inviteDays, delivered: r.sent });
+  }
+  redirect(`/admin/practitioners/${doctorId}?created=1`);
+}
+
+/** Send, resend or revoke the invitation; or send a reset-login link to an existing account. */
+export async function practitionerLinkAction(_: FormState, fd: FormData): Promise<FormState & { link?: string }> {
+  const s = await requirePermission("doctors:manage");
+  const tr = await getT();
+  const d = await db.doctor.findUnique({ where: { id: str(fd, "doctorId") }, include: { user: true } });
+  if (!d?.user.email) return { error: tr("practMgmt.err.noEmail") };
+  const op = str(fd, "op");
+  if (op === "revoke") {
+    const r = await db.practitionerInvite.updateMany({ where: { doctorId: d.id, revokedAt: null, acceptedAt: null }, data: { revokedAt: new Date() } });
+    await audit(s, "PRACTITIONER_INVITE_REVOKED", "Doctor", d.id, { links: r.count });
+    refresh(d.id);
+    return { message: tr("practMgmt.msg.revoked") };
+  }
+  if (op === "invite") {
+    if (d.user.passwordHash) return { error: tr("practMgmt.err.alreadyActive") };
+    const days = Number(str(fd, "inviteDays"));
+    const inviteDays = (INVITE_EXPIRY_DAYS as readonly number[]).includes(days) ? days : 7;
+    const r = await issuePractitionerLink(d.id, "INVITE", s.uid, inviteDays * 24);
+    await audit(s, "PRACTITIONER_INVITE_SENT", "Doctor", d.id, { days: inviteDays, delivered: r.sent });
+    refresh(d.id);
+    // The link is shown once so the admin can copy it (for example into a secure message); it is never stored readable.
+    return { message: tr(r.sent ? "practMgmt.msg.inviteSent" : "practMgmt.msg.inviteNotSent", { email: d.user.email }), link: fd.get("showLink") === "on" ? inviteUrl(r.token) : undefined };
+  }
+  if (op === "reset") {
+    if (!d.user.passwordHash) return { error: tr("practMgmt.err.notActivated") };
+    if (!d.user.active) return { error: tr("practMgmt.err.deactivated") };
+    const r = await issuePractitionerLink(d.id, "RESET", s.uid, RESET_HOURS);
+    await audit(s, "PRACTITIONER_LOGIN_RESET_SENT", "Doctor", d.id, { delivered: r.sent });
+    refresh(d.id);
+    return { message: tr(r.sent ? "practMgmt.msg.resetSent" : "practMgmt.msg.inviteNotSent", { email: d.user.email }) };
+  }
+  return { error: tr("practMgmt.err.unknown") };
+}
+
+/** Review one document: pending → under review → verified / rejected / expired. A note is required to reject. */
+export async function reviewPractitionerDocument(_: FormState, fd: FormData): Promise<FormState> {
+  const s = await requirePermission("doctors:manage");
+  const tr = await getT();
+  const doc = await db.practitionerDocument.findUnique({ where: { id: str(fd, "id") } });
+  if (!doc) return { error: tr("practMgmt.err.unknown") };
+  const status = str(fd, "status");
+  if (!(DOC_STATUSES as readonly string[]).includes(status)) return { error: tr("practMgmt.err.unknown") };
+  const note = str(fd, "note").slice(0, 500);
+  if (status === "REJECTED" && note.length < 3) return { error: tr("practMgmt.err.rejectNote") };
+  const expiresAt = /^\d{4}-\d{2}-\d{2}$/.test(str(fd, "expiresAt")) ? str(fd, "expiresAt") : doc.expiresAt;
+  await db.practitionerDocument.update({ where: { id: doc.id }, data: { status, reviewNote: note, reviewedById: s.uid, reviewedAt: new Date(), expiresAt } });
+  await audit(s, `PRACTITIONER_DOCUMENT_${status}`, "Doctor", doc.doctorId, { document: doc.id, kind: doc.kind });
+  refresh(doc.doctorId);
+  return { message: tr("practMgmt.msg.docReviewed") };
+}
+
+/** Individual permissions (Super Admin only). Capped by category; clinical ones apply only once verified and approved. */
+export async function savePractitionerPermissions(_: FormState, fd: FormData): Promise<FormState> {
+  const s = await requirePermission("doctors:manage");
+  const tr = await getT();
+  if (s.role !== "SUPER_ADMIN") return { error: tr("practMgmt.err.superOnly") };
+  const d = await db.doctor.findUnique({ where: { id: str(fd, "doctorId") } });
+  if (!d) return { error: tr("practMgmt.err.unknown") };
+  const perms = fd.get("useDefaults") === "on" ? null : cleanPermissions(categoryOf(d), fd.getAll("perm").map(String)).join(",");
+  await db.doctor.update({ where: { id: d.id }, data: { clinicalPermissions: perms } });
+  await audit(s, "PRACTITIONER_PERMISSIONS_UPDATED", "Doctor", d.id, { permissions: perms ?? "category defaults" });
+  refresh(d.id);
+  return { message: tr("practMgmt.msg.permsSaved") };
 }
 
 export async function adminSaveProfile(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("doctors:manage");
   const d = await db.doctor.findUnique({ where: { id: str(fd, "doctorId") } });
   if (!d) return { error: await say("practitionerNotFound") };
-  const data = profileFromForm(fd, d.practiceType, d);
-  const reverify = d.status === "APPROVED" && d.verified && credentialsChanged(d, data);
-  await db.doctor.update({ where: { id: d.id }, data: { ...data, ...(reverify ? { status: "SUBMITTED", verified: false, statusNote: "Credentials changed: verify again." } : {}) } });
-  if (str(fd, "name")) await db.user.update({ where: { id: d.userId }, data: { name: str(fd, "name").slice(0, 120) } });
-  await audit(s, "PRACTITIONER_PROFILE_UPDATED_BY_ADMIN", "Doctor", d.id, { reverify });
+  const practiceType = practiceTypeFor(str(fd, "category"), d.practiceType);
+  const data = profileFromForm(fd, practiceType, d);
+  const problem = await profileProblem(d.id, data);
+  if (problem) return { error: (await getT())(`practMgmt.err.${problem}`) };
+  if (!healthDataReady()) return { error: (await getT())("practMgmt.err.notReady") };
+  const reverify = d.status === "APPROVED" && d.verified && (credentialsChanged(d, data) || practiceType !== d.practiceType);
+  const changed = Object.keys(data).filter((k) => String((d as Record<string, unknown>)[k] ?? "") !== String((data as Record<string, unknown>)[k] ?? ""));
+  await db.doctor.update({
+    where: { id: d.id },
+    data: {
+      ...data, practiceType, homeAddressEnc: homeAddressFromForm(fd), username: d.username ?? (await freeUsername(data.title, data.firstName, data.lastName)),
+      ...(reverify ? { status: "SUBMITTED", verified: false, statusNote: "Credentials changed: verify again." } : {}),
+    },
+  });
+  await db.user.update({ where: { id: d.userId }, data: { name: displayNameFor(data).slice(0, 120) } });
+  // Field names only (values can be personal details); the audit trail shows who changed what and when.
+  await audit(s, "PRACTITIONER_PROFILE_UPDATED_BY_ADMIN", "Doctor", d.id, { reverify, fields: changed });
   refresh(d.id);
   return { message: (await getT())(reverify ? "messages.practitioner.savedReverify" : "messages.practitioner.profileSaved") };
 }
@@ -75,6 +177,12 @@ export async function practitionerDecision(_: FormState, fd: FormData): Promise<
   const v = await verificationState(str(fd, "doctorId"));
   const d = v.d;
   if (action === "APPROVE" && fd.get("checked") !== "on") return { error: await say("confirmDocs") };
+  if (action === "APPROVE" || action === "REINSTATE") {
+    // Never approve on an expired registration or a rejected/expired required document (SRS §1E, §7.4).
+    const today = new Date().toISOString().slice(0, 10);
+    const ver = verificationStatus(d.documents, d.registrationExpiry, today);
+    if (ver === "EXPIRED" || ver === "REJECTED") return { error: (await getT())(`practMgmt.err.cannotApprove${ver}`) };
+  }
   const err = checkPractitionerAction(action, d, "ADMIN", v.problems, note);
   if (err) return { error: translateMessage(await getT(), err) };
   const t = PRACTITIONER_ACTIONS[action];
@@ -83,6 +191,10 @@ export async function practitionerDecision(_: FormState, fd: FormData): Promise<
     data: { status: t.to, verified: t.to === "APPROVED", statusNote: note, reviewedById: s.uid, reviewedAt: new Date() },
   });
   if (r.count !== 1) return { error: await say("practitionerChanged") };
+  if (action === "APPROVE") {
+    // The admin confirmed they checked the documents: record the required ones as verified by them.
+    await db.practitionerDocument.updateMany({ where: { doctorId: d.id, kind: { in: ["QUALIFICATION", "REGISTRATION"] }, status: { in: ["PENDING", "UNDER_REVIEW"] } }, data: { status: "VERIFIED", reviewedById: s.uid, reviewedAt: new Date() } });
+  }
   await audit(s, `PRACTITIONER_${action}`, "Doctor", d.id, { note });
   // Email in the practitioner's saved language (English if none).
   if (d.user.email && action !== "SUBMIT") {

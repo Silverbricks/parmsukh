@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import {
   changePassword, confirmEmailChange, confirmEmailVerification, loginPatient, registerPatient, requestEmailChange,
   requestPasswordReset, resendExpiredVerification, resendVerification, resetPassword, type AuthState,
@@ -9,11 +9,13 @@ import { FormMessage, Submit } from "./submit";
 import { Field } from "./ui";
 import { CONSENT_TYPES } from "@/lib/constants";
 import { Rich, useT } from "@/i18n/client";
-import { AddressFields, type RegionsByCountry } from "./address-fields";
+import { AddressFields, PhoneField, type RegionsByCountry } from "./address-fields";
+import { GENDERS, REG_CONCERNS, TITLES } from "@/lib/registry-rules";
 
 type AddressCountry = { code: string; name: string; dialCode: string; hasRegions: boolean; postcodeRequired: boolean };
 
-const REQUIRED_CONSENTS = ["PRIVACY_POLICY", "HEALTH_DATA"];
+// Terms + Privacy Policy are one required box (see RegisterForm); these are optional and can be changed later.
+const OPTIONAL_CONSENTS = ["HEALTH_DATA", "TELECONSULTATION", "MARKETING"] as const;
 
 function DevLink({ state }: { state: AuthState }) {
   const t = useT();
@@ -85,6 +87,8 @@ export function RegisterForm({ countries, regions }: { countries: AddressCountry
   const t = useT();
   const [state, action] = useActionState(registerPatient, null);
   const f = state?.fields;
+  const [country, setCountry] = useState(f?.country ?? "");
+  const [other, setOther] = useState(f?.otherConcern ? true : false);
   if (state?.message) {
     return (
       <div className="space-y-4">
@@ -95,34 +99,78 @@ export function RegisterForm({ countries, regions }: { countries: AddressCountry
       </div>
     );
   }
+  const sel = (name: string, codes: readonly string[], prefix: string, placeholder: string) => (
+    <label className="block">
+      <span className="label">{t(`registry.form.${name}`)}<span className="text-red-600"> *</span></span>
+      <select name={name} className="input" required defaultValue={f?.[name] ?? ""} data-testid={`reg-${name}`}>
+        <option value="">{placeholder}</option>
+        {codes.map((c) => <option key={c} value={c}>{t(`${prefix}.${c}`)}</option>)}
+      </select>
+    </label>
+  );
   return (
-    <form action={action} className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={t("auth.form.firstName")} name="firstName" required autoComplete="given-name" maxLength={80} defaultValue={f?.firstName} />
-        <Field label={t("auth.form.lastName")} name="lastName" autoComplete="family-name" maxLength={80} defaultValue={f?.lastName} />
-        <Field label={t("auth.form.dob")} name="dob" type="date" required defaultValue={f?.dob} />
-        <Field label={t("auth.form.emailAddress")} name="email" type="email" required autoComplete="email" className="sm:col-span-2" hint={t("auth.form.emailHint")} defaultValue={f?.email} />
-        <PasswordFields />
-      </div>
+    <form action={action} className="space-y-6" data-testid="register-form">
+      <fieldset className="space-y-4">
+        <legend className="text-lg font-semibold">{t("registry.form.personal")}</legend>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {sel("title", TITLES, "registry.title", t("registry.form.select"))}
+          {sel("gender", GENDERS, "registry.gender", t("registry.form.selectGender"))}
+          <Field label={t("auth.form.firstName")} name="firstName" required autoComplete="given-name" maxLength={80} defaultValue={f?.firstName} />
+          <Field label={t("registry.form.middleName")} name="middleName" autoComplete="additional-name" maxLength={80} defaultValue={f?.middleName} />
+          <Field label={t("registry.form.lastName")} name="lastName" required autoComplete="family-name" maxLength={80} defaultValue={f?.lastName} />
+          <Field label={t("registry.form.dobOptional")} name="dob" type="date" defaultValue={f?.dob} />
+        </div>
+      </fieldset>
+      <fieldset className="space-y-4">
+        <legend className="text-lg font-semibold">{t("registry.form.contact")}</legend>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label={t("auth.form.emailAddress")} name="email" type="email" required autoComplete="email" className="sm:col-span-2" hint={t("auth.form.emailHint")} defaultValue={f?.email} />
+          <div className="sm:col-span-2"><PhoneField dialCodes={countries} country={country} defaultValue={f?.mobile} defaultDial={f?.dialCode} label={`${t("auth.form.mobile")} *`} /></div>
+          <PasswordFields />
+        </div>
+      </fieldset>
       <fieldset className="space-y-2">
-        <legend className="text-sm font-semibold">{t("address.reg.legend")}</legend>
-        <p className="text-xs text-charcoal-600">{t("address.reg.why")}</p>
-        <AddressFields countries={countries} regions={regions} withPhone phoneLabel={t("auth.form.mobile")}
-          values={{ country: f?.country, region: f?.region, city: f?.city, street: f?.street, postcode: f?.postcode, mobile: f?.mobile, dialCode: f?.dialCode }} />
+        <legend className="text-lg font-semibold">{t("registry.form.addressOptional")}</legend>
+        <p className="text-xs text-charcoal-600">{t("registry.form.addressWhy")}</p>
+        <AddressFields optional countries={countries} regions={regions} onCountry={setCountry}
+          values={{ country: f?.country, region: f?.region, city: f?.city, street: f?.street, postcode: f?.postcode }} />
+      </fieldset>
+      <fieldset className="space-y-3" data-testid="reg-concerns">
+        <legend className="text-lg font-semibold">{t("registry.form.concerns")}</legend>
+        <p className="text-xs text-charcoal-600">{t("registry.form.concernsHint")}</p>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {REG_CONCERNS.map((c) => (
+            <label key={c} className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="concerns" value={c} onChange={c === "OTHER" ? (e) => setOther(e.target.checked) : undefined} defaultChecked={c === "OTHER" ? other : undefined} />
+              {t(`registry.concern.${c}`)}
+            </label>
+          ))}
+        </div>
+        {other && <Field label={t("registry.form.otherConcern")} name="otherConcern" required maxLength={200} defaultValue={f?.otherConcern} />}
+        <label className="block"><span className="label">{t("registry.form.comments")}</span>
+          <textarea className="textarea" name="comments" rows={3} maxLength={1000} defaultValue={f?.comments ?? ""} /></label>
       </fieldset>
       <fieldset className="space-y-2 rounded-lg border border-ivory-200 bg-ivory-50 p-4">
-        <legend className="px-1 text-sm font-medium">{t("auth.form.consent")}</legend>
-        {Object.entries(CONSENT_TYPES).map(([k, label]) => (
+        <legend className="px-1 text-sm font-medium">{t("registry.form.consentTitle")}</legend>
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" name="consent_TERMS_PRIVACY" className="mt-1" required defaultChecked={f?.consent_TERMS_PRIVACY === "on"} data-testid="reg-consent" />
+          <span><Rich text={t("registry.form.consentMain")} tags={{
+            terms: (x) => <Link href="/terms" target="_blank" className="underline">{x}</Link>,
+            privacy: (x) => <Link href="/privacy/policy" target="_blank" className="underline">{x}</Link>,
+          }} /><span className="text-red-600"> *</span></span>
+        </label>
+        {OPTIONAL_CONSENTS.map((k) => (
           <label key={k} className="flex items-start gap-2 text-sm">
-            <input type="checkbox" name={`consent_${k}`} className="mt-1" required={REQUIRED_CONSENTS.includes(k)} defaultChecked={f?.[`consent_${k}`] === "on"} />
-            <span>{k === "PRIVACY_POLICY" ? <Rich text={t("auth.form.consentPrivacy")} tags={{ link: (s) => <Link href="/privacy/policy" target="_blank" className="underline">{s}</Link> }} /> : t.label("labels.consent", k, label)}{REQUIRED_CONSENTS.includes(k) && <span className="text-red-600"> *</span>}</span>
+            <input type="checkbox" name={`consent_${k}`} className="mt-1" defaultChecked={f?.[`consent_${k}`] === "on"} />
+            <span>{t.label("labels.consent", k, CONSENT_TYPES[k])}</span>
           </label>
         ))}
         <p className="text-xs text-charcoal-500">{t("auth.form.consentChange")}</p>
+        <p className="text-xs text-charcoal-600">{t("registry.form.notDiagnosis")}</p>
       </fieldset>
       <FormMessage state={state} />
       {state?.unverifiedEmail && <ResendVerificationForm email={state.unverifiedEmail} />}
-      <Submit pendingText={t("auth.form.creatingAccount")} className="btn-primary w-full">{t("auth.form.createAccount")}</Submit>
+      <Submit pendingText={t("auth.form.creatingAccount")} className="btn-primary w-full">{t("registry.form.registerNow")}</Submit>
     </form>
   );
 }

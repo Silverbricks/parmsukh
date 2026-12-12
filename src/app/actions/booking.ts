@@ -1,4 +1,5 @@
 "use server";
+import { feeFor } from "@/lib/practitioner-rules";
 import { limited } from "@/lib/rate-limit";
 import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
@@ -91,7 +92,7 @@ export async function bookAppointment(_: BookingState, fd: FormData): Promise<Bo
     guestMobile = mobile; guestEmail = email; emailVerified = true;
   }
 
-  const fee = service === "FOLLOW_UP" && doctor.followUpFee ? doctor.followUpFee : doctor.fee;
+  const fee = feeFor(doctor, mode, service); // separate online fee when the practitioner set one
   const coupon = await findCoupon(str(fd, "coupon"), "CONSULTATION");
   const discount = couponDiscount(fee, coupon);
   const safety = evaluateSafety({ text: concern }).map((r) => r.id);

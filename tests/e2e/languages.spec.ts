@@ -4,7 +4,7 @@ import { submitStaffLogin } from "./staff";
 import fs from "node:fs";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
-import { fillAddress } from "./address";
+import { fillAddress, fillRegistryBasics } from "./address";
 
 const db = new PrismaClient({ datasources: { db: { url: `file:${path.resolve("tmp-e2e/e2e.db").split(path.sep).join("/")}` } } });
 const MAIL_DIR = path.resolve("tmp-e2e/mail");
@@ -161,8 +161,7 @@ test.describe("preference follows the account", () => {
     await page.fill("input[name=email]", "hindi.tester@example.com");
     await page.fill("input[name=password]", "hindi tester passphrase");
     await page.fill("input[name=confirmPassword]", "hindi tester passphrase");
-    await page.check("input[name=consent_PRIVACY_POLICY]");
-    await page.check("input[name=consent_HEALTH_DATA]");
+    await fillRegistryBasics(page);
     await page.locator("form:has(input[name=confirmPassword]) button[type=submit]").click();
     await expect.poll(() => fs.readdirSync(MAIL_DIR).map((f) => JSON.parse(fs.readFileSync(path.join(MAIL_DIR, f), "utf8")))
       .some((m) => m.to.includes("hindi.tester@example.com") && DEVANAGARI.test(m.subject) && DEVANAGARI.test(m.text))).toBe(true);

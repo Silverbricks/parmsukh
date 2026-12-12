@@ -34,6 +34,7 @@ const BADGE: Record<string, string> = {
   RETURN_REQUESTED: "bg-red-100 text-red-800", RETURNED: "bg-stone-200 text-stone-700",
   IN_PROGRESS: "bg-gold-100 text-gold-700", DUE: "bg-gold-100 text-gold-700", DONE: "bg-forest-100 text-forest-800",
   EMERGENCY: "bg-red-700 text-white", URGENT: "bg-red-100 text-red-800", PROMPT: "bg-amber-100 text-amber-800",
+  ACTIVE: "bg-forest-100 text-forest-800", DISABLED: "bg-red-100 text-red-800", GUEST: "bg-ivory-200 text-charcoal-700",
 };
 export function Badge({ s, text }: { s: string; text?: string }) {
   return <span className={`badge ${BADGE[s] ?? "bg-ivory-200 text-charcoal-700"}`}>{text ?? label(s)}</span>;

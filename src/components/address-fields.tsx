@@ -10,9 +10,9 @@ export type { RegionsByCountry };
  * Country and region pickers that depend on each other. Works without JavaScript too: the region list
  * then shows every region and the server checks that it belongs to the chosen country.
  */
-export function CountryRegionFields({ countries, regions, country: c0 = "", region: r0 = "", requireRegion = false, names = { country: "country", region: "region" }, suggestion, onCountry, idPrefix = "loc" }: {
+export function CountryRegionFields({ countries, regions, country: c0 = "", region: r0 = "", requireRegion = false, names = { country: "country", region: "region" }, suggestion, onCountry, idPrefix = "loc", required = true }: {
   countries: { code: string; name: string; dialCode?: string; hasRegions?: boolean }[]; regions: RegionsByCountry; country?: string; region?: string;
-  requireRegion?: boolean; names?: { country: string; region: string }; suggestion?: string | null; onCountry?: (code: string) => void; idPrefix?: string;
+  requireRegion?: boolean; names?: { country: string; region: string }; suggestion?: string | null; onCountry?: (code: string) => void; idPrefix?: string; required?: boolean;
 }) {
   const t = useT();
   const [country, setCountry] = useState(c0);
@@ -35,7 +35,7 @@ export function CountryRegionFields({ countries, regions, country: c0 = "", regi
         {countries.length > 8 && (
           <input className="input mb-1" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("address.choose.searchCountry")} aria-label={t("address.choose.searchCountry")} />
         )}
-        <select id={`${idPrefix}-country`} name={names.country} className="input" required value={country}
+        <select id={`${idPrefix}-country`} name={names.country} className="input" required={required} value={country}
           onChange={(e) => { setCountry(e.target.value); setRegion(""); onCountry?.(e.target.value); }}>
           <option value="">{t("address.choose.pick")}</option>
           {list.map((x) => <option key={x.code} value={x.code}>{x.name}</option>)}
@@ -78,21 +78,24 @@ export function PhoneField({ dialCodes, country, name = "mobile", dialName = "di
 }
 
 /** Registration/address block: country, region, phone code follow each other. */
-export function AddressFields({ countries, regions, values = {}, withPhone = false, phoneLabel }: {
+export function AddressFields({ countries, regions, values = {}, withPhone = false, phoneLabel, optional = false, onCountry }: {
   countries: { code: string; name: string; dialCode: string; hasRegions: boolean; postcodeRequired: boolean }[]; regions: RegionsByCountry;
   values?: { country?: string; region?: string; city?: string; street?: string; postcode?: string; mobile?: string; dialCode?: string }; withPhone?: boolean; phoneLabel?: string;
+  /** Patient Registry SRS: the whole address may be left empty; if any part is filled in, the server checks it all. */
+  optional?: boolean; onCountry?: (code: string) => void;
 }) {
   const t = useT();
   const [country, setCountry] = useState(values.country ?? "");
   const meta = countries.find((c) => c.code === country);
+  const req = !optional;
   return (
     <div className="space-y-3" data-testid="address-fields">
-      <CountryRegionFields idPrefix="addr" countries={countries} regions={regions} country={values.country} region={values.region} requireRegion suggestion={values.country ? undefined : null} onCountry={setCountry} />
+      <CountryRegionFields idPrefix="addr" countries={countries} regions={regions} country={values.country} region={values.region} requireRegion={req} required={req} suggestion={values.country ? undefined : null} onCountry={(c) => { setCountry(c); onCountry?.(c); }} />
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="block"><span className="label">{t("address.reg.city")}</span><input className="input" name="city" required maxLength={80} autoComplete="address-level2" defaultValue={values.city} /></label>
+        <label className="block"><span className="label">{t("address.reg.city")}</span><input className="input" name="city" required={req} maxLength={80} autoComplete="address-level2" defaultValue={values.city} /></label>
         <label className="block"><span className="label">{meta && !meta.postcodeRequired ? t("address.reg.postcodeOptional") : t("address.reg.postcode")}</span>
-          <input className="input" name="postcode" required={!!meta?.postcodeRequired} maxLength={12} autoComplete="postal-code" defaultValue={values.postcode} /></label>
-        <label className="block sm:col-span-2"><span className="label">{t("address.reg.street")}</span><input className="input" name="street" required maxLength={160} autoComplete="street-address" defaultValue={values.street} /></label>
+          <input className="input" name="postcode" required={req && !!meta?.postcodeRequired} maxLength={12} autoComplete="postal-code" defaultValue={values.postcode} /></label>
+        <label className="block sm:col-span-2"><span className="label">{t("address.reg.street")}</span><input className="input" name="street" required={req} maxLength={160} autoComplete="street-address" defaultValue={values.street} /></label>
         {withPhone && <div className="sm:col-span-2"><PhoneField dialCodes={countries} country={country} defaultValue={values.mobile} defaultDial={values.dialCode} label={phoneLabel ?? t("address.reg.mobile")} /></div>}
       </div>
       <p className="text-xs text-charcoal-500">{t("address.reg.addressPrivate")}</p>

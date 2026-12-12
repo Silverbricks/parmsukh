@@ -13,6 +13,7 @@ import { cancelOrderAndRestock } from "@/lib/orders";
 import { notify } from "@/lib/notify";
 import { APPT_INCLUDE, bookingLive, sendAppointmentEmail } from "@/lib/appointments";
 import { isBookable } from "@/lib/practitioners";
+import { feeFor } from "@/lib/practitioner-rules";
 import { ORDER_STATUSES, SERVICES, SYSTEMS, MODES, MIN_PASSWORD } from "@/lib/constants";
 import { AGE_SUITABILITY, HANDLE_TYPES, PRODUCT_ACTIONS, REVIEWED_FIELDS, SUPPORT_LEVELS, checkProductAction, productProblems, type ProductAction } from "@/lib/catalog";
 import { can, canManageRole } from "@/lib/rbac";
@@ -361,12 +362,12 @@ export async function receptionBook(_: FormState, fd: FormData): Promise<FormSta
   if (mode === "IN_PERSON" && !locationId) return { error: await msg("noLocation") };
   if (!(await availableSlots(doctorId, date)).includes(time)) return { error: await msg("slotUnavailable") };
   let patient = await db.patient.findUnique({ where: { mobile } });
-  if (!patient) patient = await db.patient.create({ data: { patientCode: await nextPatientCode(), mobile, firstName: str(fd, "firstName"), lastName: str(fd, "lastName"), createdById: s.uid } });
+  if (!patient) patient = await db.patient.create({ data: { patientCode: await nextPatientCode(), mobile, firstName: str(fd, "firstName"), lastName: str(fd, "lastName"), createdById: s.uid, registrationMethod: "ADMIN" } });
   try {
     const a = await db.appointment.create({
       data: {
         ref: bookingRef(), doctorId, patientId: patient.id, mobileVerified: true, system, service, mode, date, time, slotKey: slotKey(doctorId, date, time), locationId,
-        status: "CONFIRMED", concern: optStr(fd, "concern"), fee: service === "FOLLOW_UP" && doctor.followUpFee ? doctor.followUpFee : doctor.fee,
+        status: "CONFIRMED", concern: optStr(fd, "concern"), fee: feeFor(doctor, mode, service),
       },
       include: APPT_INCLUDE,
     });

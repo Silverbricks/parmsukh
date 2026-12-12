@@ -49,7 +49,7 @@ export async function updateConsents(_: FormState, fd: FormData): Promise<FormSt
   const { session, patient } = await requirePatient();
   const latest = await db.consent.findMany({ where: { patientId: patient.id }, orderBy: { createdAt: "desc" } });
   for (const type of Object.keys(CONSENT_TYPES)) {
-    if (type === "PRIVACY_POLICY") continue;
+    if (type === "PRIVACY_POLICY" || type === "TERMS") continue; // accepted at registration with a version; not switchable
     const granted = fd.get(type) === "on";
     const cur = latest.find((c) => c.type === type);
     if (!cur || cur.granted !== granted) await db.consent.create({ data: { patientId: patient.id, type, granted, source: "DASHBOARD" } });

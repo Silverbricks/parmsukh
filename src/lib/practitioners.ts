@@ -33,7 +33,8 @@ export const isBookable = (d: { active: boolean; verified: boolean; status: stri
 export const effectiveStatus = (d: { status: string; verified: boolean }) => (d.status === "APPROVED" && !d.verified ? "SUBMITTED" : d.status);
 
 export const DOCUMENT_KINDS = {
-  QUALIFICATION: "Qualification certificate", REGISTRATION: "Professional registration certificate", IDENTITY: "Photo identity", OTHER: "Other supporting document",
+  QUALIFICATION: "Qualification certificate", REGISTRATION: "Professional registration certificate", EXPERIENCE: "Experience certificate",
+  IDENTITY: "Photo identity", PHOTO: "Profile photograph", OTHER: "Other supporting document",
 } as const;
 
 export type PractitionerForCheck = {

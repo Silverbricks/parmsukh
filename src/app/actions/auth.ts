@@ -61,7 +61,11 @@ function staffDestination(role: string, next: string) {
  */
 export async function staffLogin(_: StaffLoginState, fd: FormData): Promise<StaffLoginState> {
   const t = await getT();
-  const email = normaliseEmail(str(fd, "email")) ?? "";
+  // Practitioners may also sign in with their username (dr.firstname.lastname).
+  const typed = str(fd, "email").trim().toLowerCase();
+  const byUsername = typed && !typed.includes("@") && /^[a-z0-9.]{3,80}$/.test(typed)
+    ? (await db.doctor.findUnique({ where: { username: typed }, select: { user: { select: { email: true } } } }))?.user.email ?? null : null;
+  const email = byUsername ?? normaliseEmail(typed) ?? (typed.includes("@") ? "" : typed);
   const password = String(fd.get("password") ?? "");
   const wait = await limited("staffLogin");
   if (wait) return { error: t("messages.slowDown", { minutes: Math.ceil(wait / 60) }) };

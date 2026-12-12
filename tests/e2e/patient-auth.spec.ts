@@ -5,7 +5,7 @@ import { submitStaffLogin } from "./staff";
 import fs from "node:fs";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
-import { fillAddress } from "./address";
+import { fillAddress, fillRegistryBasics } from "./address";
 
 const MAIL_DIR = path.resolve("tmp-e2e/mail");
 const db = new PrismaClient({ datasources: { db: { url: `file:${path.resolve("tmp-e2e/e2e.db").split(path.sep).join("/")}` } } });
@@ -38,9 +38,8 @@ async function register(page: Page, o: { email: string; mobile: string; first?: 
   await page.fill("input[name=email]", o.email);
   await page.fill("input[name=password]", o.password ?? PW);
   await page.fill("input[name=confirmPassword]", o.password ?? PW);
-  await page.check("input[name=consent_PRIVACY_POLICY]");
-  await page.check("input[name=consent_HEALTH_DATA]");
-  await page.click("button:has-text('Create account')");
+  await fillRegistryBasics(page);
+  await page.click("button:has-text('Register now')");
 }
 async function login(page: Page, email: string, password: string) {
   await page.goto("/login");

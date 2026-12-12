@@ -22,7 +22,7 @@ export default async function PrivacyConsent() {
       <PageHeader title={t("dashboard.privacy.title")} sub={t("dashboard.privacy.sub")} />
       <div className="card">
         <ActionForm action={updateConsents} submit={t("dashboard.privacy.updateConsent")}>
-          {Object.entries(CONSENT_TYPES).filter(([k]) => k !== "PRIVACY_POLICY").map(([k, text]) => (
+          {Object.entries(CONSENT_TYPES).filter(([k]) => k !== "PRIVACY_POLICY" && k !== "TERMS").map(([k, text]) => (
             <label key={k} className="flex items-start gap-2 text-sm"><input type="checkbox" name={k} defaultChecked={current(k)} className="mt-1" /> {t.label("labels.consent", k, text)}</label>
           ))}
           <p className="text-xs text-charcoal-500">{t("dashboard.privacy.withdrawNote")}</p>

@@ -164,3 +164,7 @@ export async function checkEmailConfig(opts: { connect?: boolean } = {}) {
   }
   return problems;
 }
+
+/** Practitioner invitation or reset link (single use, time-limited). validFor is already in the recipient's language. */
+export const sendPractitionerLink = async (to: string, kind: "INVITE" | "RESET", token: string, validFor: string, name: string, idempotencyKey: string, locale?: string | null) =>
+  sendEmail(to, T.practitionerLink(kind, `${appUrl()}/practitioner-invite/${token}`, validFor, name, await emailLang(locale)), { idempotencyKey, tag: kind === "INVITE" ? "practitioner_invite" : "practitioner_reset" });

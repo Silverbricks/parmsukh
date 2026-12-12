@@ -10,7 +10,7 @@
  "reg": {
   "legend": "Where you live",
   "why": "Your country and state are kept with your account. Your street address is encrypted and never shown publicly.",
-  "addressPrivate": "Only you can see your address.",
+  "addressPrivate": "Only you can see your street address and postcode. Clinic staff can see your city, state and country.",
   "city": "City or town",
   "street": "Street address",
   "postcode": "Postcode / PIN code",

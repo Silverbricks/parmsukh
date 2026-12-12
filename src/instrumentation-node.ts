@@ -39,3 +39,14 @@ const purgeGuests = () => import("./lib/db").then(({ db }) =>
   (e) => console.error(`[privacy] Guest guidance cleanup failed: ${(e as Error).name}`));
 setTimeout(purgeGuests, 90_000).unref?.();
 setInterval(purgeGuests, 3600_000).unref?.();
+
+// Manage Practitioners: PAR-PR numbers for practitioners created before 2026-12-12 (once), then registration expiry
+// alerts to administrators every 6 hours (one in-app notice per practitioner). Logs counts only.
+const practitionerJobs = () => import("./lib/practitioner-admin").then(async (m) => {
+  const numbered = await m.backfillPractitionerNumbers();
+  if (numbered) console.log(`[practitioners] Assigned ${numbered} practitioner number(s).`);
+  const alerts = await m.registrationExpiryAlerts();
+  if (alerts) console.log(`[practitioners] ${alerts} registration expiry alert(s) raised.`);
+}).catch((e) => console.error(`[practitioners] Run failed: ${(e as Error).name}`));
+setTimeout(practitionerJobs, 30_000).unref?.();
+setInterval(practitionerJobs, 6 * 3600_000).unref?.();
