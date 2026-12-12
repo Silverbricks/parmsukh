@@ -1,0 +1,13 @@
+# Copy to /root/parmsukh-ops/monitor.conf (chmod 600). Read by parmsukh-monitor.sh.
+# Who receives alert emails (sent through the site's Resend account; needs parmsukh.com verified in Resend).
+ALERT_EMAIL=""
+# Optional outside heartbeat, e.g. https://hc-ping.com/<uuid> from healthchecks.io (alerts if the server goes silent).
+HEARTBEAT_URL=""
+# Limits (defaults shown)
+DISK_MAX=85          # % of disk used
+MEM_MIN_PCT=10       # % of memory still available
+LOAD_FACTOR=2        # 5-minute load average above (CPUs x this)
+ERRORS_MAX=20        # server errors in 5 minutes
+BACKUP_MAX_HOURS=26  # newest successful backup older than this
+RESTORE_MAX_DAYS=32  # newest successful restore test older than this
+REMIND_HOURS=6       # repeat an alert while it keeps failing
