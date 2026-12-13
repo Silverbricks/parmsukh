@@ -24,11 +24,11 @@ On resumption: read this file, continue from "Next steps", and do not repeat fin
 
 | # | Phase | Development | Verification | Approval |
 |---|---|---|---|---|
-| 1 | Repo audit; ec0812c / 6813514 validated | Done | 406 unit pass; full e2e pending rerun | n/a |
-| 2 | Find a Practitioner (filters, symptoms with red-flag screen, verified badge, services, next available, expiry hiding) | Done | unit + 4 e2e pass | n/a |
-| 3 | Clinical management (consent, case history, consultations, plans, follow-ups, transfer, break-glass) | In development | clinical-rules unit tests pass | Legal review, retention, shared-care policy |
-| 4 | Recommendation engine (remedy, diet, supplements, exercise, yoga, lifestyle; permission-gated) | Rules done; UI pending | | Clinical approval |
-| 5 | Patient documents and portal | Pending | | |
+| 1 | Repo audit; ec0812c / 6813514 validated | Done | Full suite 226/226 before new modules | n/a |
+| 2 | Find a Practitioner (filters, symptoms with red-flag screen, verified badge, services, next available, expiry hiding) | Done (7b13e88) | unit + 4 e2e; full 226/226 | n/a |
+| 3 | Clinical management (consent, case history, consultations, plans, follow-ups, transfer, break-glass) | Done (56f23b5) | 6 e2e; full 232/232 | Legal review, retention, shared-care policy |
+| 4 | Recommendation engine (remedy, diet, supplements, exercise, yoga, lifestyle; permission-gated, versioned) | Done (in 56f23b5) | covered by clinical e2e | Clinical approval of templates |
+| 5 | Patient documents (encrypted, versions, access log) and My care portal, data export | Done, committing | 4 e2e + unit | Decision: should patients see the active treatment plan (currently yes) |
 | 6 | Practitioner dashboard | Pending | | |
 | 7 | Bookings and notifications | Existing; reminders review pending | | Resend DNS |
 | 8 | Herbal library | Pending | | Clinical content approval |
@@ -62,7 +62,6 @@ All additive, with defaults, applied by `prisma db push` at container start (no 
 
 ## Next steps
 
-1. Phase 3: clinical actions (`src/app/actions/clinical.ts`), practitioner patient pages, admin status view,
-   transfer, break-glass alert, patient consent capture; unit and e2e tests.
-2. Full browser suite rerun, then commit locally.
-3. Continue with phase 4 onwards in order.
+1. Phase 6: practitioner dashboard (permissions in force, registration expiry, clinical workload, activity).
+2. Phase 7: bookings and notifications review (reminders, follow-up reminders without medical details).
+3. Continue with phase 8 onwards in order; full browser suite after each module, then commit locally.

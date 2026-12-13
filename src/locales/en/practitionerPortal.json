@@ -1,7 +1,7 @@
 {
  "nav": {
   "dashboard": "Dashboard",
-    "patients": "My patients",
+  "patients": "My patients",
   "appointments": "Appointments",
   "availability": "Availability",
   "locations": "Clinic locations",
@@ -18,6 +18,17 @@
   "NO_SHOW": "Mark no-show"
  },
  "home": {
+  "myPatients": "My patients",
+  "overdueFollowUps": "Overdue follow-ups",
+  "draftRecommendations": "Unissued drafts",
+  "openConsultations": "Open consultations",
+  "permissions": "Your permissions",
+  "permissionsNote": "Set by the PARMSUKH Super Admin from your verified qualifications. Prescribing is never switched on by default.",
+  "noPermissions": "No clinical permissions yet. They start after verification and approval.",
+  "expiresSoon": "Your registration expires on {date} ({days} days). Upload your renewed registration so patients can keep booking you.",
+  "expired": "Your registration expired on {date}. You are hidden from search and booking until a renewed registration is verified.",
+  "activity": "Your recent activity",
+  "noActivity": "No activity yet.",
   "welcome": "Welcome, {name}",
   "notBookable": "Patients cannot book you yet.",
   "suspended": "Your account is suspended.",

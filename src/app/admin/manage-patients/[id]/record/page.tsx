@@ -22,7 +22,7 @@ export default async function BreakGlassRecord({ params, searchParams }: { param
     <div className="space-y-4">
       <Link href={`/admin/manage-patients/${id}`} className="btn-ghost">← {t("registry.action.manage")}</Link>
       <Notice tone="warn"><span data-testid="break-glass-banner">{t("clinical.record.breakGlass")}</span></Notice>
-      <ClinicalRecordView record={record} tab={tab} href={(k) => `/admin/manage-patients/${id}/record?tab=${k}`} perms={[]} systems={[]} writable={false} appointments={[]}
+      <ClinicalRecordView record={record} tab={tab} href={(k) => `/admin/manage-patients/${id}/record?tab=${k}`} perms={[]} systems={[]} writable={false} readAll appointments={[]}
         t={t} intl={LOCALES[locale].intl} today={istNow().date} />
     </div>
   );

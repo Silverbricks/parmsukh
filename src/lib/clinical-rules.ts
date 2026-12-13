@@ -140,3 +140,13 @@ export const visibleToDoctor = (entryDoctorId: string, doctorId: string, sharing
 
 /** What non-clinical staff may see: counts and dates only. */
 export type StatusView = { consultations: number; lastConsultation: string | null; openFollowUps: number; nextFollowUp: string | null; activePlan: boolean; issuedRecommendations: number };
+
+// ───────────── Patient documents ─────────────
+
+export const CARE_DOC_CATEGORIES = ["LAB_REPORT", "IMAGING", "PRESCRIPTION", "REFERRAL", "PHOTO", "CONSENT", "OTHER"] as const;
+export const isCareDocCategory = (c: string) => (CARE_DOC_CATEGORIES as readonly string[]).includes(c);
+/**
+ * A treating practitioner (with the documents permission and current treatment consent) sees what the patient
+ * uploaded and what they uploaded themselves; documents from other practitioners need record-sharing consent.
+ */
+export const documentVisibleToDoctor = (docDoctorId: string | null, doctorId: string, sharing: boolean) => docDoctorId === null || docDoctorId === doctorId || sharing;

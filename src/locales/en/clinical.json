@@ -2,8 +2,14 @@
   "consent": {
     "title": "Treatment and record-sharing consent",
     "sub": "Your practitioner needs your treatment consent before writing clinical records. Record sharing lets other PARMSUKH practitioners caring for you see those records.",
-    "TREATMENT": { "title": "Consent to treatment and clinical records", "text": "I agree that the PARMSUKH practitioner caring for me may record my case history, consultation notes, treatment plans and recommendations, kept encrypted and used only for my care." },
-    "RECORD_SHARING": { "title": "Sharing my records between my practitioners", "text": "I agree that other verified PARMSUKH practitioners caring for me may see the records written by my other practitioners." },
+    "TREATMENT": {
+      "title": "Consent to treatment and clinical records",
+      "text": "I agree that the PARMSUKH practitioner caring for me may record my case history, consultation notes, treatment plans and recommendations, kept encrypted and used only for my care."
+    },
+    "RECORD_SHARING": {
+      "title": "Sharing my records between my practitioners",
+      "text": "I agree that other verified PARMSUKH practitioners caring for me may see the records written by my other practitioners."
+    },
     "granted": "Given on {date} (version {version})",
     "none": "Not given",
     "withdrawn": "Withdrawn on {date}",
@@ -52,7 +58,8 @@
     "cancelled": "Cancelled.",
     "planSaved": "Treatment plan saved.",
     "transferred": "Care transferred.",
-    "assigned": "Care assigned."
+    "assigned": "Care assigned.",
+    "docUploaded": "Document uploaded. It is stored encrypted."
   },
   "list": {
     "title": "My patients",
@@ -67,7 +74,16 @@
     "open": "Open record",
     "noPermission": "Your account does not have the patient records permission. Ask the PARMSUKH Super Admin."
   },
-  "tab": { "overview": "Overview", "history": "Case history", "consultations": "Consultations", "recommendations": "Recommendations", "plans": "Treatment plans", "followUps": "Follow-ups", "timeline": "Timeline" },
+  "tab": {
+    "overview": "Overview",
+    "history": "Case history",
+    "consultations": "Consultations",
+    "recommendations": "Recommendations",
+    "plans": "Treatment plans",
+    "followUps": "Follow-ups",
+    "timeline": "Timeline",
+    "documents": "Documents"
+  },
   "record": {
     "consentMissing": "This patient has not given current treatment consent. You cannot add records until they agree in their account.",
     "sharingOff": "{count} records by other practitioners are hidden because the patient has not agreed to record sharing.",
@@ -89,8 +105,19 @@
     "none": "No improvement records yet."
   },
   "entry": {
-    "kind": { "NOTE": "Note", "ASSESSMENT": "Assessment", "IMPROVEMENT": "Improvement", "CORRECTION": "Correction" },
-    "level": { "MUCH_BETTER": "Much better", "BETTER": "Better", "NO_CHANGE": "No change", "WORSE": "Worse", "MUCH_WORSE": "Much worse" },
+    "kind": {
+      "NOTE": "Note",
+      "ASSESSMENT": "Assessment",
+      "IMPROVEMENT": "Improvement",
+      "CORRECTION": "Correction"
+    },
+    "level": {
+      "MUCH_BETTER": "Much better",
+      "BETTER": "Better",
+      "NO_CHANGE": "No change",
+      "WORSE": "Worse",
+      "MUCH_WORSE": "Much worse"
+    },
     "type": "Entry type",
     "text": "Entry",
     "levelLabel": "How is the patient doing?",
@@ -104,9 +131,19 @@
     "date": "Date",
     "time": "Time",
     "modeLabel": "Consultation type",
-    "mode": { "IN_PERSON": "In person", "ONLINE": "Online", "PHONE": "Phone" },
+    "mode": {
+      "IN_PERSON": "In person",
+      "ONLINE": "Online",
+      "PHONE": "Phone"
+    },
     "appointment": "Linked booking (optional)",
-    "status": { "SCHEDULED": "Scheduled", "IN_PROGRESS": "In progress", "COMPLETED": "Completed", "CANCELLED": "Cancelled", "NO_SHOW": "No-show" },
+    "status": {
+      "SCHEDULED": "Scheduled",
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled",
+      "NO_SHOW": "No-show"
+    },
     "complaint": "Main complaint",
     "subjective": "History (what the patient reports)",
     "objective": "Observations",
@@ -115,15 +152,31 @@
     "save": "Save notes",
     "flagsTitle": "Red flags found: act on these before anything else",
     "flagChecks": "Red flags observed (tick any that apply)",
-    "move": { "IN_PROGRESS": "Start", "COMPLETED": "Complete", "CANCELLED": "Cancel", "NO_SHOW": "Mark no-show" },
+    "move": {
+      "IN_PROGRESS": "Start",
+      "COMPLETED": "Complete",
+      "CANCELLED": "Cancel",
+      "NO_SHOW": "Mark no-show"
+    },
     "update": "Update status"
   },
   "rec": {
     "new": "Write a recommendation",
     "kindLabel": "Type",
-    "kind": { "REMEDY_PRESCRIPTION": "Remedy prescription", "DIET_PLAN": "Diet plan", "SUPPLEMENT_SUGGESTION": "Vitamin and supplement suggestion", "EXERCISE_PLAN": "Exercise plan", "YOGA_PROGRAMME": "Yoga and meditation programme", "LIFESTYLE_GUIDANCE": "Lifestyle guidance" },
+    "kind": {
+      "REMEDY_PRESCRIPTION": "Remedy prescription",
+      "DIET_PLAN": "Diet plan",
+      "SUPPLEMENT_SUGGESTION": "Vitamin and supplement suggestion",
+      "EXERCISE_PLAN": "Exercise plan",
+      "YOGA_PROGRAMME": "Yoga and meditation programme",
+      "LIFESTYLE_GUIDANCE": "Lifestyle guidance"
+    },
     "system": "Tradition (remedy prescriptions only)",
-    "systemName": { "HOMOEOPATHY": "Homoeopathic", "AYURVEDA": "Ayurvedic", "HERBAL": "Herbal" },
+    "systemName": {
+      "HOMOEOPATHY": "Homoeopathic",
+      "AYURVEDA": "Ayurvedic",
+      "HERBAL": "Herbal"
+    },
     "item": "Item {n}",
     "itemName": "Name",
     "potency": "Potency or form",
@@ -140,7 +193,12 @@
     "amendReason": "Reason for the change",
     "cancel": "Cancel",
     "cancelReason": "Reason for cancelling",
-    "status": { "DRAFT": "Draft", "ISSUED": "Issued", "SUPERSEDED": "Replaced by a newer version", "CANCELLED": "Cancelled" },
+    "status": {
+      "DRAFT": "Draft",
+      "ISSUED": "Issued",
+      "SUPERSEDED": "Replaced by a newer version",
+      "CANCELLED": "Cancelled"
+    },
     "notAllowed": "Your permissions do not include any recommendation types. Ask the PARMSUKH Super Admin.",
     "shared": "Shared with the patient"
   },
@@ -155,26 +213,52 @@
     "save": "Save plan",
     "end": "End plan",
     "endReason": "Reason for ending",
-    "status": { "ACTIVE": "Active", "SUPERSEDED": "Replaced", "ENDED": "Ended" }
+    "status": {
+      "ACTIVE": "Active",
+      "SUPERSEDED": "Replaced",
+      "ENDED": "Ended"
+    }
   },
   "fu": {
     "add": "Add a follow-up",
     "dueDate": "Due date",
     "purpose": "Purpose",
     "outcome": "Outcome",
-    "status": { "DUE": "Due", "BOOKED": "Booked", "DONE": "Done", "MISSED": "Missed", "CANCELLED": "Cancelled" },
+    "status": {
+      "DUE": "Due",
+      "BOOKED": "Booked",
+      "DONE": "Done",
+      "MISSED": "Missed",
+      "CANCELLED": "Cancelled"
+    },
     "overdue": "Overdue",
     "to": "New status",
     "update": "Update"
   },
   "timeline": {
     "title": "Timeline",
-    "kind": { "entry": "Case history", "consultation": "Consultation", "recommendation": "Recommendation", "plan": "Treatment plan", "followUp": "Follow-up", "assignment": "Care assignment" }
+    "kind": {
+      "entry": "Case history",
+      "consultation": "Consultation",
+      "recommendation": "Recommendation",
+      "plan": "Treatment plan",
+      "followUp": "Follow-up",
+      "assignment": "Care assignment"
+    }
   },
   "admin": {
     "title": "Manage patient: clinical status",
     "sub": "Counts and dates only. Clinical content is visible to the treating practitioner, or to a Super Admin through audited emergency access.",
-    "status": { "consultations": "Completed consultations", "lastConsultation": "Last consultation", "openFollowUps": "Open follow-ups", "nextFollowUp": "Next follow-up", "activePlan": "Active treatment plan", "issued": "Issued recommendations", "yes": "Yes", "no": "No" },
+    "status": {
+      "consultations": "Completed consultations",
+      "lastConsultation": "Last consultation",
+      "openFollowUps": "Open follow-ups",
+      "nextFollowUp": "Next follow-up",
+      "activePlan": "Active treatment plan",
+      "issued": "Issued recommendations",
+      "yes": "Yes",
+      "no": "No"
+    },
     "care": {
       "title": "Care assignment",
       "current": "Currently with",
@@ -197,6 +281,61 @@
       "view": "View the record (read-only)",
       "onlySuper": "Only a Super Admin can open emergency access."
     },
-    "log": { "title": "Clinical record access log", "none": "No clinical access recorded.", "when": "When", "who": "Who", "action": "Action" }
+    "log": {
+      "title": "Clinical record access log",
+      "none": "No clinical access recorded.",
+      "when": "When",
+      "who": "Who",
+      "action": "Action"
+    }
+  },
+  "docs": {
+    "upload": "Upload a document",
+    "uploadNote": "PDF, JPG, PNG or WEBP, up to 10 MB. Files are encrypted. Photo location data is removed.",
+    "title": "Title",
+    "categoryLabel": "Type",
+    "replaces": "Replaces an earlier document (new version)",
+    "file": "File",
+    "uploaded": "Uploaded",
+    "replaced": "Replaced",
+    "byPatient": "Patient",
+    "open": "Open",
+    "none": "No documents yet.",
+    "category": {
+      "LAB_REPORT": "Lab report",
+      "IMAGING": "Scan or X-ray",
+      "PRESCRIPTION": "Prescription",
+      "REFERRAL": "Referral letter",
+      "PHOTO": "Photo",
+      "CONSENT": "Consent form",
+      "OTHER": "Other"
+    },
+    "err": {
+      "unavailable": "Document upload is not available right now. Please try later.",
+      "category": "Choose a document type.",
+      "title": "Please give the document a title.",
+      "chooseFile": "Please choose a file.",
+      "tooLarge": "The file is larger than 10 MB.",
+      "badType": "Only PDF, JPG, PNG or WEBP files are allowed."
+    }
+  },
+  "portal": {
+    "nav": "My care",
+    "title": "My care",
+    "sub": "Your consultations, the recommendations your practitioner has shared with you, follow-ups and documents. Only you and the practitioners caring for you (with your consent) can see them.",
+    "team": "Your practitioners",
+    "noTeam": "You do not have a practitioner yet.",
+    "findOne": "Find a practitioner",
+    "consultations": "Consultation history",
+    "recommendations": "Recommendations shared with you",
+    "noRecommendations": "Nothing shared with you yet.",
+    "plan": "Your treatment plan",
+    "followUps": "Follow-ups",
+    "documents": "Your documents",
+    "access": "Who has opened your record",
+    "accessNote": "Every time a practitioner or administrator opens your clinical record or a document, it is recorded here.",
+    "noAccess": "Nobody has opened your clinical record yet.",
+    "disclaimer": "Recommendations come from your practitioner. Do not stop any medicine prescribed by a medical doctor without speaking to them. In an emergency, call your local emergency number.",
+    "consentLink": "Manage consent"
   }
 }

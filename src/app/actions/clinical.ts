@@ -134,6 +134,7 @@ export async function moveConsultation(_: FormState, fd: FormData): Promise<Form
   const c = await db.careConsultation.findFirst({ where: { id: str(fd, "id"), patientId, doctorId: doctor.id } });
   const to = str(fd, "to");
   if (!c || !canMoveConsultation(c.status, to)) return err("badMove");
+  if (await consentProblem(patientId)) return err("needConsent");
   await db.careConsultation.update({ where: { id: c.id }, data: { status: to, ...(to === "COMPLETED" ? { completedAt: new Date() } : {}) } });
   await clinicalAudit(actor, "CONSULTATION_STATUS", patientId, { consultation: c.number, from: c.status, to });
   return done(actor, patientId, "saved");
@@ -261,6 +262,7 @@ export async function moveFollowUp(_: FormState, fd: FormData): Promise<FormStat
   const f = await db.careFollowUp.findFirst({ where: { id: str(fd, "id"), patientId, doctorId: doctor.id } });
   const to = str(fd, "to");
   if (!f || !canMoveFollowUp(f.status, to)) return err("badMove");
+  if (await consentProblem(patientId)) return err("needConsent");
   const outcome = clip(str(fd, "outcome"));
   await db.careFollowUp.update({ where: { id: f.id }, data: { status: to, ...(outcome ? { outcomeEnc: sealText(outcome) } : {}), ...(to === "DONE" ? { completedAt: new Date() } : {}) } });
   await clinicalAudit(actor, "FOLLOWUP_STATUS", patientId, { followUp: f.id, from: f.status, to });

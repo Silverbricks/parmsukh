@@ -208,6 +208,11 @@
   "none": "अभी तक कोई गतिविधि दर्ज नहीं।"
  },
  "auditAction": {
+  "CLINICAL_DOCUMENT_VIEW": "दस्तावेज़ खोला गया",
+  "CLINICAL_DOCUMENT_DENIED": "दस्तावेज़ पहुँच अस्वीकार",
+  "CLINICAL_DOCUMENT_UPLOAD": "चिकित्सक ने दस्तावेज़ अपलोड किया",
+  "CARE_DOCUMENT_UPLOAD": "मरीज़ ने दस्तावेज़ अपलोड किया",
+  "PATIENT_CARE_VIEW": "मरीज़ ने मेरी देखभाल देखी",
   "CARE_ASSIGN": "देखभाल सौंपी गई",
   "CARE_TRANSFER": "देखभाल स्थानांतरित",
   "PATIENT_MANAGE_VIEW": "प्रबंधन पेज देखा गया",

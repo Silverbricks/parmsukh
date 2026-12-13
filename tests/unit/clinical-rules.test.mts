@@ -87,3 +87,31 @@ describe("consultations, follow-ups, plans, improvement, transfer", () => {
     assert.ok(c.visibleToDoctor("other", "me", true));
   });
 });
+
+describe("patient documents", () => {
+  test("patient uploads and the practitioner's own are visible; other practitioners' need sharing consent", () => {
+    assert.equal(c.documentVisibleToDoctor(null, "d1", false), true);
+    assert.equal(c.documentVisibleToDoctor("d1", "d1", false), true);
+    assert.equal(c.documentVisibleToDoctor("d2", "d1", false), false);
+    assert.equal(c.documentVisibleToDoctor("d2", "d1", true), true);
+    assert.equal(c.isCareDocCategory("LAB_REPORT"), true);
+    assert.equal(c.isCareDocCategory("EXE"), false);
+  });
+
+  test("files are encrypted, tamper-evident and unreadable with another key", async () => {
+    const prev = process.env.HEALTH_DATA_KEY;
+    process.env.HEALTH_DATA_KEY = "11".repeat(32);
+    const sd = await import("../../src/lib/secure-data.ts");
+    const plain = Buffer.from("%PDF-1.4 synthetic report");
+    const sealed = sd.sealBytes(plain);
+    assert.equal(sealed.includes(Buffer.from("synthetic")), false);
+    assert.deepEqual(sd.openBytes(sealed), plain);
+    assert.notDeepEqual(sd.sealBytes(plain), sealed); // random IV per file
+    const tampered = Buffer.from(sealed); tampered[tampered.length - 1] ^= 1;
+    assert.equal(sd.openBytes(tampered), null);
+    assert.equal(sd.openBytes(plain), null); // not sealed
+    process.env.HEALTH_DATA_KEY = "22".repeat(32);
+    assert.equal(sd.openBytes(sealed), null);
+    process.env.HEALTH_DATA_KEY = prev;
+  });
+});

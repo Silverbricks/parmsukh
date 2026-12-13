@@ -1470,6 +1470,10 @@ model CareDocument {
   sizeBytes    Int
   uploadedById String
   uploaderRole String
+  doctorId     String? // practitioner who uploaded it (null = the patient); others see it only with record-sharing consent
+  version      Int      @default(1)
+  previousId   String?  @unique // the version this one replaces
+  replaced     Boolean  @default(false)
   createdAt    DateTime @default(now())
 
   @@index([patientId])

@@ -19,6 +19,7 @@ if (process.env.NODE_ENV === "production") {
 }
 
 // Appointment reminders (SRS v1.3): every 15 minutes, email patients whose confirmed booking is about 24 hours away.
+// Follow-up reminders (Clinical Management) run in the same cycle: date and practitioner name only.
 // Each reminder is claimed in the database first, so several server instances never send the same one twice.
 // REMINDER_INTERVAL_MINUTES=0 turns it off (the browser tests do this). Only counts are logged, never patient details.
 const minutes = Number(process.env.REMINDER_INTERVAL_MINUTES ?? 15);
@@ -26,6 +27,9 @@ if (Number.isFinite(minutes) && minutes > 0) {
   const run = () => import("./lib/appointments").then((m) => m.sendDueReminders()).then(
     (r) => { if (r.sent) console.log(`[reminders] Sent ${r.sent} appointment reminder(s).`); },
     (e) => console.error(`[reminders] Run failed: ${(e as Error).name}`),
+  ).then(() => import("./lib/care-reminders")).then((m) => m.sendFollowUpReminders()).then(
+    (r) => { if (r?.sent) console.log(`[reminders] Sent ${r.sent} follow-up reminder(s).`); },
+    (e) => console.error(`[reminders] Follow-up run failed: ${(e as Error).name}`),
   );
   setTimeout(run, 60_000).unref?.();
   setInterval(run, minutes * 60_000).unref?.();

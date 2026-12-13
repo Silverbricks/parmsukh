@@ -4,10 +4,12 @@ import { getT } from "@/i18n/server";
 
 export const dynamic = "force-dynamic";
 
-// SRS v1.2 §5 menu, updated for v1.3: clinical record pages (case history, consultations, practitioner advice,
-// reports, follow-ups) are removed. Earlier records stay in the data download on Privacy & Settings.
+// SRS v1.2 §5 menu. Clinical Management (2026-12-13) adds "My care": the patient's own consultations, shared
+// recommendations, plan, follow-ups, documents and record-access history. (v1.3 had removed clinical record pages:
+// earlier v1.2 records stay in the data download on Privacy & Settings.)
 const NAV = [
   { href: "/account", key: "dashboard", exact: true },
+  { href: "/account/care", key: "care" },
   { href: "/account/notifications", key: "notifications" },
   { href: "/account/guidance", key: "guidance" },
   { href: "/account/private-enquiries", key: "privateEnquiries" },

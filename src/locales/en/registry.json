@@ -208,6 +208,11 @@
   "none": "No activity recorded yet."
  },
  "auditAction": {
+  "CLINICAL_DOCUMENT_VIEW": "Document opened",
+  "CLINICAL_DOCUMENT_DENIED": "Document access refused",
+  "CLINICAL_DOCUMENT_UPLOAD": "Document uploaded by practitioner",
+  "CARE_DOCUMENT_UPLOAD": "Document uploaded by patient",
+  "PATIENT_CARE_VIEW": "Patient viewed My care",
   "CARE_ASSIGN": "Care assigned",
   "CARE_TRANSFER": "Care transferred",
   "PATIENT_MANAGE_VIEW": "Manage page viewed",

@@ -109,3 +109,27 @@ export async function removeUpload(storedName: string | null | undefined) {
   const { unlink } = await import("fs/promises");
   await unlink(path.join(DIR, storedName)).catch(() => {});
 }
+
+/**
+ * Patient clinical documents: checked like other uploads (size, real file type; photo metadata removed), then
+ * encrypted with HEALTH_DATA_KEY before they touch the disk. Errors are codes for the caller to translate.
+ */
+export async function storeSealedUpload(file: File | null) {
+  if (!file || file.size === 0) return { error: "chooseFile" } as const;
+  if (file.size > MAX_UPLOAD) return { error: "tooLarge" } as const;
+  const raw = Buffer.from(await file.arrayBuffer());
+  const mime = sniff(raw);
+  if (!mime || !ALLOWED[mime]) return { error: "badType" } as const;
+  const { sealBytes } = await import("./secure-data");
+  const buf = sealBytes(stripImageMetadata(raw, mime));
+  await mkdir(DIR, { recursive: true });
+  const storedName = `${randomBytes(16).toString("hex")}.enc`;
+  await writeFile(path.join(DIR, storedName), buf);
+  return { storedName, mime, size: raw.length, fileName: file.name.replace(/[^\w.\- ]/g, "_").slice(0, 120) || "document" } as const;
+}
+
+export async function readSealedUpload(storedName: string) {
+  if (!/^[a-f0-9]{32}\.enc$/.test(storedName)) throw new Error("bad name");
+  const { openBytes } = await import("./secure-data");
+  return openBytes(await readFile(path.join(DIR, storedName)));
+}

@@ -1,5 +1,7 @@
 {
  "appt": {
+  "followUpSubject": "फ़ॉलो-अप अनुस्मारक",
+  "followUpMessage": "{name} के साथ आपका फ़ॉलो-अप {date} को है। आप इसे अपने PARMSUKH डैशबोर्ड से बुक कर सकते हैं, या चिकित्सक से संपर्क करें।",
   "describe": "{system} अपॉइंटमेंट {ref}{forWhom}, {name} के साथ, {date} को {time} बजे{where}",
   "forWhom": " ({name} के लिए)",
   "at": " – {place}, {address}, {city}",

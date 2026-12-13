@@ -1,7 +1,7 @@
 import "server-only";
 import { db } from "./db";
 import { unseal, type ClinicalActor } from "./clinical-access";
-import { consentState, improvementSummary, visibleToDoctor, type RecommendationBody, type StatusView } from "./clinical-rules";
+import { consentState, documentVisibleToDoctor, improvementSummary, visibleToDoctor, type RecommendationBody, type StatusView } from "./clinical-rules";
 import { openText } from "./secure-data";
 
 /**
@@ -25,7 +25,7 @@ export async function loadClinicalRecord(actor: ClinicalActor, patientId: string
   const me = actor.doctor?.id ?? "";
   const sees = (doctorId: string) => actor.kind === "BREAK_GLASS" || visibleToDoctor(doctorId, me, consents.sharing.granted);
 
-  const [entries, consultations, recs, plans, followUps, assignments, doctors] = await Promise.all([
+  const [entries, consultations, recs, plans, followUps, assignments, doctors, docs] = await Promise.all([
     db.caseEntry.findMany({ where: { patientId }, orderBy: { createdAt: "desc" } }),
     db.careConsultation.findMany({ where: { patientId }, orderBy: [{ date: "desc" }, { time: "desc" }] }),
     db.carePrescription.findMany({ where: { patientId }, orderBy: [{ number: "desc" }, { version: "desc" }] }),
@@ -33,9 +33,10 @@ export async function loadClinicalRecord(actor: ClinicalActor, patientId: string
     db.careFollowUp.findMany({ where: { patientId }, orderBy: { dueDate: "asc" } }),
     db.patientCareAssignment.findMany({ where: { patientId }, orderBy: { createdAt: "desc" } }),
     db.doctor.findMany({ select: { id: true, user: { select: { name: true } } } }),
+    db.careDocument.findMany({ where: { patientId }, orderBy: { createdAt: "desc" } }),
   ]);
   const doctorName = new Map(doctors.map((d) => [d.id, d.user.name]));
-  const hidden = { entries: 0, consultations: 0, recommendations: 0, plans: 0, followUps: 0 };
+  const hidden = { entries: 0, consultations: 0, recommendations: 0, plans: 0, followUps: 0, documents: 0 };
   const keep = <T extends { doctorId: string }>(rows: T[], k: keyof typeof hidden) => rows.filter((r) => (sees(r.doctorId) ? true : (hidden[k]++, false)));
 
   const caseEntries = keep(entries, "entries").map((e) => ({ ...e, body: unseal<EntryBody>(e.bodyEnc), by: doctorName.get(e.doctorId) ?? "" }));
@@ -47,6 +48,8 @@ export async function loadClinicalRecord(actor: ClinicalActor, patientId: string
     recommendations: keep(recs, "recommendations").map((r) => ({ ...r, body: unseal<RecommendationBody>(r.bodyEnc), amendReason: r.amendReasonEnc ? openText(r.amendReasonEnc) : "", by: doctorName.get(r.doctorId) ?? "" })),
     plans: keep(plans, "plans").map((p) => ({ ...p, body: unseal<PlanBody>(p.bodyEnc), reason: p.changeReasonEnc ? openText(p.changeReasonEnc) : "", by: doctorName.get(p.doctorId) ?? "" })),
     followUps: keep(followUps, "followUps").map((f) => ({ ...f, purpose: f.purposeEnc ? openText(f.purposeEnc) : "", outcome: f.outcomeEnc ? openText(f.outcomeEnc) : "", by: doctorName.get(f.doctorId) ?? "" })),
+    documents: docs.filter((d) => actor.kind === "BREAK_GLASS" || documentVisibleToDoctor(d.doctorId, me, consents.sharing.granted) || (hidden.documents++, false))
+      .map((d) => ({ id: d.id, category: d.category, title: openText(d.titleEnc) ?? "", version: d.version, replaced: d.replaced, mimeType: d.mimeType, sizeBytes: d.sizeBytes, createdAt: d.createdAt, byPatient: !d.doctorId, by: d.doctorId ? doctorName.get(d.doctorId) ?? "" : "" })),
     assignments: assignments.map((a) => ({ ...a, reason: a.reasonEnc ? openText(a.reasonEnc) : "", endReason: a.endReasonEnc ? openText(a.endReasonEnc) : "", doctor: doctorName.get(a.doctorId) ?? "" })),
   };
 }

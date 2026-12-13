@@ -1,5 +1,7 @@
 {
  "appt": {
+  "followUpSubject": "Follow-up reminder",
+  "followUpMessage": "your follow-up with {name} is due on {date}. You can book it from your PARMSUKH dashboard, or contact the practitioner.",
   "describe": "{system} appointment {ref}{forWhom} with {name} on {date} at {time}{where}",
   "forWhom": " for {name}",
   "at": " at {place}, {address}, {city}",

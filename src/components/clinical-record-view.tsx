@@ -12,8 +12,9 @@ import type { ClinicalRecord } from "@/lib/clinical-record";
 import { SAFETY_RULES } from "@/lib/safety";
 import { age, fmtDate, fmtDateTime } from "@/lib/format";
 import type { T } from "@/i18n/format";
+import { CareDocuments } from "@/components/care-documents";
 
-export const CLINICAL_TABS = ["overview", "history", "consultations", "recommendations", "plans", "followUps", "timeline"] as const;
+export const CLINICAL_TABS = ["overview", "history", "consultations", "recommendations", "plans", "followUps", "documents", "timeline"] as const;
 export type ClinicalTab = (typeof CLINICAL_TABS)[number];
 
 type Props = {
@@ -26,12 +27,14 @@ type Props = {
   /** The practitioner's systems (remedy prescriptions are limited to these). */
   systems: string[];
   writable: boolean;
+  /** Break-glass: show every part read-only. */
+  readAll?: boolean;
   appointments: { id: string; date: string; time: string }[];
   t: T; intl: string; today: string;
 };
 
 /** One patient's clinical record. Server component: everything shown was already filtered by loadClinicalRecord. */
-export function ClinicalRecordView({ record: r, tab, href, perms, systems, writable, appointments, t, intl, today }: Props) {
+export function ClinicalRecordView({ record: r, tab, href, perms, systems, writable, readAll = false, appointments, t, intl, today }: Props) {
   const has = (p: string) => perms.includes(p);
   const hiddenCount = Object.values(r.hidden).reduce((a, b) => a + b, 0);
   const care = r.assignments.find((a) => a.active);
@@ -360,6 +363,9 @@ export function ClinicalRecordView({ record: r, tab, href, perms, systems, writa
         </div>
       )}
 
+      {tab === "documents" && (has("PATIENT_DOCUMENTS") || readAll
+        ? <CareDocuments docs={r.documents} t={t} intl={intl} upload={writable && has("PATIENT_DOCUMENTS")} patientId={pid} />
+        : <Notice>{t("clinical.record.noAccess")}</Notice>)}
       {tab === "timeline" && <Timeline r={r} t={t} intl={intl} />}
     </div>
   );

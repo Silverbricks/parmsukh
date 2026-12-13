@@ -54,3 +54,26 @@ export function emailLookupHash(email: string) {
   if (!key) throw new Error("HEALTH_DATA_KEY is not set");
   return createHmac("sha256", key).update(`email:${email.trim().toLowerCase()}`).digest("hex");
 }
+
+const FILE_MAGIC = Buffer.from("PSF1");
+/** Encrypts a file (AES-256-GCM): "PSF1" + 12-byte IV + 16-byte tag + data. Used for patient clinical documents. */
+export function sealBytes(plain: Buffer): Buffer {
+  const key = keyBytes();
+  if (!key) throw new Error("HEALTH_DATA_KEY is not set");
+  const iv = randomBytes(12);
+  const c = createCipheriv("aes-256-gcm", key, iv);
+  const data = Buffer.concat([c.update(plain), c.final()]);
+  return Buffer.concat([FILE_MAGIC, iv, c.getAuthTag(), data]);
+}
+/** Decrypts sealBytes output; null when it cannot be opened (wrong key, tampered, not sealed). */
+export function openBytes(sealed: Buffer): Buffer | null {
+  const key = keyBytes();
+  if (!key || sealed.length < 32 || !sealed.subarray(0, 4).equals(FILE_MAGIC)) return null;
+  try {
+    const d = createDecipheriv("aes-256-gcm", key, sealed.subarray(4, 16), { authTagLength: 16 });
+    d.setAuthTag(sealed.subarray(16, 32));
+    return Buffer.concat([d.update(sealed.subarray(32)), d.final()]);
+  } catch {
+    return null;
+  }
+}

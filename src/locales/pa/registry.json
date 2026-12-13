@@ -208,6 +208,11 @@
   "none": "ਅਜੇ ਤੱਕ ਕੋਈ ਗਤੀਵਿਧੀ ਦਰਜ ਨਹੀਂ।"
  },
  "auditAction": {
+  "CLINICAL_DOCUMENT_VIEW": "ਦਸਤਾਵੇਜ਼ ਖੋਲ੍ਹਿਆ ਗਿਆ",
+  "CLINICAL_DOCUMENT_DENIED": "ਦਸਤਾਵੇਜ਼ ਪਹੁੰਚ ਤੋਂ ਇਨਕਾਰ",
+  "CLINICAL_DOCUMENT_UPLOAD": "ਪ੍ਰੈਕਟੀਸ਼ਨਰ ਨੇ ਦਸਤਾਵੇਜ਼ ਅੱਪਲੋਡ ਕੀਤਾ",
+  "CARE_DOCUMENT_UPLOAD": "ਮਰੀਜ਼ ਨੇ ਦਸਤਾਵੇਜ਼ ਅੱਪਲੋਡ ਕੀਤਾ",
+  "PATIENT_CARE_VIEW": "ਮਰੀਜ਼ ਨੇ ਮੇਰੀ ਦੇਖਭਾਲ ਦੇਖੀ",
   "CARE_ASSIGN": "ਦੇਖਭਾਲ ਸੌਂਪੀ ਗਈ",
   "CARE_TRANSFER": "ਦੇਖਭਾਲ ਤਬਦੀਲ",
   "PATIENT_MANAGE_VIEW": "ਪ੍ਰਬੰਧਨ ਪੰਨਾ ਦੇਖਿਆ ਗਿਆ",

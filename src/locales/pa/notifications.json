@@ -1,5 +1,7 @@
 {
  "appt": {
+  "followUpSubject": "ਫ਼ਾਲੋ-ਅੱਪ ਯਾਦ-ਦਹਾਨੀ",
+  "followUpMessage": "{name} ਨਾਲ ਤੁਹਾਡਾ ਫ਼ਾਲੋ-ਅੱਪ {date} ਨੂੰ ਹੈ। ਤੁਸੀਂ ਇਸਨੂੰ ਆਪਣੇ PARMSUKH ਡੈਸ਼ਬੋਰਡ ਤੋਂ ਬੁੱਕ ਕਰ ਸਕਦੇ ਹੋ, ਜਾਂ ਪ੍ਰੈਕਟੀਸ਼ਨਰ ਨਾਲ ਸੰਪਰਕ ਕਰੋ।",
   "describe": "{system} ਅਪੌਇੰਟਮੈਂਟ {ref}{forWhom}, {name} ਨਾਲ, {date} ਨੂੰ {time} ਵਜੇ{where}",
   "forWhom": " ({name} ਲਈ)",
   "at": " – {place}, {address}, {city}",
