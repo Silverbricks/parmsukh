@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { db } from "@/lib/db";
 import { siteUrl } from "@/lib/site";
-import { BOOKABLE_PRACTITIONER } from "@/lib/practitioners";
+import { bookableWhere } from "@/lib/practitioners";
 import { SELLABLE_PRODUCT } from "@/lib/catalog";
 import { LOCALES, localePath } from "@/i18n/config";
 import { activeLocales } from "@/i18n/server";
@@ -20,7 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [conditions, entries, practitioners, products, locales, articles, kcats, anatomy] = await Promise.all([
     db.healthCondition.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, updatedAt: true } }),
     db.libraryEntry.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, updatedAt: true } }),
-    db.doctor.findMany({ where: BOOKABLE_PRACTITIONER, select: { slug: true } }),
+    db.doctor.findMany({ where: bookableWhere(), select: { slug: true } }),
     db.product.findMany({ where: SELLABLE_PRODUCT, select: { slug: true, updatedAt: true } }),
     activeLocales(),
     db.knowledgeArticle.findMany({ where: { status: "PUBLISHED", OR: [{ publishAt: null }, { publishAt: { lte: new Date() } }], category: { active: true } }, select: { slug: true, system: true, updatedAt: true, category: { select: { slug: true, section: true } } } }),

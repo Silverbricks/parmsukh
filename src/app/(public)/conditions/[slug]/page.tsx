@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { DEFAULT_COUNTRY, featureLive } from "@/lib/countries";
-import { BOOKABLE_PRACTITIONER } from "@/lib/practitioners";
+import { bookableWhere } from "@/lib/practitioners";
 import { SYSTEM_LABELS } from "@/lib/constants";
 import { splitCsv } from "@/lib/conditions";
 import { siteUrl } from "@/lib/site";
@@ -53,7 +53,7 @@ export default async function ConditionPage({ params }: { params: Promise<{ slug
   const systems = splitCsv(c.practitionerSystems);
   const slugs = splitCsv(c.relatedEntries);
   const [practitioners, entries, locale] = await Promise.all([
-    systems.length ? db.doctor.findMany({ where: { ...BOOKABLE_PRACTITIONER }, include: { user: { select: { name: true } } }, take: 20 }) : Promise.resolve([]),
+    systems.length ? db.doctor.findMany({ where: bookableWhere(), include: { user: { select: { name: true } } }, take: 20 }) : Promise.resolve([]),
     slugs.length ? db.libraryEntry.findMany({ where: { slug: { in: slugs }, status: "PUBLISHED" }, select: contentSelect("library", { slug: true }) }).then((r) => localizeRows("library", r)) : Promise.resolve([]),
     getLocale(),
   ]);

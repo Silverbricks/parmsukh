@@ -3,7 +3,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { can } from "@/lib/rbac";
-import { BOOKABLE_PRACTITIONER } from "@/lib/practitioners";
+import { bookableWhere } from "@/lib/practitioners";
 import { Badge, PageHeader, Stat } from "@/components/ui";
 import { addDays, fmtDate, inr, istNow, label } from "@/lib/format";
 import { getLocale, getT } from "@/i18n/server";
@@ -20,7 +20,7 @@ export default async function AdminDashboard() {
   const soon = addDays(today, 60);
 
   const [patients, newPatients, doctors, todayAppts, upcoming, requested, completed, cancelled, waitingVerification] = await Promise.all([
-    db.patient.count(), db.patient.count({ where: { createdAt: { gte: monthStart } } }), db.doctor.count({ where: BOOKABLE_PRACTITIONER }),
+    db.patient.count(), db.patient.count({ where: { createdAt: { gte: monthStart } } }), db.doctor.count({ where: bookableWhere() }),
     db.appointment.count({ where: { date: today, status: { in: ["CONFIRMED", "REQUESTED"] } } }),
     db.appointment.count({ where: { date: { gt: today }, status: { in: ["CONFIRMED", "REQUESTED"] } } }),
     db.appointment.count({ where: { status: "REQUESTED" } }),

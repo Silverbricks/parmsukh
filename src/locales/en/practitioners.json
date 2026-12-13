@@ -100,6 +100,26 @@
   "apply": "Search",
   "clear": "Clear search",
   "count": "{n} matching practitioner(s)",
-  "noMatch": "No verified practitioner matches this search. Try fewer filters."
- }
+  "noMatch": "No verified practitioner matches this search. Try fewer filters.",
+  "symptoms": "Symptoms or concern",
+  "symptomsHint": "e.g. back pain, poor sleep",
+  "place": "Suburb, city or postcode",
+  "placeHint": "e.g. Bathinda or 151001",
+  "category": "Practitioner type",
+  "specialty": "Speciality",
+  "service": "Service",
+  "soon": "Available",
+  "soonToday": "Today",
+  "soonWeek": "Within 7 days",
+  "symptomNote": "Practitioners are matched by their areas of interest only. This is not a diagnosis. If symptoms are severe or getting worse, see a medical doctor.",
+  "emergencyFirst": "Please get emergency help first. You can book a practitioner later."
+ },
+ "verifiedOn": "Registration verified {date}",
+ "services": "Services",
+ "nextAvailable": "Next available: {date}, {time}",
+ "noSlots": "No free appointment in the next 3 weeks",
+ "onlineFee": "Online",
+ "registrationValid": "Registration verified by PARMSUKH on {date}",
+ "registrationUntil": "valid until {date}",
+ "verificationHistory": "Verification"
 }

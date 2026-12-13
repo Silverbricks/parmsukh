@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { DEFAULT_COUNTRY } from "@/lib/countries";
 import { CONDITION_CATEGORIES, type ConditionCategory } from "@/lib/conditions";
 import { LIBRARY_SYSTEMS, type LibrarySystem } from "@/lib/library";
-import { BOOKABLE_PRACTITIONER } from "@/lib/practitioners";
+import { bookableWhere } from "@/lib/practitioners";
 import { listProducts } from "@/lib/store";
 import { ProductCard } from "@/components/product-card";
 import { getT } from "@/i18n/server";
@@ -40,7 +40,7 @@ export default async function SiteSearch({ searchParams }: { searchParams: Promi
       select: contentSelect("library", { slug: true, system: true }), orderBy: { title: "asc" }, take: TAKE,
     }).then((r) => localizeRows("library", r)) : [],
     db.doctor.findMany({
-      where: { ...BOOKABLE_PRACTITIONER, OR: [{ user: { name: { contains: q } } }, { qualifications: { contains: q } }, { systems: { contains: q.toUpperCase() } }] },
+      where: { ...bookableWhere(), OR: [{ user: { name: { contains: q } } }, { qualifications: { contains: q } }, { systems: { contains: q.toUpperCase() } }] },
       select: { slug: true, qualifications: true, user: { select: { name: true } } }, take: TAKE,
     }),
     listProducts({ kind: "NATURAL", q }),

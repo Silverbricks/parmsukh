@@ -5,7 +5,7 @@ import { Badge, Empty, PageHeader } from "@/components/ui";
 import { adminAppointment } from "@/app/actions/admin";
 import { addDays, fmtDate, inr, istNow, label } from "@/lib/format";
 import { MODES, SYSTEM_LABELS } from "@/lib/constants";
-import { BOOKABLE_PRACTITIONER } from "@/lib/practitioners";
+import { bookableWhere } from "@/lib/practitioners";
 import { ReceptionBooking, Reschedule } from "./client";
 import { getLocale, getT } from "@/i18n/server";
 import { LOCALES } from "@/i18n/config";
@@ -17,7 +17,7 @@ export default async function AdminAppointments({ searchParams }: { searchParams
   const intl = LOCALES[await getLocale()].intl;
   const today = istNow().date;
   const date = sp.date && /^\d{4}-\d{2}-\d{2}$/.test(sp.date) ? sp.date : today;
-  const doctors = await db.doctor.findMany({ where: BOOKABLE_PRACTITIONER, include: { user: true } });
+  const doctors = await db.doctor.findMany({ where: bookableWhere(), include: { user: true } });
   const appts = await db.appointment.findMany({
     where: { ...(sp.status ? { status: sp.status } : { date: { gte: date, lte: addDays(date, 6) } }), ...(sp.doctor ? { doctorId: sp.doctor } : {}) },
     include: { patient: { select: { firstName: true, lastName: true, patientCode: true, mobile: true } }, doctor: { include: { user: true } } },

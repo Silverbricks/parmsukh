@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { listProducts } from "@/lib/store";
 import { contentSelect, localizeRows } from "@/lib/content-i18n";
 import { SYSTEM_LABELS } from "@/lib/constants";
-import { BOOKABLE_PRACTITIONER } from "@/lib/practitioners";
+import { bookableWhere } from "@/lib/practitioners";
 import { inr } from "@/lib/format";
 import { ProductCard } from "@/components/product-card";
 import { LotusMark } from "@/components/brand";
@@ -23,7 +23,7 @@ const WHAT = [
 export default async function Home() {
   const [t, doctors, products, tips] = await Promise.all([
     getT(),
-    db.doctor.findMany({ where: BOOKABLE_PRACTITIONER, include: { user: true }, take: 3 }),
+    db.doctor.findMany({ where: bookableWhere(), include: { user: true }, take: 3 }),
     listProducts(),
     // Daily wellness: the latest published General Wellness Education entries.
     db.libraryEntry.findMany({ where: { status: "PUBLISHED", system: "EDUCATION" }, orderBy: { publishedAt: "desc" }, take: 3, select: contentSelect("library", { slug: true }) }).then((r) => localizeRows("library", r)),

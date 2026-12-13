@@ -2,7 +2,7 @@ import { db } from "@/lib/db";
 import { PrivacyNote } from "@/components/privacy-note";
 import { getSession } from "@/lib/auth";
 import { featureLive } from "@/lib/countries";
-import { BOOKABLE_PRACTITIONER } from "@/lib/practitioners";
+import { bookableWhere } from "@/lib/practitioners";
 import { SYSTEMS } from "@/lib/constants";
 import { istNow } from "@/lib/format";
 import { ageOnDate } from "@/lib/practitioners";
@@ -22,7 +22,7 @@ export async function BookPage({ searchParams }: { searchParams: Promise<{ docto
   const s = await getSession();
   const patient = s?.role === "PATIENT" ? await db.patient.findUnique({ where: { userId: s.uid }, include: { family: { where: { active: true }, orderBy: { createdAt: "asc" } } } }) : null;
   const doctors = await db.doctor.findMany({
-    where: BOOKABLE_PRACTITIONER, include: { user: true, locations: { where: { active: true }, orderBy: { createdAt: "asc" } } }, orderBy: { createdAt: "asc" },
+    where: bookableWhere(), include: { user: true, locations: { where: { active: true }, orderBy: { createdAt: "asc" } } }, orderBy: { createdAt: "asc" },
   });
   // Only categories whose country switch is on (natural practitioner booking and physiotherapy booking are separate).
   const live = await Promise.all(doctors.map(async (d) => ({

@@ -1,4 +1,5 @@
 import { NATURAL_SYSTEMS, SYSTEMS } from "./constants";
+import { istNow } from "./format";
 
 /**
  * Practitioner registration, verification and booking rules (SRS v1.3 §2, §8). Pure functions, unit-tested.
@@ -25,9 +26,16 @@ export const PRACTITIONER_STATUSES = {
   REJECTED: "Changes needed", SUSPENDED: "Suspended",
 } as const;
 
-/** A practitioner can be listed and booked only when all three hold. */
+/**
+ * A practitioner can be listed and booked only when they are active, verified and approved, and their professional
+ * registration has not passed its expiry date (Find a Practitioner SRS: expired registrations are hidden automatically).
+ */
 export const BOOKABLE_PRACTITIONER = { active: true, verified: true, status: "APPROVED" } as const;
-export const isBookable = (d: { active: boolean; verified: boolean; status: string }) => d.active && d.verified && d.status === "APPROVED";
+/** Prisma `where` for bookable practitioners on `today` (IST). Uses AND, so callers may still add their own OR. */
+export const bookableWhere = (today: string = istNow().date) => ({ ...BOOKABLE_PRACTITIONER, AND: [{ OR: [{ registrationExpiry: null }, { registrationExpiry: "" }, { registrationExpiry: { gte: today } }] }] });
+export const registrationCurrent = (d: { registrationExpiry?: string | null }, today: string = istNow().date) => !d.registrationExpiry || d.registrationExpiry >= today;
+export const isBookable = (d: { active: boolean; verified: boolean; status: string; registrationExpiry?: string | null }, today?: string) =>
+  d.active && d.verified && d.status === "APPROVED" && registrationCurrent(d, today);
 
 /** Practitioners created before v1.3 have status APPROVED but may never have been verified: treat them as waiting. */
 export const effectiveStatus = (d: { status: string; verified: boolean }) => (d.status === "APPROVED" && !d.verified ? "SUBMITTED" : d.status);
