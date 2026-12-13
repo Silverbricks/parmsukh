@@ -41,6 +41,7 @@ On resumption: read this file, continue from "Next steps", and do not repeat fin
 | 15 | Razorpay then Stripe (separate release) | Architecture document ops/ARCHITECTURE-PAYMENTS-AI.md | n/a | Credentials, owner approval |
 | 16 | Owner decisions of 13 Dec 2026: six-state clinical workflow (Draft, Under review, Changes requested, Approved, Published, Archived) for library, conditions, knowledge, FAQs and anatomy; condition groups in the database (ConditionGroup, /admin/conditions/groups); Platform Admin scope widened (practitioners, content editing, audit log; never content:review); Verification Team: request more evidence (MORE_INFO), escalate, history tab; treatment plans Active/Paused/Completed/Discontinued with reasons and a read-only patient view | Done | 439/439 unit (owner-decisions.test.mts); owner-decisions.spec.ts + updated specs; full browser suite 254/254 browser tests | Approved 13 Dec (development). Clinical content still needs qualified reviewers |
 | 17 | Release preparation | ops/DEPLOYMENT-READINESS.md, ROLES-AND-PERMISSIONS.md, CLINICAL-GOVERNANCE.md, migrations/2026-12-13-DATABASE-CHANGES.md, migrations/2026-12-13-rehearse-upgrade.sh. Server checks (read-only): backup 13 Dec 03:15 OK, restore test OK (57 tables, 1,028 rows), upgrade rehearsed on a copy (57→69 tables, rows kept, integrity ok) | Done | Deployment waits for credential rotation, email settings and written "deploy" |
+| 18 | Release readiness 13 Dec: authenticator sign-in for all staff (recovery codes, admin reset, lockout), sign-out everywhere, security alerts to a set address, audit search and export, plan-change and review notifications, approval history, email failure banner, patched Prisma tool dependencies (npm audit 0), phone-width checks, functional review tests, deployment script with dry run, rollback rehearsed | Done | see COMPLETION-REPORT §4 | Deployment not authorised |
 
 ## Database changes awaiting deployment approval
 
@@ -54,6 +55,7 @@ All additive, with defaults, applied by `prisma db push` at container start (no 
 - HealthCondition: subgroup, riskFactors, diagnosis, conventionalCare, prevention, faqs
 - KnowledgeCategory rows for AYURVEDA are seeded (8 categories, translation drafts) when the seed runs
 - ConditionGroup table (new; 24 approved groups created on first read); Doctor.verificationEscalated; TreatmentPlan.statusReasonEnc, statusChangedAt
+- User: totpSecretEnc, totpPendingEnc, totpEnabledAt, totpLastStep, totpRecovery (authenticator sign-in)
 - Full list against production, rehearsed on live data: ops/migrations/2026-12-13-DATABASE-CHANGES.md
 
 ## Owner action register
@@ -61,7 +63,9 @@ All additive, with defaults, applied by `prisma db push` at container start (no 
 - DNS records for Resend (GoDaddy) and sender verification
 - Backup alert email address; UptimeRobot account
 - Rotation of API keys and the Super Admin password
-- Written "deploy" after credential rotation and email settings (database changes approved 13 Dec, subject to the backup and rehearsal, both done)
+- Remove SEED_SUPERADMIN_PASSWORD and STAFF_MFA=off from the server .env; delete .env.save files; change the Super Admin password
+- Every staff member needs an authenticator app; the Super Admin keeps the 8 recovery codes safe (a second Super Admin is recommended)
+- Written instruction "DEPLOY PARMSUKH RELEASE <commit>" after the above (database changes approved 13 Dec, subject to the backup and rehearsal, both done)
 - Clinical approval: physiotherapy scope, condition and herbal/Ayurveda content, recommendation templates
 - Legal review of health-data handling; record retention period
 - Practitioner review policy; shared-care policy; Nurse role
@@ -77,8 +81,10 @@ needs qualified authors and reviewers.
 
 ## Next steps
 
-1. Done: owner decisions implemented, tested, documented (ops/COMPLETION-REPORT.md, ops/DEPLOYMENT-READINESS.md).
-2. Waiting for the owner: credential rotation, Resend DNS and server email settings, alert email, then a written "deploy".
-3. On "deploy": follow ops/DEPLOYMENT-READINESS.md §4 (fresh backup + restore test, rerun the rehearsal, pull, rebuild,
-   checks). Never touch nginx.
+1. Done: owner decisions (6f75765) and release readiness (phase 18) implemented, tested, documented
+   (ops/COMPLETION-REPORT.md, ops/DEPLOYMENT-READINESS.md).
+2. Waiting for the owner: ops/DEPLOYMENT-READINESS.md §3 (credentials, Resend SPF/MX DNS, .env clean-up, alert address,
+   authenticator apps), then the written instruction "DEPLOY PARMSUKH RELEASE <commit>".
+3. On that instruction: push, then run ops/deploy/deploy-release.sh <commit> on the server (backup + restore test, image
+   tag for rollback, rehearsal, build, health, before/after checks, log), then the manual checks in §4. Never touch nginx.
 4. Content work waits on qualified clinical authors and reviewers.

@@ -10,6 +10,9 @@ refuses any change that would lose data.
 used the running image's own Prisma CLI, which is unchanged since 722bd3a. The live database, volume and container were
 not touched. The copy was deleted afterwards and only counts were printed.
 
+Repeated at 05:20 UTC with the release-readiness schema (authenticator columns included), as the dry run of
+`ops/deploy/deploy-release.sh`: same result.
+
 | Check | Result |
 |---|---|
 | Tables before → after | 57 → 69 (12 new, all empty) |
@@ -30,7 +33,7 @@ Exit code 0 and "OK: upgrade is additive" mean it is safe to apply. Anything els
 ## How SQLite applies it
 
 On SQLite, Prisma adds some columns by rebuilding the table: it creates the new table, copies every row, drops the old
-table and renames the new one. This happens to `Doctor`, `Patient`, `LibraryEntry`, `HealthCondition` and
+table and renames the new one. This happens to `User`, `Doctor`, `Patient`, `LibraryEntry`, `HealthCondition` and
 `PractitionerDocument`, all inside one transaction. Data is kept, as the rehearsal shows. It is also why a verified backup
 is mandatory before deploying.
 
@@ -54,6 +57,7 @@ is mandatory before deploying.
 
 | Table | Columns |
 |---|---|
+| `User` | Authenticator sign-in for staff: `totpSecretEnc`, `totpPendingEnc`, `totpEnabledAt`, `totpRecovery` (nullable), `totpLastStep` (default 0) |
 | `Doctor` | Practitioner profile (`practitionerNo`, `firstName`, `middleName`, `lastName`, `displayName`, `gender`, `dob`, `category`, `categoryOther`, `professionalStatus`, `specialtyCodes`, `specialtyCustom`, `experienceMonths`, `registrationExpiry`, `expiryAlertedAt`, `previousWorkplace`, `onlineFee`, `officialEmail`, `alternateMobile`, `whatsapp`, `homeAddressEnc`, `username`, `clinicalPermissions`), plus `verificationEscalated` |
 | `PractitionerDocument` | `status`, `reviewNote`, `reviewedById`, `reviewedAt`, `expiresAt` |
 | `Patient` | `title`, `middleName`, `gender`, `registrationMethod`, `concernsEnc`, `originalEnc`, `consentAt`, `termsVersion`, `privacyVersion`, `identityCheckedAt`, `identityCheckedById`, `identityMethod` |
@@ -72,16 +76,32 @@ SQLite allows many empty values under a unique index, so existing rows cannot cl
 - Knowledge articles, FAQs and anatomy pages: `CHANGES_REQUESTED`, `APPROVED`.
 - Practitioner documents: `MORE_INFO`.
 - Treatment plans: `PAUSED`, `COMPLETED`, `DISCONTINUED`. `ENDED` stays readable for older plans.
+- Clinic settings: a new key `security_alert_email` (a row in `ClinicSetting`, set from the admin area).
+
+Every new column is either optional or has a default (checked with `prisma migrate diff` against 722bd3a's schema), so
+the previous version can still read and write every table.
 
 ## Rollback
 
-The release only adds. The previous code (722bd3a) ignores the new tables and columns, so going back to 722bd3a needs
-**no database restore**:
+**Rehearsed on 13 Dec 2026** with `ops/migrations/2026-12-13-rehearse-rollback.sh` on a throwaway copy of the live
+database (upgrade, then one row written to a new table and one new column set, standing for data entered after the
+release):
+
+| Step | Result |
+|---|---|
+| Previous image's normal start-up (`prisma db push` with 722bd3a's schema) | **Refused**: "You are about to drop the `ConditionGroup` table, which is not empty" and "drop the column `totpLastStep` … non-null values". Nothing changed, but the container would not start |
+| Previous application started without that step | Every page tried answered 200 (`/api/health`, `/`, `/conditions`, `/practitioners`, `/knowledge`, `/staff-login`); 0 database errors in its log |
+| Integrity check of the copy afterwards | ok |
+
+So **do not** roll back with `git checkout 722bd3a && docker compose … up -d --build`: the rebuilt old container stops at
+its schema step. Roll back with the image tagged by `ops/deploy/deploy-release.sh` and the override that skips that step
+(see `ops/DEPLOYMENT-READINESS.md` §6):
 
 ```sh
-cd /opt/parmsukh && git checkout 722bd3a && docker compose -f docker-compose.vps.yml up -d --build
+docker compose -f docker-compose.vps.yml -f <path>/rollback-722bd3a.yml up -d --no-build
 ```
 
-Content approved but not yet published (`APPROVED`), or with changes requested (`CHANGES_REQUESTED`), does not appear in
-722bd3a's admin filters, but it is not lost. Restore the pre-deploy backup only if data itself was damaged (see
-`ops/backup/RECOVERY.md`).
+This keeps every row entered after the release; the old version simply does not use the new tables and columns, and the
+release finds them again when it is re-deployed. Content approved but not yet published (`APPROVED`), or with changes
+requested (`CHANGES_REQUESTED`), does not appear in 722bd3a's admin filters, but it is not lost. Restore the pre-deploy
+backup only if data itself was damaged (`ops/backup/RECOVERY.md`); that loses anything entered after the backup.

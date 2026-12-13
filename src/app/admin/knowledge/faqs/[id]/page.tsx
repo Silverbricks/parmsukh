@@ -1,4 +1,6 @@
 import { isKnowledgeEditable } from "@/lib/knowledge";
+import { can } from "@/lib/rbac";
+import { ContentHistory } from "@/components/content-history";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
@@ -28,6 +30,7 @@ export default async function KnowledgeFaqAdmin({ params }: { params: Promise<{ 
       <Workflow t={t} kind="faq" s={s} intl={intl} item={f} problems={problems} />
       {isKnowledgeEditable(f.status) && <div className="card"><FaqForm t={t} f={f} cats={cats} articles={articles} system={f.system} /></div>}
       <section className="card"><h2 className="section-title mb-2">{t("adminKnowledge.preview")}</h2><div className="font-semibold">{f.question}</div><div className="mt-2 text-sm"><ArticleBody body={f.answer} t={t} countries={countries} /></div></section>
+      <ContentHistory entity="KnowledgeFaq" id={id} show={can(s.role, "audit:view") || can(s.role, "content:review")} />
     </div>
   );
 }

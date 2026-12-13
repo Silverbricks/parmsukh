@@ -71,5 +71,16 @@
    "subject": "Subject",
    "message": "Message"
   }
+ },
+ "care": {
+  "planSubject": "Your treatment plan was updated",
+  "planMessage": "{name} has updated your treatment plan. Sign in and open My care to read it."
+ },
+ "review": {
+  "submittedSubject": "Content waiting for clinical review",
+  "submittedMessage": "\"{title}\" was sent for review by {name}. Open Approvals in PARMSUKH admin to review it.",
+  "decidedSubject": "Review decision on your content",
+  "approvedMessage": "\"{title}\" was approved by {name}. It can now be published.",
+  "changesMessage": "{name} requested changes to \"{title}\". Open it in PARMSUKH admin to see the reviewer's note."
  }
 }

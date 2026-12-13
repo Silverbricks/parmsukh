@@ -15,5 +15,19 @@ the owner's decisions of 13 Dec 2026 change those requirements. Where they confl
 | Payments, AI | Deferred to the next release; no dependencies in this release | — |
 | Deployment | Conditional: verified backup and restore, reviewed and rehearsed migrations, rotated credentials, verified production settings, passing tests, rollback plan, then written confirmation | — |
 
+## Release readiness requirements (owner instruction, 13 Dec 2026)
+
+| Area | Requirement (as now implemented) | Replaces |
+|---|---|---|
+| Staff sign-in | Every staff account must use an authenticator app (time-based codes) after the password, set up at the first sign-in (after an emailed code when email works). No setting turns it off. Codes are single-use; 5 wrong codes stop sign-in for 15 minutes; 8 single-use recovery codes. A Super Admin can reset another person's authenticator (reason required, never their own) | Emailed code only, and only while email works |
+| Sessions | Admins can sign an account out on every device; authenticator reset, password change or reset and deactivation also end all sessions | Password change, reset and deactivation only |
+| Security alerts | Emailed to a dedicated address set by a Super Admin (else every Super Admin): staff lockout, failing authenticator codes, authenticator set-up and reset, recovery code used, staff account created or re-activated, staff password reset, alert address changed, emergency record access. No patient data | Emergency access alert only |
+| Audit log | Search by action, staff member, role, dates, record and text; CSV export for Super Admin and Platform Admin, itself audited | Filter by action and record only |
+| Email monitoring | Red banner in admin when emails failed in the last 7 days, with a link to the delivery log | Delivery log only |
+| Treatment plans | The patient is notified (app and email, by preference) when a practitioner saves or changes the status of their plan: practitioner's name only | No notification |
+| Clinical review | Reviewers notified of submissions; authors notified of decisions; per-item approval history with reviewer identity, role, time, status change and note | Audit log only |
+| Dependencies | Patched versions of the Prisma tool's sub-dependencies pinned (`npm audit`: 0 vulnerabilities) | 4 accepted tooling advisories |
+| Deployment | Scripted: fresh backup and restore test, image tagged for rollback, schema and counts before and after, rehearsal, health checks, full log; rollback override rehearsed on live-data copy. Deployment only on the written instruction `DEPLOY PARMSUKH RELEASE <commit>` | Manual steps |
+
 Implementation and evidence: `ops/COMPLETION-REPORT.md`, `ops/CLINICAL-GOVERNANCE.md`, `ops/ROLES-AND-PERMISSIONS.md`,
 `ops/DEPLOYMENT-READINESS.md`.

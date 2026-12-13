@@ -29,22 +29,23 @@ export default async function MyOrders() {
               {o.status === "DELIVERED" && <form action={requestOrderAction}><input type="hidden" name="id" value={o.id} /><input type="hidden" name="kind" value="return" /><button className="btn-ghost btn-sm">{t("dashboard.orders.requestReturn")}</button></form>}
             </div>
           </div>
-          <table className="table mt-3"><tbody>
+          <div className="mt-3 overflow-x-auto"><table className="table"><tbody>
             {o.items.map((i) => <tr key={i.id}><td>{i.name}<div className="text-xs text-charcoal-500">{t("dashboard.orders.batch", { batch: i.batchNo ?? "" })}</div></td><td>× {i.quantity}</td><td className="text-right">{inr(i.price * i.quantity)}</td></tr>)}
             <tr><td colSpan={2} className="text-right text-charcoal-500">{t("dashboard.orders.delivery")}</td><td className="text-right">{o.shipping ? inr(o.shipping) : t("dashboard.orders.free")}</td></tr>
             {o.discount > 0 && <tr><td colSpan={2} className="text-right text-charcoal-500">{t("dashboard.orders.discount")}</td><td className="text-right">−{inr(o.discount)}</td></tr>}
             <tr><td colSpan={2} className="text-right font-semibold">{t("dashboard.orders.total", { tax: inr(o.tax) })}</td><td className="text-right font-semibold">{inr(o.total)}</td></tr>
-          </tbody></table>
+          </tbody></table></div>
           {o.trackingNo && <p className="mt-2 text-sm">{t("dashboard.orders.courier", { courier: o.courier ?? "", tracking: o.trackingNo })}</p>}
           <div className="mt-2 flex flex-wrap gap-2 text-xs text-charcoal-500">{o.events.map((e) => <span key={e.id}>{label(e.status)} {fmtDate(e.createdAt, intl)} ›</span>)}</div>
         </div>
       ))}
       <section className="card">
         <h2 className="section-title">{t("dashboard.orders.appointmentPayments")}</h2>
-        <table className="table mt-3">
+        {/* Five columns: on a phone the table scrolls inside its box, not the whole page. */}
+        <div className="mt-3 overflow-x-auto"><table className="table">
           <thead><tr><th>{t("dashboard.orders.booking")}</th><th>{t("dashboard.orders.date")}</th><th>{t("dashboard.orders.amount")}</th><th>{t("dashboard.orders.method")}</th><th>{t("dashboard.orders.status")}</th></tr></thead>
           <tbody>{payments.map((a) => <tr key={a.id}><td>{a.ref}</td><td>{fmtDate(a.date, intl)}</td><td>{inr(a.fee - a.discount)}</td><td>{label(a.paymentMethod)}</td><td><Badge s={a.paymentStatus} /></td></tr>)}</tbody>
-        </table>
+        </table></div>
       </section>
     </div>
   );

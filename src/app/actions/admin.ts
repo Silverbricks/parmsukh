@@ -45,6 +45,7 @@ export async function createStaff(_: FormState, fd: FormData): Promise<FormState
   try {
     const u = await db.user.create({ data: { role, name: str(fd, "name"), email: str(fd, "email").toLowerCase(), passwordHash: await bcrypt.hash(password, 12) } });
     await audit(s, "STAFF_CREATED", "User", u.id, { role });
+    await (await import("@/lib/security-alerts")).securityAlert("staff account created", `${s.name} created the staff account ${u.name} with the role ${role}.`);
   } catch (e) {
     if (isUnique(e)) return { error: await msg("emailInUse") };
     throw e;
@@ -62,6 +63,7 @@ export async function toggleUser(fd: FormData) {
   await db.user.update({ where: { id: u.id }, data: { active: !u.active, sessionVersion: { increment: 1 } } });
   if (u.role === "DOCTOR") await db.doctor.updateMany({ where: { userId: u.id }, data: { active: !u.active } });
   await audit(s, u.active ? "USER_DEACTIVATED" : "USER_ACTIVATED", "User", u.id);
+  if (!u.active) await (await import("@/lib/security-alerts")).securityAlert("staff account re-activated", `${s.name} re-activated the staff account ${u.name} (${u.role}).`);
   revalidatePath("/admin/staff");
 }
 
@@ -74,7 +76,58 @@ export async function resetStaffPassword(_: FormState, fd: FormData): Promise<Fo
   // A reset signs the account out everywhere, so a stolen session stops working at once.
   await db.user.update({ where: { id: u.id }, data: { passwordHash: await bcrypt.hash(password, 12), sessionVersion: { increment: 1 } } });
   await audit(s, "PASSWORD_RESET", "User", u.id);
+  if (u.role !== "PATIENT") await (await import("@/lib/security-alerts")).securityAlert("staff password reset", `${s.name} reset the password of the staff account ${u.name} (${u.role}).`);
   return { message: await msg("passwordReset", { name: u.name }) };
+}
+
+
+/**
+ * Account security for a staff member (release readiness 13 Dec 2026):
+ * - "signout": signs the account out on every device (anyone who may manage that role; also for one's own account).
+ * - "resetTotp": removes the authenticator app so it is set up again at the next sign-in. Super Admins only, never for
+ *   their own account (a stolen session must not be able to replace the owner's authenticator), with a reason.
+ * Both are audited and alerted.
+ */
+export async function staffSecurity(_: FormState, fd: FormData): Promise<FormState> {
+  const s = await requirePermission("staff:manage");
+  const op = str(fd, "op"), reason = str(fd, "reason").slice(0, 500);
+  const u = await db.user.findUnique({ where: { id: str(fd, "id") } });
+  if (!u || u.role === "PATIENT") return { error: await msg("notAllowed") };
+  if (u.id !== s.uid && !canManageRole(s.role, u.role as Role)) return { error: await msg("notAllowed") };
+  const { securityAlert } = await import("@/lib/security-alerts");
+  if (op === "signout") {
+    await db.user.update({ where: { id: u.id }, data: { sessionVersion: { increment: 1 } } });
+    await audit(s, "USER_SIGNED_OUT_EVERYWHERE", "User", u.id, reason ? { reason } : undefined);
+    if (u.id === s.uid) redirect("/staff-login");
+    revalidatePath("/admin/staff");
+    return { message: await msg("signedOutEverywhere", { name: u.name }) };
+  }
+  if (op === "resetTotp") {
+    if (s.role !== "SUPER_ADMIN") return { error: await msg("superOnly") };
+    if (u.id === s.uid) return { error: await msg("notOwnAuthenticator") };
+    if (reason.length < 10) return { error: await msg("needReason") };
+    await db.user.update({ where: { id: u.id }, data: { totpSecretEnc: null, totpPendingEnc: null, totpEnabledAt: null, totpLastStep: 0, totpRecovery: null, sessionVersion: { increment: 1 } } });
+    await audit(s, "STAFF_TOTP_RESET", "User", u.id, { reason });
+    await securityAlert("authenticator reset", `${s.name} reset the authenticator app of the staff account ${u.name} (${u.role}). It will be set up again at the next sign-in.`);
+    revalidatePath("/admin/staff");
+    return { message: await msg("totpReset", { name: u.name }) };
+  }
+  return { error: await msg("notAllowed") };
+}
+
+/** The dedicated security-alert address (Super Admin only). Both the old and new recipients are told about a change. */
+export async function saveSecurityAlertEmail(_: FormState, fd: FormData): Promise<FormState> {
+  const s = await requirePermission("clinic:manage");
+  if (s.role !== "SUPER_ADMIN") return { error: await msg("superOnly") };
+  const { EMAIL_SHAPE, SECURITY_ALERT_SETTING, securityAlert } = await import("@/lib/security-alerts");
+  const value = str(fd, "security_alert_email").trim().toLowerCase();
+  if (value && !EMAIL_SHAPE.test(value)) return { error: await msg("validEmail") };
+  await securityAlert("alert address changed", `${s.name} changed where PARMSUKH security alerts are sent${value ? "" : " (back to every Super Admin)"}.`);
+  await db.clinicSetting.upsert({ where: { key: SECURITY_ALERT_SETTING }, create: { key: SECURITY_ALERT_SETTING, value }, update: { value } });
+  await audit(s, "SECURITY_ALERT_EMAIL_UPDATED", "ClinicSetting", SECURITY_ALERT_SETTING, { set: !!value });
+  await securityAlert("alert address set", `${s.name} set this address to receive PARMSUKH security alerts.`);
+  revalidatePath("/admin/settings");
+  return { message: await msg("settingsSaved") };
 }
 
 // ───────────── Clinic settings & coupons ─────────────

@@ -1,4 +1,5 @@
 "use server";
+import { notifyReview } from "@/lib/review-notify";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -122,6 +123,7 @@ async function transition(kind: "article" | "faq", fd: FormData): Promise<FormSt
   const r = kind === "article" ? await db.knowledgeArticle.updateMany({ where, data }) : await db.knowledgeFaq.updateMany({ where, data });
   if (!r.count) return { error: t("adminKnowledge.changed") };
   await audit(s, `KNOWLEDGE_${kind.toUpperCase()}_${action}`, kind === "article" ? "KnowledgeArticle" : "KnowledgeFaq", id, { from: item.status, to, ...(note ? { note } : {}) });
+  await notifyReview(action, { title: "title" in item ? item.title : item.question, authorId: item.authorId }, { uid: s.uid, name: s.name });
   revalidatePath(kind === "article" ? `/admin/knowledge/${id}` : `/admin/knowledge/faqs/${id}`);
   revalidateKnowledge(item.system, "slug" in item ? item.slug : undefined);
   return { message: t("adminKnowledge.done", { action: t(`adminKnowledge.action.${action}`) }) };

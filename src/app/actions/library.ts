@@ -1,4 +1,5 @@
 "use server";
+import { notifyReview } from "@/lib/review-notify";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -82,7 +83,8 @@ export async function entryTransition(_: FormState, fd: FormData): Promise<FormS
     },
   });
   if (res.count === 0) return { error: tr("adminContent.library.changed") };
-  await audit(s, `LIBRARY_ENTRY_${action}`, "LibraryEntry", id, { from: e.status, to: t.to });
+  await audit(s, `LIBRARY_ENTRY_${action}`, "LibraryEntry", id, { from: e.status, to: t.to, ...(note ? { note } : {}) });
+  await notifyReview(action, { title: e.title, authorId: e.authorId }, { uid: s.uid, name: s.name });
   revalidatePath(`/admin/library/${id}`);
   revalidatePath("/knowledge/health-library");
   return { message: tr("adminContent.common.done", { action: tr.label("adminContent.entryAction", action, t.label) }) };

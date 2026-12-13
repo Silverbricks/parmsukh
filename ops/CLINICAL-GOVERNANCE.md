@@ -37,6 +37,12 @@ Draft ──submit──▶ Under review ──approve──▶ Approved ──p
 - Published pages are due for review again within 24 months (library and condition pages) or 12 months (Knowledge Centre
   articles).
 - The review queue (`/admin/approvals`) lists everything under review or approved and waiting for publication.
+- **Notifications** (release readiness, 13 Dec): when an item is sent for review, every active reviewer is told in the
+  app and by email; when a reviewer approves it or asks for changes, the author is told. Messages carry only the title
+  and the reviewer's name, never the reviewer's note (read it in admin) and nothing about patients.
+- **Approval history** on each item's admin page (library entries, condition pages, Knowledge Centre articles and FAQs,
+  anatomy pages): every action with the person, their role, the time, the status change and the reviewer's note, taken
+  from the audit log, which cannot be edited. Shown to reviewers and to those who can read the audit log.
 
 ## 3. Content rules checked by the software
 

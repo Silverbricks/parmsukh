@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ContentHistory } from "@/components/content-history";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
@@ -51,6 +52,7 @@ export default async function ConditionAdmin({ params }: { params: Promise<{ id:
         </div>
       </div>
       {editable ? <div className="card"><ConditionForm c={c} /></div> : <div className="card"><ConditionView c={c} /></div>}
+      <ContentHistory entity="HealthCondition" id={id} show={can(s.role, "audit:view") || can(s.role, "content:review")} />
     </div>
   );
 }

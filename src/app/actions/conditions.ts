@@ -1,4 +1,5 @@
 "use server";
+import { notifyReview } from "@/lib/review-notify";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -80,7 +81,8 @@ export async function conditionTransition(_: FormState, fd: FormData): Promise<F
     },
   });
   if (res.count === 0) return { error: tr("adminContent.conditions.changed") };
-  await audit(s, `CONDITION_${action}`, "HealthCondition", id, { from: c.status, to: t.to });
+  await audit(s, `CONDITION_${action}`, "HealthCondition", id, { from: c.status, to: t.to, ...(note ? { note } : {}) });
+  await notifyReview(action, { title: c.name, authorId: c.authorId }, { uid: s.uid, name: s.name });
   revalidatePath(`/admin/conditions/${id}`);
   revalidatePath("/conditions");
   revalidatePath(`/conditions/${c.slug}`);

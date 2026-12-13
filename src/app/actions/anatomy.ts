@@ -1,4 +1,5 @@
 "use server";
+import { notifyReview } from "@/lib/review-notify";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -88,6 +89,7 @@ export async function anatomyTransition(_: FormState, fd: FormData): Promise<For
   const r = what === "page" ? await db.anatomyPage.updateMany({ where, data }) : await db.anatomyDiagram.updateMany({ where, data });
   if (!r.count) return { error: t("adminKnowledge.changed") };
   await audit(s, `ANATOMY_${what.toUpperCase()}_${action}`, what === "page" ? "AnatomyPage" : "AnatomyDiagram", id, { from: item.status, to, ...(note ? { note } : {}) });
+  await notifyReview(action, { title: item.title, authorId: item.authorId }, { uid: s.uid, name: s.name });
   const page = what === "page" ? item as { slug: string; kind: string } : await db.anatomyPage.findUnique({ where: { id: (item as { pageId: string }).pageId } });
   refresh(page?.slug, page?.kind);
   return { message: t("adminKnowledge.done", { action: t(`adminKnowledge.action.${action}`) }) };

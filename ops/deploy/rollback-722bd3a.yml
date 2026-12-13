@@ -1,0 +1,11 @@
+# Rollback override for the 13 Dec 2026 release (see ops/DEPLOYMENT-READINESS.md §6).
+# Runs the previous image (tagged parmsukh-parmsukh:722bd3a before deploying) on the UPGRADED database, keeping
+# everything entered after the release. Its own start-up schema step is skipped on purpose: that step would try to
+# remove the new tables and columns, and Prisma refuses (rehearsed 13 Dec on a copy of live data), so the container
+# would not start. The previous application itself runs on the upgraded database (rehearsed: every page 200, no
+# database errors). Use with:
+#   docker compose -f docker-compose.vps.yml -f ops/deploy/rollback-722bd3a.yml up -d --no-build
+services:
+  parmsukh:
+    image: parmsukh-parmsukh:722bd3a
+    entrypoint: ["sh", "-c", "mkdir -p /data/storage && exec ./node_modules/.bin/next start -p 3000 -H 0.0.0.0"]

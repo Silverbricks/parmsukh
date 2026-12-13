@@ -26,6 +26,14 @@ model User {
   // Incremented to sign the user out everywhere (password reset / change).
   sessionVersion  Int       @default(0)
   lastLoginAt     DateTime?
+  // Authenticator app (staff second sign-in step, release readiness 13 Dec 2026). The secret is encrypted with
+  // HEALTH_DATA_KEY; totpPendingEnc holds a secret being set up until its first code is confirmed. totpLastStep is the
+  // newest 30-second step already used (codes cannot be replayed). Recovery codes are stored as SHA-256 hashes (JSON).
+  totpSecretEnc   String?
+  totpPendingEnc  String?
+  totpEnabledAt   DateTime?
+  totpLastStep    Int       @default(0)
+  totpRecovery    String?
   // Preferred language (en | hi | pa). Restored on every sign-in, so it follows the user across devices.
   locale          String?
   createdAt       DateTime  @default(now())

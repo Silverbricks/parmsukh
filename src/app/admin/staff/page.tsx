@@ -2,7 +2,7 @@ import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { ActionForm } from "@/components/action-form";
 import { Badge, Field, PageHeader, Select } from "@/components/ui";
-import { createStaff, resetStaffPassword, toggleUser } from "@/app/actions/admin";
+import { createStaff, resetStaffPassword, staffSecurity, toggleUser } from "@/app/actions/admin";
 import { ROLE_LABELS, ROLE_PERMISSIONS, canManageRole } from "@/lib/rbac";
 import type { Role } from "@/lib/session";
 import { fmtDateTime } from "@/lib/format";
@@ -23,12 +23,13 @@ export default async function Staff() {
       <PageHeader title={t("admin.nav.staff")} sub={t("admin.staff.sub")} />
       <div className="card overflow-x-auto">
         <table className="table">
-          <thead><tr><th>{t("admin.staff.name")}</th><th>{t("admin.staff.role")}</th><th>{t("admin.staff.email")}</th><th>{t("admin.staff.lastLogin")}</th><th>{t("admin.staff.actionsLogged")}</th><th>{t("admin.staff.status")}</th><th /></tr></thead>
+          <thead><tr><th>{t("admin.staff.name")}</th><th>{t("admin.staff.role")}</th><th>{t("admin.staff.email")}</th><th>{t("admin.staff.lastLogin")}</th><th>{t("admin.staff.actionsLogged")}</th><th>{t("admin.staff.authenticator")}</th><th>{t("admin.staff.status")}</th><th /></tr></thead>
           <tbody>{users.map((u) => {
             const a = activity.find((x) => x.userId === u.id);
             return (
               <tr key={u.id}>
                 <td>{u.name}</td><td>{role(u.role)}</td><td>{u.email}</td><td>{fmtDateTime(u.lastLoginAt, intl)}</td><td>{a?._count ?? 0}</td>
+                <td data-testid={`totp-${u.email}`}>{u.totpEnabledAt ? <Badge s="CONFIRMED" text={`${t("admin.staff.totpOn")} · ${fmtDateTime(u.totpEnabledAt, intl)}`} /> : <Badge s="PENDING" text={t("admin.staff.totpOff")} />}</td>
                 <td>{u.active ? <Badge s="CONFIRMED" text={t("admin.staff.active")} /> : <Badge s="CANCELLED" text={t("admin.staff.disabled")} />}</td>
                 <td>{u.id !== s.uid && <form action={toggleUser}><input type="hidden" name="id" value={u.id} /><button className="btn-ghost btn-sm">{u.active ? t("admin.staff.deactivate") : t("admin.staff.activate")}</button></form>}</td>
               </tr>
@@ -52,6 +53,13 @@ export default async function Staff() {
             <Select label={t("admin.staff.account")} name="id" required options={users.map((u) => [u.id, `${u.name} (${role(u.role)})`] as [string, string])} />
             <Field label={t("admin.staff.newPassword")} name="password" type="password" required minLength={8} />
           </ActionForm>
+          <h2 className="section-title mt-6">{t("admin.staff.security")}</h2>
+          <p className="mt-1 text-xs text-charcoal-600">{t("admin.staff.securityHelp")}</p>
+          <div data-testid="staff-security"><ActionForm action={staffSecurity} submit={t("admin.staff.apply")} resetOnSuccess className="mt-3 space-y-3">
+            <Select label={t("admin.staff.account")} name="id" required options={users.filter((u) => u.id === s.uid || canManageRole(s.role, u.role as Role)).map((u) => [u.id, `${u.name} (${role(u.role)})`] as [string, string])} />
+            <Select label={t("admin.staff.op")} name="op" required options={[["signout", t("admin.staff.opSignout")], ...(s.role === "SUPER_ADMIN" ? [["resetTotp", t("admin.staff.opResetTotp")] as [string, string]] : [])]} />
+            <Field label={t("admin.staff.reason")} name="reason" />
+          </ActionForm></div>
           <h3 className="mt-6 font-semibold">{t("admin.staff.permissions")}</h3>
           <ul className="mt-2 space-y-1 text-xs">
             {(Object.keys(ROLE_PERMISSIONS) as Role[]).filter((r) => r !== "PATIENT").map((r) => <li key={r}><b>{role(r)}:</b> {ROLE_PERMISSIONS[r].join(", ")}</li>)}

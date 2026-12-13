@@ -132,7 +132,14 @@
   "role": "Role",
   "action": "Action",
   "record": "Record",
-  "details": "Details"
+  "details": "Details",
+  "userSearch": "Staff name or email",
+  "allRoles": "All roles",
+  "textSearch": "Search text",
+  "from": "From",
+  "to": "To",
+  "export": "Export CSV",
+  "showing": "Showing the newest {shown} of {total} matching entries."
  },
  "coupons": {
   "title": "Coupons & discounts",
@@ -294,7 +301,11 @@
   "holidaysHint": "No appointments can be booked on these dates.",
   "invoicePrefix": "Invoice prefix",
   "integrationsTitle": "Integrations not yet connected:",
-  "integrationsText": "payment gateway (Razorpay / PayU), SMS / WhatsApp provider, email service, video consultation provider. The system currently uses a test payment option and queues notifications in the database. Configure provider API keys via environment variables when ready."
+  "integrationsText": "payment gateway (Razorpay / PayU), SMS / WhatsApp provider, email service, video consultation provider. The system currently uses a test payment option and queues notifications in the database. Configure provider API keys via environment variables when ready.",
+  "alerts": "Security alerts",
+  "alertsHelp": "Where PARMSUKH sends security alerts (locked sign-ins, authenticator changes, new staff accounts, password resets, emergency record access). Leave empty to send them to every Super Admin. Alerts never contain patient or clinical details.",
+  "alertEmail": "Security alert email",
+  "alertsSuperOnly": "Only a Super Admin can change this address."
  },
  "staff": {
   "sub": "Doctors are added from the Doctors page.",
@@ -315,7 +326,17 @@
   "newPassword": "New password",
   "permissions": "Role permissions",
   "deactivate": "Deactivate",
-  "activate": "Activate"
+  "activate": "Activate",
+  "authenticator": "Authenticator",
+  "totpOn": "Set up",
+  "totpOff": "Not set up yet",
+  "security": "Account security",
+  "securityHelp": "Sign an account out on every device (for example after a lost laptop), or reset a lost authenticator app (Super Admin only, never your own). Both are recorded in the audit log and sent as security alerts.",
+  "op": "Action",
+  "opSignout": "Sign out on every device",
+  "opResetTotp": "Reset authenticator app",
+  "reason": "Reason (required for an authenticator reset)",
+  "apply": "Apply"
  },
  "practitioners": {
   "all": "All",
@@ -472,7 +493,11 @@
   "countryExists": "That country already exists.",
   "countrySaved": "{name} saved.",
   "countryAdded": "{name} added (switched off).",
-  "superOnlyEmailChange": "Only a Super Admin can replace a confirmed login email. Ask a Super Admin to do this after checking the patient's identity."
+  "superOnlyEmailChange": "Only a Super Admin can replace a confirmed login email. Ask a Super Admin to do this after checking the patient's identity.",
+  "signedOutEverywhere": "{name} has been signed out on every device.",
+  "notOwnAuthenticator": "You cannot reset your own authenticator. Use a recovery code, or ask another Super Admin.",
+  "needReason": "Give a reason (at least 10 characters).",
+  "totpReset": "The authenticator of {name} was reset. They will set it up again at their next sign-in."
  },
  "status": {
   "REQUESTED": "Requested",
@@ -525,5 +550,7 @@
   "equipmentEnabled": "Equipment store",
   "bookingEnabled": "Natural practitioner booking",
   "physioEnabled": "Physiotherapy booking"
- }
+ },
+ "emailFailures": "{n} email(s) failed to send in the last 7 days. Check the email settings and the delivery log.",
+ "emailFailuresLink": "Open the delivery log"
 }

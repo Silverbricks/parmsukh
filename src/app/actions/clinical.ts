@@ -19,6 +19,7 @@ import { sealText } from "@/lib/secure-data";
 import { nextCareConsultationNo, nextCareRecommendationNo } from "@/lib/ids";
 import { istNow, str } from "@/lib/format";
 import { sendSecurityNotice } from "@/lib/email";
+import { notify } from "@/lib/notify";
 import { getT } from "@/i18n/server";
 import type { FormState } from "./auth";
 
@@ -48,6 +49,24 @@ async function consentProblem(patientId: string) {
 }
 
 const err = async (code: string) => ({ error: (await getT())(`clinical.err.${code}`) });
+/**
+ * Tells the patient that a practitioner changed their treatment plan (release readiness 13 Dec 2026): in the app and
+ * by email, in the patient's language. Never any clinical detail: only who changed it and where to read it.
+ */
+async function notifyPlanChange(patientId: string, doctorId: string) {
+  const [patient, doctor] = await Promise.all([
+    db.patient.findUnique({ where: { id: patientId }, select: { userId: true, email: true, user: { select: { locale: true } } } }),
+    db.doctor.findUnique({ where: { id: doctorId }, select: { user: { select: { name: true } } } }),
+  ]);
+  if (!patient) return;
+  const { emailLang } = await import("@/lib/email");
+  const l = await emailLang(patient.user?.locale);
+  const subject = l.t("notifications.care.planSubject");
+  const message = `PARMSUKH: ${l.t("notifications.care.planMessage", { name: doctor?.user.name ?? "" })}`;
+  if (patient.userId) await notify({ userId: patient.userId, channel: "IN_APP", subject, message, category: "HEALTH" });
+  if (patient.email) await notify({ email: patient.email, userId: patient.userId ?? undefined, channel: "EMAIL", subject, message, locale: l.lang, category: "HEALTH" });
+}
+
 const done = async (actor: ClinicalActor, patientId: string, code: string) => {
   revalidatePath(`${actor.base}/${patientId}`);
   return { ok: true, message: (await getT())(`clinical.msg.${code}`) };
@@ -227,6 +246,7 @@ export async function saveTreatmentPlan(_: FormState, fd: FormData): Promise<For
     return tx.treatmentPlan.create({ data: { patientId, doctorId: doctor.id, version: (last?.version ?? 0) + 1, previousId: active?.id ?? null, bodyEnc: seal(body), changeReasonEnc: active ? sealText(clip(reason)) : "", createdById: actor.session.uid } });
   });
   await clinicalAudit(actor, "PLAN_SAVE", patientId, { version: plan.version });
+  await notifyPlanChange(patientId, doctor.id);
   return done(actor, patientId, "planSaved");
 }
 
@@ -242,6 +262,7 @@ export async function setTreatmentPlanStatus(_: FormState, fd: FormData): Promis
   const r = await db.treatmentPlan.updateMany({ where: { id: plan.id, status: plan.status }, data: { status: to, statusReasonEnc: reason ? sealText(clip(reason)) : "", statusChangedAt: new Date() } });
   if (!r.count) return err("unknown");
   await clinicalAudit(actor, "PLAN_STATUS", patientId, { version: plan.version, from: plan.status, to });
+  await notifyPlanChange(patientId, doctor.id);
   return done(actor, patientId, "saved");
 }
 
@@ -311,7 +332,9 @@ export async function breakGlass(_: FormState, fd: FormData): Promise<FormState>
   await openBreakGlass(s, patientId, clip(reason));
   const admins = await db.user.findMany({ where: { role: "SUPER_ADMIN", active: true, email: { not: null } }, select: { email: true } });
   const when = new Date().toISOString().replace("T", " ").slice(0, 16) + " UTC";
-  await Promise.all(admins.map((a) => sendSecurityNotice(a.email!, "PARMSUKH emergency record access",
+  const to = await (await import("@/lib/security-alerts")).securityAlertRecipients();
+  const extra = admins.map((a) => a.email!).filter((e) => !to.includes(e));
+  await Promise.all([...to, ...extra].map((addr) => sendSecurityNotice(addr, "PARMSUKH emergency record access",
     `${s.name} opened emergency (break-glass) access to the clinical record of patient ${patient.patientCode} at ${when}. The reason is recorded in the audit log. If this was not expected, review it in PARMSUKH Super Admin.`, "en").catch(() => null)));
   redirect(`/admin/manage-patients/${patientId}/record`);
 }

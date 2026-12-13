@@ -21,20 +21,22 @@ export type Permission =
   // Member announcements are a Super Admin task.
   | "notifications:manage"
   // Verification Team: review practitioner documents and decide on verification, without managing the practitioner.
-  | "practitioners:verify";
+  | "practitioners:verify"
+  // Release readiness 13 Dec 2026: exporting the audit log (a copy leaves the system): Super Admin and Platform Admin.
+  | "audit:export";
 
 const ADMIN_ALL: Permission[] = [
   "admin:access", "doctors:manage", "staff:manage", "clinic:manage", "products:manage",
   "orders:manage", "appointments:manage", "patients:read", "patients:create", "patients:manage",
   "reports:view", "audit:view", "products:approve", "content:edit", "content:review", "countries:manage",
   "translations:edit", "languages:manage", "private:manage", "private:identity", "urls:manage",
-  "notifications:manage", "practitioners:verify",
+  "notifications:manage", "practitioners:verify", "audit:export",
 ];
 
 export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   SUPER_ADMIN: ADMIN_ALL,
   // Private enquiries are limited to the Super Admin and Enquiry Coordinators (least privilege, SRS §7).
-  DOCTOR_ADMIN: ADMIN_ALL.filter((p) => p !== "audit:view" && p !== "countries:manage" && p !== "languages:manage" && p !== "urls:manage" && p !== "notifications:manage" && !p.startsWith("private:")),
+  DOCTOR_ADMIN: ADMIN_ALL.filter((p) => p !== "audit:view" && p !== "audit:export" && p !== "countries:manage" && p !== "languages:manage" && p !== "urls:manage" && p !== "notifications:manage" && !p.startsWith("private:")),
   DOCTOR: ["doctor:panel"],
   RECEPTIONIST: ["admin:access", "appointments:manage", "patients:read", "patients:create"],
   STORE_MANAGER: ["admin:access", "products:manage"],
@@ -46,7 +48,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   // organisation settings, content workflows as an editor, reports, audit log viewing). Clinical governance limits: no
   // content:review (cannot approve clinical content), no patient records or registry, no private enquiries, and audit
   // records are read-only for everyone (no role can erase them).
-  PLATFORM_ADMIN: ["admin:access", "staff:manage", "clinic:manage", "doctors:manage", "practitioners:verify", "products:manage", "countries:manage", "languages:manage", "translations:edit", "urls:manage", "notifications:manage", "reports:view", "audit:view", "content:edit"],
+  PLATFORM_ADMIN: ["admin:access", "staff:manage", "clinic:manage", "doctors:manage", "practitioners:verify", "products:manage", "countries:manage", "languages:manage", "translations:edit", "urls:manage", "notifications:manage", "reports:view", "audit:view", "audit:export", "content:edit"],
   // Practitioner verification only: qualifications, registration and documents, requesting more evidence, and the
   // verification decision (approve, send back, escalate). No patients, clinical records, prescriptions or finance.
   VERIFICATION_TEAM: ["admin:access", "practitioners:verify"],

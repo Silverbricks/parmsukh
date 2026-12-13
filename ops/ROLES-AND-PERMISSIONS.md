@@ -1,6 +1,6 @@
 # PARMSUKH: roles and permissions
 
-This is the matrix the server enforces, generated from `src/lib/rbac.ts` (13 Dec 2026). Every admin page and server
+This is the matrix the server enforces, generated from `src/lib/rbac.ts` (13 Dec 2026, release readiness). Every admin page and server
 action checks these permissions on the server. Hiding a button is never the only control. If this table and the code
 ever differ, the code is what runs: regenerate the table.
 
@@ -31,6 +31,7 @@ ever differ, the code is what runs: regenerate the table.
 | `urls:manage` | ✓ | ✓ |  |  |  |  |  |  |  |  |  |
 | `notifications:manage` | ✓ | ✓ |  |  |  |  |  |  |  |  |  |
 | `practitioners:verify` | ✓ | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |
+| `audit:export` | ✓ | ✓ |  |  |  |  |  |  |  |  |  |
 | `doctor:panel` |  |  |  |  |  |  |  |  |  | ✓ |  |
 | `patient:portal` |  |  |  |  |  |  |  |  |  |  | ✓ |
 
@@ -42,7 +43,7 @@ ever differ, the code is what runs: regenerate the table.
 - Practitioners.
 - The store catalogue.
 - Content, as an editor.
-- Reports and the audit log.
+- Reports and the audit log (search, filter and CSV export; every export is itself recorded).
 
 Clinical governance limits:
 - It cannot approve or publish clinical content (no `content:review`), so it cannot bypass clinical approval.
@@ -71,5 +72,13 @@ There is no separate business or organisation onboarding in this release. Clinic
 - **Clinical records.** Only the treating practitioner can open them, with the patient's consent. Break-glass access is
   Super Admin only, needs a reason, is time-limited and is shown to the patient.
 - **Patients' own records.** Patients can read their own records but never edit practitioner-authored instructions.
-- **Staff sign-in.** When email is configured, staff also enter an emailed one-time code; without email, sign-in is by
-  password only. Staff sessions last 8–10 hours depending on the role.
+- **Staff sign-in.** Every staff account (every role except Patient) must use an authenticator app after the password;
+  it is set up at the first sign-in (after an emailed code when email works) and cannot be switched off. Staff sessions
+  last 8–10 hours depending on the role.
+- **Account security actions.** Anyone with `staff:manage` can sign an account they manage (or their own) out on every
+  device. Only a Super Admin can reset another person's authenticator app, with a reason, and never their own. Only a
+  Super Admin can change where security alerts are sent. All of these are audited and alerted.
+- **Audit export.** `audit:export` (Super Admin, Platform Admin) downloads the filtered audit log as CSV.
+- **Notifications.** Reviewers are told when content is sent for review, and authors when a reviewer approves it or
+  asks for changes (title and reviewer name only). Patients are told when their treatment plan changes (practitioner's
+  name only, no clinical details).

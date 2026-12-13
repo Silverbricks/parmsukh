@@ -2,158 +2,157 @@
 
 Date: 13 December 2026 · Branch: main (local) · Production: unchanged on 722bd3a
 
-For Dr Parmsukh. Nothing has been pushed, merged or deployed. No production data, DNS, environment variable or payment
-setting was changed. On the server, only read-only checks ran: backup status, the restore test (into a temporary
-folder) and an upgrade rehearsal on a throwaway copy of the database. Both temporary copies were deleted.
+For Dr Parmsukh and the development team. Nothing has been pushed, merged or deployed. No production data, DNS,
+environment variable or payment setting was changed. On the server only read-only checks and throwaway rehearsals ran
+(listed in §7 and §8); every temporary copy was deleted.
 
-## Final report (owner decisions of 13 Dec 2026)
+## Final release report (release readiness instruction, 13 Dec 2026)
 
-### 1. Completed features
+### 1. Completed development checklist
 
-Everything approved on 13 Dec is built and tested:
+Owner decisions of 13 Dec (commit 6f75765), all built and tested: six-state clinical content workflow; configurable
+condition groups (10 / 8 / 6); separate Homoeopathy, Ayurveda and herbal sections and relevant anatomy on condition
+pages; Platform Admin and Verification Team scopes; patient treatment plans (Active, Paused, Completed, Discontinued).
 
-- **Clinical content workflow, six states.** Draft → Under review → Changes requested / Approved → Published → Archived,
-  for herb and library entries, condition pages, Knowledge Centre articles (Homoeopathy, Ayurveda, Natural Wellness),
-  FAQs and anatomy pages.
-  - Approval is separate from publication; the content rules are checked again at publication.
-  - Only drafts and pages with requested changes can be edited.
-  - The author can never approve their own work.
-  - The review queue lists items under review and approved items waiting for publication.
-- **Condition libraries: configurable groups.** The approved groups (General 10, Digestive by organ 8,
-  Bones/Joints/Muscles 6) are stored in the database.
-  - They can be added, renamed in English, Hindi and Punjabi, reordered and switched off in `/admin/conditions/groups`,
-    without code changes.
-  - They are created automatically on first use.
-- **Platform Admin (approved scope).** Platform settings, staff accounts and permissions, practitioners, organisation
-  settings, content editing, reports and the audit log.
-  - It cannot approve or publish clinical content.
-  - It has no patient registry, patient records or private enquiries, and cannot create roles with more rights than its
-    own.
-- **Verification Team (approved scope).** Reviews documents and can request more evidence (the practitioner is emailed
-  what is needed, with no clinical content).
-  - Decides applications: approve, send back, or escalate to a senior admin. Escalated applications wait for someone who
-    manages practitioners.
-  - Has a verification history tab.
-  - Cannot suspend, reinstate, edit profiles or set clinical permissions, and has no patients, prescriptions or finance.
-- **Patient treatment plans.** Practitioners can pause, resume, complete or discontinue a plan; a reason is required except
-  to resume, and the patient sees it. Patients see:
-  - The plan status (Active, Paused, Completed, Discontinued).
-  - Practitioner, start date, last update and review date.
-  - The approved instructions.
-  - Follow-up schedule and progress.
-  - Every change with its reason.
-  - Their previous plans.
+Release readiness (this commit):
 
-  The plan is read-only for patients and included in their data download. Every change is audited and encrypted.
-- **Release preparation.** `ops/DEPLOYMENT-READINESS.md`, `ops/ROLES-AND-PERMISSIONS.md`, `ops/CLINICAL-GOVERNANCE.md`,
-  `ops/migrations/2026-12-13-DATABASE-CHANGES.md`, and an upgrade rehearsal script
-  (`ops/migrations/2026-12-13-rehearse-upgrade.sh`).
+| Requirement | Delivered |
+|---|---|
+| MFA for privileged and sensitive accounts, not email alone | Authenticator app (RFC 6238) required for **every staff role**; set up at first sign-in; codes single-use; 8 single-use recovery codes stored as hashes; secret encrypted; no setting turns it off; staff sessions without it are refused |
+| Rate limiting and lockout | Existing per-address limits and per-account password lockout kept; new: 5 wrong authenticator codes stop sign-in for 15 minutes |
+| Record failed logins, password changes, security activity | Existing records kept; new: authenticator failures, set-up, reset, recovery-code use, sign-out everywhere, alert-address change, audit export |
+| Sessions expire and can be revoked | Existing expiry (staff 8–10 h, patients 7 days); new: "Sign out on every device" and authenticator reset end all sessions |
+| Security alerts to a dedicated admin address | Super Admin sets the address in Settings (else every Super Admin); alerts for lockouts, failing codes, authenticator changes, recovery codes, new or re-activated staff, staff password resets, emergency record access. No patient data |
+| Failed email delivery monitoring | Red banner in admin when emails failed in the last 7 days, linking to the delivery log |
+| Clinical review notifications; reviewer identity, timestamps, approval history | Reviewers told of submissions; authors told of decisions; history panel on every content item (person, role, time, status change, note) |
+| Treatment plan version history and change notifications | Versions and reasons existed; new: patient notified (app and email, by preference) of every plan save or status change, practitioner's name only |
+| Audit log search, filters, export permissions | Search by action, staff member, role, dates, record, text; CSV export for Super Admin and Platform Admin only, itself audited |
+| Prisma warnings investigated | Identified, judged not reachable from the website, and fixed anyway by pinning patched versions (`npm audit`: 0) |
+| Deployment and rollback | `ops/deploy/deploy-release.sh` (backup, restore test, rollback tag, rehearsal, health, before/after checks, log; dry run passed on the server); rollback override rehearsed on live-data copy |
+| Wider QA | Phone width (390 px) checks; new tests for practitioner suspension and reinstatement and for notification preferences |
 
-Built earlier in this programme, all tested (parts 4–15 below):
-- Patient Registry and Manage Practitioners.
-- Practitioner permissions.
-- Find a Practitioner.
-- Clinical management: consent, care assignment, records, recommendations, break-glass access.
-- Patient documents and My care.
-- Practitioner dashboard and follow-up reminders.
-- Herbal Library fields.
-- Ayurveda Knowledge Centre.
-- Condition library structure.
-- SEO and mobile report.
-- Security audit.
+Functional review of the areas you listed:
 
-### 2. Outstanding features
+| Module | Status |
+|---|---|
+| Practitioner management: suspension, reinstatement, expiry | Existed; suspension and reinstatement now browser-tested; expired registrations hidden from search, profile and booking (tested) |
+| Clinical governance: reviewer identity, timestamps, approval history | Added history panel and notifications (tested) |
+| Treatment plans: versions and change notifications | Notifications added (tested, including preferences) |
+| Patient consent and privacy controls | Existed: versioned treatment and sharing consent, withdrawal stops new records, privacy page, data download (tested) |
+| Patient dashboard: current and previous plans | Existed (tested) |
+| Condition library: search, categories, related conditions | Existed (tested) |
+| Anatomy links to conditions | Existed (tested) |
+| Notifications: in-app and email preferences | Existed; now browser-tested |
+| Audit logs | Search, filters and export added (tested) |
+| Admin role-based access | Every role's allowed and refused pages tested |
+| Multilingual | English, Hindi, Punjabi interface complete; all Hindi and Punjabi text, including today's new screens, still needs a qualified translator's review |
+| Responsive | Desktop, tablet (768, 1024) and phone (390) checked; see §5 |
 
-| Item | Why it is outstanding | Who |
-|---|---|---|
-| Clinical content: herb monographs, Ayurveda articles, ~40 pages per condition library, recommendation templates | Must be written and approved by qualified people; the software is ready | Clinical authors and reviewers |
-| Hindi and Punjabi review | All translations are drafts | Qualified translators |
-| Resend DNS and email sender | GoDaddy `send` CNAME conflict; needs the domain owner | Owner |
-| Alert email and UptimeRobot | Needs an address and an account | Owner |
-| Legal review and record-retention policy | Needs a lawyer | Owner |
-| Credential rotation | Needs the owner's accounts | Owner |
-| Business or organisation verification | No business onboarding exists in this release (a single organisation), so there is nothing to verify yet | Future release |
-| Subscriptions | Part of the payments release | Next release |
-| Prisma 7 upgrade (fixes 4 tooling advisories) | Major upgrade; not safe to slip into a release candidate | Next release |
-| ESLint | The project has no lint configuration; typecheck is the static check | Recommended follow-up |
+### 2. Security audit results
 
-### 3. Commits included
+- **Git history** (37 commits, all branches): no real keys, passwords or private keys. Only test placeholders.
+  The only environment file ever committed is `.env.example`.
+- **Live settings** (names and lengths only, values never printed): `AUTH_SECRET` 64 characters, `HEALTH_DATA_KEY` 32
+  bytes, `RESEND_API_KEY` and `RESEND_FROM_EMAIL` present, `DEV_SHOW_OTP=false`, `NODE_ENV=production`. Findings:
+  - `STAFF_MFA=off` is set: emailed sign-in codes are off in production today. Remove it (§3.3 of the readiness report).
+  - `SEED_SUPERADMIN_PASSWORD` is still set, and the only live account (the Super Admin) still uses that password
+    (checked by comparison, without revealing it). Change it and remove the setting.
+  - `/opt/parmsukh/.env.save` and `.env.save.1` hold older copies of the settings: delete them.
+  - No live account uses the public demo password from the seed file.
+- **Permissions**: every server action and API route checks permissions on the server; the new actions were added the
+  same way and are covered by tests.
+- **Open**: credential rotation (owner); a professional penetration test before real patients use clinical features
+  (recommended); passkeys (next release).
 
-ec0812c, 6813514, 7b13e88, 56f23b5, ac7b5e9, bd02c5a, 5f01e5c, plus the commit containing this report (owner decisions
-of 13 Dec). Details: `ops/DEPLOYMENT-READINESS.md` §1.
+### 3. Dependency audit results
 
-### 4. Test results (13 Dec 2026, this release)
+| Advisory | Package (via) | Reachable from the website? | Action |
+|---|---|---|---|
+| GHSA-ggr8-5vv4-36mx, high (stack exhaustion on recursive objects) | `deepmerge-ts` 7.1.5 (prisma → @prisma/config) | No: only the Prisma command-line tool loads it, at build and start-up, on PARMSUKH's own configuration | Pinned 8.0.2 |
+| GHSA-38f7-945m-qr2g, high (context mix-up under concurrent RPC) | `effect` 3.16.12 (same) | No: Prisma's tool does not run an RPC server | Pinned 3.22.6 |
+| GHSA-7589-6fvf-x4pw, high (ReDoS in Schema.TemplateLiteral) | `effect` (same) | No: no visitor input reaches it | Pinned 3.22.6 |
+| GHSA-67mh-4wv8-2f99, moderate (development server) | `esbuild` (tsx) | No: development only | `tsx` 4.23.16 |
+
+Result: `npm audit` reports **0 vulnerabilities**. Prisma 7 is not needed for security; it stays a planned upgrade.
+Verified with the pinned versions: `prisma validate`, `db push`, `generate`, production build and both test suites.
+
+### 4. Test results (13 Dec 2026, final run)
 
 | Check | Result |
 |---|---|
-| TypeScript typecheck | Clean |
-| Unit tests | 439 / 439 passed (8 new for the owner decisions) |
-| Production build | Passed |
-| Browser tests (desktop, full suite) | 254 / 254 passed, including the new tablet checks (768 and 1024 px: no public page or admin dashboard scrolls sideways) |
-| Database upgrade rehearsal (copy of live data) | 57 → 69 tables, 1,028 → 1,028 rows, integrity ok |
-| Dependency audit | 4 high, all in the Prisma CLI's tooling (not the web runtime); same as live |
+| Typecheck (`tsc --noEmit`) | Clean, 0 errors |
+| Unit tests | **449 / 449 passed** |
+| Production build (`next build`) | Passed |
+| Browser tests (Playwright, fresh test database, one worker) | **264 / 264 passed** in 22.7 min, including phone 390 px, tablet 768 and 1024 px |
+| Dependency audit (`npm audit`) | 0 vulnerabilities |
+| Database upgrade rehearsal (copy of the live database) | Passed: 57 → 69 tables, 1,028 rows kept, integrity ok |
+| Rollback rehearsal (old version on the upgraded copy) | Passed: all pages 200, 0 database errors, integrity ok |
 
-No test was disabled or skipped to obtain a pass. Existing tests were changed only where the behaviour you approved
-changed them:
-- Approval now needs a separate Publish step.
-- "In review" now reads "Under review".
-- Platform Admin can now open the practitioner, audit and content pages.
-- The Verification Team now has a history tab.
+No test was disabled or skipped to obtain a pass. Changed existing tests: the shared staff sign-in helper now completes
+the authenticator step (set-up on first sign-in, then codes); notification and history assertions were added.
 
-### 5. Security status
+### 5. Desktop, tablet and mobile QA
 
-- Every server action and API route checks permissions on the server.
-- The new actions (condition groups, request evidence, escalate, plan status) were added with the same checks and are
-  covered by tests.
-- Clinical text, documents and reasons are encrypted at rest. Emails carry no clinical information.
-- Open items:
-  - Credential rotation (owner).
-  - Email configuration. Until it is done, staff sign-in is password-only because two-step codes need email.
-  - The Prisma tooling advisories.
-  - A professional penetration test before real patients use clinical features (recommended).
+- Desktop: the whole browser suite runs at desktop size (every page, form, dashboard and workflow under test).
+- Tablet: every public page at 768 and 1024 px with no sideways scrolling; staff dashboards measured at 768 px.
+- Phone (390 px): staff sign-in including the authenticator set-up screen, the patient's account pages (home, care,
+  profile, notifications, appointments, orders, privacy, family) and the practitioner portal must not scroll sideways
+  (tested); admin dashboards at 390 px are measured and reported (`tmp-e2e/responsive-report.csv`). Public pages at
+  375 px are covered by the SEO report.
+- Not done: testing on physical iPads and phones. Recommended before launch with real patients.
 
-Details: `ops/DEPLOYMENT-READINESS.md` §5.
+### 6. Database migration results
 
-### 6. Backup verification
+- All changes add tables or columns; every new column is optional or has a default (`prisma migrate diff` against
+  722bd3a). Details: `ops/migrations/2026-12-13-DATABASE-CHANGES.md`.
+- Rehearsed on copies of the live database: 57 → 69 tables, 1,028 → 1,028 rows, integrity ok (03:55, 04:00 and, with the
+  final schema, 05:20 UTC as the deployment script's dry run).
 
-- Nightly encrypted backup of 13 Dec 03:15 UTC: OK.
-- Restore test run on it on 13 Dec at 03:50 UTC: decrypted, integrity checked, 57 tables and 1,028 rows matched.
-- Take and verify a fresh backup immediately before deploying (readiness §4).
+### 7. Backup verification
 
-### 7. Deployment readiness
+- Nightly encrypted backup 13 Dec 03:15 UTC: OK. Restore test 03:50 UTC: 57 tables and 1,028 rows matched.
+- The deployment script takes a fresh backup and restore-tests it before changing anything, and stops if either fails.
 
-**Ready, subject to owner actions; not deployed.**
+### 8. Email delivery test results
 
-| Check | Status |
+- DNS (public lookup, 13 Dec): DKIM (`resend._domainkey`) published; DMARC published (`p=quarantine`); the Resend
+  SPF/MX records are **missing**: `send.parmsukh.com` is a CNAME to another provider. Resend cannot verify the domain
+  until it is replaced.
+- Production has sent no email in the last 14 days, so delivery is **not yet proven**. No test email was sent from
+  production (that is an owner step after the DNS fix: Admin → Settings → Send test email).
+- In the test environment (fake mail server), every email path passes: sign-in codes, verification, password reset,
+  practitioner invitations, security alerts, plan and review notifications.
+
+### 9. Deployment and rollback instructions
+
+`ops/DEPLOYMENT-READINESS.md` §3 (owner actions), §4 (deployment with `ops/deploy/deploy-release.sh`), §6 (rollback).
+Important finding from the rollback rehearsal: rebuilding the previous version normally does **not** work after the
+upgrade (its start-up schema step refuses), so rollback uses the tagged previous image with
+`ops/deploy/rollback-722bd3a.yml`. Rehearsed on a live-data copy: every page 200, no database errors, all data kept.
+
+### 10. Remaining known issues
+
+| Item | Owner |
 |---|---|
-| Backup and restore verified | Done |
-| Commits and migrations reviewed and rehearsed | Done |
-| Tests | Done |
-| Rollback plan | Ready; no database restore needed |
-| Leaked credentials rotated | **Open** (owner) |
-| Production environment variables (email key and sender, alert email) | **Open** (owner) |
-| Written "deploy" confirmation | **Open** (owner) |
-
-### 8. Clinical content awaiting qualified approval
-
-- Herb monographs, Ayurveda articles, condition pages and recommendation templates have not been written. The structures
-  are empty.
-- Starter Knowledge Centre articles enter production as "Under review" and need a reviewer to approve and publish them.
-- Who counts as a qualified reviewer is the owner's decision, made by giving them the Clinical/Content Reviewer role (see
-  `ops/CLINICAL-GOVERNANCE.md`).
-
-### 9. Deferred payment and AI integrations
-
-Payment gateway and AI accounts are deferred to the next release. This release adds no payment or AI dependency, and
-`package.json` is unchanged since 722bd3a. Design: `ops/ARCHITECTURE-PAYMENTS-AI.md`.
+| Credential rotation; remove `SEED_SUPERADMIN_PASSWORD`, `STAFF_MFA=off` and the `.env.save` files | Owner |
+| Resend SPF/MX DNS records; Resend domain verified; first test emails | Owner |
+| Security-alert address and server monitor `ALERT_EMAIL`; UptimeRobot | Owner |
+| Authenticator apps for staff; safe storage of the Super Admin's recovery codes; a second Super Admin recommended | Owner |
+| Clinical content (herb monographs, Ayurveda articles, ~40 pages per condition library, recommendation templates) | Qualified authors and reviewers |
+| Hindi and Punjabi review of all interface and content text | Qualified translators |
+| Legal review and record-retention policy | Owner, lawyer |
+| Penetration test; testing on physical devices | Recommended before real patients |
+| Passkeys, Prisma 7, ESLint | Next release |
+| Business or organisation verification | No business onboarding exists yet |
+| Payments, subscriptions, AI | Next release (design only) |
 
 ## Three completion measures
 
 | Measure | Status |
 |---|---|
 | Development | Complete for everything approved and technically achievable. Payments and AI are designs only, by your instruction |
-| Verification | Typecheck clean; 439/439 unit; 254/254 browser tests; upgrade rehearsed on live-data copy; backup restore verified |
-| Approvals | Development approved (13 Dec). Clinical approval: none yet; only qualified reviewers can give it. Production deployment: conditional, waiting for credential rotation, email configuration and your written go-ahead |
+| Verification | Complete: typecheck clean, 449/449 unit, 264/264 browser (desktop, tablet, phone), build passed, upgrade and rollback rehearsed on a copy of the live database, 0 known vulnerabilities. Live email delivery from the production domain is verified only after the owner fixes the Resend SPF/MX records |
+| Approvals | Development approved (13 Dec). Clinical approval: none yet; only qualified reviewers can give it. Production deployment: **not authorised**; waits for the owner actions and the written instruction `DEPLOY PARMSUKH RELEASE <commit>` |
 
 ---
 

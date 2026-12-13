@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import path from "node:path";
 import bcrypt from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
-import { latestCode, staffLogin } from "./staff";
+import { latestCode, nextTotp, staffLogin } from "./staff";
 import { fillAddress, fillRegistryBasics } from "./address";
 
 const db = new PrismaClient({ datasources: { db: { url: `file:${path.resolve("tmp-e2e/e2e.db").split(path.sep).join("/")}` } } });
@@ -12,9 +12,11 @@ test.describe.configure({ mode: "serial" });
 test.afterAll(() => db.$disconnect());
 
 test("staff sign-in needs the emailed code; a wrong code is refused and the password alone gives no access", async ({ page }) => {
+  // A staff account that has not set up its authenticator yet (accounts that have one skip the emailed code).
+  await db.user.create({ data: { role: "STORE_MANAGER", name: "Codestep Store", email: "codestep.store@example.com", passwordHash: await bcrypt.hash("store_manager test passphrase", 10) } });
   await page.context().clearCookies();
   await page.goto("/staff-login");
-  await page.fill("input[name=email]", "store@example.com");
+  await page.fill("input[name=email]", "codestep.store@example.com");
   await page.fill("input[name=password]", "store_manager test passphrase");
   const since = Date.now();
   await page.click("button[type=submit]");
@@ -26,8 +28,16 @@ test("staff sign-in needs the emailed code; a wrong code is refused and the pass
   await page.fill("input[name=code]", "000000");
   await step.getByRole("button").click();
   await expect(step).toContainText(/Incorrect code/i);
-  await page.fill("input[name=code]", await latestCode("store@example.com", since));
+  await page.fill("input[name=code]", await latestCode("codestep.store@example.com", since));
   await step.getByRole("button").click();
+  // The emailed code alone still gives no access: a staff account must set up its authenticator app first.
+  const enrol = page.getByTestId("staff-totp-enrol");
+  await expect(enrol).toBeVisible();
+  expect((await page.request.get("/admin", { maxRedirects: 0 })).status()).toBe(307);
+  const secret = (await page.getByTestId("totp-secret").innerText()).replace(/\s/g, "");
+  await page.fill("input[name=code]", await nextTotp("codestep.store@example.com", secret));
+  await enrol.getByRole("button").click();
+  await page.getByTestId("totp-continue").click();
   await expect(page).toHaveURL(/\/admin/);
   await expect(page.getByTestId("mfa-off")).toHaveCount(0);
   expect(await db.auditLog.count({ where: { action: "LOGIN_CODE_FAILED" } })).toBeGreaterThanOrEqual(1);

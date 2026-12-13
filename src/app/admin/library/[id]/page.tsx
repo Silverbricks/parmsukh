@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { ContentHistory } from "@/components/content-history";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { can } from "@/lib/rbac";
@@ -48,6 +49,7 @@ export default async function EntryPage({ params }: { params: Promise<{ id: stri
         </div>
       </div>
       {editable ? <div className="card"><LibraryForm e={e} /></div> : <div className="card"><LibraryEntryView e={e} /></div>}
+      <ContentHistory entity="LibraryEntry" id={id} show={can(s.role, "audit:view") || can(s.role, "content:review")} />
     </div>
   );
 }

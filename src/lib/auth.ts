@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { db } from "./db";
 import { SESSION_COOKIE, SESSION_HOURS, signSession, verifySession, type Role, type SessionPayload } from "./session";
 import { can, type Permission } from "./rbac";
+import { totpRequired } from "./staff-mfa";
 
 /**
  * The signed cookie is only trusted together with the database: the account must still exist and be
@@ -16,9 +17,12 @@ export const getSession = cache(async (): Promise<SessionPayload | null> => {
   const c = await cookies();
   const s = await verifySession(c.get(SESSION_COOKIE)?.value);
   if (!s) return null;
-  const u = await db.user.findUnique({ where: { id: s.uid }, select: { active: true, role: true, sessionVersion: true, emailVerifiedAt: true } });
+  const u = await db.user.findUnique({ where: { id: s.uid }, select: { active: true, role: true, sessionVersion: true, emailVerifiedAt: true, totpEnabledAt: true } });
   if (!u || !u.active || u.role !== s.role || u.sessionVersion !== (s.sv ?? 0)) return null;
   if (u.role === "PATIENT" && !u.emailVerifiedAt) return null;
+  // Staff sessions count only once the account has an authenticator app (release readiness 13 Dec 2026), so sessions
+  // started before it was required, or by any other path, end and the person signs in again with the authenticator.
+  if (totpRequired(u.role) && !u.totpEnabledAt) return null;
   return s;
 });
 

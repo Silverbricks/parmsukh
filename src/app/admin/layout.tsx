@@ -1,3 +1,5 @@
+import { db } from "@/lib/db";
+import Link from "next/link";
 import { requirePermission } from "@/lib/auth";
 import { PanelShell, type NavItem } from "@/components/panel";
 import { can, ROLE_LABELS, type Permission } from "@/lib/rbac";
@@ -38,11 +40,19 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const s = await requirePermission("admin:access");
   const t = await getT();
   // Menu labels in the staff member's language: key admin.nav.<last part of the address>.
+  // Email delivery monitoring (release readiness 13 Dec 2026): failed emails in the last 7 days, for those who manage delivery.
+  const failedEmails = can(s.role, "notifications:manage") || can(s.role, "clinic:manage")
+    ? await db.notification.count({ where: { channel: "EMAIL", status: "FAILED", createdAt: { gte: new Date(Date.now() - 7 * 864e5) } } }) : 0;
   const nav = NAV.filter((n) => can(s.role, n.perm)).map((n) => ({ ...n, label: t.label("admin.nav", n.key ?? n.href.split("/").pop()!, n.label) }));
   return (
     <PanelShell portal={t("admin.portal")} nav={nav} user={{ name: s.name, sub: t.label("admin.role", s.role, ROLE_LABELS[s.role]) }}>
       {!staffMfaEnabled() && (
         <p role="alert" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950" data-testid="mfa-off">{t("auth.staff.mfaOff")}</p>
+      )}
+      {failedEmails > 0 && (
+        <p role="alert" className="mb-4 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-900" data-testid="email-failures">
+          {t("admin.emailFailures", { n: String(failedEmails) })} {can(s.role, "notifications:manage") && <Link href="/admin/notifications" className="underline">{t("admin.emailFailuresLink")}</Link>}
+        </p>
       )}
       {children}
     </PanelShell>

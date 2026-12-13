@@ -66,6 +66,11 @@ test("clinical content: reviewer requests changes, author revises, reviewer appr
   await ask.locator("textarea[name=note]").fill("Add who is more likely to be affected.");
   await ask.getByRole("button", { name: "Request changes" }).click();
   await expect(wf).toContainText("Changes requested");
+  // The author is told (in the app and by email): title and reviewer only, never the note.
+  const toAuthor = await db.notification.findMany({ where: { userId: author.id, subject: "Review decision on your content", message: { contains: "Workflow Test Indigestion" } } });
+  expect(toAuthor.map((n) => n.channel).sort()).toEqual(["EMAIL", "IN_APP"]);
+  expect(toAuthor[0].message).toContain("Workflow Test Indigestion");
+  expect(toAuthor[0].message).not.toContain("more likely to be affected");
 
   await staffLogin(page, "super@example.com", "SUPER_ADMIN", /\/admin/);
   await page.goto(`/admin/conditions/${c.id}`);
@@ -76,6 +81,9 @@ test("clinical content: reviewer requests changes, author revises, reviewer appr
   await page.getByTestId("condition-workflow").getByRole("button", { name: "Submit for review" }).click();
   await expect(page.getByTestId("condition-workflow")).toContainText("Under review");
   await expect(page.getByTestId("condition-workflow").getByRole("button", { name: "Approve", exact: true })).toHaveCount(0); // own work
+  const reviewer = await db.user.findUniqueOrThrow({ where: { email: "reviewer@example.com" } });
+  expect(await db.notification.count({ where: { userId: reviewer.id, channel: "IN_APP", subject: "Content waiting for clinical review", message: { contains: "Workflow Test Indigestion" } } })).toBe(1);
+  expect(await db.notification.count({ where: { userId: author.id, subject: "Content waiting for clinical review", message: { contains: "Workflow Test Indigestion" } } })).toBe(0); // not told about their own submission
 
   await staffLogin(page, "reviewer@example.com", "CONTENT_REVIEWER", /\/admin/);
   await page.goto(`/admin/conditions/${c.id}`);
@@ -95,6 +103,12 @@ test("clinical content: reviewer requests changes, author revises, reviewer appr
   expect(after.reviewerId).not.toBe(after.authorId);
   expect(after.publishedAt).not.toBeNull();
   expect(await db.auditLog.count({ where: { entityId: c.id, action: { in: ["CONDITION_REJECT", "CONDITION_APPROVE", "CONDITION_PUBLISH"] } } })).toBe(3);
+  // Approval history on the admin page: reviewer identity, role, time, status change and the reviewer's note.
+  await page.goto(`/admin/conditions/${c.id}`);
+  const hist = page.getByTestId("content-history");
+  await expect(hist).toContainText("Condition Approve");
+  await expect(hist).toContainText("Content Reviewer (Clinical / Content Reviewer)");
+  await expect(hist).toContainText("Add who is more likely to be affected.");
 });
 
 test("Verification Team asks for more evidence and escalates; only a senior admin decides an escalated application", async ({ page }) => {
@@ -174,6 +188,11 @@ test("treatment plan: practitioner pauses and replaces it; the patient sees stat
   expect(plan.status).toBe("PAUSED");
   expect(plan.statusReasonEnc).not.toContain("Travelling");
   expect(await db.auditLog.count({ where: { entityId: patientId, action: "CLINICAL_PLAN_STATUS" } })).toBe(1);
+  // The patient is told each time (saved, changed, paused), in the app and by email, without any clinical detail.
+  const told = await db.notification.findMany({ where: { OR: [{ userId: u.id }, { email: P.email }], subject: "Your treatment plan was updated" } });
+  expect(told.filter((n) => n.channel === "IN_APP")).toHaveLength(3);
+  expect(told.filter((n) => n.channel === "EMAIL")).toHaveLength(3);
+  for (const n of told) { expect(n.message).toContain("Dr Planview Herbal"); expect(n.message).not.toMatch(/sleep|screen|Travelling|Paused/i); }
 
   await patientLogin(page, P.email, P.password);
   await page.goto("/account/care");
