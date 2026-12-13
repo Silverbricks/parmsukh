@@ -69,14 +69,24 @@ export function practitionerProblems(d: PractitionerForCheck, docs: { kind: stri
   return out;
 }
 
-export type PractitionerAction = "SUBMIT" | "APPROVE" | "REJECT" | "SUSPEND" | "REINSTATE";
+export type PractitionerAction = "SUBMIT" | "APPROVE" | "REJECT" | "ESCALATE" | "SUSPEND" | "REINSTATE";
 export const PRACTITIONER_ACTIONS: Record<PractitionerAction, { from: string[]; to: string; by: "PRACTITIONER" | "ADMIN"; label: string; needsNote: boolean }> = {
   SUBMIT: { from: ["DRAFT", "REJECTED"], to: "SUBMITTED", by: "PRACTITIONER", label: "Submit for verification", needsNote: false },
   APPROVE: { from: ["SUBMITTED"], to: "APPROVED", by: "ADMIN", label: "Approve – credentials verified", needsNote: false },
   REJECT: { from: ["SUBMITTED"], to: "REJECTED", by: "ADMIN", label: "Send back for changes", needsNote: true },
+  ESCALATE: { from: ["SUBMITTED"], to: "SUBMITTED", by: "ADMIN", label: "Escalate to a senior admin", needsNote: true },
   SUSPEND: { from: ["APPROVED"], to: "SUSPENDED", by: "ADMIN", label: "Suspend", needsNote: true },
   REINSTATE: { from: ["SUSPENDED"], to: "APPROVED", by: "ADMIN", label: "Reinstate", needsNote: false },
 };
+
+/** Verification Team (practitioners:verify without doctors:manage): verification decisions only (owner decision 13 Dec 2026). */
+export const VERIFY_ONLY_ACTIONS: PractitionerAction[] = ["APPROVE", "REJECT", "ESCALATE"];
+/** Which admin decisions an actor may take. An escalated application waits for a senior admin. */
+export function allowedDecision(action: PractitionerAction, actor: { manage: boolean }, d: { verificationEscalated?: boolean }): boolean {
+  if (actor.manage) return action !== "ESCALATE" || !d.verificationEscalated;
+  if (!VERIFY_ONLY_ACTIONS.includes(action)) return false;
+  return !d.verificationEscalated;
+}
 
 export function checkPractitionerAction(action: PractitionerAction, d: { status: string; verified: boolean }, by: "PRACTITIONER" | "ADMIN", problems: string[], note: string): string | null {
   const t = PRACTITIONER_ACTIONS[action];

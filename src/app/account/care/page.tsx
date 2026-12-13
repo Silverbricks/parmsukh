@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { requirePatient } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { unseal } from "@/lib/clinical-access";
-import { improvementSummary, followUpOverdue, type RecommendationBody } from "@/lib/clinical-rules";
+import { CLOSED_PLAN_STATUSES, CURRENT_PLAN_STATUSES, improvementSummary, followUpOverdue, planChain, type RecommendationBody } from "@/lib/clinical-rules";
 import type { EntryBody, PlanBody } from "@/lib/clinical-record";
 import { healthDataReady, openText } from "@/lib/secure-data";
 import { Badge, Empty, Notice, PageHeader } from "@/components/ui";
@@ -29,7 +29,7 @@ export default async function MyCare() {
     db.appointment.findMany({ where: { patientId: pid, status: { not: "CANCELLED" } }, select: { doctorId: true }, distinct: ["doctorId"] }),
     db.careConsultation.findMany({ where: { patientId: pid, status: { in: ["SCHEDULED", "IN_PROGRESS", "COMPLETED"] } }, orderBy: [{ date: "desc" }], select: { id: true, number: true, date: true, mode: true, status: true, doctorId: true } }),
     db.carePrescription.findMany({ where: { patientId: pid, status: "ISSUED", shared: true }, orderBy: [{ issuedAt: "desc" }] }),
-    db.treatmentPlan.findMany({ where: { patientId: pid, status: "ACTIVE" }, orderBy: { createdAt: "desc" } }),
+    db.treatmentPlan.findMany({ where: { patientId: pid }, orderBy: { createdAt: "desc" } }),
     db.careFollowUp.findMany({ where: { patientId: pid, status: { not: "CANCELLED" } }, orderBy: { dueDate: "desc" }, take: 30 }),
     db.caseEntry.findMany({ where: { patientId: pid, kind: "IMPROVEMENT" }, select: { bodyEnc: true, createdAt: true } }),
     db.careDocument.findMany({ where: { patientId: pid }, orderBy: { createdAt: "desc" } }),
@@ -42,6 +42,34 @@ export default async function MyCare() {
   const improvement = ready ? improvementSummary(entries.map((e) => ({ level: unseal<EntryBody>(e.bodyEnc)?.level ?? "", at: e.createdAt }))) : null;
   await audit(session, "PATIENT_CARE_VIEW", "Patient", pid);
   const L = (prefix: string, code: string) => t.label(prefix, code, code);
+  // Treatment plans (owner decision 13 Dec 2026): the current plan with its history of changes, then earlier plans.
+  // Read-only here: only the treating practitioner can change a plan, and every change is audited.
+  const current = plans.filter((p) => CURRENT_PLAN_STATUSES.includes(p.status));
+  const previous = plans.filter((p) => CLOSED_PLAN_STATUSES.includes(p.status));
+  const open = (enc: string) => (enc && ready ? openText(enc) ?? "" : "");
+  const planCard = (p: (typeof plans)[number], kind: "current" | "previous") => {
+    const b = ready ? unseal<PlanBody>(p.bodyEnc) : null;
+    const chain = planChain(p, plans);
+    const started = chain[chain.length - 1].createdAt;
+    const changes = chain.filter((v) => v.changeReasonEnc).map((v) => ({ id: v.id, version: v.version, at: v.createdAt, reason: open(v.changeReasonEnc) }));
+    return (
+      <div key={p.id} className="mt-2 space-y-1 rounded-lg border border-ivory-200 p-3 text-sm" data-testid={kind === "current" ? "plan-current" : "plan-previous"}>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge s={p.status === "ACTIVE" ? "CONFIRMED" : p.status === "PAUSED" ? "PENDING" : "CANCELLED"} text={L("clinical.plan.status", p.status)} />
+          <span className="text-xs text-charcoal-500">{t("clinical.portal.planBy", { name: name.get(p.doctorId) ?? "—" })} · {t("clinical.portal.planStarted", { date: fmtDate(started, intl) })} · {t("clinical.record.version", { n: String(p.version) })} · {t("clinical.portal.planUpdated", { date: fmtDate(p.statusChangedAt ?? p.createdAt, intl) })}</span>
+        </div>
+        {b?.reviewDate && <p data-testid="plan-review-date"><span className="label">{t("clinical.plan.reviewDate")}</span>{fmtDate(b.reviewDate, intl)}</p>}
+        {kind === "current" && b && (["goals", "therapies", "diet", "lifestyle"] as const).filter((k) => b[k]).map((k) => <p key={k} className="whitespace-pre-line"><span className="label">{t(`clinical.plan.${k}`)}</span>{b[k]}</p>)}
+        {kind === "previous" && b?.goals && <p className="whitespace-pre-line"><span className="label">{t("clinical.plan.goals")}</span>{b.goals}</p>}
+        {p.statusReasonEnc && <p className="text-xs text-charcoal-600">{t("clinical.plan.statusChange", { status: L("clinical.plan.status", p.status) })}: {open(p.statusReasonEnc)}</p>}
+        {changes.length > 0 && (
+          <details className="text-xs" data-testid="plan-changes"><summary className="cursor-pointer">{t("clinical.portal.planChanges", { n: String(changes.length) })}</summary>
+            <ul className="mt-1 space-y-1">{changes.map((c) => <li key={c.id}>{fmtDate(c.at, intl)} · {t("clinical.record.version", { n: String(c.version) })}: {c.reason}</li>)}</ul>
+          </details>
+        )}
+      </div>
+    );
+  };
   return (
     <div className="space-y-6">
       <PageHeader title={t("clinical.portal.title")} sub={t("clinical.portal.sub")} actions={<Link href="/account/privacy" className="btn-outline">{t("clinical.portal.consentLink")}</Link>} />
@@ -73,15 +101,13 @@ export default async function MyCare() {
       <div className="grid gap-6 md:grid-cols-2">
         <div className="card" data-testid="my-plan">
           <h2 className="section-title">{t("clinical.portal.plan")}</h2>
-          {plans.length && ready ? plans.map((p) => {
-            const b = unseal<PlanBody>(p.bodyEnc);
-            return (
-              <div key={p.id} className="mt-2 space-y-1 text-sm">
-                <p className="text-xs text-charcoal-500">{name.get(p.doctorId)} · {fmtDate(p.createdAt, intl)}</p>
-                {b && (["goals", "therapies", "diet", "lifestyle"] as const).filter((k) => b[k]).map((k) => <p key={k} className="whitespace-pre-line"><span className="label">{t(`clinical.plan.${k}`)}</span>{b[k]}</p>)}
-              </div>
-            );
-          }) : <p className="mt-2 text-sm text-charcoal-500">{t("clinical.record.none")}</p>}
+          {current.length && ready ? current.map((p) => planCard(p, "current")) : <p className="mt-2 text-sm text-charcoal-500">{t("clinical.record.none")}</p>}
+          <p className="mt-2 text-xs text-charcoal-500">{t("clinical.portal.planReadOnly")}</p>
+          {previous.length > 0 && ready && (
+            <details className="mt-3" data-testid="plan-history"><summary className="cursor-pointer text-sm font-medium">{t("clinical.portal.previousPlans", { n: String(previous.length) })}</summary>
+              {previous.map((p) => planCard(p, "previous"))}
+            </details>
+          )}
           {improvement && <p className="mt-3 text-sm" data-testid="my-improvement">{t("clinical.improvement.compare", { first: L("clinical.entry.level", improvement.first), latest: L("clinical.entry.level", improvement.latest), count: String(improvement.count) })}</p>}
         </div>
         <div className="card" data-testid="my-followups">

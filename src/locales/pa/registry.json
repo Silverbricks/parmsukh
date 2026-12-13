@@ -230,6 +230,7 @@
   "CLINICAL_RECOMMENDATION_REFUSED": "ਸੁਝਾਅ ਤੋਂ ਇਨਕਾਰ (ਇਜਾਜ਼ਤ ਨਹੀਂ)",
   "CLINICAL_PLAN_SAVE": "ਇਲਾਜ ਯੋਜਨਾ ਸੰਭਾਲੀ ਗਈ",
   "CLINICAL_PLAN_END": "ਇਲਾਜ ਯੋਜਨਾ ਖ਼ਤਮ",
+  "CLINICAL_PLAN_STATUS": "ਇਲਾਜ ਯੋਜਨਾ ਦੀ ਸਥਿਤੀ ਬਦਲੀ ਗਈ",
   "CLINICAL_FOLLOWUP_ADD": "ਫ਼ਾਲੋ-ਅੱਪ ਜੋੜਿਆ ਗਿਆ",
   "CLINICAL_FOLLOWUP_STATUS": "ਫ਼ਾਲੋ-ਅੱਪ ਅੱਪਡੇਟ ਹੋਇਆ",
   "CLINICAL_CONSENT_GRANT": "ਕਲੀਨਿਕਲ ਸਹਿਮਤੀ ਦਿੱਤੀ ਗਈ",

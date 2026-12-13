@@ -1,0 +1,75 @@
+# PARMSUKH: roles and permissions
+
+This is the matrix the server enforces, generated from `src/lib/rbac.ts` (13 Dec 2026). Every admin page and server
+action checks these permissions on the server. Hiding a button is never the only control. If this table and the code
+ever differ, the code is what runs: regenerate the table.
+
+## Matrix
+
+| Permission | Super Admin | Platform Admin | Clinic Admin | Clinical / Content Reviewer | Verification Team | Receptionist (Support Team) | Store Manager | Order Manager | Enquiry Coordinator | Practitioner | Patient |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| `admin:access` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  |
+| `doctors:manage` | ✓ | ✓ | ✓ |  |  |  |  |  |  |  |  |
+| `staff:manage` | ✓ | ✓ | ✓ |  |  |  |  |  |  |  |  |
+| `clinic:manage` | ✓ | ✓ | ✓ |  |  |  |  |  |  |  |  |
+| `products:manage` | ✓ | ✓ | ✓ |  |  |  | ✓ |  |  |  |  |
+| `orders:manage` | ✓ |  | ✓ |  |  |  |  | ✓ |  |  |  |
+| `appointments:manage` | ✓ |  | ✓ |  |  | ✓ |  |  |  |  |  |
+| `patients:read` | ✓ |  | ✓ |  |  | ✓ |  |  |  |  |  |
+| `patients:create` | ✓ |  | ✓ |  |  | ✓ |  |  |  |  |  |
+| `patients:manage` | ✓ |  | ✓ |  |  |  |  |  |  |  |  |
+| `reports:view` | ✓ | ✓ | ✓ |  |  |  |  |  |  |  |  |
+| `audit:view` | ✓ | ✓ |  |  |  |  |  |  |  |  |  |
+| `products:approve` | ✓ |  | ✓ | ✓ |  |  |  |  |  |  |  |
+| `content:edit` | ✓ | ✓ | ✓ | ✓ |  |  |  |  |  |  |  |
+| `content:review` | ✓ |  | ✓ | ✓ |  |  |  |  |  |  |  |
+| `countries:manage` | ✓ | ✓ |  |  |  |  |  |  |  |  |  |
+| `translations:edit` | ✓ | ✓ | ✓ | ✓ |  |  |  |  |  |  |  |
+| `languages:manage` | ✓ | ✓ |  |  |  |  |  |  |  |  |  |
+| `private:manage` | ✓ |  |  |  |  |  |  |  | ✓ |  |  |
+| `private:identity` | ✓ |  |  |  |  |  |  |  | ✓ |  |  |
+| `urls:manage` | ✓ | ✓ |  |  |  |  |  |  |  |  |  |
+| `notifications:manage` | ✓ | ✓ |  |  |  |  |  |  |  |  |  |
+| `practitioners:verify` | ✓ | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |
+| `doctor:panel` |  |  |  |  |  |  |  |  |  | ✓ |  |
+| `patient:portal` |  |  |  |  |  |  |  |  |  |  | ✓ |
+
+## The two roles approved on 13 Dec 2026
+
+**Platform Admin** administers the platform:
+- Settings: countries, languages, URLs and redirects, announcements, clinic settings.
+- Staff accounts and their roles (below its own level).
+- Practitioners.
+- The store catalogue.
+- Content, as an editor.
+- Reports and the audit log.
+
+Clinical governance limits:
+- It cannot approve or publish clinical content (no `content:review`), so it cannot bypass clinical approval.
+- It has no access to the patient registry or patient records, and no private enquiries.
+- No role can erase audit records. The audit log is read-only in the application.
+- It cannot create accounts with more rights than its own. For example, it cannot create a Content Reviewer or a
+  Super Admin.
+
+**Verification Team** handles practitioner verification only:
+- Opens the practitioner queue, qualifications, documents and verification history.
+- Marks documents as under review, verified, rejected, expired or **more evidence requested**. The practitioner is
+  emailed what is needed; the email contains no clinical information.
+- Decides an application: **approve**, **send back for changes** or **escalate to a senior admin**.
+- An escalated application waits for someone with `doctors:manage`.
+- It cannot suspend or reinstate, edit profiles, upload documents, manage accounts or set clinical permissions.
+- It has no access to patients, clinical records, prescriptions, orders or finance.
+
+There is no separate business or organisation onboarding in this release. Clinic settings are a single organisation, so
+"business applications" have nothing to verify yet.
+
+## Other rules enforced in code
+
+- **Two people for clinical content.** The author of a page can never approve it.
+- **Practitioner clinical functions.** These are set per practitioner within their category's limits. They apply only
+  once the practitioner is verified and approved. Prescribing additionally needs a verified, unexpired registration.
+- **Clinical records.** Only the treating practitioner can open them, with the patient's consent. Break-glass access is
+  Super Admin only, needs a reason, is time-limited and is shown to the patient.
+- **Patients' own records.** Patients can read their own records but never edit practitioner-authored instructions.
+- **Staff sign-in.** When email is configured, staff also enter an emailed one-time code; without email, sign-in is by
+  password only. Staff sessions last 8–10 hours depending on the role.

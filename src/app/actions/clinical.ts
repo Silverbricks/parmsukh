@@ -9,7 +9,7 @@ import { seal } from "@/lib/clinical-access";
 import { consentsFor } from "@/lib/clinical-record";
 import {
   CASE_ENTRY_KINDS, CLINICAL_CONSENTS, CONSENT_VERSIONS, IMPROVEMENT_LEVELS, canMoveConsultation, canMoveFollowUp, consultationEditable,
-  RECOMMENDATION_KINDS, isRecommendationKind, planVersionProblem, recommendationBodyProblem, recommendationProblem, recordActionProblem, transferProblem,
+  RECOMMENDATION_KINDS, isRecommendationKind, planVersionProblem, planStatusProblem, CURRENT_PLAN_STATUSES, recommendationBodyProblem, recommendationProblem, recordActionProblem, transferProblem,
   type ClinicalConsent, type RecommendationBody,
 } from "@/lib/clinical-rules";
 import { effectivePermissions, type PractitionerPermission } from "@/lib/practitioner-rules";
@@ -217,7 +217,7 @@ export async function saveTreatmentPlan(_: FormState, fd: FormData): Promise<For
   if (await consentProblem(patientId)) return err("needConsent");
   const body = { goals: clip(str(fd, "goals")), therapies: clip(str(fd, "therapies")), diet: clip(str(fd, "diet")), lifestyle: clip(str(fd, "lifestyle")), reviewDate: str(fd, "reviewDate") };
   if (body.reviewDate && !isDate(body.reviewDate)) return err("badDate");
-  const active = await db.treatmentPlan.findFirst({ where: { patientId, doctorId: doctor.id, status: "ACTIVE" } });
+  const active = await db.treatmentPlan.findFirst({ where: { patientId, doctorId: doctor.id, status: { in: CURRENT_PLAN_STATUSES } } });
   const reason = str(fd, "reason");
   const p = planVersionProblem(!!active, reason, body.goals);
   if (p) return err(p);
@@ -230,15 +230,18 @@ export async function saveTreatmentPlan(_: FormState, fd: FormData): Promise<For
   return done(actor, patientId, "planSaved");
 }
 
-export async function endTreatmentPlan(_: FormState, fd: FormData): Promise<FormState> {
+/** Pause, resume, complete or discontinue the current plan (treating practitioner only; audited; reason shown to the patient). */
+export async function setTreatmentPlanStatus(_: FormState, fd: FormData): Promise<FormState> {
   const patientId = str(fd, "patientId");
   const { actor, doctor } = await practitioner(patientId, "TREATMENT_PLAN");
-  const plan = await db.treatmentPlan.findFirst({ where: { id: str(fd, "id"), patientId, doctorId: doctor.id, status: "ACTIVE" } });
-  const reason = str(fd, "reason");
+  const plan = await db.treatmentPlan.findFirst({ where: { id: str(fd, "id"), patientId, doctorId: doctor.id, status: { in: CURRENT_PLAN_STATUSES } } });
   if (!plan) return err("unknown");
-  if (reason.length < 5) return err("needReason");
-  await db.treatmentPlan.update({ where: { id: plan.id }, data: { status: "ENDED", changeReasonEnc: sealText(clip(reason)) } });
-  await clinicalAudit(actor, "PLAN_END", patientId, { version: plan.version });
+  const to = str(fd, "to") || "DISCONTINUED", reason = str(fd, "reason");
+  const p = planStatusProblem(plan.status, to, reason);
+  if (p) return err(p);
+  const r = await db.treatmentPlan.updateMany({ where: { id: plan.id, status: plan.status }, data: { status: to, statusReasonEnc: reason ? sealText(clip(reason)) : "", statusChangedAt: new Date() } });
+  if (!r.count) return err("unknown");
+  await clinicalAudit(actor, "PLAN_STATUS", patientId, { version: plan.version, from: plan.status, to });
   return done(actor, patientId, "saved");
 }
 

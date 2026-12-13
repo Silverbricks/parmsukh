@@ -1,10 +1,12 @@
-import { CONDITION_CATEGORIES, RESTRICTED_CATEGORIES, isSubgroup, parseConditionFaqs, type ConditionCategory } from "@/lib/conditions";
-import { getT } from "@/i18n/server";
+import { CONDITION_CATEGORIES, RESTRICTED_CATEGORIES, parseConditionFaqs, type ConditionCategory } from "@/lib/conditions";
+import { conditionGroups, groupName } from "@/lib/condition-groups";
+import { getLocale, getT } from "@/i18n/server";
 import { EvidenceBadge } from "./library-entry";
 
 type C = {
   name: string; altNames: string; category: string; summary: string; causes: string; symptoms: string; selfCare: string; naturalApproaches: string;
   evidenceLabel: string; evidenceNote: string; precautions: string; seekHelp: string; emergencySigns: string; sources: string;
+  homoeopathyInfo?: string; ayurvedaInfo?: string; herbalInfo?: string;
   subgroup?: string; riskFactors?: string; diagnosis?: string; conventionalCare?: string; prevention?: string; faqs?: string;
 };
 
@@ -16,15 +18,16 @@ function Section({ title, children, id }: { title: string; children: React.React
 
 /** The standard condition page. Shared by the public page and the admin preview. Condition text is database content and stays in English. */
 export async function ConditionView({ c }: { c: C }) {
-  const t = await getT();
+  const [t, locale] = await Promise.all([getT(), getLocale()]);
   const v = (k: string) => t(`conditions.view.${k}`);
+  const group = c.subgroup ? (await conditionGroups({ category: c.category })).find((g) => g.key === c.subgroup) : undefined;
   const faqs = parseConditionFaqs(c.faqs ?? "");
   return (
     <article className="space-y-6">
       <div>
         <div className="text-xs uppercase tracking-wide text-charcoal-500">
           {t.label("labels.conditionCategory", c.category, CONDITION_CATEGORIES[c.category as ConditionCategory] ?? c.category)}
-          {c.subgroup && isSubgroup(c.category, c.subgroup) && <span data-testid="condition-subgroup"> · {t(`conditions.subgroup.${c.subgroup}`)}</span>}
+          {group && <span data-testid="condition-subgroup"> · {groupName(group, locale)}</span>}
         </div>
         <h1 className="text-4xl font-semibold">{c.name}</h1>
         {c.altNames && <div className="text-sm text-charcoal-500">{t("conditions.view.alsoCalled", { names: c.altNames })}</div>}
@@ -43,10 +46,13 @@ export async function ConditionView({ c }: { c: C }) {
       {c.conventionalCare && <Section title={v("conventionalCare")} id="conventional-care">{para(c.conventionalCare)}<p className="text-xs text-charcoal-500">{v("conventionalNote")}</p></Section>}
       {c.selfCare && <Section title={v("selfCare")}>{para(c.selfCare)}</Section>}
       {c.prevention && <Section title={v("prevention")} id="prevention">{para(c.prevention)}</Section>}
-      {c.naturalApproaches && (
-        <Section title={v("natural")}>
+      {(c.naturalApproaches || c.homoeopathyInfo || c.ayurvedaInfo || c.herbalInfo) && (
+        <Section title={v("natural")} id="natural-approaches">
           <div className="flex flex-wrap items-center gap-2 text-sm"><EvidenceBadge label={c.evidenceLabel} /> <span className="text-charcoal-600">{c.evidenceNote}</span></div>
-          {para(c.naturalApproaches)}
+          {c.naturalApproaches && para(c.naturalApproaches)}
+          {([["homoeopathy", c.homoeopathyInfo], ["ayurveda", c.ayurvedaInfo], ["herbal", c.herbalInfo]] as const).filter(([, text]) => text).map(([k, text]) => (
+            <div key={k} className="space-y-1" data-testid={`condition-${k}`}><h3 className="font-semibold">{v(k)}</h3>{para(text!)}</div>
+          ))}
           <p className="text-xs text-charcoal-500">{v("naturalNote")}</p>
         </Section>
       )}

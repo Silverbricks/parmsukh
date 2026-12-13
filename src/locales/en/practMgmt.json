@@ -43,6 +43,7 @@
   "NOT_SUBMITTED": "Not submitted",
   "PENDING": "Pending",
   "UNDER_REVIEW": "Under review",
+  "MORE_INFO": "More evidence requested",
   "VERIFIED": "Verified",
   "REJECTED": "Rejected",
   "EXPIRED": "Expired"
@@ -69,7 +70,8 @@
   "caseHistory": "Case history",
   "documents": "Documents",
   "account": "Account",
-  "activity": "Activity"
+  "activity": "Activity",
+  "history": "Verification history"
  },
  "form": {
   "personal": "Personal details",
@@ -167,7 +169,8 @@
   "saveReview": "Save review",
   "ref": "Reference",
   "mode": "Mode",
-  "noAppointments": "No appointments yet."
+  "noAppointments": "No appointments yet.",
+  "escalated": "This application was escalated by the verification team and is waiting for a senior admin's decision."
  },
  "counts": {
   "patients": "Patients under care",
@@ -278,13 +281,14 @@
   "notActivated": "This account has not been activated yet. Send an invitation instead.",
   "deactivated": "This account is turned off. Turn it on before sending a reset link.",
   "unknown": "Something went wrong. Please try again.",
-  "rejectNote": "Add a note explaining the rejection.",
+  "rejectNote": "Add a note saying what is needed or why the document was rejected.",
   "superOnly": "Only the Super Admin can change permissions.",
   "acceptTerms": "Accept the terms and the declaration to continue.",
   "cannotApproveEXPIRED": "The registration or a required document has expired. Ask for an updated certificate before approving.",
   "cannotApproveREJECTED": "A required document was rejected. Ask for a replacement before approving.",
   "permReason": "Give a reason for the permission change.",
-  "prescribeNeedsRegistration": "Prescribing can only be granted once a registration certificate is verified and the registration has not expired."
+  "prescribeNeedsRegistration": "Prescribing can only be granted once a registration certificate is verified and the registration has not expired.",
+  "notYourDecision": "This decision is not available to you."
  },
  "link": {
   "title": "Practitioner account",
@@ -320,6 +324,8 @@
   "PRACTITIONER_DOCUMENT_VERIFIED": "Document verified",
   "PRACTITIONER_DOCUMENT_REJECTED": "Document rejected",
   "LOGIN": "Logged in",
-  "LOGOUT": "Logged out"
+  "LOGOUT": "Logged out",
+  "PRACTITIONER_ESCALATE": "Escalated to a senior admin",
+  "PRACTITIONER_DOCUMENT_MORE_INFO": "More evidence requested"
  }
 }

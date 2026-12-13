@@ -130,7 +130,10 @@ export function cleanPermissions(category: string, chosen: string[]): Practition
 // ───────────── Documents and verification ─────────────
 
 export const PRACTITIONER_DOC_KINDS = ["QUALIFICATION", "REGISTRATION", "EXPERIENCE", "IDENTITY", "PHOTO", "OTHER"] as const;
-export const DOC_STATUSES = ["PENDING", "UNDER_REVIEW", "VERIFIED", "REJECTED", "EXPIRED"] as const;
+// MORE_INFO: the verification team asked the practitioner for additional evidence (a note says what is needed).
+export const DOC_STATUSES = ["PENDING", "UNDER_REVIEW", "MORE_INFO", "VERIFIED", "REJECTED", "EXPIRED"] as const;
+/** Document review outcomes that must say why (the note is shown to the practitioner). */
+export const DOC_NOTE_REQUIRED = ["REJECTED", "MORE_INFO"];
 export type VerificationStatus = "NOT_SUBMITTED" | "PENDING" | "UNDER_REVIEW" | "VERIFIED" | "REJECTED" | "EXPIRED";
 
 /** Overall document verification for the profile. The required documents are a qualification and a registration certificate. */

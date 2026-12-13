@@ -6,7 +6,7 @@ import { requirePermission } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { can } from "@/lib/rbac";
 import { istNow, str } from "@/lib/format";
-import { CONCERNS, ENTRY_ACTIONS, ENTRY_NOTE_REQUIRED, EVIDENCE_LABELS, LIBRARY_SYSTEMS, checkEntryAction, entryProblems, reviewDueFrom, splitList, type EntryAction } from "@/lib/library";
+import { CONCERNS, ENTRY_ACTIONS, ENTRY_NOTE_REQUIRED, EVIDENCE_LABELS, LIBRARY_SYSTEMS, checkEntryAction, entryProblems, isEditable, reviewDueFrom, splitList, type EntryAction } from "@/lib/library";
 import type { FormState } from "./auth";
 import { getT } from "@/i18n/server";
 import { translateProblem } from "@/lib/content-problems-i18n";
@@ -44,8 +44,8 @@ export async function saveEntry(_: FormState, fd: FormData): Promise<FormState> 
   if (id) {
     const e = await db.libraryEntry.findUnique({ where: { id } });
     if (!e) return { error: t("adminContent.library.notFound") };
-    if (e.status !== "DRAFT") return { error: t("adminContent.library.onlyDrafts") };
-    await db.libraryEntry.update({ where: { id }, data });
+    if (!isEditable(e.status)) return { error: t("adminContent.library.onlyDrafts") };
+    await db.libraryEntry.updateMany({ where: { id, status: e.status }, data });
     await audit(s, "LIBRARY_ENTRY_UPDATED", "LibraryEntry", id);
     revalidatePath(`/admin/library/${id}`);
     const problems = entryProblems(data);
@@ -75,7 +75,8 @@ export async function entryTransition(_: FormState, fd: FormData): Promise<FormS
     data: {
       status: t.to,
       ...(action === "SUBMIT" ? { submittedAt: new Date(), reviewNote: "" } : {}),
-      ...(action === "APPROVE" ? { reviewerId: s.uid, publishedAt: new Date(), reviewDue: reviewDueFrom(today), reviewNote: note } : {}),
+      ...(action === "APPROVE" ? { reviewerId: s.uid, reviewNote: note } : {}),
+      ...(action === "PUBLISH" ? { publishedAt: new Date(), reviewDue: reviewDueFrom(today) } : {}),
       ...(ENTRY_NOTE_REQUIRED.includes(action) || action === "RESUME" ? { reviewerId: s.uid, reviewNote: note } : {}),
       ...(action === "REVISE" ? { version: { increment: 1 }, reviewerId: null, publishedAt: null, reviewDue: null } : {}),
     },

@@ -1,5 +1,6 @@
 // Browser tests for the central administration roles: the Verification Team sees and verifies practitioners only;
-// the Platform Admin runs platform settings with no patient, practitioner, clinical, private or audit access.
+// the Platform Admin runs the platform (owner decision 13 Dec 2026: also practitioners, content editing and the audit
+// log) with no patient, clinical-approval or private-enquiry access.
 // Synthetic staff accounts in the isolated e2e database only.
 import { expect, test, type Page } from "@playwright/test";
 import { staffLogin } from "./staff";
@@ -22,7 +23,7 @@ test("Verification Team: lands on practitioners waiting for verification and see
   await row.getByRole("link", { name: "View" }).click();
   await expect(page).toHaveURL(/\/admin\/practitioners\/[^/?]+/);
   const tabs = page.getByTestId("practitioner-tabs").getByRole("link");
-  await expect(tabs).toHaveCount(3);
+  await expect(tabs).toHaveCount(4); // overview, qualifications, documents, verification history
   await expect(page.getByTestId("practitioner-review")).toBeVisible();
   // Management tabs fall back to the overview.
   await page.goto(`${page.url().split("?")[0]}?tab=account`);
@@ -34,13 +35,16 @@ test("Verification Team: lands on practitioners waiting for verification and see
   for (const p of ["/admin/patients", "/admin/practitioners/new", "/admin/staff", "/admin/appointments", "/admin/private-enquiries", "/admin/audit"]) await refused(page, p);
 });
 
-test("Platform Admin: platform settings open; patients, practitioners, clinical and private areas do not", async ({ page }) => {
+test("Platform Admin: platform, practitioners, content editing and audit log open; patients and private areas do not", async ({ page }) => {
   await staffLogin(page, "platform@example.com", "PLATFORM_ADMIN", /\/admin/);
-  for (const p of ["/admin/countries", "/admin/redirects", "/admin/translations", "/admin/notifications", "/admin/staff"]) {
+  for (const p of ["/admin/countries", "/admin/redirects", "/admin/translations", "/admin/notifications", "/admin/staff", "/admin/practitioners", "/admin/audit", "/admin/knowledge", "/admin/conditions/groups"]) {
     await page.goto(p);
     await expect(page).toHaveURL(new RegExp(`${p}$`));
   }
   const nav = page.getByRole("navigation").first();
   await expect(nav.getByRole("link", { name: "Patient registry" })).toHaveCount(0);
-  for (const p of ["/admin/patients", "/admin/practitioners", "/admin/private-enquiries", "/admin/audit", "/admin/appointments", "/admin/knowledge"]) await refused(page, p);
+  for (const p of ["/admin/patients", "/admin/private-enquiries", "/admin/appointments", "/admin/orders"]) await refused(page, p);
+  // Content: may edit, never approve or publish clinical content.
+  await page.goto("/admin/approvals");
+  await expect(page.getByTestId("content-queue")).toHaveCount(0);
 });

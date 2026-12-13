@@ -39,6 +39,8 @@ On resumption: read this file, continue from "Next steps", and do not repeat fin
 | 13 | Security audit and full regression | Every server action and API route checked for a server-side permission or token check: none missing. Full suite 246/246 | unit + e2e | Penetration test before go-live (recommended) |
 | 14 | AI (separate release) | Architecture document ops/ARCHITECTURE-PAYMENTS-AI.md | n/a | Credentials, owner approval |
 | 15 | Razorpay then Stripe (separate release) | Architecture document ops/ARCHITECTURE-PAYMENTS-AI.md | n/a | Credentials, owner approval |
+| 16 | Owner decisions of 13 Dec 2026: six-state clinical workflow (Draft, Under review, Changes requested, Approved, Published, Archived) for library, conditions, knowledge, FAQs and anatomy; condition groups in the database (ConditionGroup, /admin/conditions/groups); Platform Admin scope widened (practitioners, content editing, audit log; never content:review); Verification Team: request more evidence (MORE_INFO), escalate, history tab; treatment plans Active/Paused/Completed/Discontinued with reasons and a read-only patient view | Done | 439/439 unit (owner-decisions.test.mts); owner-decisions.spec.ts + updated specs; full browser suite 254/254 browser tests | Approved 13 Dec (development). Clinical content still needs qualified reviewers |
+| 17 | Release preparation | ops/DEPLOYMENT-READINESS.md, ROLES-AND-PERMISSIONS.md, CLINICAL-GOVERNANCE.md, migrations/2026-12-13-DATABASE-CHANGES.md, migrations/2026-12-13-rehearse-upgrade.sh. Server checks (read-only): backup 13 Dec 03:15 OK, restore test OK (57 tables, 1,028 rows), upgrade rehearsed on a copy (57→69 tables, rows kept, integrity ok) | Done | Deployment waits for credential rotation, email settings and written "deploy" |
 
 ## Database changes awaiting deployment approval
 
@@ -51,22 +53,32 @@ All additive, with defaults, applied by `prisma db push` at container start (no 
 - LibraryEntry: partsUsed, preparation, contraindications, interactions
 - HealthCondition: subgroup, riskFactors, diagnosis, conventionalCare, prevention, faqs
 - KnowledgeCategory rows for AYURVEDA are seeded (8 categories, translation drafts) when the seed runs
+- ConditionGroup table (new; 24 approved groups created on first read); Doctor.verificationEscalated; TreatmentPlan.statusReasonEnc, statusChangedAt
+- Full list against production, rehearsed on live data: ops/migrations/2026-12-13-DATABASE-CHANGES.md
 
 ## Owner action register
 
 - DNS records for Resend (GoDaddy) and sender verification
 - Backup alert email address; UptimeRobot account
 - Rotation of API keys and the Super Admin password
-- Approval of database changes and of each production deployment
+- Written "deploy" after credential rotation and email settings (database changes approved 13 Dec, subject to the backup and rehearsal, both done)
 - Clinical approval: physiotherapy scope, condition and herbal/Ayurveda content, recommendation templates
 - Legal review of health-data handling; record retention period
 - Practitioner review policy; shared-care policy; Nurse role
 - Hindi and Punjabi translation review
-- Condition group taxonomy (General 10, Digestive 8 by organ, Bones/Joints/Muscles 6): confirm or change
 - Payment gateway (Razorpay, Stripe) and AI provider approval and credentials
+
+## Decisions recorded 13 Dec 2026
+
+Approved: seven commits for release preparation; database changes (subject to backup and rehearsal: done); condition
+groups 10/8/6, configurable; Platform Admin and Verification Team scopes; patients see their treatment plans; Hindi and
+Punjabi need review before publishing; payments and AI in the next release. Clinical content: structure approved, text
+needs qualified authors and reviewers.
 
 ## Next steps
 
-1. Done: ops/COMPLETION-REPORT.md (final suite 247/247, unit 431/431). Update the Claude Docs status doc.
-2. Before any release: rerun the entire suite, then ask Dr Parmsukh for written deployment approval.
-3. Content work waits on clinical approval: herb monographs, Ayurveda pages, ~40 pages per condition library.
+1. Done: owner decisions implemented, tested, documented (ops/COMPLETION-REPORT.md, ops/DEPLOYMENT-READINESS.md).
+2. Waiting for the owner: credential rotation, Resend DNS and server email settings, alert email, then a written "deploy".
+3. On "deploy": follow ops/DEPLOYMENT-READINESS.md §4 (fresh backup + restore test, rerun the rehearsal, pull, rebuild,
+   checks). Never touch nginx.
+4. Content work waits on qualified clinical authors and reviewers.

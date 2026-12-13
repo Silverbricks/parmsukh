@@ -107,7 +107,9 @@
   "testSubject": "परीक्षण ईमेल",
   "test": "यह PARMSUKH का एक परीक्षण ईमेल है। Resend के माध्यम से ईमेल भेजना काम कर रहा है।",
   "enquiryUpdateSubject": "आपकी PARMSUKH पूछताछ {ref}",
-  "enquiryUpdate": "नमस्ते {name}, आपकी पूछताछ {ref} की स्थिति अब है: {status}। अगर आपको और कुछ चाहिए तो इस ईमेल का जवाब दें। – PARMSUKH"
+  "enquiryUpdate": "नमस्ते {name}, आपकी पूछताछ {ref} की स्थिति अब है: {status}। अगर आपको और कुछ चाहिए तो इस ईमेल का जवाब दें। – PARMSUKH",
+  "practitionerMoreInfoSubject": "PARMSUKH: आपके प्रैक्टिशनर सत्यापन के लिए और जानकारी चाहिए",
+  "practitionerMoreInfo": "PARMSUKH: आपके प्रैक्टिशनर पंजीकरण का सत्यापन पूरा करने के लिए हमें \"{document}\" के बारे में और जानकारी चाहिए: {note}। साइन इन करें और अपनी प्रोफ़ाइल से दस्तावेज़ अपलोड करें।"
  },
  "notice": {
   "accountLink": "खाता लिंक ईमेल (लिंक सहेजा नहीं जाता)।",

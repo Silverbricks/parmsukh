@@ -122,6 +122,27 @@ export function planVersionProblem(hasActive: boolean, reason: string, goals: st
   return null;
 }
 
+/**
+ * Treatment plan status (owner decision 13 Dec 2026): Active, Paused, Completed or Discontinued. Only the treating
+ * practitioner changes it; a reason is required except when resuming. A new version replaces the current plan
+ * (SUPERSEDED). ENDED is the status used before this decision and reads as an earlier, closed plan.
+ */
+export const CURRENT_PLAN_STATUSES = ["ACTIVE", "PAUSED"];
+export const CLOSED_PLAN_STATUSES = ["COMPLETED", "DISCONTINUED", "ENDED"];
+export const PLAN_STATUS_MOVES: Record<string, string[]> = { ACTIVE: ["PAUSED", "COMPLETED", "DISCONTINUED"], PAUSED: ["ACTIVE", "COMPLETED", "DISCONTINUED"] };
+export function planStatusProblem(from: string, to: string, reason: string): string | null {
+  if (!PLAN_STATUS_MOVES[from]?.includes(to)) return "badMove";
+  if (to !== "ACTIVE" && reason.trim().length < 5) return "needReason";
+  return null;
+}
+/** The versions of one plan, newest first, following previousId links from the given version. */
+export function planChain<P extends { id: string; previousId: string | null }>(latest: P, all: P[]): P[] {
+  const byId = new Map(all.map((p) => [p.id, p]));
+  const out: P[] = [];
+  for (let p: P | undefined = latest; p && !out.includes(p); p = p.previousId ? byId.get(p.previousId) : undefined) out.push(p);
+  return out;
+}
+
 // ───────────── Care assignment and transfer ─────────────
 
 /** Moving a patient's care to another practitioner: needs a reason and a different, bookable practitioner. */

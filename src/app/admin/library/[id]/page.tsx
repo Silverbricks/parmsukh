@@ -7,7 +7,7 @@ import { Badge, Notice, PageHeader } from "@/components/ui";
 import { LibraryForm } from "@/components/library-form";
 import { LibraryEntryView } from "@/components/library-entry";
 import { entryTransition } from "@/app/actions/library";
-import { ENTRY_ACTIONS, ENTRY_NOTE_REQUIRED, ENTRY_STATUS_BADGE as STATUS_BADGE, ENTRY_STATUS_LABELS, entryProblems, type EntryAction } from "@/lib/library";
+import { ENTRY_ACTIONS, ENTRY_NOTE_REQUIRED, ENTRY_STATUS_BADGE as STATUS_BADGE, ENTRY_STATUS_LABELS, entryProblems, isEditable, type EntryAction } from "@/lib/library";
 import { fmtDate, fmtDateTime } from "@/lib/format";
 import { LOCALES } from "@/i18n/config";
 import { getLocale, getT } from "@/i18n/server";
@@ -27,7 +27,7 @@ export default async function EntryPage({ params }: { params: Promise<{ id: stri
   const nameOf = (uid: string | null) => people.find((u) => u.id === uid)?.name ?? "—";
   const problems = entryProblems(e);
   const allowed = (Object.keys(ENTRY_ACTIONS) as EntryAction[]).filter((a) => ENTRY_ACTIONS[a].from.includes(e.status) && can(s.role, ENTRY_ACTIONS[a].perm) && !(a === "APPROVE" && e.authorId === s.uid));
-  const editable = e.status === "DRAFT" && can(s.role, "content:edit");
+  const editable = isEditable(e.status) && can(s.role, "content:edit");
   return (
     <div className="space-y-6">
       <PageHeader title={e.title} sub={e.reviewerId ? t("adminContent.common.versionAuthorReviewer", { version: e.version, author: nameOf(e.authorId), reviewer: nameOf(e.reviewerId) }) : t("adminContent.common.versionAuthor", { version: e.version, author: nameOf(e.authorId) })} />

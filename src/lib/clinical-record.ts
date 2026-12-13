@@ -46,7 +46,7 @@ export async function loadClinicalRecord(actor: ClinicalActor, patientId: string
     caseEntries,
     consultations: keep(consultations, "consultations").map((c) => ({ ...c, notes: unseal<ConsultationNotes>(c.notesEnc), flags: JSON.parse(c.safetyFlags || "[]") as string[], by: doctorName.get(c.doctorId) ?? "" })),
     recommendations: keep(recs, "recommendations").map((r) => ({ ...r, body: unseal<RecommendationBody>(r.bodyEnc), amendReason: r.amendReasonEnc ? openText(r.amendReasonEnc) : "", by: doctorName.get(r.doctorId) ?? "" })),
-    plans: keep(plans, "plans").map((p) => ({ ...p, body: unseal<PlanBody>(p.bodyEnc), reason: p.changeReasonEnc ? openText(p.changeReasonEnc) : "", by: doctorName.get(p.doctorId) ?? "" })),
+    plans: keep(plans, "plans").map((p) => ({ ...p, body: unseal<PlanBody>(p.bodyEnc), reason: p.changeReasonEnc ? openText(p.changeReasonEnc) : "", statusReason: p.statusReasonEnc ? openText(p.statusReasonEnc) : "", by: doctorName.get(p.doctorId) ?? "" })),
     followUps: keep(followUps, "followUps").map((f) => ({ ...f, purpose: f.purposeEnc ? openText(f.purposeEnc) : "", outcome: f.outcomeEnc ? openText(f.outcomeEnc) : "", by: doctorName.get(f.doctorId) ?? "" })),
     documents: docs.filter((d) => actor.kind === "BREAK_GLASS" || documentVisibleToDoctor(d.doctorId, me, consents.sharing.granted) || (hidden.documents++, false))
       .map((d) => ({ id: d.id, category: d.category, title: openText(d.titleEnc) ?? "", version: d.version, replaced: d.replaced, mimeType: d.mimeType, sizeBytes: d.sizeBytes, createdAt: d.createdAt, byPatient: !d.doctorId, by: d.doctorId ? doctorName.get(d.doctorId) ?? "" : "" })),

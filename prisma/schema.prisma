@@ -106,6 +106,8 @@ model Doctor {
   status              String               @default("APPROVED") // DRAFT | SUBMITTED | APPROVED | REJECTED | SUSPENDED (admin-created practitioners stay as before)
   selfRegistered      Boolean              @default(false)
   statusNote          String               @default("")
+  // Verification Team escalated a submitted application to a senior admin (doctors:manage); cleared by the decision.
+  verificationEscalated Boolean            @default(false)
   submittedAt         DateTime?
   reviewedById        String?
   reviewedAt          DateTime?
@@ -916,7 +918,11 @@ model HealthCondition {
   causes              String    @default("")
   symptoms            String    @default("") // common signs, described generally – never "you have"
   selfCare            String    @default("") // everyday lifestyle and wellbeing measures
-  naturalApproaches   String    @default("") // Ayurveda / Homoeopathy / herbal information, with its evidence label
+  naturalApproaches   String    @default("") // general natural-approaches text, with its evidence label
+  // Owner decision 13 Dec 2026: separate Homoeopathic, Ayurvedic and herbal sections (same evidence label, no doses).
+  homoeopathyInfo     String    @default("")
+  ayurvedaInfo        String    @default("")
+  herbalInfo          String    @default("")
   evidenceLabel       String    @default("TRADITIONAL") // ESTABLISHED | LIMITED | TRADITIONAL | INSUFFICIENT (for naturalApproaches)
   evidenceNote        String    @default("")
   precautions         String    @default("")
@@ -940,6 +946,24 @@ model HealthCondition {
   updatedAt           DateTime  @updatedAt
 
   @@index([status, category])
+}
+
+/// Groups within a condition category (owner decision 13 Dec 2026: General 10, Digestive by organ 8, Bones/Joints/Muscles 6,
+/// configurable without code changes). Defaults are created on first use from CONDITION_SUBGROUPS; groups are switched
+/// off rather than deleted so existing pages keep their group. Names are per language (empty = English name).
+model ConditionGroup {
+  id        String   @id @default(cuid())
+  category  String // CONDITION_CATEGORIES key
+  key       String // URL value for ?group=, lowercase-with-dashes
+  name      String
+  nameHi    String   @default("")
+  namePa    String   @default("")
+  sort      Int      @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([category, key])
 }
 
 // "Ask Parmsukh" enquiries: booking, practitioner, order and general questions. Visitors are asked not to include
@@ -1442,9 +1466,12 @@ model TreatmentPlan {
   doctorId        String
   version         Int
   previousId      String?  @unique
-  status          String   @default("ACTIVE") // ACTIVE | SUPERSEDED | ENDED
+  status          String   @default("ACTIVE") // ACTIVE | PAUSED | COMPLETED | DISCONTINUED | SUPERSEDED (replaced by a new version) | ENDED (before 13 Dec 2026)
   bodyEnc         String // goals, therapies, diet, lifestyle, review date (JSON)
   changeReasonEnc String   @default("")
+  // Why the practitioner paused, resumed, completed or discontinued the plan (encrypted; shown to the patient).
+  statusReasonEnc String   @default("")
+  statusChangedAt DateTime?
   createdById     String
   createdAt       DateTime @default(now())
 

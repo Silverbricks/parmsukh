@@ -21,15 +21,18 @@
  "overdue": "Review overdue",
  "status": {
   "DRAFT": "Draft",
-  "IN_REVIEW": "In review",
+  "IN_REVIEW": "Under review",
+  "CHANGES_REQUESTED": "Changes requested",
+  "APPROVED": "Approved",
   "PUBLISHED": "Published",
   "ARCHIVED": "Archived",
   "SCHEDULED": "Scheduled"
  },
  "action": {
   "SUBMIT": "Submit for review",
-  "APPROVE": "Approve and publish",
-  "REJECT": "Send back to author",
+  "APPROVE": "Approve",
+  "REJECT": "Request changes",
+  "PUBLISH": "Publish",
   "ARCHIVE": "Archive",
   "RESTORE": "Restore as draft",
   "REVISE": "Take down to edit"

@@ -8,7 +8,7 @@ import { fmtDate, fmtDateTime } from "@/lib/format";
 import type { T } from "@/i18n/format";
 import type { SessionPayload } from "@/lib/session";
 
-export const KSTATUS_BADGE: Record<string, string> = { DRAFT: "PENDING", IN_REVIEW: "PROCESSING", PUBLISHED: "CONFIRMED", ARCHIVED: "CANCELLED", SCHEDULED: "PROCESSING" };
+export const KSTATUS_BADGE: Record<string, string> = { DRAFT: "PENDING", IN_REVIEW: "PROCESSING", CHANGES_REQUESTED: "PENDING", APPROVED: "PROCESSING", PUBLISHED: "CONFIRMED", ARCHIVED: "CANCELLED", SCHEDULED: "PROCESSING" };
 export const kStatus = (a: { status: string; publishAt?: Date | null }) => (a.status === "PUBLISHED" && a.publishAt && a.publishAt > new Date() ? "SCHEDULED" : a.status);
 
 type Cat = { id: string; name: string };

@@ -107,7 +107,9 @@
   "testSubject": "Test email",
   "test": "This is a test email from PARMSUKH. Email delivery through Resend is working.",
   "enquiryUpdateSubject": "Your PARMSUKH enquiry {ref}",
-  "enquiryUpdate": "Hello {name}, the status of your enquiry {ref} is now: {status}. Reply to this email if you need anything else. – PARMSUKH"
+  "enquiryUpdate": "Hello {name}, the status of your enquiry {ref} is now: {status}. Reply to this email if you need anything else. – PARMSUKH",
+  "practitionerMoreInfoSubject": "PARMSUKH: more information needed for your practitioner verification",
+  "practitionerMoreInfo": "PARMSUKH: to finish verifying your practitioner registration we need more information about \"{document}\": {note}. Sign in and upload the document from your profile."
  },
  "notice": {
   "accountLink": "Account link email (link not stored).",

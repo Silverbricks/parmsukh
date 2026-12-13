@@ -8,8 +8,9 @@ import { Badge, Notice, PageHeader } from "@/components/ui";
 import { ConditionForm } from "@/components/condition-form";
 import { ConditionView } from "@/components/condition-view";
 import { conditionTransition } from "@/app/actions/conditions";
-import { ENTRY_ACTIONS, ENTRY_NOTE_REQUIRED, ENTRY_STATUS_BADGE, ENTRY_STATUS_LABELS, type EntryAction } from "@/lib/library";
+import { ENTRY_ACTIONS, ENTRY_NOTE_REQUIRED, ENTRY_STATUS_BADGE, ENTRY_STATUS_LABELS, isEditable, type EntryAction } from "@/lib/library";
 import { conditionProblems } from "@/lib/conditions";
+import { groupRefs } from "@/lib/condition-groups";
 import { fmtDate, fmtDateTime } from "@/lib/format";
 import { LOCALES } from "@/i18n/config";
 import { getLocale, getT } from "@/i18n/server";
@@ -26,9 +27,9 @@ export default async function ConditionAdmin({ params }: { params: Promise<{ id:
   if (!c) notFound();
   const people = await db.user.findMany({ where: { id: { in: [c.authorId, c.reviewerId].filter((x): x is string => !!x) } }, select: { id: true, name: true } });
   const nameOf = (uid: string | null) => people.find((u) => u.id === uid)?.name ?? "—";
-  const problems = conditionProblems(c);
+  const problems = conditionProblems({ ...c, groups: await groupRefs() });
   const allowed = (Object.keys(ENTRY_ACTIONS) as EntryAction[]).filter((a) => ENTRY_ACTIONS[a].from.includes(c.status) && can(s.role, ENTRY_ACTIONS[a].perm) && !(a === "APPROVE" && c.authorId === s.uid));
-  const editable = c.status === "DRAFT" && can(s.role, "content:edit");
+  const editable = isEditable(c.status) && can(s.role, "content:edit");
   return (
     <div className="space-y-6">
       <PageHeader title={c.name} sub={c.reviewerId ? t("adminContent.common.versionAuthorReviewer", { version: c.version, author: nameOf(c.authorId), reviewer: nameOf(c.reviewerId) }) : t("adminContent.common.versionAuthor", { version: c.version, author: nameOf(c.authorId) })}

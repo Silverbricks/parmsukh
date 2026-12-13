@@ -105,7 +105,7 @@
   "pickDate": "Pick a date"
  },
  "approvals": {
-  "sub": "Products and library content waiting for review. You cannot approve anything you submitted or wrote yourself.",
+  "sub": "Products waiting for review, and clinical content under review or approved and waiting to be published. You cannot approve anything you submitted or wrote yourself.",
   "noProducts": "No products waiting.",
   "product": "Product",
   "store": "Store",
@@ -118,7 +118,7 @@
   "library": "Library",
   "writtenByYou": "written by you",
   "productsCount": "Products ({count})",
-  "entriesCount": "Library entries ({count})",
+  "entriesCount": "Clinical content ({count})",
   "equipment": "Equipment",
   "natural": "Natural"
  },
@@ -509,6 +509,7 @@
  "practitionerAction": {
   "APPROVE": "Approve – credentials verified",
   "REJECT": "Send back for changes",
+  "ESCALATE": "Escalate to a senior admin",
   "SUSPEND": "Suspend",
   "REINSTATE": "Reinstate"
  },

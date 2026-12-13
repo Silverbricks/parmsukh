@@ -33,13 +33,15 @@ test("a grouped condition page with the new sections is reviewed by a second per
   await page.click("button:has-text('Create draft')");
   await expect(page).toHaveURL(/\/admin\/conditions\/c/);
   await page.getByRole("button", { name: "Submit for review" }).click();
-  await expect(page.getByTestId("condition-workflow")).toContainText("In review");
+  await expect(page.getByTestId("condition-workflow")).toContainText("Under review");
   const c = await db.healthCondition.findFirstOrThrow({ where: { name: "E2E muscle strain test page" } });
   expect(c.subgroup).toBe("muscles");
 
   await staffLogin(page, "reviewer@example.com", "CONTENT_REVIEWER", /\/admin/);
   await page.goto(`/admin/conditions/${c.id}`);
-  await page.getByRole("button", { name: "Approve and publish" }).click();
+  await page.getByRole("button", { name: "Approve", exact: true }).click();
+  await expect(page.getByTestId("condition-workflow")).toContainText("Approved");
+  await page.getByRole("button", { name: "Publish", exact: true }).click();
   await expect(page.getByTestId("condition-workflow")).toContainText("Published");
   const reviewer = await db.user.findUniqueOrThrow({ where: { email: "reviewer@example.com" } });
 

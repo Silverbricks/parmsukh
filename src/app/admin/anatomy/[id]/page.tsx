@@ -1,3 +1,4 @@
+import { isKnowledgeEditable } from "@/lib/knowledge";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -20,7 +21,7 @@ function DiagramForm({ t, pageId, d }: { t: T; pageId: string; d?: AnatomyDiagra
     <ActionForm action={saveDiagram} submit={t("anatomy.admin.saveDiagram")} encType="multipart/form-data" resetOnSuccess={!d} className="space-y-3">
       <input type="hidden" name="pageId" value={pageId} />
       {d && <input type="hidden" name="id" value={d.id} />}
-      <fieldset disabled={!!d && d.status !== "DRAFT"} className="space-y-3">
+      <fieldset disabled={!!d && !isKnowledgeEditable(d.status)} className="space-y-3">
         <div className="grid gap-3 sm:grid-cols-3">
           <Field label={t("anatomy.admin.f.diagramTitle")} name="title" required defaultValue={v.title} className="sm:col-span-2" />
           <Field label={t("anatomy.admin.f.sort")} name="sort" type="number" defaultValue={String(v.sort)} />
@@ -57,7 +58,7 @@ export default async function AdminAnatomyPage({ params }: { params: Promise<{ i
         actions={p.status === "PUBLISHED" ? <Link className="btn-outline" href={anatomyHref(p)}>{t("anatomy.admin.view")}</Link> : undefined} />
       <section className="card space-y-3">
         <Workflow t={t} what="page" item={p} s={s} />
-        {publishProblem && p.status === "DRAFT" && <Notice tone="warn">{t(`anatomy.admin.problem.${publishProblem}`)}</Notice>}
+        {publishProblem && isKnowledgeEditable(p.status) && <Notice tone="warn">{t(`anatomy.admin.problem.${publishProblem}`)}</Notice>}
         <TranslateLink t={t} entity="anatomy" id={p.id} />
       </section>
       <section className="card"><PageForm t={t} p={p} /></section>
@@ -68,8 +69,8 @@ export default async function AdminAnatomyPage({ params }: { params: Promise<{ i
           return (
             <div key={d.id} className="card space-y-4" data-testid="admin-diagram">
               <Workflow t={t} what="diagram" item={d} s={s} />
-              {problem && d.status === "DRAFT" && <Notice tone="warn">{t(`anatomy.admin.problem.${problem}`)}</Notice>}
-              {d.imageFile && <HotspotEditor diagramId={d.id} src={`/api/anatomy/diagrams/${d.id}`} initial={parseHotspots(d.hotspots)} editable={d.status === "DRAFT"} />}
+              {problem && isKnowledgeEditable(d.status) && <Notice tone="warn">{t(`anatomy.admin.problem.${problem}`)}</Notice>}
+              {d.imageFile && <HotspotEditor diagramId={d.id} src={`/api/anatomy/diagrams/${d.id}`} initial={parseHotspots(d.hotspots)} editable={isKnowledgeEditable(d.status)} />}
               <DiagramForm t={t} pageId={p.id} d={d} />
               <TranslateLink t={t} entity="diagram" id={d.id} />
             </div>

@@ -6,7 +6,7 @@ import { can } from "@/lib/rbac";
 import { PageHeader } from "@/components/ui";
 import { ArticleForm, Workflow } from "@/components/knowledge/admin-forms";
 import { ArticleBody } from "@/components/knowledge/article-body";
-import { articleProblems } from "@/lib/knowledge";
+import { articleProblems, isKnowledgeEditable } from "@/lib/knowledge";
 import { helpCountries } from "@/lib/knowledge-data";
 import { LOCALES } from "@/i18n/config";
 import { getLocale, getT } from "@/i18n/server";
@@ -26,7 +26,7 @@ export default async function KnowledgeArticleAdmin({ params }: { params: Promis
     can(s.role, "audit:view") || can(s.role, "content:review") ? db.auditLog.findMany({ where: { entity: "KnowledgeArticle", entityId: id }, orderBy: { createdAt: "desc" }, take: 20, include: { user: { select: { name: true } } } }) : [],
     helpCountries(intl),
   ]);
-  const editable = a.status === "DRAFT";
+  const editable = isKnowledgeEditable(a.status);
   return (
     <div className="space-y-6">
       <PageHeader title={a.title} sub={articleHref(a.system, a)} actions={a.status === "PUBLISHED" ? <Link href={articleHref(a.system, a)} className="btn-outline" target="_blank">{t("adminKnowledge.view")}</Link> : undefined} />

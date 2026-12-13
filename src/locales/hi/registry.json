@@ -230,6 +230,7 @@
   "CLINICAL_RECOMMENDATION_REFUSED": "सुझाव अस्वीकार (अनुमति नहीं)",
   "CLINICAL_PLAN_SAVE": "उपचार योजना सहेजी गई",
   "CLINICAL_PLAN_END": "उपचार योजना समाप्त",
+  "CLINICAL_PLAN_STATUS": "उपचार योजना की स्थिति बदली गई",
   "CLINICAL_FOLLOWUP_ADD": "फ़ॉलो-अप जोड़ा गया",
   "CLINICAL_FOLLOWUP_STATUS": "फ़ॉलो-अप अपडेट हुआ",
   "CLINICAL_CONSENT_GRANT": "क्लिनिकल सहमति दी गई",

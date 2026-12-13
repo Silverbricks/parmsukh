@@ -42,9 +42,13 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   CONTENT_REVIEWER: ["admin:access", "content:edit", "content:review", "products:approve", "translations:edit"],
   ENQUIRY_COORDINATOR: ["admin:access", "private:manage", "private:identity"],
   PATIENT: ["patient:portal"],
-  // Platform settings and catalogue, with no access to patients, clinical records, private enquiries or audit logs.
-  PLATFORM_ADMIN: ["admin:access", "staff:manage", "clinic:manage", "products:manage", "countries:manage", "languages:manage", "translations:edit", "urls:manage", "notifications:manage", "reports:view"],
-  // Practitioner verification only: qualifications, registration and documents, and the verification decision.
+  // Owner decision 13 Dec 2026: platform-wide administration (configuration, staff accounts and permissions, practitioners,
+  // organisation settings, content workflows as an editor, reports, audit log viewing). Clinical governance limits: no
+  // content:review (cannot approve clinical content), no patient records or registry, no private enquiries, and audit
+  // records are read-only for everyone (no role can erase them).
+  PLATFORM_ADMIN: ["admin:access", "staff:manage", "clinic:manage", "doctors:manage", "practitioners:verify", "products:manage", "countries:manage", "languages:manage", "translations:edit", "urls:manage", "notifications:manage", "reports:view", "audit:view", "content:edit"],
+  // Practitioner verification only: qualifications, registration and documents, requesting more evidence, and the
+  // verification decision (approve, send back, escalate). No patients, clinical records, prescriptions or finance.
   VERIFICATION_TEAM: ["admin:access", "practitioners:verify"],
 };
 

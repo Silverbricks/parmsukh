@@ -33,7 +33,8 @@
   "questions": "Questions?",
   "questionsText": "We can help you find the right practitioner or book an appointment.",
   "ask": "Ask Parmsukh",
-  "reviewedBy": "Clinically reviewed by {name}"
+  "reviewedBy": "Clinically reviewed by {name}",
+  "anatomy": "Relevant anatomy"
  },
  "view": {
   "alsoCalled": "Also called: {names}",
@@ -54,7 +55,10 @@
   "conventionalCare": "How it is usually treated",
   "conventionalNote": "Your doctor will advise on the right treatment for you. Do not start or stop medicines without their advice.",
   "prevention": "Prevention",
-  "faqs": "Frequently asked questions"
+  "faqs": "Frequently asked questions",
+  "homoeopathy": "Homoeopathy",
+  "ayurveda": "Ayurveda",
+  "herbal": "Herbal medicine"
  },
  "subgroup": {
   "infections": "Infections",

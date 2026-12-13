@@ -72,17 +72,27 @@ export function entryProblems(e: EntryForCheck): string[] {
   return out;
 }
 
-/** SRS v1.3: admins can publish (two-person approval), pause, resume, reject and archive. WITHDRAW is shown as "Archive". */
-export type EntryAction = "SUBMIT" | "APPROVE" | "REJECT" | "PAUSE" | "RESUME" | "WITHDRAW" | "REVISE";
+/**
+ * Clinical content workflow (owner decision 13 Dec 2026): Draft → Under review → Changes requested | Approved → Published →
+ * Archived. Approval (clinical sign-off by a second person with content:review) is separate from publication, so approved
+ * text can wait for publication without being public. PAUSED stays for temporarily hiding a published page. WITHDRAW is
+ * shown as "Archive". REJECT is shown as "Request changes".
+ */
+export type EntryAction = "SUBMIT" | "APPROVE" | "REJECT" | "PUBLISH" | "PAUSE" | "RESUME" | "WITHDRAW" | "REVISE";
 export const ENTRY_ACTIONS: Record<EntryAction, { from: string[]; to: string; perm: Permission; label: string }> = {
-  SUBMIT: { from: ["DRAFT"], to: "IN_REVIEW", perm: "content:edit", label: "Submit for review" },
-  APPROVE: { from: ["IN_REVIEW"], to: "PUBLISHED", perm: "content:review", label: "Approve and publish" },
-  REJECT: { from: ["IN_REVIEW"], to: "DRAFT", perm: "content:review", label: "Send back to author" },
+  SUBMIT: { from: ["DRAFT", "CHANGES_REQUESTED"], to: "IN_REVIEW", perm: "content:edit", label: "Submit for review" },
+  APPROVE: { from: ["IN_REVIEW"], to: "APPROVED", perm: "content:review", label: "Approve" },
+  REJECT: { from: ["IN_REVIEW"], to: "CHANGES_REQUESTED", perm: "content:review", label: "Request changes" },
+  PUBLISH: { from: ["APPROVED"], to: "PUBLISHED", perm: "content:review", label: "Publish" },
   PAUSE: { from: ["PUBLISHED"], to: "PAUSED", perm: "content:review", label: "Pause (hide from the public)" },
   RESUME: { from: ["PAUSED"], to: "PUBLISHED", perm: "content:review", label: "Resume publication" },
-  WITHDRAW: { from: ["PUBLISHED", "PAUSED"], to: "WITHDRAWN", perm: "content:review", label: "Archive" },
+  WITHDRAW: { from: ["APPROVED", "PUBLISHED", "PAUSED"], to: "WITHDRAWN", perm: "content:review", label: "Archive" },
   REVISE: { from: ["WITHDRAWN"], to: "DRAFT", perm: "content:edit", label: "Revise as new version" },
 };
+
+/** Only drafts and pages sent back with requested changes can be edited, so reviewed text never changes unseen. */
+export const EDITABLE_STATUSES = ["DRAFT", "CHANGES_REQUESTED"];
+export const isEditable = (status: string) => EDITABLE_STATUSES.includes(status);
 
 export function checkEntryAction(
   action: EntryAction, e: { status: string; authorId: string }, actor: { id: string; perms: (p: Permission) => boolean }, problems: string[],
@@ -92,7 +102,7 @@ export function checkEntryAction(
   if (!actor.perms(t.perm)) return "You do not have permission for this action.";
   if (!t.from.includes(e.status)) return `This entry is ${e.status.toLowerCase().replace("_", " ")}; “${t.label}” is not possible.`;
   if (action === "APPROVE" && e.authorId === actor.id) return "The author of an entry cannot approve it. Another reviewer must.";
-  if ((action === "SUBMIT" || action === "APPROVE" || action === "RESUME") && problems.length) return problems[0];
+  if ((action === "SUBMIT" || action === "APPROVE" || action === "PUBLISH" || action === "RESUME") && problems.length) return problems[0];
   return null;
 }
 
@@ -114,7 +124,7 @@ export function shownInCountry(entryCountries: string, code: string) {
 }
 
 /** Badge colour key (see components/ui Badge) for each entry status. */
-export const ENTRY_STATUS_BADGE: Record<string, string> = { DRAFT: "PENDING", IN_REVIEW: "PROCESSING", PUBLISHED: "CONFIRMED", PAUSED: "PENDING", WITHDRAWN: "CANCELLED" };
+export const ENTRY_STATUS_BADGE: Record<string, string> = { DRAFT: "PENDING", IN_REVIEW: "PROCESSING", CHANGES_REQUESTED: "PENDING", APPROVED: "PROCESSING", PUBLISHED: "CONFIRMED", PAUSED: "PENDING", WITHDRAWN: "CANCELLED" };
 
 /** Shown instead of the raw status. */
-export const ENTRY_STATUS_LABELS: Record<string, string> = { DRAFT: "Draft", IN_REVIEW: "In review", PUBLISHED: "Published", PAUSED: "Paused", WITHDRAWN: "Archived" };
+export const ENTRY_STATUS_LABELS: Record<string, string> = { DRAFT: "Draft", IN_REVIEW: "Under review", CHANGES_REQUESTED: "Changes requested", APPROVED: "Approved", PUBLISHED: "Published", PAUSED: "Paused", WITHDRAWN: "Archived" };

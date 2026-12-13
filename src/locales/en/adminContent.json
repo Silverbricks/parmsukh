@@ -1,7 +1,8 @@
 {
- "status": { "DRAFT": "Draft", "IN_REVIEW": "In review", "PUBLISHED": "Published", "PAUSED": "Paused", "WITHDRAWN": "Archived" },
+ "groups": { "title": "Condition groups", "sub": "Groups within a condition category, used to browse the condition libraries. Add or rename groups here; switch a group off instead of deleting it so existing pages keep it.", "add": "Add group", "save": "Save", "name": "Name (English)", "nameHi": "Name (Hindi)", "namePa": "Name (Punjabi)", "key": "Address key", "keyHint": "Lowercase letters, numbers and dashes. Fixed once created. Left empty, it is made from the name.", "sort": "Order", "active": "Shown", "pages": "{n} page(s)", "saved": "Group saved.", "notFound": "Group not found.", "groupTaken": "That category already has a group with this key.", "groupCategory": "Choose a condition category.", "groupKey": "The key may contain only lowercase letters, numbers and single dashes (at most 40 characters).", "groupName": "Give the group a name of 2 to 80 characters.", "manage": "Manage groups" },
+ "status": { "DRAFT": "Draft", "IN_REVIEW": "Under review", "CHANGES_REQUESTED": "Changes requested", "APPROVED": "Approved", "PUBLISHED": "Published", "PAUSED": "Paused", "WITHDRAWN": "Archived" },
  "statusText": { "DRAFT": "draft", "IN_REVIEW": "in review", "PUBLISHED": "published", "PAUSED": "paused", "WITHDRAWN": "withdrawn", "SUBMITTED": "submitted", "UNDER_REVIEW": "under review", "APPROVED": "approved", "REJECTED": "rejected", "RECALLED": "recalled", "REQUESTED": "requested", "CONFIRMED": "confirmed", "COMPLETED": "completed", "CANCELLED": "cancelled", "NO_SHOW": "no show" },
- "entryAction": { "SUBMIT": "Submit for review", "APPROVE": "Approve and publish", "REJECT": "Send back to author", "PAUSE": "Pause (hide from the public)", "RESUME": "Resume publication", "WITHDRAW": "Archive", "REVISE": "Revise as new version" },
+ "entryAction": { "SUBMIT": "Submit for review", "APPROVE": "Approve", "REJECT": "Request changes", "PUBLISH": "Publish", "PAUSE": "Pause (hide from the public)", "RESUME": "Resume publication", "WITHDRAW": "Archive", "REVISE": "Revise as new version" },
  "productAction": { "SUBMIT": "Submit for review", "START_REVIEW": "Start review", "APPROVE": "Approve", "REJECT": "Reject", "PUBLISH": "Publish", "PAUSE": "Pause sales", "RESUME": "Resume sales", "RECALL": "Recall", "REVISE": "Move back to draft" },
  "productStatus": { "DRAFT": "DRAFT", "SUBMITTED": "SUBMITTED", "UNDER_REVIEW": "UNDER REVIEW", "APPROVED": "APPROVED", "PUBLISHED": "PUBLISHED", "PAUSED": "PAUSED", "REJECTED": "REJECTED", "RECALLED": "RECALLED" },
  "common": {
@@ -30,13 +31,14 @@
   "onlyDrafts": "Only drafts can be edited. Withdraw the entry and revise it to make changes.", "changed": "The entry was changed by someone else. Reload and try again."
  },
  "conditions": {
+  "fHomoeopathy": "Homoeopathic information (with its evidence; no remedies prescribed, no doses)", "fAyurveda": "Ayurvedic information (with its evidence; no doses)", "fHerbal": "Herbal information (with its evidence; no doses)",
   "title": "Health conditions", "sub": "Education pages for the Health Hub. Each page is approved by a second person and reviewed again within 24 months.",
   "newCondition": "New condition", "searchPlaceholder": "Name or other name", "allCategories": "All categories", "noRows": "No condition pages yet.",
   "colCondition": "Condition", "colCategory": "Category", "overdue": " (overdue)", "newTitle": "New condition page", "viewPublic": "View public page",
   "ownPage": "You wrote this page, so another reviewer must approve it.",
   "fIntro": "General education only. Describe the condition in general terms – never \"you have…\". No doses, no cure claims, no product names.",
   "fName": "Condition name", "fCategory": "Category", "fAltNames": "Other names people search for", "fSummary": "Overview (what it is)", "fCauses": "Common causes",
-  "fSymptoms": "Common signs", "fSelfCare": "Everyday self-care and lifestyle", "fNatural": "Ayurveda, Homoeopathy and herbal approaches – what is known, and the limits of the evidence",
+  "fSymptoms": "Common signs", "fSelfCare": "Everyday self-care and lifestyle", "fNatural": "Natural approaches: general",
   "fEvidenceLabel": "Evidence label for these approaches", "fPrecautions": "Precautions (what to avoid, pregnancy, children, medicines)", "fSeekHelp": "When to see a doctor (required)",
   "fEmergency": "Emergency warning signs – call 112 (required)", "fPractitioners": "Practitioners to suggest (verified practitioners offering these appointments)",
   "fRelated": "Related library entries (slugs, comma separated)", "fRelatedHint": "For example: ashwagandha, triphala", "fSeoTitle": "Search title (max 70)", "fSeoDescription": "Search description (max 160)",
@@ -71,6 +73,7 @@
   "approveCheck": "I checked the classification, registration and every claim for India.", "noAction": "No approval action is available to you at this stage."
  },
  "field": {
+  "homoeopathy-information": "Homoeopathy information", "ayurveda-information": "Ayurveda information", "herbal-information": "Herbal information",
   "summary": "Summary", "traditional-description": "Traditional description", "safety": "Safety", "overview": "Overview", "causes": "Causes", "signs": "Signs",
   "self-care": "Self-care", "natural-approaches": "Natural approaches", "precautions": "Precautions", "when-to-see-a-doctor": "When to see a doctor",
   "risk-factors": "Risk factors", "diagnosis": "Diagnosis", "conventional-care": "Conventional care", "prevention": "Prevention", "faqs": "FAQs",

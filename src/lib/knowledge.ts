@@ -19,7 +19,9 @@
  *   [[find-help]]            "Find medical help" panel (emergency numbers from the visitor's country)
  */
 
-export const KNOWLEDGE_STATUSES = ["DRAFT", "IN_REVIEW", "PUBLISHED", "ARCHIVED"] as const;
+export const KNOWLEDGE_STATUSES = ["DRAFT", "IN_REVIEW", "CHANGES_REQUESTED", "APPROVED", "PUBLISHED", "ARCHIVED"] as const;
+/** Drafts and pages sent back with requested changes can be edited; everything else is locked (owner decision 13 Dec 2026). */
+export const isKnowledgeEditable = (status: string) => status === "DRAFT" || status === "CHANGES_REQUESTED";
 export type KnowledgeStatus = (typeof KNOWLEDGE_STATUSES)[number];
 
 /** Every article page carries this disclaimer (SRS §16), translated in knowledge.disclaimer.*. */
@@ -71,14 +73,16 @@ export function nextReviewFrom(date: Date) {
   return d.toISOString().slice(0, 10);
 }
 
-export type KnowledgeAction = "SUBMIT" | "APPROVE" | "REJECT" | "ARCHIVE" | "RESTORE" | "REVISE";
+/** Same six-state workflow as the libraries: approval (clinical sign-off) is separate from publication. */
+export type KnowledgeAction = "SUBMIT" | "APPROVE" | "REJECT" | "PUBLISH" | "ARCHIVE" | "RESTORE" | "REVISE";
 export const KNOWLEDGE_ACTIONS: Record<KnowledgeAction, { from: KnowledgeStatus[]; to: KnowledgeStatus; review: boolean }> = {
-  SUBMIT: { from: ["DRAFT"], to: "IN_REVIEW", review: false },
-  APPROVE: { from: ["IN_REVIEW"], to: "PUBLISHED", review: true },
-  REJECT: { from: ["IN_REVIEW"], to: "DRAFT", review: true },
-  ARCHIVE: { from: ["DRAFT", "IN_REVIEW", "PUBLISHED"], to: "ARCHIVED", review: false },
+  SUBMIT: { from: ["DRAFT", "CHANGES_REQUESTED"], to: "IN_REVIEW", review: false },
+  APPROVE: { from: ["IN_REVIEW"], to: "APPROVED", review: true },
+  REJECT: { from: ["IN_REVIEW"], to: "CHANGES_REQUESTED", review: true },
+  PUBLISH: { from: ["APPROVED"], to: "PUBLISHED", review: true },
+  ARCHIVE: { from: ["DRAFT", "IN_REVIEW", "CHANGES_REQUESTED", "APPROVED", "PUBLISHED"], to: "ARCHIVED", review: false },
   RESTORE: { from: ["ARCHIVED"], to: "DRAFT", review: false },
-  REVISE: { from: ["PUBLISHED"], to: "DRAFT", review: false },
+  REVISE: { from: ["APPROVED", "PUBLISHED"], to: "DRAFT", review: false },
 };
 
 /**

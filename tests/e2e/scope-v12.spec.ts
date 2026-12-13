@@ -235,15 +235,17 @@ test.describe("knowledge library", () => {
     await page.click("button:has-text('Save draft')");
     await expect(wfl).not.toContainText(/dosing schedule/i);
     await wfl.getByRole("button", { name: "Submit for review" }).click();
-    await expect(wfl).toContainText("In review");
-    await expect(wfl.getByRole("button", { name: "Approve and publish" })).toHaveCount(0);
+    await expect(wfl).toContainText("Under review");
+    await expect(wfl.getByRole("button", { name: "Approve", exact: true })).toHaveCount(0);
     await expect(wfl).toContainText("another reviewer must approve");
     expect((await page.goto("/knowledge/peppermint"))?.status()).toBe(404);
 
     const entry = await db.libraryEntry.findUniqueOrThrow({ where: { slug: "peppermint" } });
     await staffLogin(page, ...REVIEWER());
     await page.goto(`/admin/library/${entry.id}`);
-    await page.getByTestId("entry-workflow").getByRole("button", { name: "Approve and publish" }).click();
+    await page.getByTestId("entry-workflow").getByRole("button", { name: "Approve", exact: true }).click();
+    await expect(page.getByTestId("entry-workflow")).toContainText("Approved");
+    await page.getByTestId("entry-workflow").getByRole("button", { name: "Publish", exact: true }).click();
     await expect(page.getByTestId("entry-workflow")).toContainText("Published");
     await page.goto("/knowledge/peppermint");
     await expect(page.getByTestId("evidence")).toBeVisible();

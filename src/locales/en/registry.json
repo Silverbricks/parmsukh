@@ -230,6 +230,7 @@
   "CLINICAL_RECOMMENDATION_REFUSED": "Recommendation refused (no permission)",
   "CLINICAL_PLAN_SAVE": "Treatment plan saved",
   "CLINICAL_PLAN_END": "Treatment plan ended",
+  "CLINICAL_PLAN_STATUS": "Treatment plan status changed",
   "CLINICAL_FOLLOWUP_ADD": "Follow-up added",
   "CLINICAL_FOLLOWUP_STATUS": "Follow-up updated",
   "CLINICAL_CONSENT_GRANT": "Clinical consent given",

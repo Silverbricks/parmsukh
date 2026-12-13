@@ -1,6 +1,9 @@
 # PARMSUKH – payments and AI: architecture only
 
 Status: design for two separate future releases. Nothing here is built or switched on.
+**Owner decision, 13 Dec 2026:** payment gateway and AI account integrations are explicitly deferred to the next release.
+The release being prepared now adds no payment or AI dependency, package, setting or code path. Checked: `package.json`
+and `package-lock.json` are unchanged since 722bd3a.
 Both need Dr Parmsukh's written approval, the provider accounts and credentials, and a test run before go-live.
 Credentials are added last: no keys exist in the code, the repository or `.env.example` values.
 

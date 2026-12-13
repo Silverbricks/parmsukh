@@ -2,11 +2,11 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { Area, Badge, Empty, Field, Notice, SafetyAlerts, Select } from "@/components/ui";
 import {
-  addCaseEntry, addFollowUp, endTreatmentPlan, moveConsultation, moveFollowUp, recommendationAction, saveConsultationNotes, saveRecommendation,
+  addCaseEntry, addFollowUp, setTreatmentPlanStatus, moveConsultation, moveFollowUp, recommendationAction, saveConsultationNotes, saveRecommendation,
   saveTreatmentPlan, startConsultation,
 } from "@/app/actions/clinical";
 import {
-  CASE_ENTRY_KINDS, IMPROVEMENT_LEVELS, RECOMMENDATION_KINDS, REMEDY_SYSTEMS, canMoveConsultation, canMoveFollowUp, consultationEditable, followUpOverdue,
+  CASE_ENTRY_KINDS, CURRENT_PLAN_STATUSES, PLAN_STATUS_MOVES, IMPROVEMENT_LEVELS, RECOMMENDATION_KINDS, REMEDY_SYSTEMS, canMoveConsultation, canMoveFollowUp, consultationEditable, followUpOverdue,
 } from "@/lib/clinical-rules";
 import type { ClinicalRecord } from "@/lib/clinical-record";
 import { SAFETY_RULES } from "@/lib/safety";
@@ -76,7 +76,7 @@ export function ClinicalRecordView({ record: r, tab, href, perms, systems, writa
           <div className="card">
             <h2 className="section-title">{t("clinical.plan.title")}</h2>
             {(() => {
-              const p = r.plans.find((x) => x.status === "ACTIVE");
+              const p = r.plans.find((x) => CURRENT_PLAN_STATUSES.includes(x.status));
               return p?.body ? <p className="mt-2 whitespace-pre-line text-sm">{p.body.goals}</p> : <p className="mt-2 text-sm text-charcoal-500">{t("clinical.record.none")}</p>;
             })()}
           </div>
@@ -288,7 +288,7 @@ export function ClinicalRecordView({ record: r, tab, href, perms, systems, writa
       {tab === "plans" && (
         <div className="space-y-4">
           {writable && has("TREATMENT_PLAN") && (() => {
-            const active = r.plans.find((p) => p.status === "ACTIVE" && p.doctorId === r.me);
+            const active = r.plans.find((p) => CURRENT_PLAN_STATUSES.includes(p.status) && p.doctorId === r.me);
             return (
               <div className="card" data-testid="plan-form">
                 <h2 className="section-title">{t("clinical.plan.title")}</h2>
@@ -304,11 +304,12 @@ export function ClinicalRecordView({ record: r, tab, href, perms, systems, writa
                   {active && <Field label={t("clinical.plan.reason")} name="reason" />}
                 </ActionForm>
                 {active && (
-                  <details className="mt-4 rounded-lg border border-ivory-200 p-3">
-                    <summary className="cursor-pointer text-sm font-medium">{t("clinical.plan.end")}</summary>
-                    <ActionForm action={endTreatmentPlan} submit={t("clinical.plan.end")} submitClass="btn-outline" className="mt-2 space-y-3">
+                  <details className="mt-4 rounded-lg border border-ivory-200 p-3" data-testid="plan-status-form">
+                    <summary className="cursor-pointer text-sm font-medium">{t("clinical.plan.changeStatus")}</summary>
+                    <ActionForm action={setTreatmentPlanStatus} submit={t("clinical.plan.changeStatus")} submitClass="btn-outline" className="mt-2 grid gap-3 md:grid-cols-3 md:items-end">
                       {hiddenId}<input type="hidden" name="id" value={active.id} />
-                      <Field label={t("clinical.plan.endReason")} name="reason" required />
+                      <Select label={t("clinical.plan.newStatus")} name="to" required options={(PLAN_STATUS_MOVES[active.status] ?? []).map((k) => [k, L("clinical.plan.status", k)] as [string, string])} />
+                      <Field label={t("clinical.plan.statusReason")} name="reason" className="md:col-span-2" />
                     </ActionForm>
                   </details>
                 )}
@@ -320,6 +321,7 @@ export function ClinicalRecordView({ record: r, tab, href, perms, systems, writa
               <div className="flex flex-wrap items-center gap-2"><b>{t("clinical.record.version", { n: String(p.version) })}</b> <Badge s={p.status} text={L("clinical.plan.status", p.status)} /> <span className="text-xs text-charcoal-500">{t("clinical.record.by", { name: p.by })} · {fmtDateTime(p.createdAt, intl)}</span></div>
               {p.body && (["goals", "therapies", "diet", "lifestyle"] as const).filter((k) => p.body![k]).map((k) => <p key={k} className="mt-1 whitespace-pre-line"><span className="label">{t(`clinical.plan.${k}`)}</span>{p.body![k]}</p>)}
               {p.reason && <p className="mt-1 text-xs text-charcoal-600">{t("clinical.record.reason")}: {p.reason}</p>}
+              {p.statusReason && <p className="mt-1 text-xs text-charcoal-600">{t("clinical.plan.statusChange", { status: L("clinical.plan.status", p.status) })}: {p.statusReason}{p.statusChangedAt ? ` · ${fmtDateTime(p.statusChangedAt, intl)}` : ""}</p>}
             </div>
           )) : <Empty>{t("clinical.record.none")}</Empty>}
         </div>

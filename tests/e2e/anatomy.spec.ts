@@ -98,10 +98,10 @@ test("editor drafts a diagram with labelled areas; drafts stay private; a second
 
   // The author submits both but cannot approve their own diagram.
   await page.getByTestId("page-workflow").getByRole("button", { name: "Submit for review" }).click();
-  await expect(page.getByTestId("page-workflow")).toContainText("In review");
+  await expect(page.getByTestId("page-workflow")).toContainText("Under review");
   await card.getByTestId("diagram-workflow").getByRole("button", { name: "Submit for review" }).click();
-  await expect(card.getByTestId("diagram-workflow")).toContainText("In review");
-  await expect(card.getByTestId("diagram-workflow").getByRole("button", { name: "Approve and publish" })).toHaveCount(0);
+  await expect(card.getByTestId("diagram-workflow")).toContainText("Under review");
+  await expect(card.getByTestId("diagram-workflow").getByRole("button", { name: "Approve", exact: true })).toHaveCount(0);
 
   // Not public yet: page and image are hidden from visitors.
   const visitor = await browser.newContext();
@@ -112,9 +112,13 @@ test("editor drafts a diagram with labelled areas; drafts stay private; a second
   const url = page.url();
   await staffLogin(page, "reviewer@example.com", "CONTENT_REVIEWER");
   await page.goto(url);
-  await page.getByTestId("page-workflow").getByRole("button", { name: "Approve and publish" }).click();
+  await page.getByTestId("page-workflow").getByRole("button", { name: "Approve", exact: true }).click();
+  await expect(page.getByTestId("page-workflow")).toContainText("Approved");
+  await page.getByTestId("page-workflow").getByRole("button", { name: "Publish", exact: true }).click();
   await expect(page.getByTestId("page-workflow")).toContainText("Published");
-  await page.getByTestId("diagram-workflow").getByRole("button", { name: "Approve and publish" }).click();
+  await page.getByTestId("diagram-workflow").getByRole("button", { name: "Approve", exact: true }).click();
+  await expect(page.getByTestId("diagram-workflow")).toContainText("Approved");
+  await page.getByTestId("diagram-workflow").getByRole("button", { name: "Publish", exact: true }).click();
   await expect(page.getByTestId("diagram-workflow")).toContainText("Published");
   expect(await db.auditLog.count({ where: { action: { in: ["ANATOMY_PAGE_APPROVE", "ANATOMY_DIAGRAM_APPROVE"] } } })).toBe(2);
 

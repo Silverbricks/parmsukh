@@ -11,11 +11,12 @@ import { nextDoctorCode } from "@/lib/ids";
 import { normaliseEmail, normaliseMobile } from "@/lib/otp";
 import { credentialsChanged, freeUsername, homeAddressFromForm, locationFromForm, practiceTypeFor, profileFromForm, profileProblem, saveHours, verificationState } from "@/lib/practitioner-data";
 import {
-  categoryOf, cleanPermissions, displayNameFor, DOC_STATUSES, verificationStatus, INVITE_EXPIRY_DAYS, isCategory, PRACTITIONER_CATEGORIES,
+  categoryOf, cleanPermissions, displayNameFor, DOC_NOTE_REQUIRED, DOC_STATUSES, verificationStatus, INVITE_EXPIRY_DAYS, isCategory, PRACTITIONER_CATEGORIES,
 } from "@/lib/practitioner-rules";
 import { inviteUrl, issuePractitionerLink, nextPractitionerNo, RESET_HOURS } from "@/lib/practitioner-admin";
 import { healthDataReady } from "@/lib/secure-data";
-import { checkPractitionerAction, DOCUMENT_KINDS, PRACTITIONER_ACTIONS, type PractitionerAction } from "@/lib/practitioners";
+import { allowedDecision, checkPractitionerAction, DOCUMENT_KINDS, PRACTITIONER_ACTIONS, type PractitionerAction } from "@/lib/practitioners";
+import { can } from "@/lib/rbac";
 import { optStr, str } from "@/lib/format";
 import type { FormState } from "./auth";
 import { getT, getTFor } from "@/i18n/server";
@@ -122,10 +123,18 @@ export async function reviewPractitionerDocument(_: FormState, fd: FormData): Pr
   const status = str(fd, "status");
   if (!(DOC_STATUSES as readonly string[]).includes(status)) return { error: tr("practMgmt.err.unknown") };
   const note = str(fd, "note").slice(0, 500);
-  if (status === "REJECTED" && note.length < 3) return { error: tr("practMgmt.err.rejectNote") };
+  if (DOC_NOTE_REQUIRED.includes(status) && note.length < 3) return { error: tr("practMgmt.err.rejectNote") };
   const expiresAt = /^\d{4}-\d{2}-\d{2}$/.test(str(fd, "expiresAt")) ? str(fd, "expiresAt") : doc.expiresAt;
   await db.practitionerDocument.update({ where: { id: doc.id }, data: { status, reviewNote: note, reviewedById: s.uid, reviewedAt: new Date(), expiresAt } });
   await audit(s, `PRACTITIONER_DOCUMENT_${status}`, "Doctor", doc.doctorId, { document: doc.id, kind: doc.kind });
+  if (status === "MORE_INFO" && doc.status !== "MORE_INFO") {
+    // Tell the practitioner what is needed. Account email only: no patient or clinical information.
+    const owner = await db.doctor.findUnique({ where: { id: doc.doctorId }, select: { user: { select: { email: true, locale: true } } } });
+    if (owner?.user.email) {
+      const pt = await getTFor(owner.user.locale);
+      await notify({ email: owner.user.email, channel: "EMAIL", locale: owner.user.locale, category: "ACCOUNT", subject: pt("messages.email.practitionerMoreInfoSubject"), message: pt("messages.email.practitionerMoreInfo", { document: doc.title, note }) });
+    }
+  }
   refresh(doc.doctorId);
   return { message: tr("practMgmt.msg.docReviewed") };
 }
@@ -184,6 +193,7 @@ export async function practitionerDecision(_: FormState, fd: FormData): Promise<
   const note = str(fd, "note").slice(0, 500);
   const v = await verificationState(str(fd, "doctorId"));
   const d = v.d;
+  if (!(action in PRACTITIONER_ACTIONS) || !allowedDecision(action, { manage: can(s.role, "doctors:manage") }, d)) return { error: (await getT())("practMgmt.err.notYourDecision") };
   if (action === "APPROVE" && fd.get("checked") !== "on") return { error: await say("confirmDocs") };
   if (action === "APPROVE" || action === "REINSTATE") {
     // Never approve on an expired registration or a rejected/expired required document (SRS §1E, §7.4).
@@ -196,7 +206,9 @@ export async function practitionerDecision(_: FormState, fd: FormData): Promise<
   const t = PRACTITIONER_ACTIONS[action];
   const r = await db.doctor.updateMany({
     where: { id: d.id, status: d.status, verified: d.verified },
-    data: { status: t.to, verified: t.to === "APPROVED", statusNote: note, reviewedById: s.uid, reviewedAt: new Date() },
+    data: action === "ESCALATE"
+      ? { verificationEscalated: true, statusNote: note }
+      : { status: t.to, verified: t.to === "APPROVED", statusNote: note, reviewedById: s.uid, reviewedAt: new Date(), verificationEscalated: false },
   });
   if (r.count !== 1) return { error: await say("practitionerChanged") };
   if (action === "APPROVE") {
@@ -205,7 +217,7 @@ export async function practitionerDecision(_: FormState, fd: FormData): Promise<
   }
   await audit(s, `PRACTITIONER_${action}`, "Doctor", d.id, { note });
   // Email in the practitioner's saved language (English if none).
-  if (d.user.email && action !== "SUBMIT") {
+  if (d.user.email && action !== "SUBMIT" && action !== "ESCALATE") {
     const tr = await getTFor(d.user.locale);
     await notify({
       email: d.user.email, channel: "EMAIL", locale: d.user.locale, category: "ACCOUNT",

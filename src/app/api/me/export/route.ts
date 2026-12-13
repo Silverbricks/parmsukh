@@ -39,7 +39,7 @@ async function careExport(patientId: string) {
   const [consultations, recs, plans, followUps, entries, docs] = await Promise.all([
     db.careConsultation.findMany({ where: { patientId }, select: { number: true, date: true, time: true, mode: true, status: true } }),
     db.carePrescription.findMany({ where: { patientId, status: "ISSUED", shared: true } }),
-    db.treatmentPlan.findMany({ where: { patientId, status: "ACTIVE" } }),
+    db.treatmentPlan.findMany({ where: { patientId }, orderBy: { createdAt: "asc" } }),
     db.careFollowUp.findMany({ where: { patientId } }),
     db.caseEntry.findMany({ where: { patientId, kind: "IMPROVEMENT" }, select: { bodyEnc: true, createdAt: true } }),
     db.careDocument.findMany({ where: { patientId }, select: { titleEnc: true, category: true, version: true, replaced: true, createdAt: true } }),
@@ -47,7 +47,7 @@ async function careExport(patientId: string) {
   return {
     consultations,
     recommendations: recs.map((r) => ({ number: r.number, version: r.version, kind: r.kind, system: r.system, issuedAt: r.issuedAt, details: ready ? unseal(r.bodyEnc) : null })),
-    treatmentPlans: plans.map((p) => ({ version: p.version, createdAt: p.createdAt, details: ready ? unseal(p.bodyEnc) : null })),
+    treatmentPlans: plans.map((p) => ({ version: p.version, status: p.status, createdAt: p.createdAt, details: ready ? unseal(p.bodyEnc) : null, changeReason: open(p.changeReasonEnc), statusReason: open(p.statusReasonEnc), statusChangedAt: p.statusChangedAt })),
     followUps: followUps.map((f) => ({ dueDate: f.dueDate, status: f.status, purpose: open(f.purposeEnc) })),
     improvement: entries.map((e) => ({ at: e.createdAt, level: ready ? unseal<{ level?: string }>(e.bodyEnc)?.level ?? null : null })),
     documents: docs.map((d) => ({ title: open(d.titleEnc), category: d.category, version: d.version, replaced: d.replaced, uploadedAt: d.createdAt })),

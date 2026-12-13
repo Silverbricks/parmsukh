@@ -11,7 +11,7 @@ import {
   adminAddLeave, adminRemoveLeave, adminSaveHours, adminSaveLocation, adminSaveProfile, adminUploadDocument, practitionerDecision,
   reviewPractitionerDocument, savePractitionerPermissions, setPractitionerActive,
 } from "@/app/actions/admin-practitioners";
-import { DOCUMENT_KINDS, PRACTITIONER_ACTIONS, type PractitionerAction } from "@/lib/practitioners";
+import { allowedDecision, DOCUMENT_KINDS, PRACTITIONER_ACTIONS, type PractitionerAction } from "@/lib/practitioners";
 import {
   accountState, categoryAllows, categoryOf, CLINICAL_FUNCTIONS, CLINICAL_PERMISSIONS, defaultPermissions, functionCell, RECORD_PERMISSIONS, type ClinicalFunction, daysToExpiry, DOC_STATUSES, effectivePermissions, INVITE_EXPIRY_DAYS, profileCompletion, verificationStatus,
 } from "@/lib/practitioner-rules";
@@ -21,9 +21,9 @@ import { getLocale, getT } from "@/i18n/server";
 import { LOCALES } from "@/i18n/config";
 import { LinkForm } from "./link-form";
 
-const VERIFY_TABS = ["overview", "qualifications", "documents"] as const;
+const VERIFY_TABS = ["overview", "qualifications", "documents", "history"] as const;
 const TABS = ["overview", "profile", "qualifications", "specialisations", "locations", "availability", "consultation", "appointments", "patients", "prescriptions", "caseHistory", "documents", "account", "activity"] as const;
-type Tab = (typeof TABS)[number];
+type Tab = (typeof TABS)[number] | "history";
 
 // One practitioner (Manage Practitioners SRS §4): tabs for each area. Administrators see clinical activity as counts only.
 export default async function ManagePractitioner({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; created?: string }> }) {
@@ -45,7 +45,7 @@ export default async function ManagePractitioner({ params, searchParams }: { par
   const completion = profileCompletion({ ...d, mobile: d.user.mobile }, d.documents, d.availability.length, d.locations.filter((l) => l.active).length);
   const cat = categoryOf(d);
   const hidden = { doctorId: d.id };
-  const actions = (Object.keys(PRACTITIONER_ACTIONS) as PractitionerAction[]).filter((a) => PRACTITIONER_ACTIONS[a].by === "ADMIN" && PRACTITIONER_ACTIONS[a].from.includes(status));
+  const actions = (Object.keys(PRACTITIONER_ACTIONS) as PractitionerAction[]).filter((a) => PRACTITIONER_ACTIONS[a].by === "ADMIN" && PRACTITIONER_ACTIONS[a].from.includes(status) && allowedDecision(a, { manage }, d));
   const expiry = daysToExpiry(d.registrationExpiry, today);
   const tabLink = (k: Tab) => `/admin/practitioners/${id}?tab=${k}`;
   const docLabel = (k: string) => t.label("labels.documentKind", k, DOCUMENT_KINDS[k as keyof typeof DOCUMENT_KINDS] ?? k);
@@ -69,12 +69,13 @@ export default async function ManagePractitioner({ params, searchParams }: { par
           </div>
           {completion.missing.length > 0 && <Notice tone="info">{t("practMgmt.completion.missing")} {completion.missing.map((m) => t(`practMgmt.completion.item.${m}`)).join(", ")}</Notice>}
           <div className="card space-y-4" data-testid="practitioner-review">
+            {d.verificationEscalated && <Notice tone="warn"><span data-testid="escalated">{t("practMgmt.admin.escalated")}</span></Notice>}
             <StatusPanel status={status} note={d.statusNote} submittedAt={d.submittedAt} reviewedAt={d.reviewedAt} problems={status === "APPROVED" ? [] : problems} />
             <div className="text-sm"><b>{t("admin.manage.registrationToCheck")}</b> {t("admin.manage.registrationWith", { no: d.registrationNo ?? "—", body: d.registrationBody ?? "—" })}{d.registrationExpiry && ` · ${t("practMgmt.form.registrationExpiry")}: ${fmtDate(d.registrationExpiry, intl)}`} · <b>{t("admin.manage.qualifications")}</b> {d.qualifications || "—"} · <b>{t("practMgmt.form.professionalStatus")}</b> {d.professionalStatus ? t(`practMgmt.proStatus.${d.professionalStatus}`) : "—"}</div>
             <p className="text-xs text-charcoal-500">{t("practMgmt.admin.approvalRule")}</p>
             <div className="flex flex-wrap gap-4">
               {actions.map((a) => (
-                <ActionForm key={a} action={practitionerDecision} submit={t.label("admin.practitionerAction", a, PRACTITIONER_ACTIONS[a].label)} submitClass={a === "REJECT" || a === "SUSPEND" ? "btn-outline text-red-700" : "btn-primary"} className="space-y-2 rounded-lg border border-ivory-200 p-3">
+                <ActionForm key={a} action={practitionerDecision} submit={t.label("admin.practitionerAction", a, PRACTITIONER_ACTIONS[a].label)} submitClass={a === "REJECT" || a === "SUSPEND" ? "btn-outline text-red-700" : a === "ESCALATE" ? "btn-outline" : "btn-primary"} className="space-y-2 rounded-lg border border-ivory-200 p-3">
                   <input type="hidden" name="doctorId" value={d.id} /><input type="hidden" name="action" value={a} />
                   <textarea className="textarea text-sm" name="note" rows={2} required={PRACTITIONER_ACTIONS[a].needsNote} placeholder={PRACTITIONER_ACTIONS[a].needsNote ? t("admin.manage.reasonSent") : t("admin.manage.noteOptional")} />
                   {a === "APPROVE" && <label className="flex items-start gap-2 text-xs"><input type="checkbox" name="checked" required className="mt-0.5" /> {t("admin.manage.checkedDocs")}</label>}
@@ -262,6 +263,7 @@ export default async function ManagePractitioner({ params, searchParams }: { par
       )}
 
       {tab === "activity" && <ActivityTab doctorId={d.id} userId={d.userId} intl={intl} />}
+      {tab === "history" && <VerificationHistory doctorId={d.id} intl={intl} />}
     </div>
   );
 }
@@ -311,6 +313,24 @@ async function ActivityTab({ doctorId, userId, intl }: { doctorId: string; userI
       {logs.length ? (
         <table className="table" data-testid="activity-table"><thead><tr><th>{t("registry.preview.when")}</th><th>{t("registry.history.action")}</th><th>{t("registry.preview.by")}</th><th>{t("registry.history.role")}</th></tr></thead>
           <tbody>{logs.map((l) => <tr key={l.id}><td>{fmtDateTime(l.createdAt, intl)}</td><td>{t.label("practMgmt.auditAction", l.action, l.action)}</td><td>{l.user?.name ?? "—"}</td><td>{l.role ?? "—"}</td></tr>)}</tbody></table>
+      ) : <Empty>{t("registry.history.none")}</Empty>}
+    </div>
+  );
+}
+
+/** Verification history (Verification Team): decisions and document reviews on this practitioner, without sign-in activity. */
+async function VerificationHistory({ doctorId, intl }: { doctorId: string; intl: string }) {
+  const t = await getT();
+  const logs = await db.auditLog.findMany({
+    where: { entity: "Doctor", entityId: doctorId, action: { startsWith: "PRACTITIONER_" } },
+    include: { user: { select: { name: true } } }, orderBy: { createdAt: "desc" }, take: 200,
+  });
+  return (
+    <div className="card overflow-x-auto">
+      <h2 className="section-title mb-2">{t("practMgmt.tab.history")}</h2>
+      {logs.length ? (
+        <table className="table" data-testid="verification-history"><thead><tr><th>{t("registry.preview.when")}</th><th>{t("registry.history.action")}</th><th>{t("registry.preview.by")}</th></tr></thead>
+          <tbody>{logs.map((l) => <tr key={l.id}><td>{fmtDateTime(l.createdAt, intl)}</td><td>{t.label("practMgmt.auditAction", l.action, l.action)}</td><td>{l.user?.name ?? "—"}</td></tr>)}</tbody></table>
       ) : <Empty>{t("registry.history.none")}</Empty>}
     </div>
   );

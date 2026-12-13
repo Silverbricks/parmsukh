@@ -209,15 +209,22 @@
     "diet": "Diet",
     "lifestyle": "Lifestyle",
     "reviewDate": "Review date",
-    "reason": "Reason for the change (needed when replacing the current plan)",
+    "reason": "Reason for the change (needed when replacing the current plan; the patient can see it)",
     "save": "Save plan",
     "end": "End plan",
     "endReason": "Reason for ending",
     "status": {
       "ACTIVE": "Active",
       "SUPERSEDED": "Replaced",
-      "ENDED": "Ended"
-    }
+      "ENDED": "Ended",
+      "PAUSED": "Paused",
+      "COMPLETED": "Completed",
+      "DISCONTINUED": "Discontinued"
+    },
+    "changeStatus": "Change plan status",
+    "newStatus": "New status",
+    "statusReason": "Reason (required except when resuming; the patient can see it)",
+    "statusChange": "{status}"
   },
   "fu": {
     "add": "Add a follow-up",
@@ -336,6 +343,12 @@
     "accessNote": "Every time a practitioner or administrator opens your clinical record or a document, it is recorded here.",
     "noAccess": "Nobody has opened your clinical record yet.",
     "disclaimer": "Recommendations come from your practitioner. Do not stop any medicine prescribed by a medical doctor without speaking to them. In an emergency, call your local emergency number.",
-    "consentLink": "Manage consent"
+    "consentLink": "Manage consent",
+    "planBy": "Practitioner: {name}",
+    "planStarted": "Started {date}",
+    "planUpdated": "Last updated {date}",
+    "planChanges": "Changes made by your practitioner ({n})",
+    "planReadOnly": "Only your practitioner can change your treatment plan. If anything is unclear, ask them before changing what you do.",
+    "previousPlans": "Previous treatment plans ({n})"
   }
 }

@@ -30,7 +30,7 @@ export default async function AdminConditions({ searchParams }: { searchParams: 
   });
   return (
     <div className="space-y-6">
-      <PageHeader title={t("adminContent.conditions.title")} sub={t("adminContent.conditions.sub")} actions={<Link href="/admin/conditions/new" className="btn-primary">{t("adminContent.conditions.newCondition")}</Link>} />
+      <PageHeader title={t("adminContent.conditions.title")} sub={t("adminContent.conditions.sub")} actions={<div className="flex gap-2"><Link href="/admin/conditions/groups" className="btn-outline">{t("adminContent.groups.manage")}</Link><Link href="/admin/conditions/new" className="btn-primary">{t("adminContent.conditions.newCondition")}</Link></div>} />
       <form className="card flex flex-wrap gap-2">
         <input className="input max-w-xs" name="q" defaultValue={sp.q} placeholder={t("adminContent.conditions.searchPlaceholder")} />
         <select className="input w-56" name="category" defaultValue={sp.category ?? ""}><option value="">{t("adminContent.conditions.allCategories")}</option>{Object.entries(CONDITION_CATEGORIES).map(([k, v]) => <option key={k} value={k}>{t.label("labels.conditionCategory", k, v)}</option>)}</select>

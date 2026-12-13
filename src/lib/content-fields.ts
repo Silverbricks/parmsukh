@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 
 export const CONTENT_FIELDS = {
-  condition: ["name", "altNames", "summary", "causes", "symptoms", "selfCare", "naturalApproaches", "evidenceNote", "precautions", "seekHelp", "emergencySigns", "seoTitle", "seoDescription", "riskFactors", "diagnosis", "conventionalCare", "prevention", "faqs"],
+  condition: ["name", "altNames", "summary", "causes", "symptoms", "selfCare", "naturalApproaches", "homoeopathyInfo", "ayurvedaInfo", "herbalInfo", "evidenceNote", "precautions", "seekHelp", "emergencySigns", "seoTitle", "seoDescription", "riskFactors", "diagnosis", "conventionalCare", "prevention", "faqs", "homoeopathyInfo", "ayurvedaInfo", "herbalInfo"],
   library: ["title", "altNames", "summary", "traditional", "evidenceNote", "safety", "forms", "partsUsed", "preparation", "contraindications", "interactions"],
   product: ["name", "description", "ingredients", "packSize", "usage", "warnings", "permittedClaims", "intendedUse"],
   category: ["name"],
@@ -23,7 +23,7 @@ export const MAX_CONTENT_FIELD = 40000; // article bodies
 
 export type Fields = Record<string, string>;
 // Herbal Library and condition library fields (2026-12-13) are optional, so existing translations stay current.
-const ADDED_LATER = new Set(["facts", "partsUsed", "preparation", "contraindications", "interactions", "riskFactors", "diagnosis", "conventionalCare", "prevention", "faqs"]);
+const ADDED_LATER = new Set(["facts", "partsUsed", "preparation", "contraindications", "interactions", "riskFactors", "diagnosis", "conventionalCare", "prevention", "faqs", "homoeopathyInfo", "ayurvedaInfo", "herbalInfo"]);
 
 /** The English text of the translatable fields. */
 export function sourceFields(entity: ContentEntity, row: Record<string, unknown>): Fields {

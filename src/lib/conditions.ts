@@ -24,7 +24,9 @@ export type ConditionCategory = keyof typeof CONDITION_CATEGORIES;
 
 /**
  * Groups within the three condition libraries (General, Digestive by organ, Bones/Joints/Muscles). A structural
- * taxonomy for browsing only, set by PARMSUKH; the owner may change it. Labels live in conditions.subgroup.*.
+ * taxonomy for browsing only, approved by the owner on 13 Dec 2026. These are the DEFAULTS: the live list is the
+ * ConditionGroup table (src/lib/condition-groups.ts), which admins can extend without code changes. Default labels
+ * live in conditions.subgroup.*.
  */
 export const CONDITION_SUBGROUPS: Partial<Record<ConditionCategory, readonly string[]>> = {
   GENERAL: ["infections", "fever-pain", "allergies", "breathing", "heart-circulation", "metabolic-hormones", "blood", "kidney-urinary", "eyes-ears-nose-throat", "everyday"],
@@ -32,7 +34,18 @@ export const CONDITION_SUBGROUPS: Partial<Record<ConditionCategory, readonly str
   JOINTS: ["bones", "joints", "spine-back", "muscles", "tendons-ligaments", "inflammatory"],
 };
 export const subgroupsOf = (category: string): readonly string[] => CONDITION_SUBGROUPS[category as ConditionCategory] ?? [];
-export const isSubgroup = (category: string, subgroup: string) => subgroupsOf(category).includes(subgroup);
+/** Groups are configurable (ConditionGroup table); pass the live list, or the defaults are used. */
+export type GroupRef = { category: string; key: string };
+export const isSubgroup = (category: string, subgroup: string, groups?: readonly GroupRef[]) =>
+  groups ? groups.some((g) => g.category === category && g.key === subgroup) : subgroupsOf(category).includes(subgroup);
+export const GROUP_KEY = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/** Problems with a new or edited group (pure, unit-tested). */
+export function groupProblem(g: { category: string; key: string; name: string }): string | null {
+  if (!(g.category in CONDITION_CATEGORIES)) return "groupCategory";
+  if (!GROUP_KEY.test(g.key) || g.key.length > 40) return "groupKey";
+  if (g.name.trim().length < 2 || g.name.length > 80) return "groupName";
+  return null;
+}
 
 /** Condition FAQs are written as "Q: question" lines each followed by "A: answer" lines. */
 export function parseConditionFaqs(s: string): { q: string; a: string }[] {
@@ -56,6 +69,8 @@ export const RESTRICTED_CATEGORIES: ConditionCategory[] = ["SEXUAL", "PREGNANCY"
 export const DIAGNOSIS_PATTERN = /\b(you (?:have|are suffering from|definitely|probably have)|this means you|self[- ]diagnos\w*|diagnose yourself)\b/i;
 
 export type ConditionForCheck = {
+  groups?: readonly GroupRef[];
+  homoeopathyInfo?: string; ayurvedaInfo?: string; herbalInfo?: string;
   name: string; category: string; subgroup?: string; summary: string; causes: string; symptoms: string; selfCare: string; naturalApproaches: string;
   evidenceLabel: string; precautions: string; seekHelp: string; emergencySigns: string; sources: string; practitionerSystems: string; seoDescription: string;
   riskFactors?: string; diagnosis?: string; conventionalCare?: string; prevention?: string; faqs?: string;
@@ -65,18 +80,22 @@ export function conditionProblems(c: ConditionForCheck): string[] {
   const out: string[] = [];
   if (!c.name.trim()) out.push("Name is required.");
   if (!(c.category in CONDITION_CATEGORIES)) out.push("Choose a category.");
-  if (c.subgroup && !isSubgroup(c.category, c.subgroup)) out.push("Choose a group that belongs to the category.");
+  if (c.subgroup && !isSubgroup(c.category, c.subgroup, c.groups)) out.push("Choose a group that belongs to the category.");
   if (c.faqs?.trim() && parseConditionFaqs(c.faqs).length === 0) out.push('Write each FAQ as a "Q:" line followed by an "A:" line.');
   if (c.summary.trim().length < 60) out.push("Write an overview of at least 60 characters.");
   if (!c.symptoms.trim()) out.push("Describe the common signs.");
   if (!c.seekHelp.trim()) out.push("Say when to see a doctor.");
   if (!c.emergencySigns.trim()) out.push("List the warning signs that need emergency care.");
   if (!c.sources.trim()) out.push("List at least one source.");
-  if (c.naturalApproaches.trim() && !(c.evidenceLabel in EVIDENCE_LABELS)) out.push("Choose an evidence label for the natural approaches.");
+  const natural = [c.naturalApproaches, c.homoeopathyInfo ?? "", c.ayurvedaInfo ?? "", c.herbalInfo ?? ""];
+  if (natural.some((x) => x.trim()) && !(c.evidenceLabel in EVIDENCE_LABELS)) out.push("Choose an evidence label for the natural approaches.");
+  // Same rule as the library: reliable evidence does not support homoeopathy as a treatment for disease.
+  if ((c.homoeopathyInfo ?? "").trim() && c.evidenceLabel === "ESTABLISHED") out.push("Homoeopathy information cannot carry the “Established evidence” label.");
   if (c.seoDescription.length > 160) out.push("Search description must be 160 characters or fewer.");
   for (const s of c.practitionerSystems.split(",").filter(Boolean)) if (!(s in SYSTEMS)) out.push(`Unknown practitioner category: ${s}.`);
   const fields: [string, string][] = [
     ["Overview", c.summary], ["Causes", c.causes], ["Signs", c.symptoms], ["Self-care", c.selfCare], ["Natural approaches", c.naturalApproaches],
+    ["Homoeopathy information", c.homoeopathyInfo ?? ""], ["Ayurveda information", c.ayurvedaInfo ?? ""], ["Herbal information", c.herbalInfo ?? ""],
     ["Precautions", c.precautions], ["When to see a doctor", c.seekHelp],
     ["Risk factors", c.riskFactors ?? ""], ["Diagnosis", c.diagnosis ?? ""], ["Conventional care", c.conventionalCare ?? ""],
     ["Prevention", c.prevention ?? ""], ["FAQs", c.faqs ?? ""],

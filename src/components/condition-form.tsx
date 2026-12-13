@@ -1,20 +1,24 @@
 import { ActionForm } from "./action-form";
 import { Area, Field, Select } from "./ui";
 import { saveCondition } from "@/app/actions/conditions";
-import { CONDITION_CATEGORIES, CONDITION_SUBGROUPS, splitCsv } from "@/lib/conditions";
+import { CONDITION_CATEGORIES, splitCsv } from "@/lib/conditions";
+import { conditionGroups, groupName } from "@/lib/condition-groups";
 import { EVIDENCE_LABELS } from "@/lib/library";
 import { SYSTEMS } from "@/lib/constants";
-import { getT } from "@/i18n/server";
+import { getLocale, getT } from "@/i18n/server";
 
 type C = {
   id: string; name: string; altNames: string; category: string; subgroup: string; summary: string; causes: string; symptoms: string; selfCare: string;
   naturalApproaches: string; evidenceLabel: string; evidenceNote: string; precautions: string; seekHelp: string; emergencySigns: string;
   sources: string; practitionerSystems: string; relatedEntries: string; seoTitle: string; seoDescription: string;
   riskFactors: string; diagnosis: string; conventionalCare: string; prevention: string; faqs: string;
+  homoeopathyInfo: string; ayurvedaInfo: string; herbalInfo: string;
 };
 
 export async function ConditionForm({ c }: { c?: C }) {
-  const t = await getT();
+  const [t, locale] = await Promise.all([getT(), getLocale()]);
+  // Active groups, plus the page's current group even if it has since been switched off.
+  const groups = (await conditionGroups()).filter((g) => g.active || (g.category === c?.category && g.key === c?.subgroup));
   const systems = splitCsv(c?.practitionerSystems ?? "");
   return (
     <ActionForm action={saveCondition} submit={c ? t("adminContent.common.saveDraft") : t("adminContent.common.createDraft")}>
@@ -26,7 +30,7 @@ export async function ConditionForm({ c }: { c?: C }) {
         <Field label={t("adminContent.conditions.fAltNames")} name="altNames" defaultValue={c?.altNames} />
       </div>
       <Select label={t("adminContent.conditions.fSubgroup")} name="subgroup" defaultValue={c?.subgroup ?? ""}
-        options={[["", t("adminContent.conditions.noSubgroup")] as [string, string], ...Object.entries(CONDITION_SUBGROUPS).flatMap(([cat, list]) => (list ?? []).map((g) => [g, `${t.label("labels.conditionCategory", cat, CONDITION_CATEGORIES[cat as keyof typeof CONDITION_CATEGORIES])}: ${t(`conditions.subgroup.${g}`)}`] as [string, string]))]} />
+        options={[["", t("adminContent.conditions.noSubgroup")] as [string, string], ...groups.map((g) => [g.key, `${t.label("labels.conditionCategory", g.category, CONDITION_CATEGORIES[g.category as keyof typeof CONDITION_CATEGORIES] ?? g.category)}: ${groupName(g, locale)}`] as [string, string])]} />
       <Area label={t("adminContent.conditions.fSummary")} name="summary" rows={4} defaultValue={c?.summary} />
       <div className="grid gap-4 md:grid-cols-2">
         <Area label={t("adminContent.conditions.fCauses")} name="causes" rows={4} defaultValue={c?.causes} />
@@ -39,7 +43,12 @@ export async function ConditionForm({ c }: { c?: C }) {
       <Area label={t("adminContent.conditions.fConventional")} name="conventionalCare" rows={4} defaultValue={c?.conventionalCare} />
       <Area label={t("adminContent.conditions.fSelfCare")} name="selfCare" rows={4} defaultValue={c?.selfCare} />
       <Area label={t("adminContent.conditions.fPrevention")} name="prevention" rows={3} defaultValue={c?.prevention} />
-      <Area label={t("adminContent.conditions.fNatural")} name="naturalApproaches" rows={5} defaultValue={c?.naturalApproaches} />
+      <Area label={t("adminContent.conditions.fNatural")} name="naturalApproaches" rows={3} defaultValue={c?.naturalApproaches} />
+      <div className="grid gap-4 md:grid-cols-3">
+        <Area label={t("adminContent.conditions.fHomoeopathy")} name="homoeopathyInfo" rows={4} defaultValue={c?.homoeopathyInfo} />
+        <Area label={t("adminContent.conditions.fAyurveda")} name="ayurvedaInfo" rows={4} defaultValue={c?.ayurvedaInfo} />
+        <Area label={t("adminContent.conditions.fHerbal")} name="herbalInfo" rows={4} defaultValue={c?.herbalInfo} />
+      </div>
       <div className="grid gap-4 md:grid-cols-3">
         <Select label={t("adminContent.conditions.fEvidenceLabel")} name="evidenceLabel" options={Object.entries(EVIDENCE_LABELS).map(([k, v]) => [k, t.label("labels.evidence", k, v.title)] as [string, string])} defaultValue={c?.evidenceLabel ?? "TRADITIONAL"} />
         <Area label={t("adminContent.common.evidenceNote")} name="evidenceNote" rows={2} defaultValue={c?.evidenceNote} className="md:col-span-2" />

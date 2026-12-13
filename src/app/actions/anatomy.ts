@@ -7,7 +7,7 @@ import { audit } from "@/lib/audit";
 import { can } from "@/lib/rbac";
 import { str } from "@/lib/format";
 import { readUpload, removeUpload, storeImageUpload } from "@/lib/files";
-import { KNOWLEDGE_ACTIONS, knowledgeActionProblem, type KnowledgeAction } from "@/lib/knowledge";
+import { KNOWLEDGE_ACTIONS, isKnowledgeEditable, knowledgeActionProblem, type KnowledgeAction } from "@/lib/knowledge";
 import { anatomyHref, diagramProblem, imageSize, pageProblem, parseHotspots, splitSlugs } from "@/lib/anatomy-rules";
 import { getT } from "@/i18n/server";
 import type { FormState } from "./auth";
@@ -45,7 +45,7 @@ export async function saveAnatomyPage(_: FormState, fd: FormData): Promise<FormS
   if (id) {
     const before = await db.anatomyPage.findUnique({ where: { id } });
     if (!before) return { error: t("anatomy.admin.notFound") };
-    if (before.status !== "DRAFT") return { error: t("anatomy.admin.problem.notDraft") };
+    if (!isKnowledgeEditable(before.status)) return { error: t("anatomy.admin.problem.notDraft") };
     if (before.slug !== data.slug && before.publishedAt) return { error: t("anatomy.admin.problem.slugLocked") }; // a published address stays (URL SRS)
     await db.anatomyPage.update({ where: { id }, data });
     await audit(s, "ANATOMY_PAGE_UPDATE", "AnatomyPage", id, {
@@ -72,7 +72,7 @@ export async function anatomyTransition(_: FormState, fd: FormData): Promise<For
   const err = knowledgeActionProblem(action, item, { uid: s.uid, canReview: can(s.role, "content:review") });
   if (err) return { error: t.label("adminKnowledge.problem", err, err) };
   if (action === "REJECT" && !note) return { error: t("adminKnowledge.giveReason") };
-  if (action === "SUBMIT" || action === "APPROVE") {
+  if (action === "SUBMIT" || action === "APPROVE" || action === "PUBLISH") {
     const problem = what === "page" ? pageProblem(item as Parameters<typeof pageProblem>[0], true) : diagramProblem(item as Parameters<typeof diagramProblem>[0], true);
     if (problem) return { error: t(`anatomy.admin.problem.${problem}`) };
   }
@@ -80,7 +80,8 @@ export async function anatomyTransition(_: FormState, fd: FormData): Promise<For
   const to = KNOWLEDGE_ACTIONS[action].to;
   const data: Record<string, unknown> = { status: to };
   if (action === "SUBMIT") data.reviewNote = "";
-  if (action === "APPROVE") Object.assign(data, { reviewerId: s.uid, reviewerName: await editorName(s.uid), reviewedAt: now, reviewNote: note, ...(what === "page" ? { publishedAt: now } : {}) });
+  if (action === "APPROVE") Object.assign(data, { reviewerId: s.uid, reviewerName: await editorName(s.uid), reviewedAt: now, reviewNote: note });
+  if (action === "PUBLISH" && what === "page") data.publishedAt = now;
   if (action === "REJECT") Object.assign(data, { reviewNote: note, reviewerId: s.uid });
   if (action === "REVISE") Object.assign(data, { version: { increment: 1 }, reviewerId: null, reviewerName: "", reviewedAt: null });
   const where = { id, status: item.status, updatedAt: item.updatedAt };
@@ -120,7 +121,7 @@ export async function saveDiagram(_: FormState, fd: FormData): Promise<FormState
   if (id) {
     const before = await db.anatomyDiagram.findUnique({ where: { id } });
     if (!before || before.pageId !== pageId) { if (image) await removeUpload(image.imageFile); return { error: t("anatomy.admin.notFound") }; }
-    if (before.status !== "DRAFT") { if (image) await removeUpload(image.imageFile); return { error: t("anatomy.admin.problem.notDraft") }; }
+    if (!isKnowledgeEditable(before.status)) { if (image) await removeUpload(image.imageFile); return { error: t("anatomy.admin.problem.notDraft") }; }
     await db.anatomyDiagram.update({ where: { id }, data: { ...data, ...(image ?? {}) } });
     if (image && before.imageFile) await removeUpload(before.imageFile);
     await audit(s, "ANATOMY_DIAGRAM_UPDATE", "AnatomyDiagram", id, { newImage: !!image, licence: data.licence });
@@ -138,7 +139,7 @@ export async function saveHotspots(_: FormState, fd: FormData): Promise<FormStat
   const t = await getT();
   const d = await db.anatomyDiagram.findUnique({ where: { id: str(fd, "id") } });
   if (!d) return { error: t("anatomy.admin.notFound") };
-  if (d.status !== "DRAFT") return { error: t("anatomy.admin.problem.notDraft") };
+  if (!isKnowledgeEditable(d.status)) return { error: t("anatomy.admin.problem.notDraft") };
   const spots = parseHotspots(String(fd.get("hotspots") ?? "[]"));
   await db.anatomyDiagram.update({ where: { id: d.id }, data: { hotspots: JSON.stringify(spots) } });
   await audit(s, "ANATOMY_HOTSPOTS_UPDATE", "AnatomyDiagram", d.id, { count: spots.length });

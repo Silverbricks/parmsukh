@@ -44,3 +44,16 @@ export async function anatomyPage(kind: "SYSTEM" | "PART", slug: string) {
 /** Published pages for the sitemap and live-content checks. */
 export const publishedAnatomyHrefs = async () =>
   (await db.anatomyPage.findMany({ where: PUBLISHED, select: { kind: true, slug: true, updatedAt: true } })).map((p) => ({ href: anatomyHref(p), updatedAt: p.updatedAt }));
+
+/**
+ * "Relevant anatomy" on a condition page (owner decision 13 Dec 2026): published anatomy pages that list the condition
+ * in their related conditions. The link is kept in one place (the anatomy page), so nothing is duplicated.
+ */
+export async function anatomyForCondition(conditionSlug: string) {
+  const rows = await db.anatomyPage.findMany({
+    where: { ...PUBLISHED, relatedConditions: { contains: conditionSlug } },
+    select: contentSelect("anatomy", { kind: true, slug: true, relatedConditions: true }), orderBy: { sort: "asc" },
+  });
+  const hits = rows.filter((p) => splitSlugs(p.relatedConditions).includes(conditionSlug));
+  return (await localizeRows("anatomy", hits)).map((p) => ({ title: p.title, href: anatomyHref(p) }));
+}

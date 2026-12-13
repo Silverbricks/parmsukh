@@ -72,15 +72,17 @@ test.describe("condition pages", () => {
     await expect(page.getByText("Draft saved.")).toBeVisible();
     await page.reload();
     await page.getByRole("button", { name: "Submit for review" }).click();
-    await expect(wf).toContainText("In review");
+    await expect(wf).toContainText("Under review");
     await expect(wf).toContainText("another reviewer must approve");
-    await expect(wf.getByRole("button", { name: "Approve and publish" })).toHaveCount(0);
+    await expect(wf.getByRole("button", { name: "Approve", exact: true })).toHaveCount(0);
     const c = await db.healthCondition.findUniqueOrThrow({ where: { slug: "seasonal-sniffles" } });
     expect((await page.goto(`/conditions/${c.slug}`))?.status()).toBe(404);
 
     await staffLogin(page, "reviewer@example.com", "CONTENT_REVIEWER");
     await page.goto(`/admin/conditions/${c.id}`);
-    await page.getByRole("button", { name: "Approve and publish" }).click();
+    await page.getByRole("button", { name: "Approve", exact: true }).click();
+    await expect(page.getByTestId("condition-workflow")).toContainText("Approved");
+    await page.getByRole("button", { name: "Publish", exact: true }).click();
     await expect(page.getByTestId("condition-workflow")).toContainText("Published");
     const after = await db.healthCondition.findUniqueOrThrow({ where: { id: c.id } });
     expect(after.reviewerId).not.toBe(after.authorId);

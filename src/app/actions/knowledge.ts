@@ -7,7 +7,7 @@ import { audit } from "@/lib/audit";
 import { can } from "@/lib/rbac";
 import { str } from "@/lib/format";
 import { getT } from "@/i18n/server";
-import { KNOWLEDGE_ACTIONS, MAX_BODY, articleProblems, knowledgeActionProblem, nextReviewFrom, type KnowledgeAction } from "@/lib/knowledge";
+import { KNOWLEDGE_ACTIONS, MAX_BODY, articleProblems, isKnowledgeEditable, knowledgeActionProblem, nextReviewFrom, type KnowledgeAction } from "@/lib/knowledge";
 import type { FormState } from "./auth";
 import { KNOWLEDGE_SYSTEM_KEYS, RESERVED_SLUGS, articleHref, isKnowledgeSystem, knowledgeHref, splitBodyParts, systemSections, usesBodyParts } from "@/lib/knowledge-systems";
 import { recordUrlChange } from "@/lib/redirects";
@@ -77,9 +77,9 @@ export async function saveArticle(_: FormState, fd: FormData): Promise<FormState
   if (id) {
     const a = await db.knowledgeArticle.findUnique({ where: { id } });
     if (!a) return { error: t("adminKnowledge.notFound") };
-    if (a.status !== "DRAFT") return { error: t("adminKnowledge.onlyDrafts") };
+    if (!isKnowledgeEditable(a.status)) return { error: t("adminKnowledge.onlyDrafts") };
     const before = await articlePaths({ id });
-    const r = await db.knowledgeArticle.updateMany({ where: { id, status: "DRAFT", updatedAt: a.updatedAt }, data: { ...data, categoryId, system, ...author } });
+    const r = await db.knowledgeArticle.updateMany({ where: { id, status: a.status, updatedAt: a.updatedAt }, data: { ...data, categoryId, system, ...author } });
     if (!r.count) return { error: t("adminKnowledge.changed") };
     await recordMoves(before, await articlePaths({ id }), s);
     await audit(s, "KNOWLEDGE_ARTICLE_UPDATED", "KnowledgeArticle", id);
@@ -106,7 +106,7 @@ async function transition(kind: "article" | "faq", fd: FormData): Promise<FormSt
   const err = knowledgeActionProblem(action, item, { uid: s.uid, canReview: can(s.role, "content:review") });
   if (err) return { error: t.label("adminKnowledge.problem", err, err) };
   if (action === "REJECT" && !note) return { error: t("adminKnowledge.giveReason") };
-  if ((action === "SUBMIT" || action === "APPROVE") && kind === "article") {
+  if ((action === "SUBMIT" || action === "APPROVE" || action === "PUBLISH") && kind === "article") {
     const problems = articleProblems(item as Parameters<typeof articleProblems>[0], { forPublish: true });
     if (problems.length) return { error: t.label("adminKnowledge.problem", problems[0], problems[0]) };
   }
@@ -114,7 +114,8 @@ async function transition(kind: "article" | "faq", fd: FormData): Promise<FormSt
   const to = KNOWLEDGE_ACTIONS[action].to;
   const data: Record<string, unknown> = { status: to };
   if (action === "SUBMIT") data.reviewNote = "";
-  if (action === "APPROVE") Object.assign(data, { reviewerId: s.uid, reviewerName: await editorName(s.uid), reviewedAt: now, publishedAt: now, reviewNote: note, ...(kind === "article" ? { reviewDue: nextReviewFrom(now) } : {}) });
+  if (action === "APPROVE") Object.assign(data, { reviewerId: s.uid, reviewerName: await editorName(s.uid), reviewedAt: now, reviewNote: note });
+  if (action === "PUBLISH") Object.assign(data, { publishedAt: now, ...(kind === "article" ? { reviewDue: nextReviewFrom(now) } : {}) });
   if (action === "REJECT") Object.assign(data, { reviewNote: note, reviewerId: s.uid });
   if (action === "REVISE") Object.assign(data, { version: { increment: 1 }, reviewerId: null, reviewerName: "", reviewedAt: null });
   const where = { id, status: item.status, updatedAt: item.updatedAt };
@@ -148,7 +149,7 @@ export async function saveFaq(_: FormState, fd: FormData): Promise<FormState> {
   if (id) {
     const f = await db.knowledgeFaq.findUnique({ where: { id } });
     if (!f) return { error: t("adminKnowledge.notFound") };
-    if (f.status !== "DRAFT") return { error: t("adminKnowledge.onlyDrafts") };
+    if (!isKnowledgeEditable(f.status)) return { error: t("adminKnowledge.onlyDrafts") };
     await db.knowledgeFaq.update({ where: { id }, data: { ...data, ...author } });
     await audit(s, "KNOWLEDGE_FAQ_UPDATED", "KnowledgeFaq", id);
     revalidatePath(`/admin/knowledge/faqs/${id}`);

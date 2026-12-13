@@ -17,6 +17,7 @@ import { contentSelect, localizeRow, localizeRows } from "@/lib/content-i18n";
 import { locateKnowledgeArticle } from "@/lib/knowledge-data";
 import { KnowledgeArticleView, knowledgeArticleMetadata } from "@/components/knowledge/article-page";
 import { conditionCategoryHref } from "@/lib/url-map";
+import { anatomyForCondition } from "@/lib/anatomy";
 
 export const dynamic = "force-dynamic";
 
@@ -52,11 +53,12 @@ export default async function ConditionPage({ params }: { params: Promise<{ slug
   }
   const systems = splitCsv(c.practitionerSystems);
   const slugs = splitCsv(c.relatedEntries);
-  const [practitioners, entries, locale, reviewer] = await Promise.all([
+  const [practitioners, entries, locale, reviewer, anatomy] = await Promise.all([
     systems.length ? db.doctor.findMany({ where: bookableWhere(), include: { user: { select: { name: true } } }, take: 20 }) : Promise.resolve([]),
     slugs.length ? db.libraryEntry.findMany({ where: { slug: { in: slugs }, status: "PUBLISHED" }, select: contentSelect("library", { slug: true }) }).then((r) => localizeRows("library", r)) : Promise.resolve([]),
     getLocale(),
     c.reviewerId ? db.user.findUnique({ where: { id: c.reviewerId }, select: { name: true } }) : Promise.resolve(null),
+    anatomyForCondition(c.slug),
   ]);
   const intl = LOCALES[locale].intl;
   const matching = practitioners.filter((d) => d.systems.split(",").some((s) => systems.includes(s))).slice(0, 4);
@@ -91,6 +93,12 @@ export default async function ConditionPage({ params }: { params: Promise<{ slug
               </Link>
             ))}
             <Link href={`/appointments/book?system=${systems[0]}`} className="btn-primary w-full">{t("conditions.page.book")}</Link>
+          </div>
+        )}
+        {anatomy.length > 0 && (
+          <div className="card space-y-2" data-testid="condition-anatomy">
+            <h2 className="font-semibold">{t("conditions.page.anatomy")}</h2>
+            <ul className="space-y-1 text-sm">{anatomy.map((a) => <li key={a.href}><Link className="text-forest-700 underline" href={a.href}>{a.title}</Link></li>)}</ul>
           </div>
         )}
         {entries.length > 0 && (
