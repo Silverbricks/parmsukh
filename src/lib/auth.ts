@@ -55,6 +55,15 @@ export async function requirePermission(perm: Permission, loginPath = "/staff-lo
   return s;
 }
 
+/** Allowed when the role holds any of the permissions (for example practitioner managers and the verification team). */
+export async function requireAnyPermission(perms: Permission[], loginPath = "/staff-login") {
+  const s = await getSession();
+  if (!s || !perms.some((p) => can(s.role, p))) redirect(loginPath);
+  const user = await db.user.findUnique({ where: { id: s.uid } });
+  if (!user || !user.active) redirect(loginPath);
+  return s;
+}
+
 export async function requireDoctor() {
   const s = await requirePermission("doctor:panel");
   const doctor = await db.doctor.findUnique({ where: { userId: s.uid } });

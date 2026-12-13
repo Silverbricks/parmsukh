@@ -7,7 +7,7 @@ import { audit } from "@/lib/audit";
 import { can } from "@/lib/rbac";
 import { istNow, str } from "@/lib/format";
 import { ENTRY_ACTIONS, ENTRY_NOTE_REQUIRED, checkEntryAction, reviewDueFrom, type EntryAction } from "@/lib/library";
-import { CONDITION_CATEGORIES, conditionProblems, slugify, splitCsv } from "@/lib/conditions";
+import { CONDITION_CATEGORIES, conditionProblems, isSubgroup, slugify, splitCsv } from "@/lib/conditions";
 import { SYSTEMS } from "@/lib/constants";
 import type { FormState } from "./auth";
 import { getT } from "@/i18n/server";
@@ -19,9 +19,10 @@ import { slugTaken } from "@/lib/url-addresses";
 function conditionData(fd: FormData) {
   const t = (k: string, max: number) => str(fd, k).slice(0, max);
   return {
-    name: t("name", 160), altNames: t("altNames", 300), category: str(fd, "category"),
+    name: t("name", 160), altNames: t("altNames", 300), category: str(fd, "category"), subgroup: str(fd, "subgroup").slice(0, 40),
     summary: t("summary", 3000), causes: t("causes", 3000), symptoms: t("symptoms", 3000), selfCare: t("selfCare", 3000),
     naturalApproaches: t("naturalApproaches", 4000), evidenceLabel: str(fd, "evidenceLabel") || "TRADITIONAL", evidenceNote: t("evidenceNote", 1000),
+    riskFactors: t("riskFactors", 3000), diagnosis: t("diagnosis", 3000), conventionalCare: t("conventionalCare", 3000), prevention: t("prevention", 3000), faqs: t("faqs", 6000),
     precautions: t("precautions", 3000), seekHelp: t("seekHelp", 2000), emergencySigns: t("emergencySigns", 2000), sources: t("sources", 3000),
     practitionerSystems: fd.getAll("practitionerSystems").map(String).filter((s) => s in SYSTEMS).join(","),
     relatedEntries: splitCsv(str(fd, "relatedEntries").toLowerCase()).filter((s) => /^[a-z0-9-]{1,80}$/.test(s)).slice(0, 12).join(","),
@@ -36,6 +37,7 @@ export async function saveCondition(_: FormState, fd: FormData): Promise<FormSta
   const data = conditionData(fd);
   if (!data.name) return { error: tr("adminContent.problem.nameRequired") };
   if (!(data.category in CONDITION_CATEGORIES)) return { error: tr("adminContent.problem.chooseCategory") };
+  if (data.subgroup && !isSubgroup(data.category, data.subgroup)) return { error: tr("adminContent.problem.chooseSubgroup") };
   if (id) {
     const c = await db.healthCondition.findUnique({ where: { id } });
     if (!c) return { error: tr("adminContent.conditions.notFound") };

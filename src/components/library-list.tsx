@@ -11,7 +11,7 @@ import { KNOWLEDGE_SYSTEM_KEYS, articleHref, knowledgeHref } from "@/lib/knowled
 import { FilterChip, PAGE_CLASS, PageHero } from "@/components/page-hero";
 
 /** Order of the knowledge hubs on the main library page. */
-const HUB_ORDER = ["WELLNESS", "LIFESTYLE", "HOMOEOPATHY", "PHYSIOTHERAPY", "MENS_HEALTH"] as const;
+const HUB_ORDER = ["WELLNESS", "LIFESTYLE", "HOMOEOPATHY", "PHYSIOTHERAPY", "AYURVEDA", "MENS_HEALTH"] as const;
 
 /**
  * Health Library listings (URL SRS): /knowledge/health-library (all), /knowledge/articles (general wellness
@@ -22,10 +22,12 @@ export async function libraryMetadata(system?: LibrarySystem, q?: string) {
   return { title: system ? t.label("labels.librarySystem", system, LIBRARY_SYSTEMS[system]) : t("library.title"), ...(q ? { robots: { index: false, follow: true } } : {}) };
 }
 
-export async function LibraryList({ system, q: rawQ }: { system?: LibrarySystem; q?: string }) {
+/** `letter` (A–Z) narrows a single library to entries starting with that letter (Herbal Library directory). */
+export async function LibraryList({ system, q: rawQ, letter: rawLetter }: { system?: LibrarySystem; q?: string; letter?: string }) {
   const t = await getT();
   if (!(await featureLive(DEFAULT_COUNTRY, "libraryEnabled"))) return <FeatureOff title={t("library.title")} what={t("library.featureWhat")} />;
   const q = rawQ?.slice(0, 80);
+  const letter = system && rawLetter && /^[A-Za-z]$/.test(rawLetter) ? rawLetter.toUpperCase() : undefined;
   const emergency = t("common.localEmergencyNumber");
   const here = system ? libraryHubHref(system) : "/knowledge/health-library";
   const inTranslation = q ? await translatedMatches("library", q) : [];
@@ -33,6 +35,8 @@ export async function LibraryList({ system, q: rawQ }: { system?: LibrarySystem;
     where: { status: "PUBLISHED", ...(system ? { system } : {}), ...(q ? { OR: [{ title: { contains: q } }, { altNames: { contains: q } }, { summary: { contains: q } }, { id: { in: inTranslation } }] } : {}) },
     orderBy: { title: "asc" },
   }));
+  const letters = system ? [...new Set(entries.map((e) => e.title.charAt(0).toUpperCase()).filter((c) => /[A-Z]/.test(c)))].sort() : [];
+  const shown = letter ? entries.filter((e) => e.title.toUpperCase().startsWith(letter)) : entries;
   const sys = (k: string) => t.label("labels.librarySystem", k, LIBRARY_SYSTEMS[k as LibrarySystem]);
   // The main library also shows the knowledge hubs (their articles live in the knowledge engine, not library entries).
   const counts = system ? [] : await db.knowledgeArticle.groupBy({ by: ["system"], where: { status: "PUBLISHED", system: { in: KNOWLEDGE_SYSTEM_KEYS } }, _count: { _all: true } });
@@ -80,9 +84,16 @@ export async function LibraryList({ system, q: rawQ }: { system?: LibrarySystem;
           ))}
         </div>
       )}
-      {nothing ? <p className="mt-8 text-sm text-charcoal-500">{q ? t("library.emptySearch") : t("library.emptyNone")}</p> : entries.length === 0 ? null : (
-        <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {entries.map((e) => (
+      {system && letters.length > 1 && (
+        <nav className="mt-6 flex flex-wrap items-center gap-1" aria-label={t("library.entry.directory")} data-testid="az-directory">
+          <span className="mr-2 text-sm font-semibold">{t("library.entry.directory")}</span>
+          <FilterChip href={here} on={!letter}>{t("library.entry.allLetters")}</FilterChip>
+          {letters.map((c) => <FilterChip key={c} href={`${here}?letter=${c}`} on={letter === c}>{c}</FilterChip>)}
+        </nav>
+      )}
+      {nothing ? <p className="mt-8 text-sm text-charcoal-500">{q ? t("library.emptySearch") : t("library.emptyNone")}</p> : shown.length === 0 ? null : (
+        <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3" data-testid="library-entries">
+          {shown.map((e) => (
             <Link key={e.id} href={`/knowledge/${e.slug}`} className="card block transition hover:shadow-md">
               <div className="text-xs uppercase tracking-wide text-charcoal-500">{sys(e.system)}</div>
               <div className="mt-1 text-lg font-semibold">{e.title}</div>

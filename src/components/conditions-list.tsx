@@ -4,7 +4,7 @@ import { DEFAULT_COUNTRY, featureLive } from "@/lib/countries";
 import { FeatureOff } from "@/components/feature-off";
 import { ConditionFinder } from "@/components/condition-finder";
 import { HealthHubGrid } from "@/components/health-hub-grid";
-import { CONDITION_CATEGORIES, type ConditionCategory } from "@/lib/conditions";
+import { CONDITION_CATEGORIES, isSubgroup, subgroupsOf, type ConditionCategory } from "@/lib/conditions";
 import { getT } from "@/i18n/server";
 import { contentSelect, localizeRows, translatedMatches } from "@/lib/content-i18n";
 import { Rich } from "@/i18n/rich";
@@ -18,13 +18,16 @@ const link = (href: string) => (s: string) => <Link href={href} className="under
  * The conditions A–Z (/conditions) and a category's page (/conditions/category/{slug}, URL SRS). Search words
  * (?q=) keep the same page; search results are not indexed (see the pages' metadata).
  */
-export async function ConditionsList({ category, q: rawQ }: { category?: ConditionCategory; q?: string }) {
+export async function ConditionsList({ category, q: rawQ, group: rawGroup }: { category?: ConditionCategory; q?: string; group?: string }) {
   const t = await getT();
   if (!(await featureLive(DEFAULT_COUNTRY, "libraryEnabled"))) return <FeatureOff title={t("conditions.list.featureTitle")} what={t("conditions.list.featureWhat")} />;
   const q = rawQ?.trim().slice(0, 80);
+  // Groups within a category (General, Digestive by organ, Bones/Joints/Muscles): ?group= narrows the list.
+  const group = category && rawGroup && isSubgroup(category, rawGroup) ? rawGroup : undefined;
+  const groups = category ? subgroupsOf(category) : [];
   const inTranslation = q ? await translatedMatches("condition", q) : [];
   const rows = await localizeRows("condition", await db.healthCondition.findMany({
-    where: { status: "PUBLISHED", ...(category ? { category } : {}), ...(q ? { OR: [{ name: { contains: q } }, { altNames: { contains: q } }, { summary: { contains: q } }, { symptoms: { contains: q } }, { id: { in: inTranslation } }] } : {}) },
+    where: { status: "PUBLISHED", ...(category ? { category } : {}), ...(group ? { subgroup: group } : {}), ...(q ? { OR: [{ name: { contains: q } }, { altNames: { contains: q } }, { summary: { contains: q } }, { symptoms: { contains: q } }, { id: { in: inTranslation } }] } : {}) },
     select: contentSelect("condition", { slug: true, category: true }),
     orderBy: { name: "asc" },
   }));
@@ -40,6 +43,12 @@ export async function ConditionsList({ category, q: rawQ }: { category?: Conditi
           <FilterChip key={k} href={conditionCategoryHref(k)} on={category === k}>{cat(k)}</FilterChip>
         ))}
       </div>
+      {groups.length > 0 && category && (
+        <nav className="mt-4 flex flex-wrap gap-2 text-sm" aria-label={t("conditions.list.groups")} data-testid="condition-groups">
+          <FilterChip href={conditionCategoryHref(category)} on={!group}>{t("conditions.list.allGroups")}</FilterChip>
+          {groups.map((g) => <FilterChip key={g} href={`${conditionCategoryHref(category)}?group=${g}`} on={group === g}>{t(`conditions.subgroup.${g}`)}</FilterChip>)}
+        </nav>
+      )}
       <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3" data-testid="condition-list">
         {rows.map((c) => (
           <Link key={c.slug} href={`/conditions/${c.slug}`} className="card block hover:border-forest-400">

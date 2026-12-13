@@ -2,8 +2,8 @@
 import { createHash } from "node:crypto";
 
 export const CONTENT_FIELDS = {
-  condition: ["name", "altNames", "summary", "causes", "symptoms", "selfCare", "naturalApproaches", "evidenceNote", "precautions", "seekHelp", "emergencySigns", "seoTitle", "seoDescription"],
-  library: ["title", "altNames", "summary", "traditional", "evidenceNote", "safety", "forms"],
+  condition: ["name", "altNames", "summary", "causes", "symptoms", "selfCare", "naturalApproaches", "evidenceNote", "precautions", "seekHelp", "emergencySigns", "seoTitle", "seoDescription", "riskFactors", "diagnosis", "conventionalCare", "prevention", "faqs"],
+  library: ["title", "altNames", "summary", "traditional", "evidenceNote", "safety", "forms", "partsUsed", "preparation", "contraindications", "interactions"],
   product: ["name", "description", "ingredients", "packSize", "usage", "warnings", "permittedClaims", "intendedUse"],
   category: ["name"],
   // Natural Health Knowledge Centre
@@ -18,11 +18,12 @@ export type ContentEntity = keyof typeof CONTENT_FIELDS;
 export const CONTENT_ENTITIES = Object.keys(CONTENT_FIELDS) as ContentEntity[];
 export const isContentEntity = (x: unknown): x is ContentEntity => typeof x === "string" && x in CONTENT_FIELDS;
 /** Fields shown as several lines (textarea) in the editor. */
-export const LONG_FIELDS = new Set(["body", "facts", "parts", "answer", "summary", "causes", "symptoms", "selfCare", "naturalApproaches", "evidenceNote", "precautions", "seekHelp", "emergencySigns", "traditional", "safety", "description", "ingredients", "usage", "warnings", "permittedClaims", "intendedUse", "seoDescription"]);
+export const LONG_FIELDS = new Set(["body", "facts", "parts", "answer", "summary", "causes", "symptoms", "selfCare", "naturalApproaches", "evidenceNote", "precautions", "seekHelp", "emergencySigns", "riskFactors", "diagnosis", "conventionalCare", "prevention", "faqs", "traditional", "safety", "preparation", "contraindications", "interactions", "description", "ingredients", "usage", "warnings", "permittedClaims", "intendedUse", "seoDescription"]);
 export const MAX_CONTENT_FIELD = 40000; // article bodies
 
 export type Fields = Record<string, string>;
-const ADDED_LATER = new Set(["facts"]);
+// Herbal Library and condition library fields (2026-12-13) are optional, so existing translations stay current.
+const ADDED_LATER = new Set(["facts", "partsUsed", "preparation", "contraindications", "interactions", "riskFactors", "diagnosis", "conventionalCare", "prevention", "faqs"]);
 
 /** The English text of the translatable fields. */
 export function sourceFields(entity: ContentEntity, row: Record<string, unknown>): Fields {

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
-import { requirePermission } from "@/lib/auth";
+import { requireAnyPermission } from "@/lib/auth";
+import { can } from "@/lib/rbac";
 import { openHomeAddress, verificationState } from "@/lib/practitioner-data";
 import { ActionForm } from "@/components/action-form";
 import { DocumentList, HoursForm, LocationForm, ProfileForm, StatusPanel } from "@/components/practitioner-forms";
@@ -20,6 +21,7 @@ import { getLocale, getT } from "@/i18n/server";
 import { LOCALES } from "@/i18n/config";
 import { LinkForm } from "./link-form";
 
+const VERIFY_TABS = ["overview", "qualifications", "documents"] as const;
 const TABS = ["overview", "profile", "qualifications", "specialisations", "locations", "availability", "consultation", "appointments", "patients", "prescriptions", "caseHistory", "documents", "account", "activity"] as const;
 type Tab = (typeof TABS)[number];
 
@@ -27,12 +29,15 @@ type Tab = (typeof TABS)[number];
 export default async function ManagePractitioner({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; created?: string }> }) {
   const { id } = await params;
   const sp = await searchParams;
-  const s = await requirePermission("doctors:manage");
+  const s = await requireAnyPermission(["doctors:manage", "practitioners:verify"]);
+  // The verification team sees only what it needs to verify: the decision, qualifications and documents.
+  const manage = can(s.role, "doctors:manage");
+  const tabs = manage ? TABS : VERIFY_TABS;
   const t = await getT();
   const intl = LOCALES[await getLocale()].intl;
   if (!(await db.doctor.findUnique({ where: { id }, select: { id: true } }))) notFound();
   const { d, problems, status } = await verificationState(id);
-  const tab: Tab = (TABS as readonly string[]).includes(sp.tab ?? "") ? (sp.tab as Tab) : "overview";
+  const tab: Tab = (tabs as readonly string[]).includes(sp.tab ?? "") ? (sp.tab as Tab) : "overview";
   const now = new Date(), today = now.toISOString().slice(0, 10);
   const invites = await db.practitionerInvite.findMany({ where: { doctorId: id }, orderBy: { createdAt: "desc" } });
   const account = accountState(d.user, d, invites, now);
@@ -51,7 +56,7 @@ export default async function ManagePractitioner({ params, searchParams }: { par
       <PageHeader title={d.user.name} sub={`${d.practitionerNo ?? d.code} · ${t(`practMgmt.category.${cat}`)} · ${d.user.email ?? ""}${d.selfRegistered ? ` · ${t("admin.manage.selfRegistered")}` : ""}`} />
       {sp.created && <Notice tone="ok">{t("practMgmt.msg.created")}</Notice>}
       <nav className="flex flex-wrap gap-1 border-b border-ivory-200 pb-2 text-sm" aria-label={t("practMgmt.admin.tabs")} data-testid="practitioner-tabs">
-        {TABS.map((k) => <Link key={k} href={tabLink(k)} className={k === tab ? "btn-primary btn-sm" : "btn-ghost btn-sm"} aria-current={k === tab ? "page" : undefined}>{t(`practMgmt.tab.${k}`)}</Link>)}
+        {tabs.map((k) => <Link key={k} href={tabLink(k)} className={k === tab ? "btn-primary btn-sm" : "btn-ghost btn-sm"} aria-current={k === tab ? "page" : undefined}>{t(`practMgmt.tab.${k}`)}</Link>)}
       </nav>
 
       {tab === "overview" && (
@@ -177,13 +182,13 @@ export default async function ManagePractitioner({ params, searchParams }: { par
               </ActionForm>
             </div>
           )) : <Empty>{t("practitioners.form.noDocs")}</Empty>}
-          <h3 className="font-semibold">{t("admin.manage.upload")}</h3>
+          {manage && <><h3 className="font-semibold">{t("admin.manage.upload")}</h3>
           <ActionForm action={adminUploadDocument} submit={t("admin.manage.upload")} resetOnSuccess encType="multipart/form-data" className="grid gap-3 md:grid-cols-4 md:items-end">
             <input type="hidden" name="doctorId" value={d.id} />
             <Select label={t("admin.manage.docType")} name="kind" required options={Object.keys(DOCUMENT_KINDS).map((k) => [k, docLabel(k)] as [string, string])} />
             <Field label={t("admin.manage.titleOptional")} name="title" />
             <label className="block"><span className="label">{t("admin.manage.file")}</span><input className="input" type="file" name="file" required accept="application/pdf,image/jpeg,image/png,image/webp" /></label>
-          </ActionForm>
+          </ActionForm></>}
         </div>
       )}
 

@@ -1,10 +1,11 @@
-import { CONDITION_CATEGORIES, RESTRICTED_CATEGORIES, type ConditionCategory } from "@/lib/conditions";
+import { CONDITION_CATEGORIES, RESTRICTED_CATEGORIES, isSubgroup, parseConditionFaqs, type ConditionCategory } from "@/lib/conditions";
 import { getT } from "@/i18n/server";
 import { EvidenceBadge } from "./library-entry";
 
 type C = {
   name: string; altNames: string; category: string; summary: string; causes: string; symptoms: string; selfCare: string; naturalApproaches: string;
   evidenceLabel: string; evidenceNote: string; precautions: string; seekHelp: string; emergencySigns: string; sources: string;
+  subgroup?: string; riskFactors?: string; diagnosis?: string; conventionalCare?: string; prevention?: string; faqs?: string;
 };
 
 const para = (t: string) => t.split(/\n{2,}|\n/).filter(Boolean).map((p, i) => <p key={i} className="text-charcoal-800">{p}</p>);
@@ -17,10 +18,14 @@ function Section({ title, children, id }: { title: string; children: React.React
 export async function ConditionView({ c }: { c: C }) {
   const t = await getT();
   const v = (k: string) => t(`conditions.view.${k}`);
+  const faqs = parseConditionFaqs(c.faqs ?? "");
   return (
     <article className="space-y-6">
       <div>
-        <div className="text-xs uppercase tracking-wide text-charcoal-500">{t.label("labels.conditionCategory", c.category, CONDITION_CATEGORIES[c.category as ConditionCategory] ?? c.category)}</div>
+        <div className="text-xs uppercase tracking-wide text-charcoal-500">
+          {t.label("labels.conditionCategory", c.category, CONDITION_CATEGORIES[c.category as ConditionCategory] ?? c.category)}
+          {c.subgroup && isSubgroup(c.category, c.subgroup) && <span data-testid="condition-subgroup"> · {t(`conditions.subgroup.${c.subgroup}`)}</span>}
+        </div>
         <h1 className="text-4xl font-semibold">{c.name}</h1>
         {c.altNames && <div className="text-sm text-charcoal-500">{t("conditions.view.alsoCalled", { names: c.altNames })}</div>}
       </div>
@@ -33,7 +38,11 @@ export async function ConditionView({ c }: { c: C }) {
       <Section title={v("overview")}>{para(c.summary)}</Section>
       {c.causes && <Section title={v("causes")}>{para(c.causes)}</Section>}
       {c.symptoms && <Section title={v("signs")}>{para(c.symptoms)}<p className="text-xs text-charcoal-500">{v("signsNote")}</p></Section>}
+      {c.riskFactors && <Section title={v("riskFactors")} id="risk-factors">{para(c.riskFactors)}</Section>}
+      {c.diagnosis && <Section title={v("diagnosis")} id="diagnosis">{para(c.diagnosis)}</Section>}
+      {c.conventionalCare && <Section title={v("conventionalCare")} id="conventional-care">{para(c.conventionalCare)}<p className="text-xs text-charcoal-500">{v("conventionalNote")}</p></Section>}
       {c.selfCare && <Section title={v("selfCare")}>{para(c.selfCare)}</Section>}
+      {c.prevention && <Section title={v("prevention")} id="prevention">{para(c.prevention)}</Section>}
       {c.naturalApproaches && (
         <Section title={v("natural")}>
           <div className="flex flex-wrap items-center gap-2 text-sm"><EvidenceBadge label={c.evidenceLabel} /> <span className="text-charcoal-600">{c.evidenceNote}</span></div>
@@ -43,6 +52,13 @@ export async function ConditionView({ c }: { c: C }) {
       )}
       {c.precautions && <Section title={v("precautions")}>{para(c.precautions)}</Section>}
       <Section title={v("seeDoctor")} id="seek-help">{para(c.seekHelp)}</Section>
+      {faqs.length > 0 && (
+        <Section title={v("faqs")} id="faqs">
+          <div className="space-y-2" data-testid="condition-faqs">
+            {faqs.map((f) => <details key={f.q} className="rounded-lg border border-ivory-200 bg-white p-3"><summary className="cursor-pointer font-medium">{f.q}</summary><p className="mt-2 text-charcoal-800">{f.a}</p></details>)}
+          </div>
+        </Section>
+      )}
       {c.sources && <section><h2 className="text-sm font-semibold">{v("sources")}</h2><ul className="list-disc pl-5 text-xs text-charcoal-600">{c.sources.split("\n").filter(Boolean).map((x) => <li key={x}>{x}</li>)}</ul></section>}
     </article>
   );

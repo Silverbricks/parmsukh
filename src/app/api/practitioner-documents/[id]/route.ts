@@ -12,7 +12,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   if (!s) return new NextResponse("Unauthorised", { status: 401 });
   const doc = await db.practitionerDocument.findUnique({ where: { id }, include: { doctor: { select: { userId: true } } } });
   if (!doc) return new NextResponse("Not found", { status: 404 });
-  const allowed = doc.doctor.userId === s.uid || can(s.role, "doctors:manage");
+  const allowed = doc.doctor.userId === s.uid || can(s.role, "doctors:manage") || can(s.role, "practitioners:verify");
   if (!allowed) {
     await audit(s, "PRACTITIONER_DOCUMENT_ACCESS_DENIED", "PractitionerDocument", id);
     return new NextResponse("Forbidden", { status: 403 });

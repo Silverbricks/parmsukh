@@ -85,6 +85,7 @@ const DISCLAIMER: Record<string, string[]> = {
   HOMOEOPATHY: ["knowledge.disclaimer.p1", "knowledge.disclaimer.p2", "knowledge.disclaimer.p3"],
   WELLNESS: ["wellness.disclaimer.p1", "wellness.disclaimer.p2"],
   PHYSIOTHERAPY: ["physio.disclaimer.p1", "physio.disclaimer.p2"],
+  AYURVEDA: ["ayurveda.disclaimer.p1", "ayurveda.disclaimer.p2"],
 };
 
 export function KnowledgeDisclaimer({ t, compact = false, system = "HOMOEOPATHY" }: { t: T; compact?: boolean; system?: string }) {

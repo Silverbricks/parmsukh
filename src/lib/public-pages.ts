@@ -1,6 +1,6 @@
 import { db } from "./db";
 import { CONDITION_CATEGORY_SLUGS, PHYSIO_TREATMENT_SECTIONS } from "./url-map";
-import { LIFESTYLE_SECTIONS, articleHref, isKnowledgeSystem } from "./knowledge-systems";
+import { AYURVEDA_SECTIONS, LIFESTYLE_SECTIONS, articleHref, isKnowledgeSystem } from "./knowledge-systems";
 
 /**
  * The fixed public pages at their canonical addresses (URL SRS). Used by the sitemap and to stop a redirect being
@@ -10,7 +10,7 @@ import { LIFESTYLE_SECTIONS, articleHref, isKnowledgeSystem } from "./knowledge-
 export const PUBLIC_FIXED_PATHS: readonly string[] = [
   "/", "/conditions", ...Object.values(CONDITION_CATEGORY_SLUGS).map((s) => `/conditions/category/${s}`),
   "/health/mens-health", "/health/mens-health/faq", "/health/mens-health/private-help",
-  "/treatments", "/treatments/homoeopathy", "/treatments/ayurveda", "/treatments/herbal-care",
+  "/treatments", "/treatments/homoeopathy", "/treatments/ayurveda", ...AYURVEDA_SECTIONS.map((s) => `/treatments/ayurveda/${s}`), "/treatments/herbal-care",
   "/treatments/natural-wellness", "/treatments/natural-wellness/faq", "/treatments/natural-wellness/tools",
   "/treatments/physiotherapy", ...PHYSIO_TREATMENT_SECTIONS.map((s) => `/treatments/physiotherapy/${s}`), "/treatments/physiotherapy/body-parts", "/treatments/physiotherapy/faq",
   "/knowledge", "/knowledge/homoeopathy", "/knowledge/homoeopathy/faq", "/knowledge/homoeopathy/ask", "/knowledge/medicine-label-guide",

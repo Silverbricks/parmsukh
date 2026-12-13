@@ -23,7 +23,8 @@
   "knowledge": "ਗਿਆਨ ਕੇਂਦਰ",
   "banners": "ਬੈਨਰ ਅਤੇ ਪੋਸਟਰ",
   "private-enquiries": "ਨਿੱਜੀ ਪੁੱਛਗਿੱਛ",
-  "redirects": "ਵੈੱਬ ਪਤੇ ਅਤੇ ਰੀਡਾਇਰੈਕਟ"
+  "redirects": "ਵੈੱਬ ਪਤੇ ਅਤੇ ਰੀਡਾਇਰੈਕਟ",
+  "verification": "ਪ੍ਰੈਕਟੀਸ਼ਨਰ ਤਸਦੀਕ"
  },
  "role": {
   "SUPER_ADMIN": "ਸੁਪਰ ਐਡਮਿਨ",
@@ -34,7 +35,9 @@
   "ORDER_MANAGER": "ਆਰਡਰ ਮੈਨੇਜਰ",
   "CONTENT_REVIEWER": "ਕਲੀਨਿਕਲ / ਸਮੱਗਰੀ ਸਮੀਖਿਅਕ",
   "PATIENT": "ਮਰੀਜ਼",
-  "ENQUIRY_COORDINATOR": "ਪੁੱਛਗਿੱਛ ਕੋਆਰਡੀਨੇਟਰ"
+  "ENQUIRY_COORDINATOR": "ਪੁੱਛਗਿੱਛ ਕੋਆਰਡੀਨੇਟਰ",
+  "PLATFORM_ADMIN": "ਪਲੇਟਫਾਰਮ ਐਡਮਿਨ",
+  "VERIFICATION_TEAM": "ਤਸਦੀਕ ਟੀਮ"
  },
  "dash": {
   "customers": "ਰਜਿਸਟਰਡ ਗਾਹਕ",

@@ -1,15 +1,16 @@
 import { ActionForm } from "./action-form";
 import { Area, Field, Select } from "./ui";
 import { saveCondition } from "@/app/actions/conditions";
-import { CONDITION_CATEGORIES, splitCsv } from "@/lib/conditions";
+import { CONDITION_CATEGORIES, CONDITION_SUBGROUPS, splitCsv } from "@/lib/conditions";
 import { EVIDENCE_LABELS } from "@/lib/library";
 import { SYSTEMS } from "@/lib/constants";
 import { getT } from "@/i18n/server";
 
 type C = {
-  id: string; name: string; altNames: string; category: string; summary: string; causes: string; symptoms: string; selfCare: string;
+  id: string; name: string; altNames: string; category: string; subgroup: string; summary: string; causes: string; symptoms: string; selfCare: string;
   naturalApproaches: string; evidenceLabel: string; evidenceNote: string; precautions: string; seekHelp: string; emergencySigns: string;
   sources: string; practitionerSystems: string; relatedEntries: string; seoTitle: string; seoDescription: string;
+  riskFactors: string; diagnosis: string; conventionalCare: string; prevention: string; faqs: string;
 };
 
 export async function ConditionForm({ c }: { c?: C }) {
@@ -24,12 +25,20 @@ export async function ConditionForm({ c }: { c?: C }) {
         <Select label={t("adminContent.conditions.fCategory")} name="category" required options={Object.entries(CONDITION_CATEGORIES).map(([k, v]) => [k, t.label("labels.conditionCategory", k, v)] as [string, string])} defaultValue={c?.category} />
         <Field label={t("adminContent.conditions.fAltNames")} name="altNames" defaultValue={c?.altNames} />
       </div>
+      <Select label={t("adminContent.conditions.fSubgroup")} name="subgroup" defaultValue={c?.subgroup ?? ""}
+        options={[["", t("adminContent.conditions.noSubgroup")] as [string, string], ...Object.entries(CONDITION_SUBGROUPS).flatMap(([cat, list]) => (list ?? []).map((g) => [g, `${t.label("labels.conditionCategory", cat, CONDITION_CATEGORIES[cat as keyof typeof CONDITION_CATEGORIES])}: ${t(`conditions.subgroup.${g}`)}`] as [string, string]))]} />
       <Area label={t("adminContent.conditions.fSummary")} name="summary" rows={4} defaultValue={c?.summary} />
       <div className="grid gap-4 md:grid-cols-2">
         <Area label={t("adminContent.conditions.fCauses")} name="causes" rows={4} defaultValue={c?.causes} />
         <Area label={t("adminContent.conditions.fSymptoms")} name="symptoms" rows={4} defaultValue={c?.symptoms} />
       </div>
+      <div className="grid gap-4 md:grid-cols-2">
+        <Area label={t("adminContent.conditions.fRiskFactors")} name="riskFactors" rows={3} defaultValue={c?.riskFactors} />
+        <Area label={t("adminContent.conditions.fDiagnosis")} name="diagnosis" rows={3} defaultValue={c?.diagnosis} />
+      </div>
+      <Area label={t("adminContent.conditions.fConventional")} name="conventionalCare" rows={4} defaultValue={c?.conventionalCare} />
       <Area label={t("adminContent.conditions.fSelfCare")} name="selfCare" rows={4} defaultValue={c?.selfCare} />
+      <Area label={t("adminContent.conditions.fPrevention")} name="prevention" rows={3} defaultValue={c?.prevention} />
       <Area label={t("adminContent.conditions.fNatural")} name="naturalApproaches" rows={5} defaultValue={c?.naturalApproaches} />
       <div className="grid gap-4 md:grid-cols-3">
         <Select label={t("adminContent.conditions.fEvidenceLabel")} name="evidenceLabel" options={Object.entries(EVIDENCE_LABELS).map(([k, v]) => [k, t.label("labels.evidence", k, v.title)] as [string, string])} defaultValue={c?.evidenceLabel ?? "TRADITIONAL"} />
@@ -40,6 +49,7 @@ export async function ConditionForm({ c }: { c?: C }) {
         <Area label={t("adminContent.conditions.fSeekHelp")} name="seekHelp" rows={3} defaultValue={c?.seekHelp} />
         <Area label={t("adminContent.conditions.fEmergency")} name="emergencySigns" rows={3} defaultValue={c?.emergencySigns} />
       </div>
+      <Area label={t("adminContent.conditions.fFaqs")} name="faqs" rows={5} defaultValue={c?.faqs} placeholder={t("adminContent.conditions.fFaqsHint")} />
       <Area label={t("adminContent.common.sources")} name="sources" rows={3} defaultValue={c?.sources} />
       <fieldset className="rounded-lg border border-ivory-200 p-4">
         <legend className="px-1 text-sm font-medium">{t("adminContent.conditions.fPractitioners")}</legend>

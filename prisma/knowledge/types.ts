@@ -22,6 +22,9 @@ export type LifestyleCategorySlug =
 export type MensHealthCategorySlug =
   | "mh-sexual" | "mh-reproductive" | "mh-genital" | "mh-hormones" | "mh-prostate-urinary" | "mh-general" | "mh-mental" | "mh-lifestyle";
 
+export type AyurvedaCategorySlug =
+  | "ay-about" | "ay-doshas" | "ay-daily-routine" | "ay-diet" | "ay-herbs" | "ay-therapies" | "ay-evidence" | "ay-safety";
+
 export type SeedArticle<C extends string = KnowledgeCategorySlug> = {
   slug: string;                     // URL: <system base>/<slug>, unique across all systems
   category: C;

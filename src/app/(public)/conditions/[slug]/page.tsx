@@ -52,10 +52,11 @@ export default async function ConditionPage({ params }: { params: Promise<{ slug
   }
   const systems = splitCsv(c.practitionerSystems);
   const slugs = splitCsv(c.relatedEntries);
-  const [practitioners, entries, locale] = await Promise.all([
+  const [practitioners, entries, locale, reviewer] = await Promise.all([
     systems.length ? db.doctor.findMany({ where: bookableWhere(), include: { user: { select: { name: true } } }, take: 20 }) : Promise.resolve([]),
     slugs.length ? db.libraryEntry.findMany({ where: { slug: { in: slugs }, status: "PUBLISHED" }, select: contentSelect("library", { slug: true }) }).then((r) => localizeRows("library", r)) : Promise.resolve([]),
     getLocale(),
+    c.reviewerId ? db.user.findUnique({ where: { id: c.reviewerId }, select: { name: true } }) : Promise.resolve(null),
   ]);
   const intl = LOCALES[locale].intl;
   const matching = practitioners.filter((d) => d.systems.split(",").some((s) => systems.includes(s))).slice(0, 4);
@@ -76,6 +77,7 @@ export default async function ConditionPage({ params }: { params: Promise<{ slug
           next: c.reviewDue ? t("conditions.page.nextReview", { date: fmtDate(c.reviewDue, intl) }) : "",
           version: c.version,
         })}</p>
+        {reviewer?.name && <p className="mt-1 text-xs text-charcoal-500" data-testid="condition-reviewer">{t("conditions.page.reviewedBy", { name: reviewer.name })}</p>}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       </div>
       <aside className="space-y-4">

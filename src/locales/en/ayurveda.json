@@ -1,0 +1,58 @@
+{
+ "title": "Ayurveda Knowledge Centre",
+ "sectionMeta": "{name} – Ayurveda Knowledge Centre | PARMSUKH",
+ "comingSoon": "Pages for this section are being written and reviewed by qualified professionals.",
+ "safetyBanner": "General education only, not medical advice. Do not stop prescribed medicines. In an emergency call {number}.",
+ "centreTitle": "Ayurveda Knowledge Centre",
+ "centreText": "Learn about Ayurveda's ideas, routines, herbs and therapies, what research has and has not shown, and how to use Ayurvedic products safely. Every page is reviewed by a qualified professional before it is published.",
+ "herbsNote": "Herb pages explain traditional use, research and safety. They never give doses. Profiles with contraindications and interactions are also in the",
+ "herbalLibrary": "Herbal Library",
+ "therapiesNote": "Therapies such as Panchakarma should only be given by a qualified, registered practitioner, and some are not suitable in pregnancy, older age or with heart, kidney or other conditions.",
+ "kinds": {
+  "title": "How information is labelled",
+  "traditional": "Traditional knowledge",
+  "traditionalText": "What classical Ayurvedic texts and practice describe. Traditional use is not proof that something works or is safe.",
+  "scientific": "Scientific evidence",
+  "scientificText": "What published studies have found, labelled strong, moderate or limited, with references you can check.",
+  "reviewed": "Clinically reviewed",
+  "reviewedText": "Each page shows who reviewed it and when. Pages are checked again at least every two years."
+ },
+ "section": {
+  "about": {
+   "title": "About Ayurveda",
+   "intro": "What Ayurveda is, where it comes from and how it is practised today."
+  },
+  "doshas": {
+   "title": "Doshas and Prakriti",
+   "intro": "The traditional ideas of Vata, Pitta, Kapha and constitution, explained as concepts rather than diagnoses."
+  },
+  "daily-routine": {
+   "title": "Daily and seasonal routine",
+   "intro": "Dinacharya and Ritucharya, the traditional routines for the day and the seasons."
+  },
+  "diet": {
+   "title": "Food and diet",
+   "intro": "Traditional food principles in Ayurveda and how they sit alongside general nutrition advice."
+  },
+  "herbs": {
+   "title": "Ayurvedic herbs",
+   "intro": "Herbs used in Ayurveda: traditional use, what research shows and safety."
+  },
+  "therapies": {
+   "title": "Ayurvedic therapies",
+   "intro": "What therapies such as Abhyanga and Panchakarma involve and who should give them."
+  },
+  "evidence": {
+   "title": "Research and evidence",
+   "intro": "What scientific studies have found and where the evidence is still limited."
+  },
+  "safety": {
+   "title": "Safety and product quality",
+   "intro": "Interactions with medicines, pregnancy and children, product quality and buying safely."
+  }
+ },
+ "disclaimer": {
+  "p1": "The Ayurveda Knowledge Centre on PARMSUKH provides general educational information. Traditional use is described as tradition and is not proof of effectiveness or safety. This information is not a substitute for medical advice, diagnosis or treatment.",
+  "p2": "Some Ayurvedic products can interact with medicines or contain contaminants. Talk to a qualified healthcare professional before using them, especially in pregnancy, while breastfeeding, for children or if you take other medicines. Do not stop or delay prescribed treatment. In an emergency, contact your local emergency services."
+ }
+}

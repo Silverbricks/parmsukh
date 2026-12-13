@@ -13,7 +13,7 @@ export async function EvidenceBadge({ label }: { label: string }) {
 }
 
 /** A library entry. Entry text is database content and stays in English; the headings and safety wording are translated. */
-export async function LibraryEntryView({ e }: { e: { system: string; title: string; altNames: string; summary: string; traditional: string; evidenceLabel: string; evidenceNote: string; safety: string; forms: string; sources: string } }) {
+export async function LibraryEntryView({ e }: { e: { system: string; title: string; altNames: string; summary: string; traditional: string; evidenceLabel: string; evidenceNote: string; safety: string; forms: string; sources: string; partsUsed?: string; preparation?: string; contraindications?: string; interactions?: string } }) {
   const t = await getT();
   const l = EVIDENCE_LABELS[e.evidenceLabel as EvidenceLabel];
   return (
@@ -29,7 +29,15 @@ export async function LibraryEntryView({ e }: { e: { system: string; title: stri
       <p className="text-charcoal-800">{e.summary}</p>
       {e.traditional && <section><h3 className="text-lg font-semibold">{t("library.entry.traditional")}</h3><p className="text-sm text-charcoal-700">{e.traditional}</p>
         <p className="mt-1 text-xs text-charcoal-500">{t("library.entry.traditionalNote")}</p></section>}
+      {e.partsUsed && <section data-testid="entry-parts"><h3 className="text-lg font-semibold">{t("library.entry.partsUsed")}</h3><p className="text-sm text-charcoal-700">{e.partsUsed}</p></section>}
       {e.forms && <section><h3 className="text-lg font-semibold">{t("library.entry.forms")}</h3><p className="text-sm text-charcoal-700">{e.forms}</p></section>}
+      {e.preparation && <section data-testid="entry-preparation"><h3 className="text-lg font-semibold">{t("library.entry.preparation")}</h3><p className="whitespace-pre-line text-sm text-charcoal-700">{e.preparation}</p></section>}
+      {(e.contraindications || e.interactions) && (
+        <section className="grid gap-3 md:grid-cols-2">
+          {e.contraindications && <div className="rounded-lg border border-red-200 bg-red-50 p-3" data-testid="entry-contraindications"><h3 className="font-semibold text-red-900">{t("library.entry.contraindications")}</h3><p className="whitespace-pre-line text-sm text-red-900">{e.contraindications}</p></div>}
+          {e.interactions && <div className="rounded-lg border border-amber-300 bg-amber-50 p-3" data-testid="entry-interactions"><h3 className="font-semibold text-amber-900">{t("library.entry.interactions")}</h3><p className="whitespace-pre-line text-sm text-amber-900">{e.interactions}</p></div>}
+        </section>
+      )}
       <section className="rounded-lg border border-red-200 bg-red-50 p-3"><h3 className="font-semibold text-red-900">{t("library.entry.safety")}</h3><p className="text-sm text-red-900">{e.safety}</p>
         <p className="mt-1 text-xs text-red-900">{t("library.entry.safetyNote")}</p></section>
       {e.sources && <section><h3 className="text-sm font-semibold">{t("library.entry.sources")}</h3><ul className="list-disc pl-5 text-xs text-charcoal-600">{e.sources.split("\n").filter(Boolean).map((x) => <li key={x}>{x}</li>)}</ul></section>}

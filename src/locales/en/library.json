@@ -15,6 +15,13 @@
  "emptyNone": "No published entries yet.",
  "footer": "Educational information only, not a diagnosis or prescription. Do not stop or delay medical treatment. In an emergency call {number}.",
  "entry": {
+  "partsUsed": "Parts used",
+  "preparation": "Traditional preparation",
+  "contraindications": "Who should not use it",
+  "interactions": "Interactions",
+  "reviewedBy": "Clinical reviewer: {name}.",
+  "directory": "A–Z directory",
+  "allLetters": "All",
   "notFound": "Not found",
   "guidance": "Get health guidance",
   "findPractitioner": "Find a practitioner",
@@ -39,6 +46,8 @@
   "HOMOEOPATHYText": "What homoeopathy is, how it is used and what the evidence says.",
   "PHYSIOTHERAPY": "Physiotherapy",
   "PHYSIOTHERAPYText": "Conditions, exercises and rehabilitation explained.",
+  "AYURVEDA": "Ayurveda",
+  "AYURVEDAText": "Ayurvedic ideas, herbs, therapies, evidence and safety.",
   "MENS_HEALTH": "Men's Health",
   "MENS_HEALTHText": "Confidential education on men's and sexual health."
  }

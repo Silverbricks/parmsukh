@@ -13,6 +13,8 @@ export default async function AdminDashboard() {
   const s = await requirePermission("admin:access");
   // The enquiry coordinator handles private enquiries only: their home is that queue.
   if (s.role === "ENQUIRY_COORDINATOR") redirect("/admin/private-enquiries");
+  // The verification team works only on practitioners waiting for verification.
+  if (s.role === "VERIFICATION_TEAM") redirect("/admin/practitioners?status=SUBMITTED");
   const t = await getT();
   const intl = LOCALES[await getLocale()].intl;
   const today = istNow().date;

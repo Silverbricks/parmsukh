@@ -23,7 +23,8 @@
   "knowledge": "Knowledge Centre",
   "banners": "Banners & posters",
   "private-enquiries": "Private enquiries",
-  "redirects": "Web addresses & redirects"
+  "redirects": "Web addresses & redirects",
+  "verification": "Practitioner verification"
  },
  "role": {
   "SUPER_ADMIN": "Super Admin",
@@ -34,7 +35,9 @@
   "ORDER_MANAGER": "Order Manager",
   "CONTENT_REVIEWER": "Clinical / Content Reviewer",
   "PATIENT": "Patient",
-  "ENQUIRY_COORDINATOR": "Enquiry Coordinator"
+  "ENQUIRY_COORDINATOR": "Enquiry Coordinator",
+  "PLATFORM_ADMIN": "Platform Admin",
+  "VERIFICATION_TEAM": "Verification Team"
  },
  "dash": {
   "customers": "Registered customers",

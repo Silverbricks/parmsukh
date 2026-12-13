@@ -34,6 +34,7 @@ export async function LibraryEntryPage({ slug }: { slug: string }) {
   if (!found || found.status !== "PUBLISHED") notFound();
   const e = await localizeRow("library", found);
   const intl = LOCALES[locale].intl;
+  const reviewer = e.reviewerId ? (await db.user.findUnique({ where: { id: e.reviewerId }, select: { name: true } }))?.name : null;
   // English keeps the short system name it always showed; other languages use the translated label.
   const crumb = locale === DEFAULT_LOCALE ? e.system.charAt(0) + e.system.slice(1).toLowerCase() : t.label("labels.librarySystem", e.system, LIBRARY_SYSTEMS[e.system as LibrarySystem] ?? e.system);
   return (
@@ -49,7 +50,7 @@ export async function LibraryEntryPage({ slug }: { slug: string }) {
         date: e.publishedAt ? fmtDate(e.publishedAt, intl) : "",
         version: e.version,
         next: e.reviewDue ? t("library.entry.nextReview", { date: fmtDate(e.reviewDue, intl) }) : "",
-      })}</p>
+      })}{reviewer && <> <span data-testid="entry-reviewer">{t("library.entry.reviewedBy", { name: reviewer })}</span></>}</p>
     </div>
   );
 }

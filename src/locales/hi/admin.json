@@ -23,7 +23,8 @@
   "knowledge": "ज्ञान केंद्र",
   "banners": "बैनर और पोस्टर",
   "private-enquiries": "निजी पूछताछ",
-  "redirects": "वेब पते और रीडायरेक्ट"
+  "redirects": "वेब पते और रीडायरेक्ट",
+  "verification": "चिकित्सक सत्यापन"
  },
  "role": {
   "SUPER_ADMIN": "सुपर एडमिन",
@@ -34,7 +35,9 @@
   "ORDER_MANAGER": "ऑर्डर मैनेजर",
   "CONTENT_REVIEWER": "क्लिनिकल / सामग्री समीक्षक",
   "PATIENT": "मरीज़",
-  "ENQUIRY_COORDINATOR": "पूछताछ समन्वयक"
+  "ENQUIRY_COORDINATOR": "पूछताछ समन्वयक",
+  "PLATFORM_ADMIN": "प्लेटफ़ॉर्म एडमिन",
+  "VERIFICATION_TEAM": "सत्यापन टीम"
  },
  "dash": {
   "customers": "पंजीकृत ग्राहक",

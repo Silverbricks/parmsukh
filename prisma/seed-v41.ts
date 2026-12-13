@@ -27,7 +27,7 @@ export const DEMO_EQUIPMENT = [
   { sku: "EQ-DL-001", slug: "long-handled-reacher", name: "Long-Handled Reacher", cat: "daily-living-aids", packSize: "1 reacher, 80 cm", mrp: 599, price: 499, material: "Aluminium, rubber jaws", intendedUse: "Picking up light objects without bending or stretching.", description: "Lightweight reacher with rotating jaws and a magnetic tip.", usage: "Squeeze the trigger to close the jaws.", warnings: "For light objects only. Not suitable for lifting heavy or sharp items." },
 ];
 
-export const DEMO_LIBRARY: { slug: string; system: string; title: string; altNames: string; evidenceLabel: string; concerns: string; summary: string; traditional?: string; evidenceNote?: string; safety: string; forms: string; sources: string; minAge?: number }[] = [
+export const DEMO_LIBRARY: { slug: string; system: string; title: string; altNames: string; evidenceLabel: string; concerns: string; summary: string; traditional?: string; evidenceNote?: string; safety: string; forms: string; sources: string; minAge?: number; contraindications?: string; interactions?: string; partsUsed?: string; preparation?: string }[] = [
   { slug: "ashwagandha", system: "AYURVEDA", title: "Ashwagandha", altNames: "Withania somnifera; Indian winter cherry", evidenceLabel: "LIMITED", concerns: "SLEEP_STRESS,GENERAL_WELLBEING",
     summary: "Ashwagandha is a root used in Ayurveda as a rasayana (rejuvenating herb). Small clinical trials suggest it may help with feelings of stress and with sleep, but the studies are short and of mixed quality.",
     traditional: "Classical Ayurvedic texts describe ashwagandha as a tonic that supports strength and vitality and calms the mind.",
@@ -43,12 +43,16 @@ export const DEMO_LIBRARY: { slug: string; system: string; title: string; altNam
     summary: "Turmeric is a spice whose main active compound is curcumin. Some studies suggest curcumin supplements may ease joint discomfort, but results vary and curcumin is poorly absorbed.",
     traditional: "Used in Ayurveda and in cooking across South Asia for joint comfort, skin care and digestion.",
     safety: "Cooking amounts are generally safe. Concentrated supplements may increase bleeding risk with blood thinners, can worsen gallbladder problems, and have been linked to rare liver injury. Check with a practitioner before using supplements in pregnancy.",
-    forms: "Spice, capsules, tablets", sources: "NIH National Center for Complementary and Integrative Health – Turmeric" },
+    forms: "Spice, capsules, tablets", sources: "NIH National Center for Complementary and Integrative Health – Turmeric",
+    contraindications: "Gallbladder problems: concentrated supplements can worsen them. Pregnancy: check with a practitioner before using supplements.",
+    interactions: "Blood thinners: concentrated supplements may increase bleeding risk." },
   { slug: "ginger", system: "HERBAL", title: "Ginger", altNames: "Zingiber officinale; shunthi (dried)", evidenceLabel: "LIMITED", concerns: "DIGESTION,SEASONAL",
     summary: "Ginger root has been studied for nausea, and some trials suggest it may help mild nausea. Evidence for other digestive uses is weaker.",
     traditional: "Dried ginger is widely used in Ayurveda to support digestion and in seasonal home remedies.",
     safety: "Can cause heartburn. Supplements may increase bleeding risk with blood thinners. Check with a practitioner before using supplements during pregnancy. Seek medical advice for vomiting that does not settle or signs of dehydration.",
-    forms: "Fresh root, dried powder, tea, capsules", sources: "NIH National Center for Complementary and Integrative Health – Ginger" },
+    forms: "Fresh root, dried powder, tea, capsules", sources: "NIH National Center for Complementary and Integrative Health – Ginger",
+    contraindications: "Pregnancy: check with a practitioner before using supplements.",
+    interactions: "Blood thinners: supplements may increase bleeding risk." },
   { slug: "arnica-montana-homoeopathic", system: "HOMOEOPATHY", title: "Arnica montana (homoeopathic)", altNames: "Arnica; Arn.", evidenceLabel: "INSUFFICIENT", concerns: "JOINT_MUSCLE,BACK_NECK", minAge: 12,
     summary: "Arnica montana is one of the best-known homoeopathic remedies, traditionally associated with bruising and muscle soreness. Reliable evidence does not show homoeopathic arnica to work better than placebo.",
     traditional: "Homoeopathic materia medica describe arnica in relation to the effects of falls, bruises and over-exertion.",

@@ -18,7 +18,9 @@
   "results": "Results",
   "az": "Health conditions A–Z",
   "noPage": "We don't have a page on that yet.",
-  "next": "You can <guidance>use health guidance</guidance>, <library>browse the health library</library>, <book>book an appointment</book> or <ask>ask us</ask>."
+  "next": "You can <guidance>use health guidance</guidance>, <library>browse the health library</library>, <book>book an appointment</book> or <ask>ask us</ask>.",
+  "groups": "Groups in this category",
+  "allGroups": "All groups"
  },
  "page": {
   "notFound": "Not found",
@@ -30,7 +32,8 @@
   "inLibrary": "In the health library",
   "questions": "Questions?",
   "questionsText": "We can help you find the right practitioner or book an appointment.",
-  "ask": "Ask Parmsukh"
+  "ask": "Ask Parmsukh",
+  "reviewedBy": "Clinically reviewed by {name}"
  },
  "view": {
   "alsoCalled": "Also called: {names}",
@@ -45,6 +48,38 @@
   "naturalNote": "Traditional use is not the same as proof that something works. Natural approaches should not delay medical care, and you should not stop prescribed medicines.",
   "precautions": "Precautions",
   "seeDoctor": "When to see a doctor",
-  "sources": "Sources"
+  "sources": "Sources",
+  "riskFactors": "Who is more likely to be affected",
+  "diagnosis": "How it is usually assessed",
+  "conventionalCare": "How it is usually treated",
+  "conventionalNote": "Your doctor will advise on the right treatment for you. Do not start or stop medicines without their advice.",
+  "prevention": "Prevention",
+  "faqs": "Frequently asked questions"
+ },
+ "subgroup": {
+  "infections": "Infections",
+  "fever-pain": "Fever and pain",
+  "allergies": "Allergies",
+  "breathing": "Breathing and lungs",
+  "heart-circulation": "Heart and circulation",
+  "metabolic-hormones": "Metabolism and hormones",
+  "blood": "Blood",
+  "kidney-urinary": "Kidneys and urinary tract",
+  "eyes-ears-nose-throat": "Eyes, ears, nose and throat",
+  "everyday": "Everyday health",
+  "mouth-oesophagus": "Mouth and oesophagus",
+  "stomach": "Stomach",
+  "small-intestine": "Small intestine",
+  "bowel": "Bowel (large intestine)",
+  "rectum-anus": "Rectum and anus",
+  "liver-gallbladder": "Liver and gallbladder",
+  "pancreas": "Pancreas",
+  "general-digestive": "General digestive health",
+  "bones": "Bones",
+  "joints": "Joints",
+  "spine-back": "Spine and back",
+  "muscles": "Muscles",
+  "tendons-ligaments": "Tendons and ligaments",
+  "inflammatory": "Inflammatory and autoimmune"
  }
 }

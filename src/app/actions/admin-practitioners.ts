@@ -3,7 +3,7 @@ import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { requirePermission } from "@/lib/auth";
+import { requireAnyPermission, requirePermission } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { storeUpload } from "@/lib/files";
 import { notify } from "@/lib/notify";
@@ -115,7 +115,7 @@ export async function practitionerLinkAction(_: FormState, fd: FormData): Promis
 
 /** Review one document: pending → under review → verified / rejected / expired. A note is required to reject. */
 export async function reviewPractitionerDocument(_: FormState, fd: FormData): Promise<FormState> {
-  const s = await requirePermission("doctors:manage");
+  const s = await requireAnyPermission(["doctors:manage", "practitioners:verify"]);
   const tr = await getT();
   const doc = await db.practitionerDocument.findUnique({ where: { id: str(fd, "id") } });
   if (!doc) return { error: tr("practMgmt.err.unknown") };
@@ -179,7 +179,7 @@ export async function adminSaveProfile(_: FormState, fd: FormData): Promise<Form
 
 /** Approve, send back, suspend or reinstate. Approval requires the complete checklist, including documents. */
 export async function practitionerDecision(_: FormState, fd: FormData): Promise<FormState> {
-  const s = await requirePermission("doctors:manage");
+  const s = await requireAnyPermission(["doctors:manage", "practitioners:verify"]);
   const action = str(fd, "action") as PractitionerAction;
   const note = str(fd, "note").slice(0, 500);
   const v = await verificationState(str(fd, "doctorId"));

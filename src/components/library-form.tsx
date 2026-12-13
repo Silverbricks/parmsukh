@@ -7,6 +7,7 @@ import { getT } from "@/i18n/server";
 type E = {
   id: string; system: string; title: string; altNames: string; summary: string; traditional: string; evidenceLabel: string; evidenceNote: string;
   safety: string; forms: string; sources: string; concerns: string; countries: string; minAge: number;
+  partsUsed: string; preparation: string; contraindications: string; interactions: string;
 };
 
 export async function LibraryForm({ e }: { e?: E }) {
@@ -27,6 +28,14 @@ export async function LibraryForm({ e }: { e?: E }) {
         <Select label={t("adminContent.library.fEvidenceLabel")} name="evidenceLabel" required options={Object.entries(EVIDENCE_LABELS).map(([k, v]) => [k, t.label("labels.evidence", k, v.title)] as [string, string])} defaultValue={e?.evidenceLabel ?? "TRADITIONAL"} />
         <Area label={t("adminContent.common.evidenceNote")} name="evidenceNote" rows={2} defaultValue={e?.evidenceNote} className="md:col-span-2" />
       </div>
+      <fieldset className="space-y-3 rounded-lg border border-ivory-200 p-4" data-testid="herb-fields">
+        <legend className="px-1 text-sm font-medium">{t("adminContent.library.herbFields")}</legend>
+        <p className="text-xs text-charcoal-500">{t("adminContent.library.herbFieldsHint")}</p>
+        <Field label={t("adminContent.library.fPartsUsed")} name="partsUsed" defaultValue={e?.partsUsed} />
+        <Area label={t("adminContent.library.fPreparation")} name="preparation" rows={3} defaultValue={e?.preparation} />
+        <Area label={t("adminContent.library.fContraindications")} name="contraindications" rows={3} defaultValue={e?.contraindications} />
+        <Area label={t("adminContent.library.fInteractions")} name="interactions" rows={3} defaultValue={e?.interactions} />
+      </fieldset>
       <Area label={t("adminContent.library.fSafety")} name="safety" rows={4} defaultValue={e?.safety} />
       <Area label={t("adminContent.common.sources")} name="sources" rows={3} defaultValue={e?.sources} />
       <fieldset className="rounded-lg border border-ivory-200 p-4">

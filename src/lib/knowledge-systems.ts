@@ -15,6 +15,9 @@ export type PhysioSection = (typeof PHYSIO_SECTIONS)[number];
 /** Lifestyle Guidance sections (Lifestyle SRS §3, §21 addresses). */
 export const LIFESTYLE_SECTIONS = ["health", "nutrition", "healthy-diet", "meal-planning", "weight-management", "exercise", "sleep", "mental-wellness", "healthy-habits", "age-based-guidance", "special-topics"] as const;
 export type LifestyleSection = (typeof LIFESTYLE_SECTIONS)[number];
+/** Ayurveda Knowledge Centre sections (master command phase 6). Educational only: no doses, no diagnosis. */
+export const AYURVEDA_SECTIONS = ["about", "doshas", "daily-routine", "diet", "herbs", "therapies", "evidence", "safety"] as const;
+export type AyurvedaSection = (typeof AYURVEDA_SECTIONS)[number];
 
 type SystemConfig = {
   base: string;
@@ -29,6 +32,7 @@ export const KNOWLEDGE_SYSTEMS = {
   PHYSIOTHERAPY: { base: "/treatments/physiotherapy", sections: PHYSIO_SECTIONS, ns: "physio", bodyParts: true, levelSections: ["exercises"] },
   LIFESTYLE: { base: "/wellness", sections: LIFESTYLE_SECTIONS, ns: "lifestyle", levelSections: ["exercise"] },
   MENS_HEALTH: { base: "/health/mens-health", sections: [] },
+  AYURVEDA: { base: "/treatments/ayurveda", sections: AYURVEDA_SECTIONS, ns: "ayurveda" },
 } as const satisfies Record<string, SystemConfig>;
 
 export type KnowledgeSystem = keyof typeof KNOWLEDGE_SYSTEMS;
@@ -84,7 +88,7 @@ export const RESERVED_SLUGS = new Set([
   "homoeopathy", "medicine-label-guide", "evidence-guide", "health-library", "articles", "physiotherapy-conditions",
   "exercise-library", "exercises", "lifestyle-guidance", "mens-health-sexual-wellness", "category",
   "faqs", "faq", "ask-parmsukh", "understand-your-medicine-label", "categories", "tools", "search", "research",
-  "body-parts", "find-physiotherapist", "videos", "ask", "contact", "private-help", ...PHYSIO_SECTIONS, ...LIFESTYLE_SECTIONS,
+  "body-parts", "find-physiotherapist", "videos", "ask", "contact", "private-help", ...PHYSIO_SECTIONS, ...LIFESTYLE_SECTIONS, ...AYURVEDA_SECTIONS,
 ]);
 
 /**

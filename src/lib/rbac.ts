@@ -19,14 +19,16 @@ export type Permission =
   // URL SRS: reviewing and managing redirects is a Super Admin task.
   | "urls:manage"
   // Member announcements are a Super Admin task.
-  | "notifications:manage";
+  | "notifications:manage"
+  // Verification Team: review practitioner documents and decide on verification, without managing the practitioner.
+  | "practitioners:verify";
 
 const ADMIN_ALL: Permission[] = [
   "admin:access", "doctors:manage", "staff:manage", "clinic:manage", "products:manage",
   "orders:manage", "appointments:manage", "patients:read", "patients:create", "patients:manage",
   "reports:view", "audit:view", "products:approve", "content:edit", "content:review", "countries:manage",
   "translations:edit", "languages:manage", "private:manage", "private:identity", "urls:manage",
-  "notifications:manage",
+  "notifications:manage", "practitioners:verify",
 ];
 
 export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
@@ -40,6 +42,10 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   CONTENT_REVIEWER: ["admin:access", "content:edit", "content:review", "products:approve", "translations:edit"],
   ENQUIRY_COORDINATOR: ["admin:access", "private:manage", "private:identity"],
   PATIENT: ["patient:portal"],
+  // Platform settings and catalogue, with no access to patients, clinical records, private enquiries or audit logs.
+  PLATFORM_ADMIN: ["admin:access", "staff:manage", "clinic:manage", "products:manage", "countries:manage", "languages:manage", "translations:edit", "urls:manage", "notifications:manage", "reports:view"],
+  // Practitioner verification only: qualifications, registration and documents, and the verification decision.
+  VERIFICATION_TEAM: ["admin:access", "practitioners:verify"],
 };
 
 export function can(role: Role | undefined | null, perm: Permission) {
@@ -61,4 +67,5 @@ export const ROLE_LABELS: Record<Role, string> = {
   SUPER_ADMIN: "Super Admin", DOCTOR_ADMIN: "Clinic Admin", DOCTOR: "Practitioner",
   RECEPTIONIST: "Receptionist", STORE_MANAGER: "Store Manager",
   ORDER_MANAGER: "Order Manager", CONTENT_REVIEWER: "Clinical / Content Reviewer", ENQUIRY_COORDINATOR: "Enquiry Coordinator", PATIENT: "Patient",
+  PLATFORM_ADMIN: "Platform Admin", VERIFICATION_TEAM: "Verification Team",
 };

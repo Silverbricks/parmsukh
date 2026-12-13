@@ -6,13 +6,14 @@ import { staffMfaEnabled } from "@/lib/staff-mfa";
 
 export const dynamic = "force-dynamic";
 
-const NAV: (NavItem & { perm: Permission })[] = [
+const NAV: (NavItem & { perm: Permission; key?: string })[] = [
   { href: "/admin", label: "Dashboard", exact: true, perm: "admin:access" },
   { href: "/admin/appointments", label: "Appointments", perm: "appointments:manage" },
   { href: "/admin/enquiries", label: "Enquiries", perm: "appointments:manage" },
   { href: "/admin/private-enquiries", label: "Private enquiries", perm: "private:manage" },
   { href: "/admin/patients", label: "Patient registry", perm: "patients:read" },
   { href: "/admin/practitioners", label: "Practitioners", perm: "doctors:manage" },
+  { href: "/admin/practitioners?status=SUBMITTED", label: "Practitioner verification", perm: "practitioners:verify", key: "verification" },
   { href: "/admin/staff", label: "Staff & permissions", perm: "staff:manage" },
   { href: "/admin/approvals", label: "Review queue", perm: "products:approve" },
   { href: "/admin/knowledge", label: "Knowledge Centre", perm: "content:edit" },
@@ -37,7 +38,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const s = await requirePermission("admin:access");
   const t = await getT();
   // Menu labels in the staff member's language: key admin.nav.<last part of the address>.
-  const nav = NAV.filter((n) => can(s.role, n.perm)).map((n) => ({ ...n, label: t.label("admin.nav", n.href.split("/").pop()!, n.label) }));
+  const nav = NAV.filter((n) => can(s.role, n.perm)).map((n) => ({ ...n, label: t.label("admin.nav", n.key ?? n.href.split("/").pop()!, n.label) }));
   return (
     <PanelShell portal={t("admin.portal")} nav={nav} user={{ name: s.name, sub: t.label("admin.role", s.role, ROLE_LABELS[s.role]) }}>
       {!staffMfaEnabled() && (

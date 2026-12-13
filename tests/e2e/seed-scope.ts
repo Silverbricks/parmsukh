@@ -15,6 +15,8 @@ const admin = await staff("SUPER_ADMIN", "Super Admin", "super@example.com");
 const reviewer = await staff("CONTENT_REVIEWER", "Content Reviewer", "reviewer@example.com");
 await staff("STORE_MANAGER", "Store Manager", "store@example.com");
 await staff("ENQUIRY_COORDINATOR", "Enquiry Coordinator", "coordinator@example.com");
+await staff("VERIFICATION_TEAM", "Verification Officer", "verify@example.com");
+await staff("PLATFORM_ADMIN", "Platform Admin", "platform@example.com");
 await seedDemoV41(db, admin.id, reviewer.id);
 await seedKnowledge(db, { publish: true, reviewerId: reviewer.id, reviewerName: reviewer.name });
 await seedDemoHealthHub(db, admin.id, reviewer.id);

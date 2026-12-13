@@ -222,6 +222,8 @@ test.describe("knowledge library", () => {
     await page.fill("input[name=title]", "Peppermint");
     await page.fill("textarea[name=summary]", "Peppermint leaf is used as a tea for digestive comfort. Take two capsules daily for best results.");
     await page.fill("textarea[name=safety]", "May worsen heartburn. Avoid peppermint oil in young children.");
+    await page.fill("textarea[name=contraindications]", "Young children: avoid peppermint oil.");
+    await page.fill("textarea[name=interactions]", "Check with a pharmacist if you take other medicines.");
     await page.fill("textarea[name=sources]", "NCCIH: Peppermint Oil");
     await page.check("input[name=concerns][value=DIGESTION]");
     await page.click("button:has-text('Create draft')");
@@ -245,6 +247,17 @@ test.describe("knowledge library", () => {
     await expect(page.getByTestId("entry-workflow")).toContainText("Published");
     await page.goto("/knowledge/peppermint");
     await expect(page.getByTestId("evidence")).toBeVisible();
+    // Herbal Library SRS: contraindications and interactions shown separately; the clinical reviewer is named.
+    await expect(page.getByTestId("entry-contraindications")).toContainText("Young children");
+    await expect(page.getByTestId("entry-interactions")).toContainText("pharmacist");
+    await expect(page.getByTestId("entry-reviewer")).toContainText("Content Reviewer");
+    // A–Z directory on the herbal hub.
+    await page.goto("/treatments/herbal-care");
+    await expect(page.getByTestId("az-directory")).toBeVisible();
+    await page.getByTestId("az-directory").getByRole("link", { name: "P", exact: true }).click();
+    await expect(page).toHaveURL(/letter=P/);
+    await expect(page.getByTestId("library-entries")).toContainText("Peppermint");
+    await expect(page.getByTestId("library-entries")).not.toContainText("Turmeric");
   });
 
   test("homoeopathy entries can never be labelled as established evidence", async ({ page }) => {

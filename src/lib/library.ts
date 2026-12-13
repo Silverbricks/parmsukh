@@ -48,6 +48,7 @@ export type ConcernKey = keyof typeof CONCERNS;
 
 export type EntryForCheck = {
   system: string; title: string; summary: string; traditional: string; evidenceLabel: string; safety: string; sources: string; concerns: string;
+  partsUsed?: string; preparation?: string; contraindications?: string; interactions?: string;
 };
 
 export function entryProblems(e: EntryForCheck): string[] {
@@ -61,7 +62,10 @@ export function entryProblems(e: EntryForCheck): string[] {
   if (!e.safety.trim()) out.push("Safety information is required (warnings, interactions, who should avoid it).");
   if (!e.sources.trim()) out.push("List at least one source.");
   if (!e.concerns.trim()) out.push("Tag at least one concern category.");
-  for (const [field, text] of [["Summary", e.summary], ["Traditional description", e.traditional], ["Safety", e.safety]] as const) {
+  // Herbal Library SRS: every herb states who should not use it and what it interacts with ("None known" is an answer).
+  if (e.system === "HERBAL" && !(e.contraindications ?? "").trim()) out.push("Contraindications are required for herbal entries.");
+  if (e.system === "HERBAL" && !(e.interactions ?? "").trim()) out.push("Interactions are required for herbal entries.");
+  for (const [field, text] of [["Summary", e.summary], ["Traditional description", e.traditional], ["Safety", e.safety], ["Preparation", e.preparation ?? ""], ["Contraindications", e.contraindications ?? ""], ["Interactions", e.interactions ?? ""]] as const) {
     if (DOSING_PATTERN.test(text)) out.push(`${field} contains a dose or dosing schedule. Library content must not give doses.`);
     if (FORBIDDEN_CLAIMS.test(text)) out.push(`${field} contains a claim that is not allowed (cure, guarantee, "no side effects", miracle).`);
   }

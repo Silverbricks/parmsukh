@@ -222,3 +222,22 @@ describe("health guidance safety", () => {
     }
   });
 });
+
+describe("herbal library (Herbal Library SRS)", async () => {
+  const library = await import("../../src/lib/library.ts");
+  const herb = (o: Record<string, string> = {}) => ({
+    system: "HERBAL", title: "Test herb", summary: "A plant used in cooking and studied in small trials for digestive comfort.",
+    traditional: "", evidenceLabel: "LIMITED", safety: "May cause heartburn.", sources: "NCCIH", concerns: "DIGESTION",
+    contraindications: "Pregnancy: ask a practitioner first.", interactions: "Blood thinners.", ...o,
+  });
+  test("herbal entries need contraindications and interactions; other libraries do not", () => {
+    assert.deepEqual(library.entryProblems(herb()), []);
+    assert.ok(library.entryProblems(herb({ contraindications: "" })).some((x) => /Contraindications/.test(x)));
+    assert.ok(library.entryProblems(herb({ interactions: " " })).some((x) => /Interactions/.test(x)));
+    assert.deepEqual(library.entryProblems(herb({ system: "AYURVEDA", contraindications: "", interactions: "" })), []);
+  });
+  test("doses and cure claims are refused in the new herb fields too", () => {
+    assert.ok(library.entryProblems(herb({ preparation: "Boil the root and take 500 mg twice a day." })).some((x) => /Preparation contains a dose/.test(x)));
+    assert.ok(library.entryProblems(herb({ interactions: "No side effects with any medicine." })).some((x) => /claim/.test(x)));
+  });
+});

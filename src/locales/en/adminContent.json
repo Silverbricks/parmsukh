@@ -13,6 +13,12 @@
   "draftSaved": "Draft saved.", "draftSavedBut": "Draft saved. Before it can be submitted: {problem}", "sources": "Sources (one per line)", "evidenceNote": "Evidence note"
  },
  "library": {
+  "herbFields": "Herb details",
+  "herbFieldsHint": "Required for herbal entries: contraindications and interactions (write \"None known\" if that is what the sources say). Never give doses.",
+  "fPartsUsed": "Parts used",
+  "fPreparation": "Traditional preparation",
+  "fContraindications": "Contraindications (who should not use it)",
+  "fInteractions": "Interactions (medicines, conditions, other herbs)",
   "title": "Knowledge library", "sub": "Homoeopathy, Ayurveda, Herbal & Natural and Natural Wellness entries. Every entry is reviewed by a second person before it is published.",
   "newEntry": "New entry", "searchPlaceholder": "Title or other name", "allLibraries": "All libraries", "noEntries": "No entries yet.",
   "colTitle": "Title", "colLibrary": "Library", "colEvidence": "Evidence", "newTitle": "New library entry", "ownEntry": "You wrote this entry, so another reviewer must approve it.",
@@ -34,7 +40,8 @@
   "fEvidenceLabel": "Evidence label for these approaches", "fPrecautions": "Precautions (what to avoid, pregnancy, children, medicines)", "fSeekHelp": "When to see a doctor (required)",
   "fEmergency": "Emergency warning signs – call 112 (required)", "fPractitioners": "Practitioners to suggest (verified practitioners offering these appointments)",
   "fRelated": "Related library entries (slugs, comma separated)", "fRelatedHint": "For example: ashwagandha, triphala", "fSeoTitle": "Search title (max 70)", "fSeoDescription": "Search description (max 160)",
-  "notFound": "Condition not found.", "onlyDrafts": "Only drafts can be edited. Archive the page and revise it to make changes.", "changed": "The page was changed by someone else. Reload and try again."
+  "notFound": "Condition not found.", "onlyDrafts": "Only drafts can be edited. Archive the page and revise it to make changes.", "changed": "The page was changed by someone else. Reload and try again.",
+  "fSubgroup": "Group within the category", "noSubgroup": "No group", "fRiskFactors": "Risk factors", "fDiagnosis": "How it is assessed (general terms)", "fConventional": "Conventional treatment (no doses)", "fPrevention": "Prevention", "fFaqs": "FAQs", "fFaqsHint": "Q: question on one line, then A: answer on the next"
  },
  "product": {
   "title": "Products & equipment", "sub": "Only Published products are on sale. Prescription-only products can never be published.", "addNatural": "Add natural product", "addEquipment": "Add equipment",
@@ -66,12 +73,16 @@
  "field": {
   "summary": "Summary", "traditional-description": "Traditional description", "safety": "Safety", "overview": "Overview", "causes": "Causes", "signs": "Signs",
   "self-care": "Self-care", "natural-approaches": "Natural approaches", "precautions": "Precautions", "when-to-see-a-doctor": "When to see a doctor",
+  "risk-factors": "Risk factors", "diagnosis": "Diagnosis", "conventional-care": "Conventional care", "prevention": "Prevention", "faqs": "FAQs",
   "description": "Description", "usage": "Usage", "permitted-claims": "Permitted claims", "name": "Name"
  },
  "problem": {
+  "contraindicationsRequired": "Contraindications are required for herbal entries.",
+  "interactionsRequired": "Interactions are required for herbal entries.",
   "chooseLibrary": "Choose a library.", "titleRequired": "Title is required.", "summary40": "Write a summary of at least 40 characters.", "chooseEvidence": "Choose an evidence label.",
   "homoeoEstablished": "Homoeopathy entries cannot carry the “Established evidence” label.", "safetyRequired": "Safety information is required (warnings, interactions, who should avoid it).",
   "sourceRequired": "List at least one source.", "concernRequired": "Tag at least one concern category.", "nameRequired": "Name is required.", "chooseCategory": "Choose a category.",
+  "chooseSubgroup": "Choose a group that belongs to the category.", "faqFormat": "Write each FAQ as a \"Q:\" line followed by an \"A:\" line.",
   "overview60": "Write an overview of at least 60 characters.", "signsRequired": "Describe the common signs.", "seekHelpRequired": "Say when to see a doctor.",
   "emergencyRequired": "List the warning signs that need emergency care.", "evidenceForApproaches": "Choose an evidence label for the natural approaches.",
   "seo160": "Search description must be 160 characters or fewer.", "prescriptionBlocked": "Prescription-only products cannot be sold on PARMSUKH.",

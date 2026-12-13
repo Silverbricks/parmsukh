@@ -24,6 +24,8 @@ function entryData(fd: FormData) {
     summary: str(fd, "summary").slice(0, 2000), traditional: str(fd, "traditional").slice(0, 4000),
     evidenceLabel: str(fd, "evidenceLabel"), evidenceNote: str(fd, "evidenceNote").slice(0, 1000),
     safety: str(fd, "safety").slice(0, 3000), forms: str(fd, "forms").slice(0, 300), sources: str(fd, "sources").slice(0, 3000),
+    partsUsed: str(fd, "partsUsed").slice(0, 300), preparation: str(fd, "preparation").slice(0, 2000),
+    contraindications: str(fd, "contraindications").slice(0, 2000), interactions: str(fd, "interactions").slice(0, 2000),
     concerns: concerns.join(","),
     countries: countries === "" || countries === "ALL" ? "ALL" : splitList(countries).filter((c) => /^[A-Z]{2}$/.test(c)).join(",") || "ALL",
     minAge,

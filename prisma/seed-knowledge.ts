@@ -11,6 +11,7 @@ import { PHYSIO_CATEGORIES, PHYSIO_CATEGORIES_HI, PHYSIO_CATEGORIES_PA } from ".
 import { MENS_CATEGORIES, MENS_CATEGORIES_HI, MENS_CATEGORIES_PA } from "./knowledge/mens-categories";
 import { LIFESTYLE_CATEGORIES, LIFESTYLE_CATEGORIES_HI, LIFESTYLE_CATEGORIES_PA } from "./knowledge/lifestyle-categories";
 import { WELLNESS_CATEGORIES, WELLNESS_CATEGORIES_HI, WELLNESS_CATEGORIES_PA } from "./knowledge/wellness-categories";
+import { AYURVEDA_CATEGORIES, AYURVEDA_CATEGORIES_HI, AYURVEDA_CATEGORIES_PA } from "./knowledge/ayurveda-categories";
 
 /**
  * Loads the starter content of every knowledge system (Homoeopathy Knowledge Centre, Natural Wellness, Physiotherapy, Lifestyle Guidance, Men's Health). Idempotent: an item that already exists is never
@@ -90,6 +91,11 @@ async function packs(): Promise<Pack[]> {
       ]),
       faqs: await list<SeedFaq<string>>([["mens-en-faqs.ts", "MENS_FAQS"]]),
       translations: [["hi", mergeTr([MENS_CATEGORIES_HI])], ["pa", mergeTr([MENS_CATEGORIES_PA])]],
+    },
+    {
+      // Structure only: Ayurveda pages are written and clinically reviewed in Admin → Knowledge Centre (none are seeded).
+      system: "AYURVEDA", faqKey: "ayurveda-faq", categories: AYURVEDA_CATEGORIES, articles: [], faqs: [],
+      translations: [["hi", mergeTr([AYURVEDA_CATEGORIES_HI])], ["pa", mergeTr([AYURVEDA_CATEGORIES_PA])]],
     },
   ];
 }

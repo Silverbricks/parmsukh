@@ -856,6 +856,10 @@ model LibraryEntry {
   evidenceNote  String    @default("")
   safety        String    @default("") // warnings, contraindications, interactions, quality cautions
   forms         String    @default("") // available forms
+  partsUsed     String    @default("") // herbs: parts of the plant used (Herbal Library SRS)
+  preparation   String    @default("") // how it is traditionally prepared (never a dose)
+  contraindications String @default("") // who should not use it
+  interactions  String    @default("") // known interactions with medicines, conditions or other herbs
   sources       String    @default("") // one source per line
   concerns      String    @default("") // comma-separated guidance concern keys
   countries     String    @default("ALL") // ALL or comma-separated ISO codes where it may be shown
@@ -902,7 +906,13 @@ model HealthCondition {
   name                String
   altNames            String    @default("") // other names people search for
   category            String // see CONDITION_CATEGORIES in src/lib/conditions.ts
+  subgroup            String    @default("") // optional group within the category, see CONDITION_SUBGROUPS
   summary             String // overview in plain language
+  riskFactors         String    @default("") // who is more likely to be affected
+  diagnosis           String    @default("") // how professionals usually assess it, in general terms
+  conventionalCare    String    @default("") // how it is usually managed in mainstream medicine, without doses
+  prevention          String    @default("")
+  faqs                String    @default("") // "Q: …" / "A: …" lines
   causes              String    @default("")
   symptoms            String    @default("") // common signs, described generally – never "you have"
   selfCare            String    @default("") // everyday lifestyle and wellbeing measures

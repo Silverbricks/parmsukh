@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { requirePermission } from "@/lib/auth";
+import { requireAnyPermission } from "@/lib/auth";
+import { can } from "@/lib/rbac";
 import { Badge, PageHeader, Stat } from "@/components/ui";
 import { effectiveStatus, PRACTITIONER_STATUSES } from "@/lib/practitioners";
 import { accountState, categoryOf, daysToExpiry, EXPIRY_ALERT_DAYS, PRACTITIONER_CATEGORIES, profileCompletion, verificationStatus } from "@/lib/practitioner-rules";
@@ -12,7 +13,8 @@ const ACCOUNT_TONE: Record<string, string> = { ACTIVE: "ACTIVE", INVITATION_PEND
 // Practitioner management dashboard (Manage Practitioners SRS §6). Administrative details only.
 export default async function AdminPractitioners({ searchParams }: { searchParams: Promise<{ status?: string; category?: string; account?: string; q?: string }> }) {
   const sp = await searchParams;
-  await requirePermission("doctors:manage");
+  const session = await requireAnyPermission(["doctors:manage", "practitioners:verify"]);
+  const manage = can(session.role, "doctors:manage");
   const t = await getT();
   const now = new Date(), today = now.toISOString().slice(0, 10);
   const all = await db.doctor.findMany({
@@ -41,7 +43,7 @@ export default async function AdminPractitioners({ searchParams }: { searchParam
   return (
     <div className="space-y-6">
       <PageHeader title={t("admin.nav.practitioners")} sub={t("practMgmt.admin.sub")}
-        actions={<><Link href="/admin/practitioners/new" className="btn-primary" data-testid="add-practitioner">{t("practMgmt.admin.add")}</Link><Link href="/admin/practitioners/new?invite=1" className="btn-outline">{t("practMgmt.admin.invite")}</Link></>} />
+        actions={manage && <><Link href="/admin/practitioners/new" className="btn-primary" data-testid="add-practitioner">{t("practMgmt.admin.add")}</Link><Link href="/admin/practitioners/new?invite=1" className="btn-outline">{t("practMgmt.admin.invite")}</Link></>} />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-testid="practitioner-stats">
         <Stat label={t("practMgmt.admin.total")} value={tiles.total} href="/admin/practitioners" />
         <Stat label={t("practMgmt.admin.verified")} value={tiles.verified} href={f("status", "APPROVED")} />
@@ -90,9 +92,9 @@ export default async function AdminPractitioners({ searchParams }: { searchParam
               <td>
                 <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs font-medium text-forest-700">
                   <Link href={`/admin/practitioners/${d.id}`} className="hover:underline">{t("practMgmt.action.view")}</Link>
-                  <Link href={`/admin/practitioners/${d.id}?tab=profile`} className="hover:underline">{t("practMgmt.action.edit")}</Link>
+                  {manage && <Link href={`/admin/practitioners/${d.id}?tab=profile`} className="hover:underline">{t("practMgmt.action.edit")}</Link>}
                   <Link href={`/admin/practitioners/${d.id}?tab=documents`} className="hover:underline">{t("practMgmt.action.verify")}</Link>
-                  <Link href={`/admin/practitioners/${d.id}?tab=account`} className="hover:underline">{t("practMgmt.action.account")}</Link>
+                  {manage && <Link href={`/admin/practitioners/${d.id}?tab=account`} className="hover:underline">{t("practMgmt.action.account")}</Link>}
                 </div>
               </td>
             </tr>
