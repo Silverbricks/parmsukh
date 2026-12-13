@@ -135,11 +135,19 @@ export async function savePractitionerPermissions(_: FormState, fd: FormData): P
   const s = await requirePermission("doctors:manage");
   const tr = await getT();
   if (s.role !== "SUPER_ADMIN") return { error: tr("practMgmt.err.superOnly") };
-  const d = await db.doctor.findUnique({ where: { id: str(fd, "doctorId") } });
+  const d = await db.doctor.findUnique({ where: { id: str(fd, "doctorId") }, include: { documents: { select: { kind: true, status: true, expiresAt: true } } } });
   if (!d) return { error: tr("practMgmt.err.unknown") };
+  const reason = str(fd, "reason").slice(0, 300);
+  if (reason.length < 3) return { error: tr("practMgmt.err.permReason") };
   const perms = fd.get("useDefaults") === "on" ? null : cleanPermissions(categoryOf(d), fd.getAll("perm").map(String)).join(",");
+  // Prescribing is granted per practitioner, and only on a verified, unexpired registration certificate (SRS v1.0 §3).
+  if (perms?.split(",").includes("REMEDY_PRESCRIPTION")) {
+    const today = new Date().toISOString().slice(0, 10);
+    const regOk = d.documents.some((x) => x.kind === "REGISTRATION" && x.status === "VERIFIED" && !(x.expiresAt && x.expiresAt < today));
+    if (!regOk || !d.registrationNo || (d.registrationExpiry && d.registrationExpiry < today)) return { error: tr("practMgmt.err.prescribeNeedsRegistration") };
+  }
   await db.doctor.update({ where: { id: d.id }, data: { clinicalPermissions: perms } });
-  await audit(s, "PRACTITIONER_PERMISSIONS_UPDATED", "Doctor", d.id, { permissions: perms ?? "category defaults" });
+  await audit(s, "PRACTITIONER_PERMISSIONS_UPDATED", "Doctor", d.id, { from: d.clinicalPermissions ?? "category defaults", to: perms ?? "category defaults", reason });
   refresh(d.id);
   return { message: tr("practMgmt.msg.permsSaved") };
 }

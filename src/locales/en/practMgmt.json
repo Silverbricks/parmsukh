@@ -221,7 +221,7 @@
  },
  "perm": {
   "title": "Permissions",
-  "help": "Choose what this practitioner may access. A category can never exceed its limits; for example, only prescribing categories may write prescriptions.",
+  "help": "Choose what this practitioner may do. A category can never exceed its limits, and prescribing is never switched on by default.",
   "inForce": "In force now:",
   "none": "None",
   "useDefaults": "Use the defaults for the category",
@@ -231,12 +231,29 @@
   "VIEW_PATIENTS": "View assigned patients",
   "CASE_HISTORY": "Case histories",
   "CONSULTATION_NOTES": "Consultation notes",
-  "PRESCRIPTIONS": "Prescriptions",
   "APPOINTMENTS": "Appointments",
   "PATIENT_DOCUMENTS": "Patient documents",
   "MEDICAL_HISTORY": "Medical history",
   "AVAILABILITY": "Availability",
-  "EARNINGS": "Earnings"
+  "EARNINGS": "Earnings",
+  "REMEDY_PRESCRIPTION": "Remedy prescription (homoeopathic, Ayurvedic, herbal)",
+  "TREATMENT_PLAN": "Treatment plan",
+  "DIET_PLAN": "Diet and nutrition plan",
+  "SUPPLEMENT_SUGGESTION": "Vitamin and supplement suggestion",
+  "EXERCISE_PLAN": "Exercise and rehabilitation programme",
+  "YOGA_PROGRAMME": "Yoga, meditation and breathing programme",
+  "LIFESTYLE_GUIDANCE": "Lifestyle guidance",
+  "group": {
+   "functions": "Clinical functions",
+   "records": "Record access"
+  },
+  "cell": {
+   "D": "default for this category",
+   "G": "can be granted",
+   "N": "never for this category"
+  },
+  "prescribeRule": "Remedy prescription needs a verified, unexpired registration certificate. It stops by itself if the registration expires.",
+  "reason": "Reason for this change (recorded in the audit log)"
  },
  "msg": {
   "created": "Practitioner created. They have no clinical access until their documents are verified and they are approved.",
@@ -265,7 +282,9 @@
   "superOnly": "Only the Super Admin can change permissions.",
   "acceptTerms": "Accept the terms and the declaration to continue.",
   "cannotApproveEXPIRED": "The registration or a required document has expired. Ask for an updated certificate before approving.",
-  "cannotApproveREJECTED": "A required document was rejected. Ask for a replacement before approving."
+  "cannotApproveREJECTED": "A required document was rejected. Ask for a replacement before approving.",
+  "permReason": "Give a reason for the permission change.",
+  "prescribeNeedsRegistration": "Prescribing can only be granted once a registration certificate is verified and the registration has not expired."
  },
  "link": {
   "title": "Practitioner account",

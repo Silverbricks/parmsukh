@@ -12,8 +12,7 @@ import {
 } from "@/app/actions/admin-practitioners";
 import { DOCUMENT_KINDS, PRACTITIONER_ACTIONS, type PractitionerAction } from "@/lib/practitioners";
 import {
-  accountState, categoryAllows, categoryOf, CLINICAL_PERMISSIONS, daysToExpiry, DOC_STATUSES, effectivePermissions, INVITE_EXPIRY_DAYS,
-  PRACTITIONER_PERMISSIONS, profileCompletion, verificationStatus,
+  accountState, categoryAllows, categoryOf, CLINICAL_FUNCTIONS, CLINICAL_PERMISSIONS, defaultPermissions, functionCell, RECORD_PERMISSIONS, type ClinicalFunction, daysToExpiry, DOC_STATUSES, effectivePermissions, INVITE_EXPIRY_DAYS, profileCompletion, verificationStatus,
 } from "@/lib/practitioner-rules";
 import { treatingPatientIds } from "@/lib/clinical-access";
 import { fmtDate, fmtDateTime, inr } from "@/lib/format";
@@ -228,13 +227,21 @@ export default async function ManagePractitioner({ params, searchParams }: { par
               <ActionForm action={savePractitionerPermissions} submit={t("practMgmt.perm.save")} className="space-y-2">
                 <input type="hidden" name="doctorId" value={d.id} />
                 <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="useDefaults" defaultChecked={d.clinicalPermissions === null} /> {t("practMgmt.perm.useDefaults")}</label>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {PRACTITIONER_PERMISSIONS.map((p) => {
-                    const allowed = categoryAllows(cat).includes(p);
-                    const on = (d.clinicalPermissions === null ? categoryAllows(cat) : d.clinicalPermissions.split(",")).includes(p);
-                    return <label key={p} className={`flex items-center gap-2 text-sm ${allowed ? "" : "text-charcoal-400"}`}><input type="checkbox" name="perm" value={p} defaultChecked={on && allowed} disabled={!allowed} /> {t(`practMgmt.perm.${p}`)}{CLINICAL_PERMISSIONS.includes(p) && <span className="text-xs text-charcoal-500"> ({t("practMgmt.perm.clinical")})</span>}{!allowed && <span className="text-xs"> – {t("practMgmt.perm.notForCategory")}</span>}</label>;
-                  })}
-                </div>
+                {([["functions", CLINICAL_FUNCTIONS], ["records", RECORD_PERMISSIONS]] as const).map(([group, list]) => (
+                  <fieldset key={group} data-testid={`perm-${group}`}>
+                    <legend className="label">{t(`practMgmt.perm.group.${group}`)}</legend>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {list.map((p) => {
+                        const allowed = categoryAllows(cat).includes(p);
+                        const on = (d.clinicalPermissions === null ? defaultPermissions(cat) : d.clinicalPermissions.split(",")).includes(p);
+                        const cell = group === "functions" ? functionCell(cat, p as ClinicalFunction) : null;
+                        return <label key={p} className={`flex items-center gap-2 text-sm ${allowed ? "" : "text-charcoal-400"}`}><input type="checkbox" name="perm" value={p} defaultChecked={on && allowed} disabled={!allowed} /> {t(`practMgmt.perm.${p}`)}{cell && <span className="text-xs text-charcoal-500"> ({t(`practMgmt.perm.cell.${cell === "-" ? "N" : cell}`)})</span>}{!cell && CLINICAL_PERMISSIONS.includes(p) && <span className="text-xs text-charcoal-500"> ({t("practMgmt.perm.clinical")})</span>}</label>;
+                      })}
+                    </div>
+                  </fieldset>
+                ))}
+                <p className="text-xs text-charcoal-500">{t("practMgmt.perm.prescribeRule")}</p>
+                <Field label={t("practMgmt.perm.reason")} name="reason" required minLength={3} maxLength={300} />
               </ActionForm>
             ) : <p className="text-xs text-charcoal-500">{t("practMgmt.err.superOnly")}</p>}
           </div>

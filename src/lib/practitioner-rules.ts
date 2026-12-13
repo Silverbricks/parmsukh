@@ -7,14 +7,14 @@
  */
 
 export const PRACTITIONER_CATEGORIES = {
-  HOMOEOPATHIC: { practiceType: "NATURAL", systems: ["HOMOEOPATHY"], prescribes: true },
-  AYURVEDIC: { practiceType: "NATURAL", systems: ["AYURVEDA"], prescribes: true },
-  HERBAL: { practiceType: "NATURAL", systems: ["HERBAL"], prescribes: true },
-  NATUROPATH: { practiceType: "NATURAL", systems: ["WELLNESS", "HERBAL"], prescribes: true },
-  PHYSIOTHERAPIST: { practiceType: "PHYSIOTHERAPY", systems: ["PHYSIOTHERAPY"], prescribes: false },
-  NUTRITIONIST: { practiceType: "NATURAL", systems: ["WELLNESS"], prescribes: false },
-  YOGA: { practiceType: "NATURAL", systems: ["WELLNESS"], prescribes: false },
-  OTHER: { practiceType: "NATURAL", systems: ["WELLNESS"], prescribes: false },
+  HOMOEOPATHIC: { practiceType: "NATURAL", systems: ["HOMOEOPATHY"] },
+  AYURVEDIC: { practiceType: "NATURAL", systems: ["AYURVEDA"] },
+  HERBAL: { practiceType: "NATURAL", systems: ["HERBAL"] },
+  NATUROPATH: { practiceType: "NATURAL", systems: ["WELLNESS", "HERBAL"] },
+  PHYSIOTHERAPIST: { practiceType: "PHYSIOTHERAPY", systems: ["PHYSIOTHERAPY"] },
+  NUTRITIONIST: { practiceType: "NATURAL", systems: ["WELLNESS"] },
+  YOGA: { practiceType: "NATURAL", systems: ["WELLNESS"] },
+  OTHER: { practiceType: "NATURAL", systems: ["WELLNESS"] },
 } as const;
 export type PractitionerCategory = keyof typeof PRACTITIONER_CATEGORIES;
 export const isCategory = (c: string): c is PractitionerCategory => c in PRACTITIONER_CATEGORIES;
@@ -48,23 +48,55 @@ export function cleanSpecialties(category: string, chosen: string[]) {
   return [...new Set(chosen)].filter((c) => allowed.includes(c));
 }
 
-/** Per-practitioner permissions the Super Admin can switch on or off. */
-export const PRACTITIONER_PERMISSIONS = [
-  "VIEW_PATIENTS", "CASE_HISTORY", "CONSULTATION_NOTES", "PRESCRIPTIONS", "APPOINTMENTS",
-  "PATIENT_DOCUMENTS", "MEDICAL_HISTORY", "AVAILABILITY", "EARNINGS",
+/**
+ * Clinical functions (SRS v1.0, approved 2026-12-13): a prescription is kept apart from plans and suggestions, so a
+ * practitioner can write a diet plan or exercise programme without any authority to prescribe.
+ */
+export const CLINICAL_FUNCTIONS = [
+  "REMEDY_PRESCRIPTION", "TREATMENT_PLAN", "DIET_PLAN", "SUPPLEMENT_SUGGESTION", "EXERCISE_PLAN", "YOGA_PROGRAMME", "LIFESTYLE_GUIDANCE",
 ] as const;
+/** Access to parts of the record and to the practitioner's own tools. */
+export const RECORD_PERMISSIONS = [
+  "VIEW_PATIENTS", "CASE_HISTORY", "CONSULTATION_NOTES", "MEDICAL_HISTORY", "PATIENT_DOCUMENTS", "APPOINTMENTS", "AVAILABILITY", "EARNINGS",
+] as const;
+/** Per-practitioner permissions the Super Admin can switch on or off. */
+export const PRACTITIONER_PERMISSIONS = [...CLINICAL_FUNCTIONS, ...RECORD_PERMISSIONS] as const;
+export type ClinicalFunction = (typeof CLINICAL_FUNCTIONS)[number];
 export type PractitionerPermission = (typeof PRACTITIONER_PERMISSIONS)[number];
 /** These touch patient clinical records: only for verified, approved, active practitioners. */
-export const CLINICAL_PERMISSIONS: PractitionerPermission[] = ["VIEW_PATIENTS", "CASE_HISTORY", "CONSULTATION_NOTES", "PRESCRIPTIONS", "PATIENT_DOCUMENTS", "MEDICAL_HISTORY"];
+export const CLINICAL_PERMISSIONS: PractitionerPermission[] = [...CLINICAL_FUNCTIONS, "VIEW_PATIENTS", "CASE_HISTORY", "CONSULTATION_NOTES", "MEDICAL_HISTORY", "PATIENT_DOCUMENTS"];
 
-/** What a category may ever hold (prescriptions only where the category prescribes). */
+/** D = on by default after approval · G = the Super Admin may grant it · - = never. Prescribing is never a default. */
+type Cell = "D" | "G" | "-";
+const M = (rx: Cell, tp: Cell, diet: Cell, supp: Cell, ex: Cell, yoga: Cell, life: Cell): Record<ClinicalFunction, Cell> =>
+  ({ REMEDY_PRESCRIPTION: rx, TREATMENT_PLAN: tp, DIET_PLAN: diet, SUPPLEMENT_SUGGESTION: supp, EXERCISE_PLAN: ex, YOGA_PROGRAMME: yoga, LIFESTYLE_GUIDANCE: life });
+export const FUNCTION_MATRIX: Record<PractitionerCategory, Record<ClinicalFunction, Cell>> = {
+  HOMOEOPATHIC: M("G", "D", "D", "G", "-", "G", "D"),
+  AYURVEDIC: M("G", "D", "D", "G", "G", "D", "D"),
+  HERBAL: M("G", "D", "D", "G", "-", "-", "D"),
+  NATUROPATH: M("G", "D", "D", "D", "G", "D", "D"),
+  PHYSIOTHERAPIST: M("-", "D", "-", "-", "D", "G", "D"),
+  NUTRITIONIST: M("-", "D", "D", "D", "-", "-", "D"),
+  YOGA: M("-", "D", "-", "-", "-", "D", "D"),
+  OTHER: M("G", "G", "G", "G", "G", "G", "D"),
+};
+const matrixFor = (category: string) => FUNCTION_MATRIX[isCategory(category) ? category : "OTHER"];
+const isFunction = (p: string): p is ClinicalFunction => (CLINICAL_FUNCTIONS as readonly string[]).includes(p);
+
+/** What a category may ever hold: every record permission, and the functions its matrix row allows. */
 export function categoryAllows(category: string): PractitionerPermission[] {
-  const c = isCategory(category) ? PRACTITIONER_CATEGORIES[category] : PRACTITIONER_CATEGORIES.OTHER;
-  return PRACTITIONER_PERMISSIONS.filter((p) => p !== "PRESCRIPTIONS" || c.prescribes);
+  const row = matrixFor(category);
+  return PRACTITIONER_PERMISSIONS.filter((p) => !isFunction(p) || row[p] !== "-");
 }
 
-/** The category's default set (used when the Super Admin has not configured this practitioner). */
-export const defaultPermissions = (category: string) => categoryAllows(category);
+/** The category's default set (used when the Super Admin has not configured this practitioner). Never includes prescribing. */
+export function defaultPermissions(category: string): PractitionerPermission[] {
+  const row = matrixFor(category);
+  return PRACTITIONER_PERMISSIONS.filter((p) => !isFunction(p) || row[p] === "D");
+}
+
+/** "Default", "Can be granted" or "Never" for one cell of the matrix (for the admin screen). */
+export const functionCell = (category: string, f: ClinicalFunction): Cell => matrixFor(category)[f];
 
 /** Category for practitioners created before 2026-12-12 (no category stored): read from practice type and approaches. */
 export function categoryOf(d: { category: string; practiceType: string; systems: string }): PractitionerCategory {
@@ -74,17 +106,21 @@ export function categoryOf(d: { category: string; practiceType: string; systems:
   return s.includes("HOMOEOPATHY") ? "HOMOEOPATHIC" : s.includes("AYURVEDA") ? "AYURVEDIC" : s.includes("HERBAL") ? "HERBAL" : "OTHER";
 }
 
-type ForPermissions = { category: string; practiceType: string; systems: string; clinicalPermissions: string | null; status: string; verified: boolean; active: boolean };
+type ForPermissions = { category: string; practiceType: string; systems: string; clinicalPermissions: string | null; status: string; verified: boolean; active: boolean; registrationExpiry?: string | null };
 
-/** The permissions in force right now. Clinical ones need verified + approved + active; all are capped by category. */
-export function effectivePermissions(d: ForPermissions): PractitionerPermission[] {
+/**
+ * The permissions in force right now. Clinical ones need verified + approved + active; all are capped by category.
+ * Prescribing also stops by itself once the registration's expiry date has passed (`today` = YYYY-MM-DD).
+ */
+export function effectivePermissions(d: ForPermissions, today: string = new Date().toISOString().slice(0, 10)): PractitionerPermission[] {
   const cat = categoryOf(d);
   const allowed = categoryAllows(cat);
   const configured = d.clinicalPermissions === null ? defaultPermissions(cat) : d.clinicalPermissions.split(",").filter(Boolean) as PractitionerPermission[];
   const approved = d.active && d.verified && d.status === "APPROVED";
-  return configured.filter((p) => allowed.includes(p) && (approved || !CLINICAL_PERMISSIONS.includes(p)));
+  const registrationLapsed = !!d.registrationExpiry && d.registrationExpiry < today;
+  return PRACTITIONER_PERMISSIONS.filter((p) => configured.includes(p) && allowed.includes(p) && (approved || !CLINICAL_PERMISSIONS.includes(p)) && !(p === "REMEDY_PRESCRIPTION" && registrationLapsed));
 }
-export const hasPermission = (d: ForPermissions, p: PractitionerPermission) => effectivePermissions(d).includes(p);
+export const hasPermission = (d: ForPermissions, p: PractitionerPermission, today?: string) => effectivePermissions(d, today).includes(p);
 
 export function cleanPermissions(category: string, chosen: string[]): PractitionerPermission[] {
   const allowed = categoryAllows(category);

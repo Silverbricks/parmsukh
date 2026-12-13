@@ -6,24 +6,43 @@ const r = await import("../../src/lib/practitioner-rules.ts");
 const base = { category: "HOMOEOPATHIC", practiceType: "NATURAL", systems: "HOMOEOPATHY", clinicalPermissions: null as string | null, status: "APPROVED", verified: true, active: true };
 
 describe("clinical permissions need verification and approval", () => {
-  test("approved, verified, active practitioner gets the category defaults", () => {
-    const p = r.effectivePermissions(base);
-    assert.ok(p.includes("VIEW_PATIENTS") && p.includes("PRESCRIPTIONS") && p.includes("CASE_HISTORY"));
+  test("approved, verified, active practitioner gets the category defaults, which never include prescribing", () => {
+    const p = r.effectivePermissions(base, "2026-12-13");
+    assert.ok(p.includes("VIEW_PATIENTS") && p.includes("CASE_HISTORY") && p.includes("TREATMENT_PLAN") && p.includes("DIET_PLAN"));
+    for (const c of Object.keys(r.PRACTITIONER_CATEGORIES)) assert.ok(!r.defaultPermissions(c).includes("REMEDY_PRESCRIPTION"), c);
   });
   test("account created or invitation accepted, but not approved: no clinical permissions", () => {
     for (const d of [{ ...base, status: "DRAFT", verified: false }, { ...base, status: "PENDING_REVIEW", verified: false }, { ...base, verified: false }, { ...base, active: false }, { ...base, status: "SUSPENDED" }]) {
-      const p = r.effectivePermissions(d);
+      const p = r.effectivePermissions({ ...d, clinicalPermissions: "REMEDY_PRESCRIPTION,DIET_PLAN,AVAILABILITY" });
       for (const c of r.CLINICAL_PERMISSIONS) assert.ok(!p.includes(c), `${d.status} ${c}`);
-      assert.ok(p.includes("AVAILABILITY"), "non-clinical permissions remain");
+      assert.deepEqual(p, ["AVAILABILITY"], "non-clinical permissions remain");
     }
   });
-  test("non-prescribing categories can never hold prescriptions, even if configured", () => {
-    for (const category of ["PHYSIOTHERAPIST", "NUTRITIONIST", "YOGA", "OTHER"]) {
-      const d = { ...base, category, clinicalPermissions: "PRESCRIPTIONS,VIEW_PATIENTS" };
-      assert.deepEqual(r.effectivePermissions(d), ["VIEW_PATIENTS"]);
-      assert.ok(!r.categoryAllows(category).includes("PRESCRIPTIONS"));
+  test("prescribing: granted per practitioner, only where the category allows, and it stops when the registration lapses", () => {
+    const granted = { ...base, clinicalPermissions: "REMEDY_PRESCRIPTION,VIEW_PATIENTS", registrationExpiry: "2027-06-30" };
+    assert.deepEqual(r.effectivePermissions(granted, "2026-12-13"), ["REMEDY_PRESCRIPTION", "VIEW_PATIENTS"]);
+    assert.deepEqual(r.effectivePermissions(granted, "2027-07-01"), ["VIEW_PATIENTS"]);
+    for (const category of ["PHYSIOTHERAPIST", "NUTRITIONIST", "YOGA"]) {
+      assert.deepEqual(r.effectivePermissions({ ...granted, category }, "2026-12-13"), ["VIEW_PATIENTS"], category);
+      assert.ok(!r.categoryAllows(category).includes("REMEDY_PRESCRIPTION"));
     }
-    assert.deepEqual(r.cleanPermissions("YOGA", ["PRESCRIPTIONS", "EARNINGS", "BOGUS"]), ["EARNINGS"]);
+    assert.ok(r.categoryAllows("OTHER").includes("REMEDY_PRESCRIPTION"), "Other: only if specifically authorised");
+    assert.deepEqual(r.cleanPermissions("YOGA", ["REMEDY_PRESCRIPTION", "YOGA_PROGRAMME", "EARNINGS", "BOGUS"]), ["YOGA_PROGRAMME", "EARNINGS"]);
+  });
+  test("the approved category matrix (SRS v1.0, 2026-12-13)", () => {
+    const row = (c: string) => r.CLINICAL_FUNCTIONS.map((f) => r.functionCell(c, f)).join("");
+    // order: prescription, treatment plan, diet, supplements, exercise, yoga, lifestyle
+    assert.equal(row("HOMOEOPATHIC"), "GDDG-GD");
+    assert.equal(row("AYURVEDIC"), "GDDGGDD");
+    assert.equal(row("HERBAL"), "GDDG--D");
+    assert.equal(row("NATUROPATH"), "GDDDGDD");
+    assert.equal(row("PHYSIOTHERAPIST"), "-D--DGD");
+    assert.equal(row("NUTRITIONIST"), "-DDD--D");
+    assert.equal(row("YOGA"), "-D---DD");
+    assert.equal(row("OTHER"), "GGGGGGD");
+    assert.ok(r.defaultPermissions("NUTRITIONIST").includes("SUPPLEMENT_SUGGESTION"));
+    assert.ok(r.defaultPermissions("YOGA").includes("YOGA_PROGRAMME") && !r.defaultPermissions("YOGA").includes("DIET_PLAN"));
+    assert.ok(!r.defaultPermissions("OTHER").includes("TREATMENT_PLAN"));
   });
   test("explicit configuration narrows the defaults; empty means none", () => {
     assert.deepEqual(r.effectivePermissions({ ...base, clinicalPermissions: "APPOINTMENTS" }), ["APPOINTMENTS"]);

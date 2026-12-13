@@ -193,17 +193,42 @@ test.describe("links, permissions and admin tabs", () => {
     for (const box of await perms.locator("input[name=perm]:not([disabled])").all()) await box.uncheck();
     await perms.locator("input[name=perm][value=APPOINTMENTS]").check();
     await perms.locator("input[name=perm][value=CASE_HISTORY]").check();
+    await perms.locator("input[name=reason]").fill("Front-desk support only for now");
     await perms.getByRole("button", { name: "Save permissions" }).click();
     await expect.poll(async () => (await db.doctor.findUniqueOrThrow({ where: { id: d.id } })).clinicalPermissions).toBe("CASE_HISTORY,APPOINTMENTS");
+    const log = await db.auditLog.findFirstOrThrow({ where: { entityId: d.id, action: "PRACTITIONER_PERMISSIONS_UPDATED" }, orderBy: { createdAt: "desc" } });
+    expect(JSON.stringify(log)).toContain("Front-desk support only for now");
     // Not approved: the clinical permission is stored but not in force.
     await page.reload();
     await expect(page.getByTestId("permissions")).toContainText("In force now: Appointments");
 
-    // A yoga practitioner can never be given prescriptions.
+    // Prescribing needs a verified registration certificate first.
+    const grant = async () => {
+      const box = page.getByTestId("permissions");
+      await box.locator("input[name=useDefaults]").uncheck();
+      await box.locator("input[name=perm][value=REMEDY_PRESCRIPTION]").check();
+      await box.locator("input[name=reason]").fill("Registration checked with the council");
+      await box.getByRole("button", { name: "Save permissions" }).click();
+    };
+    await expect(page.getByTestId("perm-functions")).toContainText("Remedy prescription (homoeopathic, Ayurvedic, herbal) (can be granted)");
+    await grant();
+    await expect(page.getByText(/Prescribing can only be granted once a registration certificate is verified/)).toBeVisible();
+    expect((await db.doctor.findUniqueOrThrow({ where: { id: d.id } })).clinicalPermissions).not.toContain("REMEDY_PRESCRIPTION");
+    await db.practitionerDocument.create({ data: { doctorId: d.id, kind: "REGISTRATION", title: "Registration", fileName: "reg.pdf", storedName: "e2e-none", mimeType: "application/pdf", sizeBytes: 1, status: "VERIFIED" } });
+    await page.reload();
+    await grant();
+    await expect.poll(async () => (await db.doctor.findUniqueOrThrow({ where: { id: d.id } })).clinicalPermissions).toContain("REMEDY_PRESCRIPTION");
+    await page.reload();
+    await expect(page.getByTestId("permissions")).not.toContainText("In force now: Remedy");
+
+    // A yoga practitioner can never be given prescriptions or diet plans; yoga programmes are on by default.
     const ravi = await db.doctor.findFirstOrThrow({ where: { user: { email: "ravi.revoke@example.com" } } });
     await db.doctor.update({ where: { id: ravi.id }, data: { category: "YOGA" } });
     await page.goto(`/admin/practitioners/${ravi.id}?tab=account`);
-    await expect(page.getByTestId("permissions").locator("input[name=perm][value=PRESCRIPTIONS]")).toBeDisabled();
+    const fn = page.getByTestId("perm-functions");
+    await expect(fn.locator("input[name=perm][value=REMEDY_PRESCRIPTION]")).toBeDisabled();
+    await expect(fn.locator("input[name=perm][value=DIET_PLAN]")).toBeDisabled();
+    await expect(fn.locator("input[name=perm][value=YOGA_PROGRAMME]")).toBeChecked();
 
     for (const tab of ["overview", "qualifications", "specialisations", "consultation", "documents", "activity"]) {
       await page.goto(`/admin/practitioners/${d.id}?tab=${tab}`);
