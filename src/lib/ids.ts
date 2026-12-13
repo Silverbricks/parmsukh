@@ -18,3 +18,6 @@ export function bookingRef() {
   for (let i = 0; i < 6; i++) s += ALPHA[randomInt(ALPHA.length)];
   return s;
 }
+/** Clinical Management numbers (CareConsultation, CarePrescription, CaseStudy). */
+export const nextCareConsultationNo = async () => `CC-${String(await next("careConsultation")).padStart(6, "0")}`;
+export const nextCareRecommendationNo = async () => `RXC-${String(await next("careRecommendation")).padStart(6, "0")}`;

@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { T } from "@/i18n/format";
 
 /** Tabs shared by the registry pages of one patient (Preview, Edit, Account, History) – plus Manage. */
-export function RegistryNav({ id, active, t, canEdit }: { id: string; active: "preview" | "edit" | "account" | "history"; t: T; canEdit: boolean }) {
+export function RegistryNav({ id, active, t, canEdit }: { id: string; active: "preview" | "edit" | "account" | "history" | "manage"; t: T; canEdit: boolean }) {
   const tabs: [string, string, string][] = [
     ["preview", `/admin/patients/${id}`, t("registry.action.preview")],
     ...(canEdit ? [["edit", `/admin/patients/${id}/edit`, t("registry.action.edit")] as [string, string, string]] : []),
@@ -15,7 +15,7 @@ export function RegistryNav({ id, active, t, canEdit }: { id: string; active: "p
       {tabs.map(([k, href, label]) => (
         <Link key={k} href={href} className={k === active ? "btn-primary" : "btn-outline"} aria-current={k === active ? "page" : undefined}>{label}</Link>
       ))}
-      <Link href={`/admin/manage-patients/${id}`} className="btn-outline">{t("registry.action.manage")}</Link>
+      <Link href={`/admin/manage-patients/${id}`} className={active === "manage" ? "btn-primary" : "btn-outline"} aria-current={active === "manage" ? "page" : undefined}>{t("registry.action.manage")}</Link>
     </nav>
   );
 }

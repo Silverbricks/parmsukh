@@ -4,9 +4,11 @@ import { getT } from "@/i18n/server";
 
 export const dynamic = "force-dynamic";
 
-// SRS v1.3: booking management only. No patient records, consultation notes or prescriptions.
+// Booking management, plus clinical records for patients the practitioner is treating (Clinical Management SRS
+// 2026-12-13). Every clinical page and action re-checks permission, treating relationship and consent server-side.
 const NAV = [
   { href: "/practitioner", key: "dashboard", exact: true },
+  { href: "/practitioner/patients", key: "patients" },
   { href: "/practitioner/appointments", key: "appointments" },
   { href: "/practitioner/private-enquiries", key: "privateEnquiries" },
   { href: "/practitioner/availability", key: "availability" },

@@ -1,6 +1,7 @@
 {
  "nav": {
   "dashboard": "डैशबोर्ड",
+    "patients": "मेरे मरीज़",
   "appointments": "अपॉइंटमेंट",
   "availability": "उपलब्धता",
   "locations": "क्लिनिक स्थान",

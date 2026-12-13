@@ -7,6 +7,7 @@ import { CONSENT_TYPES } from "@/lib/constants";
 import { fmtDateTime, label } from "@/lib/format";
 import { getLocale, getT } from "@/i18n/server";
 import { LOCALES } from "@/i18n/config";
+import { ClinicalConsents } from "@/components/clinical-consents";
 
 export default async function PrivacyConsent() {
   const { patient } = await requirePatient();
@@ -28,6 +29,7 @@ export default async function PrivacyConsent() {
           <p className="text-xs text-charcoal-500">{t("dashboard.privacy.withdrawNote")}</p>
         </ActionForm>
       </div>
+      <ClinicalConsents rows={history} t={t} intl={intl} />
       <div className="grid gap-6 md:grid-cols-2">
         <div className="card">
           <h2 className="section-title">{t("dashboard.privacy.downloadTitle")}</h2>

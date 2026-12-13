@@ -1,6 +1,7 @@
 {
  "nav": {
   "dashboard": "ਡੈਸ਼ਬੋਰਡ",
+    "patients": "ਮੇਰੇ ਮਰੀਜ਼",
   "appointments": "ਅਪਾਇੰਟਮੈਂਟ",
   "availability": "ਉਪਲਬਧਤਾ",
   "locations": "ਕਲੀਨਿਕ ਟਿਕਾਣੇ",

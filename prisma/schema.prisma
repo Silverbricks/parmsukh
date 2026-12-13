@@ -1338,8 +1338,11 @@ model PatientCareAssignment {
   doctorId     String
   active       Boolean   @default(true)
   assignedById String
+  reasonEnc    String    @default("") // why care was assigned or transferred here
   createdAt    DateTime  @default(now())
   endedAt      DateTime?
+  endedById    String?
+  endReasonEnc String    @default("")
 
   @@unique([patientId, doctorId])
   @@index([doctorId])
@@ -1391,6 +1394,7 @@ model CareConsultation {
   time          String    @default("")
   mode          String    @default("IN_PERSON")
   notesEnc      String    @default("") // complaint and SOAP notes (JSON)
+  safetyFlags   String    @default("[]") // red-flag rule ids found at the safety screen (ids only, no text)
   createdById   String
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
@@ -1408,6 +1412,8 @@ model CarePrescription {
   consultationId String?
   previousId     String?   @unique
   status         String    @default("DRAFT") // DRAFT | ISSUED | SUPERSEDED | CANCELLED
+  kind           String    @default("REMEDY_PRESCRIPTION") // clinical-rules RECOMMENDATION_KINDS; each needs its own permission
+  system         String    @default("") // HOMOEOPATHY | AYURVEDA | HERBAL for remedy prescriptions
   bodyEnc        String // items, instructions, precautions, review date (JSON)
   amendReasonEnc String    @default("")
   shared         Boolean   @default(false) // visible to the patient in their dashboard

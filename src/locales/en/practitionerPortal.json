@@ -1,6 +1,7 @@
 {
  "nav": {
   "dashboard": "Dashboard",
+    "patients": "My patients",
   "appointments": "Appointments",
   "availability": "Availability",
   "locations": "Clinic locations",
