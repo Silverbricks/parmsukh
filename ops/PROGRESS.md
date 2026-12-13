@@ -67,6 +67,6 @@ All additive, with defaults, applied by `prisma db push` at container start (no 
 
 ## Next steps
 
-1. Final 18-part completion report (ops/COMPLETION-REPORT.md) and the Claude Docs status doc.
+1. Done: ops/COMPLETION-REPORT.md (final suite 247/247, unit 431/431). Update the Claude Docs status doc.
 2. Before any release: rerun the entire suite, then ask Dr Parmsukh for written deployment approval.
 3. Content work waits on clinical approval: herb monographs, Ayurveda pages, ~40 pages per condition library.
