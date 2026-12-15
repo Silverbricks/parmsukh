@@ -143,7 +143,7 @@ Yes. Stress, anxiety and lifestyle are common contributors, but a doctor check i
 
 No. They may be fake or contain the wrong ingredients, and a doctor must check they are safe for you. See [private help](/mens-health/private-help).`,
     references: refs(R.nhsEd, R.hdEd, R.hmEd, R.niddkEd, R.fdaTainted),
-    related: ["erection-problems", "performance-anxiety", "diabetes-and-sexual-health", "heart-health-for-men"],
+    related: ["erection-problems", "performance-anxiety", "diabetes-and-sexual-health"],
   },
   {
     slug: "premature-ejaculation",
@@ -388,7 +388,7 @@ Heavy drinking, little exercise, carrying extra weight, poor sleep and long work
 
 !> See a doctor if low libido worries you, has lasted for months, came on suddenly, or started after a new medicine. Also see a doctor if you have other symptoms such as tiredness, low mood, loss of body hair or erection problems.
 
-Low mood that does not lift, loss of interest in things you used to enjoy, or feeling hopeless can be signs of depression, which is treatable. See [depression in men](/mens-health/depression-in-men).
+Low mood that does not lift, loss of interest in things you used to enjoy, or feeling hopeless can be signs of depression, which is treatable.
 
 If you are thinking about suicide or self-harm, call your local emergency number or a crisis line now (India: Tele-MANAS 14416; Australia: Lifeline 13 11 14).
 
@@ -449,7 +449,7 @@ No. Stress, relationships, depression and medicines are more common causes. A bl
 
 Yes, and so can some medicines used for it. Treating depression often helps, and your doctor can discuss side effects with you.`,
     references: refs(R.nhsLibido, R.mlpSexMen, R.whoDepression, R.teleManas, R.hdHelplines),
-    related: ["low-testosterone", "depression-in-men", "erectile-dysfunction", "sexual-wellbeing"],
+    related: ["low-testosterone", "erectile-dysfunction", "sexual-wellbeing"],
   },
   {
     slug: "performance-anxiety",
@@ -495,7 +495,7 @@ Stress, poor sleep, alcohol and recreational drugs can all make anxiety and erec
 
 !> See a doctor if worry about sex keeps affecting you or your relationship. A doctor can also check for physical causes, because erection problems are sometimes an early sign of other health conditions.
 
-Anxiety and depression often occur together. If you feel low most days, have lost interest in things, or feel hopeless, please talk to a doctor; see [stress and anxiety in men](/mens-health/stress-and-anxiety-in-men) and [depression in men](/mens-health/depression-in-men).
+Anxiety and depression often occur together. If you feel low most days, have lost interest in things, or feel hopeless, please talk to a doctor.
 
 If you are thinking about suicide or self-harm, call your local emergency number or a crisis line now (India: Tele-MANAS 14416; Australia: Lifeline 13 11 14).
 
@@ -551,7 +551,7 @@ It often improves with time, reassurance and a supportive partner. If it persist
 
 A GP or family doctor is a good first step. They can refer you to a counsellor, psychologist or sex therapist. See [private help](/mens-health/private-help).`,
     references: refs(R.nhsEd, R.nhsGad, R.whoDepression, R.teleManas, R.hdHelplines),
-    related: ["erectile-dysfunction", "sexual-confidence", "stress-and-anxiety-in-men", "premature-ejaculation"],
+    related: ["erectile-dysfunction", "sexual-confidence", "premature-ejaculation"],
   },
   {
     slug: "erection-problems",
@@ -657,7 +657,7 @@ Erectile dysfunction is the medical name for erection problems that happen regul
 
 Some men find this happens, often due to distraction or a poor fit. Trying different sizes and practising can help; keep using condoms for protection.`,
     references: refs(R.nhsEd, R.hdEd, R.niddkEd, R.nhsPriapism),
-    related: ["erectile-dysfunction", "performance-anxiety", "heart-health-for-men"],
+    related: ["erectile-dysfunction", "performance-anxiety"],
   },
   {
     slug: "sexual-pain",
@@ -761,7 +761,7 @@ If an infection is found, your partner may also need testing and treatment to av
 
 A new bend with pain can be caused by Peyronie's disease. See [Peyronie's disease](/mens-health/peyronies-disease) and talk to a doctor.`,
     references: refs(R.hmPainEj, R.nhsProstatitis, R.nhsPeyronie, R.mlpSexMen),
-    related: ["prostatitis", "peyronies-disease", "sexually-transmitted-infections", "balanitis"],
+    related: ["peyronies-disease", "sexually-transmitted-infections", "balanitis"],
   },
   {
     slug: "sexual-wellbeing",
@@ -1019,7 +1019,7 @@ Poor sleep, little activity, heavy drinking and stress can lower mood and confid
 
 !> See a doctor or counsellor if worry about sex affects your daily life or relationships, if you avoid intimacy altogether, or if you are preoccupied with a part of your body. Ongoing preoccupation with appearance can be a sign of a condition called body dysmorphic disorder, which is treatable.
 
-Low confidence can come with anxiety and depression. If you feel low most days, have lost interest in things, or feel hopeless, please talk to a doctor; see [depression in men](/mens-health/depression-in-men).
+Low confidence can come with anxiety and depression. If you feel low most days, have lost interest in things, or feel hopeless, please talk to a doctor.
 
 If you are thinking about suicide or self-harm, call your local emergency number or a crisis line now (India: Tele-MANAS 14416; Australia: Lifeline 13 11 14).
 
@@ -1077,6 +1077,6 @@ Yes, for most people. Accurate information, a supportive partner and therapy whe
 
 A GP or family doctor, a counsellor or a sex therapist. See [private help](/mens-health/private-help).`,
     references: refs(R.whoSexual, R.nhsGad, R.whoDepression, R.teleManas, R.hdHelplines),
-    related: ["performance-anxiety", "sexual-wellbeing", "depression-in-men", "relationship-wellbeing"],
+    related: ["performance-anxiety", "sexual-wellbeing", "relationship-wellbeing"],
   },
 ];

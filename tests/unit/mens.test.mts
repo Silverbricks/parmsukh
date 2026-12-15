@@ -20,6 +20,7 @@ const PARTS: [string, string][] = [
 const ARTICLES = (await Promise.all(PARTS.map(([f, n]) => optional(f, n)))).flat();
 const FAQS = await optional("mens-en-faqs.ts", "MENS_FAQS");
 const cats = new Set(MENS_CATEGORIES.map((c) => c.slug));
+const SCOPE = await import("../../prisma/knowledge/mens-scope.ts");
 
 test("men's health addresses (URL SRS): hub under /health, conditions under /conditions, lifestyle under /knowledge", () => {
   assert.equal(S.knowledgeHref("MENS_HEALTH"), "/health/mens-health");
@@ -118,4 +119,24 @@ test("seed content follows the men's health rules", { skip: ARTICLES.length === 
   for (const a of ARTICLES.filter((x) => x.category === "mh-mental")) assert.ok(a.body.includes("[[find-help]]"), `${a.slug}: find-help`);
   assert.ok(FAQS.length >= 25);
   for (const f of FAQS) { assert.ok(!K.FORBIDDEN_KNOWLEDGE_CLAIMS.test(f.answer), `FAQ ${f.sort}`); if (f.article) assert.ok(slugs.has(f.article), `FAQ ${f.sort}: ${f.article}`); }
+});
+
+test("men's health covers sexual and related problems only (owner decision 15 Dec 2026)", { skip: ARTICLES.length === 0 }, () => {
+  const { MENS_ARCHIVED, MENS_MOVE_TO_SEXUAL } = SCOPE;
+  const active = new Set(MENS_CATEGORIES.filter((c) => c.active !== false).map((c) => c.slug));
+  assert.deepEqual([...active], ["mh-sexual", "mh-reproductive", "mh-genital", "mh-hormones"]);
+  const kept = ARTICLES.filter((a) => !MENS_ARCHIVED.has(a.slug));
+  assert.equal(MENS_ARCHIVED.size, 27);
+  assert.equal(kept.length, 46);
+  const archivedLink = new RegExp(String.raw`\]\(/(mens-health|knowledge)/(${[...MENS_ARCHIVED].join("|")})\)`);
+  for (const a of kept) {
+    assert.ok(active.has(a.category), `${a.slug}: in a hidden group`);
+    assert.ok(!archivedLink.test(a.body), `${a.slug}: links to an archived page`);
+    for (const r of a.related) assert.ok(!MENS_ARCHIVED.has(r), `${a.slug}: related ${r}`);
+  }
+  for (const s of MENS_MOVE_TO_SEXUAL) assert.equal(kept.find((a) => a.slug === s)?.category, "mh-sexual", s);
+  for (const f of FAQS.filter((x: { article?: string }) => !x.article || !MENS_ARCHIVED.has(x.article))) {
+    assert.ok(active.has(f.category), `FAQ ${f.sort}: in a hidden group`);
+    assert.ok(!archivedLink.test(f.answer), `FAQ ${f.sort}: links to an archived page`);
+  }
 });

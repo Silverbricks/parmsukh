@@ -81,7 +81,7 @@ It is linked with:
 
 ## Lifestyle and health factors
 
-Smoking, heavy drinking and poorly controlled diabetes can harm blood vessels and may make erection problems worse. Looking after heart health supports penile health too. See [erectile dysfunction](/mens-health/erectile-dysfunction) and [heart health for men](/mens-health/heart-health-for-men).
+Smoking, heavy drinking and poorly controlled diabetes can harm blood vessels and may make erection problems worse. Looking after heart health supports penile health too. See [erectile dysfunction](/mens-health/erectile-dysfunction).
 
 ## When to seek medical attention
 

@@ -16,7 +16,7 @@ export async function generateMetadata() {
 }
 
 /** Conditions shown as "Common concerns" cards (SRS §3 section 3), when published. Order is the display order. */
-const COMMON = ["erectile-dysfunction", "premature-ejaculation", "low-libido", "performance-anxiety", "male-infertility", "low-testosterone", "enlarged-prostate", "sexually-transmitted-infections"];
+const COMMON = ["erectile-dysfunction", "premature-ejaculation", "low-libido", "performance-anxiety", "male-infertility", "low-testosterone", "peyronies-disease", "sexually-transmitted-infections"];
 
 /** Men's Health hub (SRS §3): hero, categories, common concerns, confidential help, red flags. */
 export default async function MensHealthHub({ searchParams }: { searchParams: Promise<{ q?: string }> }) {

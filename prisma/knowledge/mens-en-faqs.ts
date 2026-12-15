@@ -66,7 +66,7 @@ export const MENS_FAQS: SeedFaq<MensHealthCategorySlug>[] = [
   },
   {
     sort: 2, category: "mh-sexual", question: "Can stress cause erection problems?", article: "performance-anxiety",
-    answer: `Yes. Stress, anxiety, low mood, relationship worries and worry about sexual performance can all make it harder to get or keep an erection. Physical causes such as high blood pressure, diabetes, some medicines, smoking and alcohol can also play a part, and often there is more than one cause. A doctor can help work out what is going on, and talking therapies or sex therapy can help when stress or anxiety is involved. See also [stress and anxiety in men](/mens-health/stress-and-anxiety-in-men).`,
+    answer: `Yes. Stress, anxiety, low mood, relationship worries and worry about sexual performance can all make it harder to get or keep an erection. Physical causes such as high blood pressure, diabetes, some medicines, smoking and alcohol can also play a part, and often there is more than one cause. A doctor can help work out what is going on, and talking therapies or sex therapy can help when stress or anxiety is involved.`,
     references: refs(R.nhsEd, R.niddkEdCauses),
   },
   {
@@ -139,7 +139,7 @@ export const MENS_FAQS: SeedFaq<MensHealthCategorySlug>[] = [
   },
   {
     sort: 16, category: "mh-hormones", question: "Does feeling tired all the time mean low testosterone?", article: "low-energy-and-vitality",
-    answer: `Not necessarily. Tiredness and low energy have many common causes, including poor sleep, stress, low mood, weight gain, alcohol, anaemia, thyroid problems and diabetes. Low testosterone is only one possibility. A doctor can ask about your symptoms and arrange the right blood tests rather than guessing. See also [fatigue and weakness](/mens-health/fatigue-and-weakness).`,
+    answer: `Not necessarily. Tiredness and low energy have many common causes, including poor sleep, stress, low mood, weight gain, alcohol, anaemia, thyroid problems and diabetes. Low testosterone is only one possibility. A doctor can ask about your symptoms and arrange the right blood tests rather than guessing.`,
     references: refs(R.hmLowT, R.hdTestosterone),
   },
   // ---- Prostate & urinary health
@@ -165,22 +165,22 @@ export const MENS_FAQS: SeedFaq<MensHealthCategorySlug>[] = [
   },
   // ---- General men's health
   {
-    sort: 21, category: "mh-general", question: "Does Ayurveda or Homoeopathy treat erectile dysfunction or infertility?", article: "erectile-dysfunction",
+    sort: 21, category: "mh-sexual", question: "Does Ayurveda or Homoeopathy treat erectile dysfunction or infertility?", article: "erectile-dysfunction",
     answer: `There is no reliable scientific evidence that Ayurveda or Homoeopathy treats erectile dysfunction or male infertility. Ayurveda has a long tradition of caring for vitality and reproduction, but most studies are small or poorly designed, and some Ayurvedic preparations have been found to contain harmful amounts of metals such as lead or mercury. The US National Center for Complementary and Integrative Health reports little evidence that Homoeopathy works for any specific health condition. These problems can have medical causes that need assessment, so please see a doctor first and do not delay medical care.`,
     references: refs(R.nccihAyurveda, R.nccihHomeopathy),
   },
   {
-    sort: 22, category: "mh-general", question: "Is my private enquiry to PARMSUKH confidential?",
+    sort: 22, category: "mh-sexual", question: "Is my private enquiry to PARMSUKH confidential?",
     answer: `PARMSUKH treats private enquiries with care. You can choose to hide your name from the practitioner view, access by staff is limited to the people who need it, and that access is logged. Staff responsible for handling enquiries can still see who the account holder is, so they can contact you. Hiding your name is not the same as being anonymous; if you need to stay anonymous, a free confidential sexual health clinic may suit you better. Read more on [private help](/mens-health/private-help).`,
     references: refs(R.nhsSexualHealthServices),
   },
   {
-    sort: 23, category: "mh-general", question: "When should I see a doctor urgently?", article: "testicular-pain",
+    sort: 23, category: "mh-sexual", question: "When should I see a doctor urgently?", article: "testicular-pain",
     answer: `Call 112 in India, 000 in Australia, or your local emergency number for chest pain or severe breathlessness, sudden severe pain or swelling in a testicle, an erection lasting 4 hours or more, or a severe genital injury. Being unable to pass urine needs urgent same-day care. A new testicular lump or blood in the urine is not usually an emergency, but see a doctor promptly.`,
     references: refs(R.nhsTesticlePain, R.hdChestPain),
   },
   {
-    sort: 24, category: "mh-general", question: "Can diabetes or heart problems affect erections?", article: "diabetes-and-sexual-health",
+    sort: 24, category: "mh-sexual", question: "Can diabetes or heart problems affect erections?", article: "diabetes-and-sexual-health",
     answer: `Yes. Erections depend on healthy blood vessels and nerves, so conditions such as diabetes, high blood pressure, high cholesterol and heart disease can all contribute to erection problems. ED can sometimes be an early warning sign of these conditions. Telling a doctor about erection problems can help pick up and manage them early.`,
     references: refs(R.niddkEdCauses, R.nhsEd),
   },

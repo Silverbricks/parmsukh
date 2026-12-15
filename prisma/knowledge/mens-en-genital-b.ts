@@ -445,7 +445,7 @@ Herpes does not usually affect a man's fertility. Tell your doctor if a partner 
 
 Yes. Sexual health care is confidential. See [getting private help](/mens-health/private-help).`,
     references: refs(R.whoHsv, R.nhsHerpes, R.hdHerpes, R.whoSti),
-    related: ["genital-sores", "sexually-transmitted-infections", "stress-and-anxiety-in-men", "genital-warts"],
+    related: ["genital-sores", "sexually-transmitted-infections", "genital-warts"],
   },
   {
     slug: "gonorrhoea",

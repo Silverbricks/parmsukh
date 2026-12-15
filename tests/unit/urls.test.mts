@@ -150,3 +150,8 @@ describe("old route folders are gone (no duplicate pages)", () => {
   }
   test("dashboard", () => assert.ok(!fs.existsSync(path.resolve("src/app/dashboard"))));
 });
+
+test("old Men's Health lifestyle addresses still go to /knowledge, other Men's Health pages to /conditions", () => {
+  assert.equal(target(`/mens-health/${R.MENS_LIFESTYLE_EXAMPLE}`), `/knowledge/${R.MENS_LIFESTYLE_EXAMPLE}`);
+  assert.equal(target("/mens-health/erectile-dysfunction"), "/conditions/erectile-dysfunction");
+});

@@ -764,7 +764,7 @@ Epididymitis is usually caused by an infection. The NHS explains:
 
 ## Lifestyle and health factors
 
-Having sex without a condom, especially with new or several partners, raises the risk of STIs that can cause epididymitis. Urinary problems from an [enlarged prostate](/mens-health/enlarged-prostate) raise the risk of urine infections in older men.
+Having sex without a condom, especially with new or several partners, raises the risk of STIs that can cause epididymitis. Urinary problems from an enlarged prostate raise the risk of urine infections in older men.
 
 ## When to seek medical attention
 
@@ -950,7 +950,7 @@ The NHS explains that most of the time no obvious cause is found and it goes awa
 
 - an **infection**, such as a urinary tract infection or a sexually transmitted infection; healthdirect Australia notes infection is the most common cause in men under 40
 - a **recent procedure**, such as a prostate biopsy, vasectomy, cystoscopy or prostate surgery
-- a **prostate problem**, such as [prostatitis](/mens-health/prostatitis) or an [enlarged prostate](/mens-health/enlarged-prostate)
+- a **prostate problem**, such as prostatitis or an enlarged prostate
 - an injury to the genital area
 
 Rarely, blood in semen can be a sign of cancer, such as prostate cancer.
@@ -1016,6 +1016,6 @@ Ask your doctor. If an infection is possible, use condoms until you have been te
 
 The NHS says it often goes away by itself in a few days or weeks.`,
     references: refs(R.nhsBis, R.hdBis, R.mpBis),
-    related: ["blood-in-urine", "prostatitis", "epididymitis", "sexually-transmitted-infections"],
+    related: ["epididymitis", "sexually-transmitted-infections"],
   },
 ];

@@ -32,7 +32,9 @@ export const MIGRATION_ROWS: MigrationExample[] = [
   { row: 15, area: "People", from: "/health/pregnancy-maternal-health", to: "/conditions/category/pregnancy-fertility" },
   { row: 16, area: "Men's Health", from: "/mens-health", to: "/health/mens-health" },
   { row: 17, area: "Men's Health", from: "/mens-health/erectile-dysfunction", to: "/conditions/erectile-dysfunction" },
-  { row: 17, area: "Men's Health", from: `/mens-health/${MENS_LIFESTYLE_EXAMPLE}`, to: `/knowledge/${MENS_LIFESTYLE_EXAMPLE}` },
+  // Row 17 lifestyle example (/mens-health/<lifestyle page> → /knowledge/<page>) dropped from the live check on 15 Dec 2026:
+  // the Lifestyle & fitness group was archived (owner decision), so no such page exists on a fresh install. The rule
+  // itself is still checked in tests/unit/urls.test.mts with MENS_LIFESTYLE_EXAMPLE.
   { row: 18, area: "Men's Health", from: "/mens-health/categories/mh-sexual", to: "/health/mens-health/category/sexual" },
   { row: 18, area: "Men's Health", from: "/mens-health/categories/mh-prostate-urinary", to: "/health/mens-health/category/prostate-urinary" },
   { row: 19, area: "Men's Health", from: "/mens-health/faq", to: "/health/mens-health/faq" },

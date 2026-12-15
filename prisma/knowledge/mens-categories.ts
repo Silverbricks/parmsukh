@@ -4,16 +4,18 @@ import type { MensHealthCategorySlug, SeedCategory, SeedTranslation } from "./ty
  * Men's Health & Sexual Wellness – starter categories (Men's Health SRS §2, §3 section 2). Each is an ordinary
  * KnowledgeCategory with system MENS_HEALTH (pages at /mens-health/<slug>, category pages at /mens-health/categories/<slug>).
  * Admins add, edit, reorder or switch them off in Admin → Knowledge Centre → Categories.
+ * Owner decision 15 Dec 2026: Men's Health covers sexual and related problems only; the four general groups are switched
+ * off and their pages archived (see mens-scope.ts).
  */
 export const MENS_CATEGORIES: SeedCategory<MensHealthCategorySlug>[] = [
   { slug: "mh-sexual", sort: 1, name: "Sexual health", description: "Erection problems, ejaculation concerns, low desire, performance anxiety and sexual confidence." },
   { slug: "mh-reproductive", sort: 2, name: "Reproductive health", description: "Male fertility, sperm health, varicocele, testicular pain and lumps, and related concerns." },
   { slug: "mh-genital", sort: 3, name: "Penis & genital health", description: "Foreskin and skin problems, discharge, itching, sores and sexually transmitted infections." },
   { slug: "mh-hormones", sort: 4, name: "Testosterone & hormones", description: "Low testosterone, hormonal changes with age, energy, muscle and breast enlargement." },
-  { slug: "mh-prostate-urinary", sort: 5, name: "Prostate & urinary health", description: "Prostatitis, enlarged prostate, urinary symptoms, blood in urine and kidney health." },
-  { slug: "mh-general", sort: 6, name: "General men's health", description: "Hair, weight, blood pressure, cholesterol, heart, sleep, energy, back, joints and digestion." },
-  { slug: "mh-mental", sort: 7, name: "Mental wellness", description: "Stress, anxiety, low mood and depression in men, and where to find support." },
-  { slug: "mh-lifestyle", sort: 8, name: "Lifestyle & fitness", description: "Eating well, weight, exercise, sleep, healthy ageing, relationships and quitting smoking." },
+  { slug: "mh-prostate-urinary", sort: 5, active: false, name: "Prostate & urinary health", description: "Prostatitis, enlarged prostate, urinary symptoms, blood in urine and kidney health." },
+  { slug: "mh-general", sort: 6, active: false, name: "General men's health", description: "Hair, weight, blood pressure, cholesterol, heart, sleep, energy, back, joints and digestion." },
+  { slug: "mh-mental", sort: 7, active: false, name: "Mental wellness", description: "Stress, anxiety, low mood and depression in men, and where to find support." },
+  { slug: "mh-lifestyle", sort: 8, active: false, name: "Lifestyle & fitness", description: "Eating well, weight, exercise, sleep, healthy ageing, relationships and quitting smoking." },
 ];
 
 /** Hindi and Punjabi category names: translation DRAFTS for a language reviewer to approve. */

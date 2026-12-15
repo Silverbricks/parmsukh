@@ -244,7 +244,7 @@ Long-term stress and poor sleep affect how you feel and can influence hormones, 
 
 The commonest cause of an underactive thyroid is more frequent in women, but anyone can get it. Thyroid problems can cause tiredness, weight change and low mood. A simple blood test can check.`,
     references: refs(R.mlHypogonadism, R.hdT, R.nhsHypothyroid, R.mlGyn, R.nhsTired),
-    related: ["low-testosterone", "gynaecomastia", "low-energy-and-vitality", "fatigue-and-weakness"],
+    related: ["low-testosterone", "gynaecomastia", "low-energy-and-vitality"],
   },
   {
     slug: "testosterone-deficiency-symptoms",
@@ -452,13 +452,13 @@ It is reasonable to ask, but a doctor will usually look for common causes as wel
 
 ### Can depression show up as tiredness?
 
-Yes. Many men with depression notice tiredness, poor sleep and low drive more than sadness. See [depression in men](/mens-health/depression-in-men).
+Yes. Many men with depression notice tiredness, poor sleep and low drive more than sadness.
 
 ### Will energy drinks help?
 
 They may give a short lift but can disturb sleep and make tiredness worse later.`,
     references: refs(R.nhsTired, R.bhcFatigue, R.nhsHypothyroid, R.hmLowT),
-    related: ["fatigue-and-weakness", "low-testosterone", "depression-in-men", "poor-sleep-in-men"],
+    related: ["low-testosterone"],
   },
   {
     slug: "loss-of-muscle-mass",
@@ -544,7 +544,6 @@ S> Homoeopathy is traditionally used as an individualised approach. There is no 
 - Do muscle-strengthening activity regularly each week: see [strength training basics](/lifestyle-guidance/exercise/strength-training-basics).
 - Include protein in every meal (dal, pulses, curd, paneer, eggs, fish or chicken): see [balanced diet explained](/lifestyle-guidance/healthy-diet/balanced-diet-explained).
 - Break up long sitting with short walks: see [walking for health](/lifestyle-guidance/exercise/walking-for-health).
-- Read more in [muscle building](/mens-health/muscle-building).
 
 ## Questions people ask
 
@@ -560,7 +559,7 @@ Most people can meet their needs from food. A dietitian can advise if you have a
 
 It can contribute, but inactivity, ageing, illness and diet are more common causes. A doctor can check with blood tests.`,
     references: refs(R.mlAgeingMuscle, R.hmLowT, R.hdT, R.nhsSteroids),
-    related: ["low-testosterone", "muscle-building", "fatigue-and-weakness", "healthy-ageing-for-men"],
+    related: ["low-testosterone"],
   },
   {
     slug: "reduced-body-hair",
@@ -650,9 +649,9 @@ It depends on the cause. Hair lost to friction or temporary illness often grows 
 
 ### Is this related to balding on the scalp?
 
-Not usually. Common male-pattern scalp hair loss is a different process. See [male hair loss](/mens-health/male-hair-loss).`,
+Not usually. Common male-pattern scalp hair loss is a different process.`,
     references: refs(R.mlHypogonadism, R.hdT, R.hmLowT, R.nhsHypothyroid, R.mlHairLoss),
-    related: ["low-testosterone", "male-hair-loss", "male-hormonal-imbalance"],
+    related: ["low-testosterone", "male-hormonal-imbalance"],
   },
   {
     slug: "gynaecomastia",
@@ -754,7 +753,7 @@ Exercise reduces fat and builds chest muscle, which helps pseudo-gynaecomastia. 
 
 Breast cancer in men is rare and most lumps are not cancer. It usually appears as a firm, painless lump on one side, often behind the nipple. That is why any new lump needs a doctor.`,
     references: refs(R.nhsGyn, R.hdGyn, R.mlGyn, R.hmBreastCa, R.nhsSteroids),
-    related: ["male-hormonal-imbalance", "low-testosterone", "weight-gain-in-men"],
+    related: ["male-hormonal-imbalance", "low-testosterone"],
   },
   {
     slug: "age-related-hormonal-changes",
@@ -837,7 +836,7 @@ S> Homoeopathy is traditionally used as an individualised approach. There is no 
 
 - Build strength and balance: see [strength training basics](/lifestyle-guidance/exercise/strength-training-basics).
 - Keep your waist in a healthy range: see [waist circumference](/lifestyle-guidance/weight-management/waist-circumference).
-- See [men's health and lifestyle](/lifestyle-guidance/age-based-guidance/mens-health-and-lifestyle) and [healthy ageing for men](/mens-health/healthy-ageing-for-men).
+- See [men's health and lifestyle](/lifestyle-guidance/age-based-guidance/mens-health-and-lifestyle).
 
 ## Questions people ask
 
@@ -853,7 +852,7 @@ Not routinely. Testing is usually done when there are symptoms that fit, after o
 
 healthdirect notes that controlling diabetes and losing weight can improve testosterone levels.`,
     references: refs(R.nhsMaleMeno, R.hdT, R.mlHypogonadism, R.mlAgeingMuscle, R.fdaTainted),
-    related: ["andropause", "low-testosterone", "healthy-ageing-for-men", "heart-health-for-men"],
+    related: ["andropause", "low-testosterone"],
   },
   {
     slug: "andropause",
@@ -953,6 +952,6 @@ No. It is a prescription treatment for confirmed deficiency, not a way to slow a
 
 Start with your family doctor (GP). You can also [find a practitioner](/practitioners) or visit [private help](/mens-health/private-help).`,
     references: refs(R.nhsMaleMeno, R.hdT, R.hmLowT, R.mlHypogonadism, R.fdaTainted),
-    related: ["age-related-hormonal-changes", "low-testosterone", "depression-in-men", "stress-and-anxiety-in-men"],
+    related: ["age-related-hormonal-changes", "low-testosterone"],
   },
 ];

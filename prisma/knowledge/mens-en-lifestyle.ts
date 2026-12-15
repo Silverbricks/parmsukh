@@ -464,7 +464,7 @@ Talk to your doctor about prostate checks in middle age, or earlier if you have 
   },
   {
     slug: "sexual-wellness-education",
-    category: "mh-lifestyle",
+    category: "mh-sexual",
     sort: 7,
     title: "Sexual wellness: consent, safer sex and healthy expectations",
     summary: "Respectful, practical information on consent, safer sex, STI testing, talking with a partner, and why pornography is not a realistic guide to sex — so sexual health can be safe, healthy and mutual.",
@@ -542,7 +542,7 @@ Yes. Nerves are common, especially with a new partner. Talking openly usually he
   },
   {
     slug: "relationship-wellbeing",
-    category: "mh-lifestyle",
+    category: "mh-sexual",
     sort: 8,
     title: "Relationship wellbeing for men",
     summary: "How respect, trust and open communication keep relationships healthy, how couples counselling can help, how stress and health problems affect relationships, and where to find help if there is abuse or violence.",
@@ -594,7 +594,7 @@ E> **Family and domestic violence is never acceptable.** Abuse can be physical, 
 
 ## When to get professional advice
 
-Seek help if arguments are frequent or frightening, if you feel unsafe or controlled, if relationship stress is affecting your mood, sleep, drinking or work, or if sexual problems are causing distress. A doctor can check for health causes and refer you to counselling. If you feel very low: if you are thinking about suicide or self-harm, call your local emergency number or a crisis line now (India: Tele-MANAS 14416; Australia: Lifeline 13 11 14). See [depression in men](/mens-health/depression-in-men).
+Seek help if arguments are frequent or frightening, if you feel unsafe or controlled, if relationship stress is affecting your mood, sleep, drinking or work, or if sexual problems are causing distress. A doctor can check for health causes and refer you to counselling. If you feel very low: if you are thinking about suicide or self-harm, call your local emergency number or a crisis line now (India: Tele-MANAS 14416; Australia: Lifeline 13 11 14).
 
 ## Questions people ask
 
@@ -610,7 +610,7 @@ You can still see a counsellor on your own. Changes in how one person communicat
 
 Yes. Abuse can happen to anyone, and men experiencing it deserve support. Confidential help is available.`,
     references: refs(R.hdRelationships, R.bhcCommunication, R.nhsDv, R.respect),
-    related: ["sexual-wellness-education", "stress-management-for-men", "depression-in-men", "sexual-wellbeing"],
+    related: ["sexual-wellness-education", "sexual-wellbeing"],
   },
   {
     slug: "smoking-and-substance-use-support",

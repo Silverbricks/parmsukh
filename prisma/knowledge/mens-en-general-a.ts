@@ -323,7 +323,7 @@ It can. Being overweight is linked with conditions such as diabetes and high blo
   },
   {
     slug: "diabetes-and-sexual-health",
-    category: "mh-general",
+    category: "mh-sexual",
     sort: 4,
     title: "Diabetes and sexual health",
     summary: "Over time, high blood sugar can damage nerves and blood vessels, which can lead to erection problems and other sexual health concerns. Regular diabetes care helps protect sexual health, and doctors can help confidentially.",
@@ -416,7 +416,7 @@ Many men with diabetes can use them, but only after a doctor checks your heart h
 
 Your GP or diabetes doctor is a good place to start. You can also see our [private help page](/mens-health/private-help).`,
     references: refs(R.niddkSexual, R.whoDiabetes, R.nhsEd, R.fdaTainted),
-    related: ["erectile-dysfunction", "low-testosterone", "weight-gain-in-men", "heart-health-for-men"],
+    related: ["erectile-dysfunction", "low-testosterone"],
   },
   {
     slug: "high-blood-pressure-in-men",

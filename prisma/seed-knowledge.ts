@@ -9,6 +9,7 @@ import { ARTICLES_PART1 } from "./knowledge/homoeopathy-en-part1";
 import { ARTICLES_PART2, CATEGORIES, FAQS } from "./knowledge/homoeopathy-en-part2";
 import { PHYSIO_CATEGORIES, PHYSIO_CATEGORIES_HI, PHYSIO_CATEGORIES_PA } from "./knowledge/physio-categories";
 import { MENS_CATEGORIES, MENS_CATEGORIES_HI, MENS_CATEGORIES_PA } from "./knowledge/mens-categories";
+import { MENS_ARCHIVED } from "./knowledge/mens-scope";
 import { LIFESTYLE_CATEGORIES, LIFESTYLE_CATEGORIES_HI, LIFESTYLE_CATEGORIES_PA } from "./knowledge/lifestyle-categories";
 import { WELLNESS_CATEGORIES, WELLNESS_CATEGORIES_HI, WELLNESS_CATEGORIES_PA } from "./knowledge/wellness-categories";
 import { AYURVEDA_CATEGORIES, AYURVEDA_CATEGORIES_HI, AYURVEDA_CATEGORIES_PA } from "./knowledge/ayurveda-categories";
@@ -83,13 +84,14 @@ async function packs(): Promise<Pack[]> {
     },
     {
       system: "MENS_HEALTH", faqKey: "mens-faq", categories: MENS_CATEGORIES,
-      articles: await list<SeedArticle<string>>([
+      articles: (await list<SeedArticle<string>>([
         ["mens-en-sexual.ts", "MENS_SEXUAL"], ["mens-en-reproductive.ts", "MENS_REPRODUCTIVE"],
         ["mens-en-genital-a.ts", "MENS_GENITAL_A"], ["mens-en-genital-b.ts", "MENS_GENITAL_B"], ["mens-en-hormones.ts", "MENS_HORMONES"],
         ["mens-en-prostate-mental.ts", "MENS_PROSTATE"], ["mens-en-prostate-mental.ts", "MENS_MENTAL"],
         ["mens-en-general-a.ts", "MENS_GENERAL_A"], ["mens-en-general-b.ts", "MENS_GENERAL_B"], ["mens-en-lifestyle.ts", "MENS_LIFESTYLE"],
-      ]),
-      faqs: await list<SeedFaq<string>>([["mens-en-faqs.ts", "MENS_FAQS"]]),
+      ])).filter((a) => !MENS_ARCHIVED.has(a.slug)),
+      // Owner decision 15 Dec 2026: sexual and related problems only; archived pages stay in their files for a later restore.
+      faqs: (await list<SeedFaq<string>>([["mens-en-faqs.ts", "MENS_FAQS"]])).filter((f) => !f.article || !MENS_ARCHIVED.has(f.article)),
       translations: [["hi", mergeTr([MENS_CATEGORIES_HI])], ["pa", mergeTr([MENS_CATEGORIES_PA])]],
     },
     {
@@ -129,7 +131,7 @@ async function seedPack(db: PrismaClient, pack: Pack, opts: { publish: boolean; 
   const catIds = new Map<string, string>();
   for (const c of pack.categories) {
     let row = await db.knowledgeCategory.findUnique({ where: { slug: c.slug } });
-    if (!row) { row = await db.knowledgeCategory.create({ data: { slug: c.slug, system, name: c.name, description: c.description, sort: c.sort, section: c.section ?? "", bodyParts: c.bodyParts ?? "" } }); created.categories++; }
+    if (!row) { row = await db.knowledgeCategory.create({ data: { slug: c.slug, system, name: c.name, description: c.description, sort: c.sort, section: c.section ?? "", bodyParts: c.bodyParts ?? "", active: c.active ?? true } }); created.categories++; }
     catIds.set(c.slug, row.id);
   }
 

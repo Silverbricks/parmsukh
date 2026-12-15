@@ -32,12 +32,12 @@ let guestRef = "", memberRef = "";
 test("hub: hero, 8 topics, common concerns, confidential help, red flags, search", async ({ page }) => {
   await page.goto("/health/mens-health");
   await expect(page.getByTestId("mens-hero")).toContainText("Men's Health Matters");
-  await expect(page.getByTestId("mens-categories").locator("a[href^='/health/mens-health/category/']")).toHaveCount(8);
+  await expect(page.getByTestId("mens-categories").locator("a[href^='/health/mens-health/category/']")).toHaveCount(4);
   await expect(page.getByTestId("mens-common").getByRole("link").first()).toBeVisible();
   await expect(page.getByTestId("mens-confidential").getByRole("link", { name: /private question/i })).toBeVisible();
   await expect(page.getByTestId("mens-red-flags")).toContainText("local emergency number");
-  await page.goto("/health/mens-health?q=prostate");
-  await expect(page.getByTestId("mens-results").getByRole("link", { name: /prostate/i }).first()).toBeVisible();
+  await page.goto("/health/mens-health?q=fertility");
+  await expect(page.getByTestId("mens-results").getByRole("link", { name: /fertility/i }).first()).toBeVisible();
 });
 
 test("category, article and FAQ pages; articles offer private help and say no remedy is advertised", async ({ page }) => {

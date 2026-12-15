@@ -48,7 +48,7 @@ export type SeedFaq<C extends string = KnowledgeCategorySlug> = {
   article?: string;                 // slug of the article that explains more
 };
 
-export type SeedCategory<C extends string = KnowledgeCategorySlug> = { slug: C; name: string; description: string; sort: number; section?: string; bodyParts?: string };
+export type SeedCategory<C extends string = KnowledgeCategorySlug> = { slug: C; name: string; description: string; sort: number; section?: string; bodyParts?: string; active?: boolean };
 
 /**
  * Draft translation of the seeded content for one language. Loaded as ContentTranslation DRAFTS only: a person who
