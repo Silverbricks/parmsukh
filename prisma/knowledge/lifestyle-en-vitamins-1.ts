@@ -34,7 +34,7 @@ export const LIFESTYLE_VITAMINS_1: SeedArticle<LifestyleCategorySlug>[] = [
     sort: 1,
     title: "Vitamin A",
     summary: "What vitamin A does for your eyes, skin and immune system, vegetarian and non-vegetarian food sources, how much is generally recommended, why too much can be harmful (especially in pregnancy), and when to ask a professional.",
-    seoTitle: "Vitamin A: What It Does and Food Sources",
+    seoTitle: "Vitamin A: what it does and food sources",
     seoDescription: "What vitamin A does, plant and animal food sources, general intake figures with context, risks of too much, pregnancy cautions and when to get advice.",
     facts: `Type: Fat-soluble vitamin (stored in the body)
 Main food sources: Carrots, pumpkin, sweet potato, mango, papaya, spinach and other leafy greens, milk, curd, cheese, eggs, oily fish
@@ -119,7 +119,7 @@ Liver is very high in vitamin A. The NHS advises not eating it more than once a 
     sort: 2,
     title: "Vitamin B1 (thiamin)",
     summary: "What thiamin (vitamin B1) does for energy and nerves, everyday Indian foods that provide it, how much is generally recommended, why heavy drinking raises the risk of low levels, and when to ask a professional.",
-    seoTitle: "Vitamin B1 (Thiamin): Role and Food Sources",
+    seoTitle: "Vitamin B1 (thiamin): role and food sources",
     seoDescription: "What thiamin does, wholegrain, pulse and nut sources, general intake figures with context, who is more at risk of low levels, and when to get advice.",
     facts: `Type: Water-soluble B vitamin (little is stored)
 Main food sources: Whole wheat atta, brown or unpolished rice, millets, dal and other pulses, peas, nuts, seeds, eggs, fish, pork
@@ -205,7 +205,7 @@ Thiamin helps release energy from food, but if you already get enough, extra wil
     sort: 3,
     title: "Vitamin B2 (riboflavin)",
     summary: "What riboflavin (vitamin B2) does for energy, skin and eyes, dairy and non-dairy food sources, how much is generally recommended, how to store foods so less is lost, and when to ask a professional.",
-    seoTitle: "Vitamin B2 (Riboflavin): Role and Food Sources",
+    seoTitle: "Vitamin B2 (riboflavin): role and food sources",
     seoDescription: "What riboflavin does, dairy, egg and plant food sources, general intake figures with context, signs linked with low levels, and when to get advice.",
     facts: `Type: Water-soluble B vitamin (little is stored)
 Main food sources: Milk, curd, yoghurt, paneer, eggs, mushrooms, green leafy vegetables, pulses, nuts, fortified cereals
@@ -291,7 +291,7 @@ Yes, with planning. Fortified cereals, mushrooms, pulses, nuts and leafy greens 
     sort: 4,
     title: "Vitamin B3 (niacin)",
     summary: "What niacin (vitamin B3) does for energy, skin, nerves and digestion, vegetarian and non-vegetarian food sources, how much is generally recommended, why high-dose supplements can cause harm, and when to ask a professional.",
-    seoTitle: "Vitamin B3 (Niacin): Role and Food Sources",
+    seoTitle: "Vitamin B3 (niacin): role and food sources",
     seoDescription: "What niacin does, how protein helps your body make it, food sources, general intake figures with context, risks of high doses and when to get advice.",
     facts: `Type: Water-soluble B vitamin (little is stored)
 Main food sources: Peanuts, pulses, whole wheat atta, rice, milk, eggs, fish, chicken, lean meat
@@ -374,7 +374,7 @@ Nicotinamide (also called niacinamide) is a form of vitamin B3. Its use in skin 
     sort: 5,
     title: "Vitamin B6",
     summary: "What vitamin B6 does for energy, blood, nerves and immunity, vegetarian and non-vegetarian food sources, how much is generally recommended, why too much from supplements can damage nerves, and when to ask a professional.",
-    seoTitle: "Vitamin B6: Role, Food Sources and Safety",
+    seoTitle: "Vitamin B6: role, food sources and safety",
     seoDescription: "What vitamin B6 does, food sources such as chickpeas, peanuts and bananas, general intake figures, nerve risks of high doses and when to get advice.",
     facts: `Type: Water-soluble B vitamin
 Main food sources: Chickpeas (chana), soya, peanuts, oats, whole grains, bananas, milk, chicken, fish

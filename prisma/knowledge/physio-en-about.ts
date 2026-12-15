@@ -62,7 +62,7 @@ export const PHYSIO_ARTICLES_ABOUT: SeedArticle<PhysioCategorySlug>[] = [
     sort: 1,
     title: "What is physiotherapy?",
     summary: "Physiotherapy is a regulated health profession that uses movement, exercise, hands-on care and advice to help people move better, manage pain and recover after injury, illness or surgery.",
-    seoTitle: "What Is Physiotherapy? A Plain-Language Guide",
+    seoTitle: "What is physiotherapy? A plain-language guide",
     seoDescription: "What physiotherapists do, how your muscles, bones, joints and nerves work together, who physiotherapy can help, and how the profession is regulated.",
     facts: `Also called: Physio, physical therapy
 Who provides it: Registered physiotherapists
@@ -152,7 +152,7 @@ E> If you have sudden severe pain after a fall or accident, chest pain, trouble 
     sort: 2,
     title: "How physiotherapy works: what to expect",
     summary: "A step-by-step guide to physiotherapy: the first consultation, physical assessment, planning, treatment and exercises, checking progress and staying well, plus what to bring and questions to ask.",
-    seoTitle: "How Physiotherapy Works: What to Expect",
+    seoTitle: "How physiotherapy works: what to expect",
     seoDescription: "What happens at a physiotherapy appointment, from first consultation to recovery, what to wear and bring, and good questions to ask your physiotherapist.",
     facts: `Steps: Consultation, assessment, planning, treatment, progress checks, maintenance
 Referral needed: Often not (check local rules and insurance)
@@ -243,7 +243,7 @@ When you are ready, you can [find a registered physiotherapist](/practitioners?t
     sort: 3,
     title: "Benefits and limits of physiotherapy",
     summary: "What physiotherapy can realistically help with, how strong the evidence is for different benefits, and its honest limits: it is not a cure, not every condition improves, and it works best with your active involvement.",
-    seoTitle: "Physiotherapy Benefits and Limits: An Honest Guide",
+    seoTitle: "Physiotherapy benefits and limits: an honest guide",
     seoDescription: "What physiotherapy can help with, how strong the evidence is, and its limits, including when you need a doctor or other care instead.",
     facts: `Strongest evidence: Exercise-based care for many joint, back and balance problems
 Works best when: You take an active part
@@ -349,7 +349,7 @@ When you are ready, you can [find a registered physiotherapist](/practitioners?t
     sort: 4,
     title: "Physiotherapist or orthopaedic doctor: who should I see?",
     summary: "How physiotherapists and orthopaedic doctors differ in training and role, when each is the right first step, how they work together, and the warning signs that mean you should see a doctor first.",
-    seoTitle: "Physiotherapist or Orthopaedic Doctor? Who to See",
+    seoTitle: "Physiotherapist or orthopaedic doctor? Who to see",
     seoDescription: "The difference between a physiotherapist and an orthopaedic doctor, when to see each, how they work together, and red flags that need a doctor first.",
     facts: `Physiotherapist: Movement, exercise, hands-on care, rehabilitation
 Orthopaedic doctor: Medical diagnosis, tests, medicines, injections and surgery
@@ -445,7 +445,7 @@ i> PARMSUKH does not diagnose or decide who you should see. This page is general
     sort: 1,
     title: "Musculoskeletal physiotherapy",
     summary: "Musculoskeletal physiotherapy helps with problems of the muscles, bones, joints, tendons and ligaments, such as back pain, neck pain, joint pain and sprains. It is the most common type of physiotherapy.",
-    seoTitle: "Musculoskeletal Physiotherapy: Joints, Muscles, Back",
+    seoTitle: "Musculoskeletal physiotherapy: joints, muscles, back",
     seoDescription: "What musculoskeletal physiotherapy is, who it may help, common conditions such as back pain and arthritis, treatment approaches and when to seek help.",
     facts: `Focus: Muscles, bones, joints, tendons and ligaments
 Also called: MSK or outpatient physiotherapy
@@ -512,7 +512,7 @@ You can [find a registered physiotherapist](/practitioners?type=PHYSIOTHERAPY) o
     sort: 2,
     title: "Sports physiotherapy",
     summary: "Sports physiotherapy helps active people and athletes recover from sports injuries, return to their sport safely and reduce the chance of injury, from weekend cricketers to professional players.",
-    seoTitle: "Sports Physiotherapy: Injury Recovery and Return to Sport",
+    seoTitle: "Sports physiotherapy: injury recovery and return to sport",
     seoDescription: "What sports physiotherapy is, who it helps, common sports injuries, treatment approaches, return-to-sport goals and when to see a doctor first.",
     facts: `Focus: Sports and exercise injuries, return to sport
 Who: Anyone who is active, not only professional athletes`,
@@ -577,7 +577,7 @@ You can [find a registered physiotherapist](/practitioners?type=PHYSIOTHERAPY) o
     sort: 3,
     title: "Neurological physiotherapy",
     summary: "Neurological physiotherapy helps people whose movement is affected by conditions of the brain, spinal cord and nerves, such as stroke, Parkinson's disease, multiple sclerosis and spinal cord injury.",
-    seoTitle: "Neurological Physiotherapy: Stroke, Parkinson's and More",
+    seoTitle: "Neurological physiotherapy: stroke, Parkinson's and more",
     seoDescription: "How neurological physiotherapy helps people with stroke, Parkinson's, MS and nerve conditions to move, balance and live as independently as possible.",
     facts: `Focus: Movement problems caused by brain, spinal cord or nerve conditions
 Works with: Doctors, occupational therapists, speech therapists, nurses, families`,
@@ -645,7 +645,7 @@ You can [find a registered physiotherapist](/practitioners?type=PHYSIOTHERAPY) o
     sort: 4,
     title: "Orthopaedic and post-surgical physiotherapy",
     summary: "Orthopaedic and post-surgical physiotherapy helps people recover after fractures and bone, joint or ligament surgery, such as knee or hip replacement, working alongside the surgical team.",
-    seoTitle: "Physiotherapy After Surgery and Fractures",
+    seoTitle: "Physiotherapy after surgery and fractures",
     seoDescription: "How physiotherapy helps after joint replacement, ligament repair and broken bones: what to expect, goals, and warning signs to report to your surgeon.",
     facts: `Focus: Recovery after fractures and orthopaedic surgery
 Works with: Orthopaedic surgeons and hospital teams
@@ -710,7 +710,7 @@ You can [find a registered physiotherapist](/practitioners?type=PHYSIOTHERAPY) o
     sort: 5,
     title: "Physiotherapy for older people",
     summary: "Geriatric physiotherapy helps older people stay strong, steady and independent, with a focus on balance, falls prevention, joint pain, recovery after illness and staying active.",
-    seoTitle: "Physiotherapy for Older People: Balance and Falls",
+    seoTitle: "Physiotherapy for older people: balance and falls",
     seoDescription: "How physiotherapy helps older adults with balance, falls prevention, arthritis, recovery after hospital and staying independent at home.",
     facts: `Focus: Strength, balance, mobility and independence in later life
 Also called: Physiotherapy for older people, gerontological physiotherapy`,
@@ -775,7 +775,7 @@ See also [standing balance practice](/physiotherapy/exercises/standing-balance-p
     sort: 6,
     title: "Paediatric physiotherapy (children)",
     summary: "Paediatric physiotherapy helps babies, children and teenagers with movement, development, injury and long-term conditions, working closely with parents, guardians and schools.",
-    seoTitle: "Paediatric Physiotherapy: Physio for Children",
+    seoTitle: "Paediatric physiotherapy: physio for children",
     seoDescription: "How physiotherapy helps babies, children and teenagers with development, injuries and conditions like cerebral palsy, and the role of parents.",
     facts: `Focus: Movement and development from birth to adolescence
 Key partners: Parents, guardians, carers and schools`,
@@ -852,7 +852,7 @@ You can [find a registered physiotherapist](/practitioners?type=PHYSIOTHERAPY) o
     sort: 7,
     title: "Cardiopulmonary physiotherapy (heart and lungs)",
     summary: "Cardiopulmonary physiotherapy helps people with heart and lung conditions breathe more easily, clear their chest, build fitness and recover after illness or surgery, often through cardiac or pulmonary rehabilitation.",
-    seoTitle: "Cardiopulmonary Physiotherapy: Heart and Lung Rehab",
+    seoTitle: "Cardiopulmonary physiotherapy: heart and lung rehab",
     seoDescription: "How physiotherapy helps with COPD, asthma, heart conditions and recovery after surgery, including pulmonary and cardiac rehabilitation.",
     facts: `Focus: Breathing, chest clearance and fitness for heart and lung conditions
 Often part of: Cardiac rehabilitation and pulmonary rehabilitation programmes`,
@@ -921,7 +921,7 @@ You can [find a registered physiotherapist](/practitioners?type=PHYSIOTHERAPY) o
     sort: 8,
     title: "Women's health and pelvic health physiotherapy",
     summary: "Women's health physiotherapy helps with pelvic floor problems, bladder and bowel leakage, pregnancy-related pain and recovery after childbirth. Pelvic health physiotherapists have extra training in these areas.",
-    seoTitle: "Women's Health Physiotherapy: Pelvic Floor and Pregnancy",
+    seoTitle: "Women's health physiotherapy: pelvic floor and pregnancy",
     seoDescription: "How pelvic health physiotherapy helps with bladder leakage, pelvic floor problems, pregnancy pain and recovery after birth, and when to see a doctor.",
     facts: `Focus: Pelvic floor, pregnancy and after childbirth
 Also called: Pelvic health physiotherapy, continence physiotherapy
@@ -992,7 +992,7 @@ You can [find a registered physiotherapist](/practitioners?type=PHYSIOTHERAPY) o
     sort: 9,
     title: "Vestibular physiotherapy (dizziness and balance)",
     summary: "Vestibular physiotherapy helps people with dizziness, vertigo and balance problems caused by the inner ear and balance system. Sudden dizziness can also be a sign of stroke, which needs emergency care.",
-    seoTitle: "Vestibular Physiotherapy: Dizziness, Vertigo, Balance",
+    seoTitle: "Vestibular physiotherapy: dizziness, vertigo, balance",
     seoDescription: "How vestibular physiotherapy helps with vertigo, dizziness and balance problems, and the warning signs that mean dizziness is an emergency.",
     facts: `Focus: Dizziness, vertigo and balance from the inner ear and balance system
 Important: Sudden dizziness with stroke signs is an emergency`,
@@ -1058,7 +1058,7 @@ You can [find a registered physiotherapist](/practitioners?type=PHYSIOTHERAPY) o
     sort: 10,
     title: "Occupational rehabilitation (return to work)",
     summary: "Occupational rehabilitation helps people return to work safely after injury or illness, and helps prevent work-related problems, through work-focused exercise, advice and planning with employers.",
-    seoTitle: "Occupational Rehabilitation: Returning to Work",
+    seoTitle: "Occupational rehabilitation: returning to work",
     seoDescription: "How work-focused physiotherapy and rehabilitation help people return to work after injury or illness, and reduce work-related aches and injuries.",
     facts: `Focus: Returning to work and staying healthy at work
 Works with: Workers, employers, doctors, insurers and occupational therapists`,
@@ -1120,7 +1120,7 @@ You can [find a registered physiotherapist](/practitioners?type=PHYSIOTHERAPY) o
     sort: 11,
     title: "Hand therapy",
     summary: "Hand therapy is specialised care for injuries and conditions of the hand, wrist, elbow and arm, provided by physiotherapists or occupational therapists with extra training, often after injury or surgery.",
-    seoTitle: "Hand Therapy: Hand, Wrist and Elbow Rehabilitation",
+    seoTitle: "Hand therapy: hand, wrist and elbow rehabilitation",
     seoDescription: "What hand therapy is, who it helps, common hand and wrist conditions, treatment such as splints and exercise, and when to see a doctor.",
     facts: `Focus: Hand, wrist, elbow and arm
 Provided by: Physiotherapists or occupational therapists with extra training

@@ -46,7 +46,7 @@ export const MENS_GENERAL_B: SeedArticle<MensHealthCategorySlug>[] = [
     sort: 7,
     title: "Heart health for men",
     summary: "Heart disease is a leading cause of death worldwide, and many risk factors can be checked and improved. Learn the warning signs, when chest pain is an emergency, and how doctors assess heart health.",
-    seoTitle: "Heart Health for Men: Warning Signs and Check-ups",
+    seoTitle: "Heart health for men: warning signs and check-ups",
     seoDescription: "Heart disease in men: warning signs, risk factors, when chest pain is an emergency, heart check-ups and everyday habits that support a healthy heart.",
     facts: `Also called: cardiovascular health, heart and blood vessel health
 Common signs: chest pain or tightness, breathlessness, tiredness on exertion, palpitations, swollen ankles
@@ -147,7 +147,7 @@ They can be. The same blood vessel changes can affect both, so a doctor may chec
     sort: 8,
     title: "Fatigue and weakness in men",
     summary: "Feeling tired all the time is very common and often linked to sleep, stress or lifestyle, but it can also be a sign of a health problem such as anaemia, diabetes or thyroid disease. Learn when to get checked.",
-    seoTitle: "Fatigue and Weakness in Men: Causes and When to Get Help",
+    seoTitle: "Fatigue and weakness in men: causes and when to get help",
     seoDescription: "Why men feel tired all the time: common causes, warning signs, the tests a doctor may do, and everyday habits that support energy levels.",
     facts: `Also called: tiredness, exhaustion, lack of energy
 Common signs: tired all the time, low energy, poor concentration, heavy or weak muscles, low mood
@@ -251,7 +251,7 @@ Low mood and tiredness often go together. Talking to a doctor or counsellor is a
     sort: 9,
     title: "Poor sleep in men (insomnia and sleep apnoea)",
     summary: "Trouble sleeping, waking unrefreshed or loud snoring can affect mood, energy, work and heart health. Learn about insomnia and sleep apnoea, and why loud snoring with pauses in breathing needs a doctor.",
-    seoTitle: "Poor Sleep in Men: Insomnia, Snoring and Sleep Apnoea",
+    seoTitle: "Poor sleep in men: insomnia, snoring and sleep apnoea",
     seoDescription: "Poor sleep in men: insomnia, loud snoring and sleep apnoea, common causes, when to see a doctor, sleep tests and practical habits for better sleep.",
     facts: `Also called: insomnia, sleeplessness, obstructive sleep apnoea (OSA)
 Common signs: trouble falling or staying asleep, waking unrefreshed, loud snoring, daytime sleepiness
@@ -354,7 +354,7 @@ Needs vary from person to person. A good sign is waking up refreshed and staying
     sort: 10,
     title: "Back pain in men",
     summary: "Back pain is very common and usually improves within a few weeks with gentle activity. Learn the common causes, the red flags that need emergency care, and how doctors and physiotherapists help.",
-    seoTitle: "Back Pain in Men: Causes, Red Flags and Recovery",
+    seoTitle: "Back pain in men: causes, red flags and recovery",
     seoDescription: "Back pain in men: common causes, emergency red flags such as loss of bladder control, how it is assessed, physiotherapy and everyday habits for recovery.",
     facts: `Also called: low back pain, lumbago, sciatica (when pain spreads down the leg)
 Common signs: aching or stiff lower back, muscle spasm, pain spreading to buttock or leg, pain on bending
@@ -451,7 +451,7 @@ It can. Staying active and building strength are among the best ways to reduce t
     sort: 11,
     title: "Joint pain in men",
     summary: "Joint pain is common, especially in the knees, hips, hands and feet. It can come from injury, wear and tear (osteoarthritis), gout or inflammation. Learn the warning signs and how doctors assess it.",
-    seoTitle: "Joint Pain in Men: Causes, Warning Signs and Care",
+    seoTitle: "Joint pain in men: causes, warning signs and care",
     seoDescription: "Joint pain in men: osteoarthritis, gout, injury and inflammatory arthritis, when a hot swollen joint is urgent, assessment and everyday joint care.",
     facts: `Also called: arthralgia, arthritis (when there is inflammation or joint damage)
 Common signs: aching or stiff joints, swelling, reduced movement, pain on walking or using the joint
@@ -551,7 +551,7 @@ No. Genes, kidney function, some medicines and weight also play a part. Diet can
     sort: 12,
     title: "Digestive problems in men",
     summary: "Indigestion, acid reflux, bloating, constipation and irritable bowel syndrome are common and often linked to diet, stress and lifestyle. Learn the red flags, such as blood in your stool, that need prompt care.",
-    seoTitle: "Digestive Problems in Men: Symptoms and Red Flags",
+    seoTitle: "Digestive problems in men: symptoms and red flags",
     seoDescription: "Common digestive problems in men: indigestion, reflux, bloating, constipation and IBS, red flags that need prompt care, tests and everyday gut habits.",
     facts: `Also called: indigestion (dyspepsia), acid reflux, heartburn, irritable bowel syndrome (IBS)
 Common signs: heartburn, bloating, tummy pain, burping, constipation, diarrhoea, feeling full quickly

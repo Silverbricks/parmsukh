@@ -82,7 +82,7 @@ export const LIFESTYLE_HEALTH_HABITS: SeedArticle<LifestyleCategorySlug>[] = [
     sort: 1,
     title: "What is good health?",
     summary: "Good health is more than not being sick. This page explains the World Health Organization's idea of health, how body, mind and relationships fit together, and why health looks different for every person.",
-    seoTitle: "What Is Good Health? A Plain-Language Guide",
+    seoTitle: "What is good health? A plain-language guide",
     seoDescription: "What good health means, the WHO definition, how physical, mental and social wellbeing connect, and simple ways to look after your health every day.",
     facts: `WHO definition: complete physical, mental and social wellbeing, not only the absence of disease
 Good health looks: different for every person and every stage of life
@@ -157,7 +157,7 @@ Pick one habit you feel ready for, such as a 10-minute walk after dinner, and bu
     sort: 2,
     title: "What is a healthy lifestyle?",
     summary: "A healthy lifestyle is the everyday pattern of eating, moving, sleeping, managing stress and connecting with others that supports good health. This page explains the main building blocks and how to start small.",
-    seoTitle: "What Is a Healthy Lifestyle? The Main Building Blocks",
+    seoTitle: "What is a healthy lifestyle? The main building blocks",
     seoDescription: "The building blocks of a healthy lifestyle: food, movement, sleep, stress, relationships, tobacco and alcohol, and how to make small changes that last.",
     facts: `Building blocks: food, movement, sleep, stress, relationships, tobacco and alcohol
 Best approach: small, steady changes you can keep
@@ -233,7 +233,7 @@ The building blocks are similar, but the details differ with age, health, cultur
     sort: 3,
     title: "Physical, mental and social wellbeing",
     summary: "Health has three linked parts: body, mind and relationships. This page explains each part, how they affect one another, and simple ways to look after all three.",
-    seoTitle: "Physical, Mental and Social Wellbeing Explained",
+    seoTitle: "Physical, mental and social wellbeing explained",
     seoDescription: "How physical, mental and social wellbeing connect, what affects each one, and simple everyday ways to care for your body, mind and relationships.",
     body: `When people talk about wellbeing, they often mean three things together: how your body feels, how your mind feels, and how connected you are to others. These three parts are closely linked, and caring for one often helps the others.
 
@@ -313,7 +313,7 @@ For many people, yes. Even a short walk outdoors can help you feel calmer.`,
     sort: 4,
     title: "Preventive health and check-ups",
     summary: "Preventive health means finding risks and problems early, before they cause harm. This page explains health checks, screening and vaccinations in general terms, and where to find the official schedule for your age and country.",
-    seoTitle: "Preventive Health Check-Ups and Screening Explained",
+    seoTitle: "Preventive health check-ups and screening explained",
     seoDescription: "What preventive health check-ups and screening are, why they matter, what to ask your doctor, and where to find official screening advice for your country.",
     facts: `Purpose: find risks or problems early, often before symptoms
 Includes: health checks, screening tests, vaccinations, healthy habits
@@ -395,7 +395,7 @@ No. Healthy habits lower risk, but checks still help find problems that habits a
     sort: 5,
     title: "How lifestyle affects the body",
     summary: "Everyday habits such as eating, moving, sleeping, smoking and drinking alcohol affect the heart, blood sugar, muscles, bones, gut and mind. This page explains how, in plain words.",
-    seoTitle: "How Lifestyle Affects Your Body and Long-Term Health",
+    seoTitle: "How lifestyle affects your body and long-term health",
     seoDescription: "How food, movement, sleep, stress, tobacco and alcohol affect your heart, blood sugar, bones, gut and mood, and simple changes that help over time.",
     body: `Your body responds every day to what you eat, how much you move, how well you sleep and how you handle stress. Over months and years, these daily patterns shape your health. This page explains the main links in simple terms.
 
@@ -481,7 +481,7 @@ No. Enjoy favourite foods in smaller amounts or less often, as part of an overal
     sort: 6,
     title: "Wellness education and medical treatment: what's the difference?",
     summary: "General wellness education helps you understand healthy habits. Medical treatment is personal care from a qualified health professional. This page explains the difference and why lifestyle changes never replace prescribed care.",
-    seoTitle: "Wellness Education vs Medical Treatment",
+    seoTitle: "Wellness education vs medical treatment",
     seoDescription: "How general wellness education differs from medical treatment, why lifestyle changes support but never replace prescribed care, and how to use both safely.",
     facts: `Wellness education: general information for everyone
 Medical treatment: personal diagnosis and care from a qualified professional
@@ -557,7 +557,7 @@ Many people do. Tell your doctor and pharmacist what you use, so they can check 
     sort: 1,
     title: "A healthy morning routine",
     summary: "A calm, regular start to the day can support better sleep, energy and mood. This page shares simple morning habits, from waking at a steady time to daylight, movement and breakfast, with a daily checklist.",
-    seoTitle: "A Healthy Morning Routine: Simple Habits to Try",
+    seoTitle: "A healthy morning routine: simple habits to try",
     seoDescription: "Simple morning habits that support energy and mood: a steady wake time, daylight, a drink of water, gentle movement and a balanced breakfast.",
     body: `How you start the morning can set the tone for the whole day. A healthy morning routine does not need to be long or complicated. A few small, steady habits can help you feel more awake and organised.
 
@@ -635,7 +635,7 @@ Any time that suits you is fine. Morning works well for some people because the 
     sort: 2,
     title: "Regular meal times",
     summary: "Eating at roughly regular times can help manage hunger, energy and food choices. This page explains why meal timing matters, how to build a pattern that suits your day, and when to get professional advice.",
-    seoTitle: "Regular Meal Times: Why They Help and How to Start",
+    seoTitle: "Regular meal times: why they help and how to start",
     seoDescription: "Why eating at regular times can help energy, hunger and food choices, how to plan meals around work and family, and common timing mistakes to avoid.",
     body: `Busy days, long commutes and late nights can make meal times irregular. Many people skip meals, then eat a large amount late at night. Eating at roughly regular times is a simple habit that can help your energy and food choices.
 
@@ -703,7 +703,7 @@ Try to keep a regular pattern around your shifts, with a main meal before work a
     sort: 3,
     title: "Reducing sitting time",
     summary: "Many of us sit for most of the day at work, while travelling and in front of screens. This page explains why long sitting matters for health and simple ways to break it up at home, at work and during leisure time.",
-    seoTitle: "Reducing Sitting Time: Simple Ways to Move More",
+    seoTitle: "Reducing sitting time: simple ways to move more",
     seoDescription: "Why long periods of sitting affect health, what WHO and Australian guidelines say, and easy ways to break up sitting at work, at home and on screens.",
     facts: `Sedentary behaviour: sitting, reclining or lying while awake with little energy use
 WHO advice: limit sedentary time and replace some with activity of any intensity
@@ -788,7 +788,7 @@ Yes. Light activity such as cleaning, cooking and gardening breaks up sitting ti
     sort: 4,
     title: "Healthy screen habits",
     summary: "Phones, computers and TVs are part of daily life. This page explains how screen use can affect eyes, posture, sleep and mood, and simple habits for using screens in a healthier way for adults and families.",
-    seoTitle: "Healthy Screen Habits for Eyes, Sleep and Mood",
+    seoTitle: "Healthy screen habits for eyes, sleep and mood",
     seoDescription: "How screens can affect your eyes, posture, sleep and mood, and practical habits for healthier screen use at work, at home and for children.",
     body: `Screens help us work, learn, stay in touch and relax. But long hours on phones, laptops and TVs can affect the eyes, neck and back, sleep and mood. Healthy screen habits are about using screens in ways that work for you, not against you.
 
@@ -874,7 +874,7 @@ It depends on age, work and what you use screens for. Watch for effects on sleep
     sort: 5,
     title: "A healthy evening routine",
     summary: "A calm, regular evening helps your body and mind get ready for sleep. This page covers simple evening habits, from a lighter dinner and a short walk to winding down without screens.",
-    seoTitle: "A Healthy Evening Routine for Better Rest",
+    seoTitle: "A healthy evening routine for better rest",
     seoDescription: "Simple evening habits that help you relax and sleep well: earlier, lighter dinners, a short walk, less caffeine and screens, and a calm wind-down time.",
     body: `Evenings are often when the day's stress catches up with us. Dinner, chores, family time and screens can all compete for the last few hours. A simple, regular evening routine can help you relax and sleep better.
 
@@ -956,7 +956,7 @@ It depends on age. See [How much sleep by age](/lifestyle-guidance/sleep/how-muc
     sort: 6,
     title: "Workplace wellness",
     summary: "Work affects health through hours, sitting, stress, food and relationships. This page explains simple habits for staying well at work, in an office, on site or at home, and when to seek support.",
-    seoTitle: "Workplace Wellness: Staying Healthy at Work",
+    seoTitle: "Workplace wellness: staying healthy at work",
     seoDescription: "Simple ways to stay well at work: breaking up sitting, healthy food and drinks, managing stress, work-life balance, and when to seek help.",
     body: `Most adults spend a large part of their week working, whether in an office, shop, factory, farm, hospital, school or at home. Work can give purpose, income and friendship. It can also bring long hours, stress and too much sitting. Small habits can make the working day healthier.
 
@@ -1051,7 +1051,7 @@ They can be a helpful starting point. Share results with your own doctor for fol
     sort: 1,
     title: "Handwashing",
     summary: "Washing hands well with soap and water is one of the simplest ways to prevent the spread of infections. This page explains when and how to wash your hands, and when hand sanitiser is useful.",
-    seoTitle: "Handwashing: When and How to Wash Your Hands",
+    seoTitle: "Handwashing: when and how to wash your hands",
     seoDescription: "Why handwashing matters, the key times to wash, a step-by-step method of about 20 seconds with soap and water, and when to use hand sanitiser instead.",
     facts: `Best method: soap and clean running water
 Time: at least 20 seconds of rubbing (about two rounds of "Happy Birthday")
@@ -1145,7 +1145,7 @@ When soap and water are not available and your hands are not visibly dirty. Use 
     sort: 2,
     title: "Oral hygiene: caring for teeth and gums",
     summary: "Looking after your teeth and gums helps prevent tooth decay, gum disease and bad breath. This page explains how to brush and clean between teeth, how food and tobacco affect your mouth, and when to see a dentist.",
-    seoTitle: "Oral Hygiene: How to Care for Your Teeth and Gums",
+    seoTitle: "Oral hygiene: how to care for your teeth and gums",
     seoDescription: "How to brush and clean between your teeth, how sugar and tobacco affect your mouth, and when to see a dentist for check-ups or problems.",
     facts: `Brushing: twice a day for about 2 minutes, with fluoride toothpaste
 Last brush: before bed, an important time
@@ -1237,7 +1237,7 @@ There is little good evidence for it, and some products may be abrasive or low i
     sort: 3,
     title: "Skin care basics",
     summary: "Your skin protects your body every day. This page covers simple skin care: gentle washing, moisturising, sun protection and healthy habits, plus which products to be careful with and when to see a doctor.",
-    seoTitle: "Skin Care Basics: Simple Daily Habits",
+    seoTitle: "Skin care basics: simple daily habits",
     seoDescription: "Simple skin care: gentle cleansing, moisturising, sun protection, healthy habits, products to be careful with, and when to see a doctor about skin changes.",
     facts: `Daily basics: gentle cleansing, moisturising, sun protection
 Sunscreen (Australian advice): SPF 30 or above, broad spectrum, when UV index is 3 or higher

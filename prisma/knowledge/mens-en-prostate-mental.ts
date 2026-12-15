@@ -46,7 +46,7 @@ export const MENS_PROSTATE: SeedArticle<MensHealthCategorySlug>[] = [
     sort: 1,
     title: "Prostatitis (inflammation of the prostate)",
     summary: "Prostatitis means the prostate gland is inflamed or infected. It can cause pain, burning when passing urine and pelvic discomfort. It needs a doctor's assessment, and infections need prescribed treatment.",
-    seoTitle: "Prostatitis: Symptoms, Causes and When to See a Doctor",
+    seoTitle: "Prostatitis: symptoms, causes and when to see a doctor",
     seoDescription: "Learn what prostatitis is, its common signs, why it needs a doctor's assessment and treatment, and what research says about natural approaches.",
     facts: `Also called: inflammation of the prostate
 Common signs: pain or burning when passing urine, needing to urinate often, pelvic or genital pain, fever
@@ -145,7 +145,7 @@ Yes. Symptoms often improve over time with a combination of treatments chosen wi
     sort: 2,
     title: "Enlarged prostate (benign prostatic hyperplasia, BPH)",
     summary: "An enlarged prostate is common as men get older and can cause a weak flow, frequent urination and waking at night to pass urine. It is not cancer, but urinary symptoms should always be checked by a doctor.",
-    seoTitle: "Enlarged Prostate (BPH): Symptoms, Checks and Care",
+    seoTitle: "Enlarged prostate (BPH): symptoms, checks and care",
     seoDescription: "What an enlarged prostate (BPH) is, common urinary symptoms, how doctors check it, PSA testing as a shared decision, and what research says on saw palmetto.",
     facts: `Also called: benign prostatic hyperplasia (BPH), benign prostate enlargement
 Common signs: weak or slow flow, straining, frequent urination, waking at night to urinate, dribbling
@@ -249,7 +249,7 @@ Not always. Many men manage with lifestyle changes or medicines.`,
     sort: 3,
     title: "Frequent urination (passing urine often)",
     summary: "Needing to pass urine more often than usual, during the day or at night, is common in men. It has many possible causes, from drinks and medicines to infection, diabetes or prostate changes, so it is worth checking with a doctor.",
-    seoTitle: "Frequent Urination in Men: Causes and When to Get Help",
+    seoTitle: "Frequent urination in men: causes and when to get help",
     seoDescription: "Why men may need to pass urine often, day or night, the common causes, how a doctor checks it, and simple habits that may help.",
     facts: `Also called: urinary frequency; at night, nocturia
 Common signs: passing urine often, sudden urges, waking at night to urinate, passing small amounts
@@ -351,7 +351,7 @@ It can be. Frequent urination with excessive thirst or tiredness should be check
     sort: 4,
     title: "Difficulty passing urine (urinary retention)",
     summary: "Trouble starting to pass urine, a weak flow or not emptying the bladder fully is common in men, often because of prostate changes. Being unable to pass urine at all needs urgent same-day medical care.",
-    seoTitle: "Difficulty Passing Urine in Men: Causes and Urgent Signs",
+    seoTitle: "Difficulty passing urine in men: causes and urgent signs",
     seoDescription: "Why men may find it hard to pass urine, the urgent warning signs, how doctors check the bladder and prostate, and what treatment involves.",
     facts: `Also called: urinary hesitancy, urinary retention
 Common signs: slow start, weak or stop-start flow, straining, dribbling, feeling the bladder is still full
@@ -457,7 +457,7 @@ Long-term retention can affect the kidneys, which is why it needs checking.`,
     sort: 5,
     title: "Blood in urine (haematuria)",
     summary: "Blood in urine can make it look pink, red or brown. It is often caused by something treatable, such as an infection, but it should always be checked promptly by a doctor, even if it happens only once and there is no pain.",
-    seoTitle: "Blood in Urine (Haematuria): Why It Needs Checking",
+    seoTitle: "Blood in urine (haematuria): why it needs checking",
     seoDescription: "Why blood in urine should always be checked by a doctor, even once and without pain, the possible causes, and what tests may involve.",
     facts: `Also called: haematuria
 Common signs: pink, red or brown urine, blood clots in urine, sometimes no other symptoms
@@ -555,7 +555,7 @@ Very hard exercise can sometimes do this, but a doctor should still check it rat
     sort: 6,
     title: "Kidney and urinary health",
     summary: "The kidneys and urinary system filter waste and control fluids. Kidney disease often has no symptoms early, so men with diabetes, high blood pressure or other risk factors benefit from regular checks with a doctor.",
-    seoTitle: "Kidney and Urinary Health for Men: Risks and Checks",
+    seoTitle: "Kidney and urinary health for men: risks and checks",
     seoDescription: "How the kidneys and urinary system work, common problems such as kidney disease, stones and infections, who should be checked, and habits that help.",
     facts: `Common signs: often none early; later tiredness, swollen ankles, foamy urine, waking at night to urinate
 See a doctor: for regular checks if you have diabetes or high blood pressure, and for any urinary symptoms
@@ -660,7 +660,7 @@ export const MENS_MENTAL: SeedArticle<MensHealthCategorySlug>[] = [
     sort: 1,
     title: "Stress and anxiety in men",
     summary: "Stress and anxiety are common in men and can show up as worry, irritability, poor sleep, physical tension or drinking more. Help is available, and talking to a doctor or counsellor is a normal, confidential step.",
-    seoTitle: "Stress and Anxiety in Men: Signs and Getting Support",
+    seoTitle: "Stress and anxiety in men: signs and getting support",
     seoDescription: "How stress and anxiety can affect men, signs that are easy to miss, when to get help, and what treatment and everyday habits can involve.",
     facts: `Also called: generalised anxiety disorder (GAD) when worry is ongoing and hard to control
 Common signs: constant worry, irritability, poor sleep, tense muscles, racing heart, drinking more
@@ -765,7 +765,7 @@ Not necessarily. Many people improve with talking therapies and self-help. A doc
     sort: 2,
     title: "Depression in men",
     summary: "Depression is a common, treatable health condition. In men it can show up as irritability, anger, tiredness or drinking more, rather than sadness, and men are less likely to get treatment. Support works, and asking for help is a strong step.",
-    seoTitle: "Depression in Men: Signs, Support and Treatment",
+    seoTitle: "Depression in men: signs, support and treatment",
     seoDescription: "How depression can show differently in men, such as irritability, anger or alcohol use, when to get help, and what treatment and support involve.",
     facts: `Common signs: low mood, irritability or anger, loss of interest, tiredness, poor sleep, drinking more
 See a doctor: if you have felt down or not yourself for more than 2 weeks
@@ -870,7 +870,7 @@ Check in privately, listen without judging, and encourage them to see a doctor. 
     sort: 3,
     title: "Stress management for men",
     summary: "Practical, everyday ways to manage stress: staying active, sleeping well, talking to someone, cutting down on alcohol and planning your time. Includes common mistakes and when to get professional support.",
-    seoTitle: "Stress Management for Men: Practical Everyday Tips",
+    seoTitle: "Stress management for men: practical everyday tips",
     seoDescription: "Simple, practical ways for men to manage everyday stress, common mistakes to avoid, and when to talk to a doctor or counsellor.",
     facts: `Common signs: irritability, poor sleep, tense muscles, headaches, drinking more, feeling overwhelmed
 See a doctor: if stress lasts for weeks or affects work, relationships or sleep

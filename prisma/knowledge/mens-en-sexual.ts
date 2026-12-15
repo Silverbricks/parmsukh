@@ -41,7 +41,7 @@ export const MENS_SEXUAL: SeedArticle<MensHealthCategorySlug>[] = [
     sort: 1,
     title: "Erectile dysfunction (ED)",
     summary: "Erectile dysfunction means regularly finding it hard to get or keep an erection firm enough for sex. It is common and treatable, and it can be an early warning sign of heart disease or diabetes, so a confidential doctor check matters.",
-    seoTitle: "Erectile Dysfunction (ED): Causes, Checks and Care",
+    seoTitle: "Erectile dysfunction (ED): causes, checks and care",
     seoDescription: "What erectile dysfunction is, common causes, why it can be an early sign of heart disease or diabetes, and how doctors assess and treat it.",
     facts: `Also called: ED, impotence, erection problems
 Common signs: hard to get an erection, hard to keep it, softer erections, less confidence about sex
@@ -151,7 +151,7 @@ No. They may be fake or contain the wrong ingredients, and a doctor must check t
     sort: 2,
     title: "Premature ejaculation (PE)",
     summary: "Premature ejaculation means regularly ejaculating sooner than you or your partner would like, with little control, causing distress. It is one of the most common sexual concerns in men, and doctors and therapists can help.",
-    seoTitle: "Premature Ejaculation: Causes, Assessment and Help",
+    seoTitle: "Premature ejaculation: causes, assessment and help",
     seoDescription: "What premature ejaculation is, why it happens, how a doctor assesses it and the treatment approaches available. Plain-language, confidential guidance.",
     facts: `Also called: PE, early ejaculation, rapid ejaculation
 Common signs: ejaculating very soon after sex starts, little sense of control, worry or frustration
@@ -249,7 +249,7 @@ Yes. Doctors discuss PE often, and you can ask for a confidential appointment. S
     sort: 3,
     title: "Delayed ejaculation",
     summary: "Delayed ejaculation means it takes a very long time, or is not possible, to ejaculate during sex despite enough arousal. Medicines, health conditions and emotional factors can all play a part, and a doctor can help find the cause.",
-    seoTitle: "Delayed Ejaculation: Causes, Medicines and Help",
+    seoTitle: "Delayed ejaculation: causes, medicines and help",
     seoDescription: "What delayed ejaculation is, common causes including some medicines such as antidepressants, how doctors assess it and the support available.",
     facts: `Also called: retarded ejaculation, inhibited ejaculation
 Common signs: taking a very long time to ejaculate, being unable to ejaculate, frustration or tiredness during sex
@@ -350,7 +350,7 @@ No. Physical causes and medicines are common. Often both body and mind play a pa
     sort: 4,
     title: "Low libido (low sex drive)",
     summary: "Low libido means less interest in sex than is usual for you. Stress, tiredness, relationship issues, depression, some medicines and hormone or health problems can all play a part. If it worries you, a doctor can help look for the cause.",
-    seoTitle: "Low Libido in Men: Causes and When to Get Help",
+    seoTitle: "Low libido in men: causes and when to get help",
     seoDescription: "Why sex drive can fall, including stress, depression, medicines, hormones and health conditions, and how a doctor can help find the cause.",
     facts: `Also called: low sex drive, loss of libido, reduced sexual desire
 Common signs: less interest in sex, fewer sexual thoughts, avoiding intimacy, feeling flat or tired
@@ -457,7 +457,7 @@ Yes, and so can some medicines used for it. Treating depression often helps, and
     sort: 5,
     title: "Sexual performance anxiety",
     summary: "Sexual performance anxiety is worry about how you will perform during sex. It can make erections or ejaculation harder to control and can become a cycle. It is common, and talking therapy and practical steps help.",
-    seoTitle: "Sexual Performance Anxiety: Causes and Support",
+    seoTitle: "Sexual performance anxiety: causes and support",
     seoDescription: "Why worry about sex can affect erections and ejaculation, how the anxiety cycle works, and the help available from doctors and therapists.",
     facts: `Also called: sexual anxiety, performance worry
 Common signs: worry before sex, losing an erection when anxious, early ejaculation, avoiding intimacy
@@ -559,7 +559,7 @@ A GP or family doctor is a good first step. They can refer you to a counsellor, 
     sort: 6,
     title: "Erection problems (difficulty keeping an erection)",
     summary: "Trouble keeping an erection, softer erections or erections that fade during sex are common. Occasional problems are normal; when they keep happening, doctors call it erectile dysfunction. Here is how the two relate and when to get help.",
-    seoTitle: "Erection Problems: Losing or Keeping an Erection",
+    seoTitle: "Erection problems: losing or keeping an erection",
     seoDescription: "Why erections can fade or feel softer, how this relates to erectile dysfunction (ED), urgent warning signs and when to see a doctor.",
     facts: `Also called: losing an erection, weak erections, soft erections
 Common signs: erection fades during sex, softer erections, erections that come and go
@@ -665,7 +665,7 @@ Some men find this happens, often due to distraction or a poor fit. Trying diffe
     sort: 7,
     title: "Pain during sex or ejaculation in men",
     summary: "Pain during erection, sex or ejaculation is not something to put up with. Infections, prostate inflammation, skin problems and a curved penis are among the causes. Many need medical testing and treatment, so see a doctor.",
-    seoTitle: "Pain During Sex or Ejaculation in Men: Causes and Care",
+    seoTitle: "Pain during sex or ejaculation in men: causes and care",
     seoDescription: "Common reasons men feel pain during sex, erection or ejaculation, urgent warning signs, and why infections need testing and medical treatment.",
     facts: `Also called: painful ejaculation, painful sex, dyspareunia in men
 Common signs: pain on ejaculation, sore or painful erections, pain in the penis, testicles or pelvis
@@ -769,7 +769,7 @@ A new bend with pain can be caused by Peyronie's disease. See [Peyronie's diseas
     sort: 8,
     title: "Sexual wellbeing for men",
     summary: "Sexual wellbeing is more than the absence of problems: it includes physical health, emotional comfort, respectful relationships, consent and safer sex. This page explains what affects it and when concerns are worth discussing with a doctor.",
-    seoTitle: "Sexual Wellbeing for Men: A Plain-Language Guide",
+    seoTitle: "Sexual wellbeing for men: a plain-language guide",
     seoDescription: "What sexual wellbeing means, what affects it, common concerns, safer sex and consent, and when to talk to a doctor or counsellor.",
     facts: `Common signs: changes in desire, erections or ejaculation, worry about sex, relationship strain, genital symptoms
 See a doctor: for any lasting change, pain, discharge, sores, or worry about sex
@@ -874,7 +874,7 @@ For some people it can shape unrealistic expectations or cause worry. If it feel
     sort: 9,
     title: "Orgasm difficulties in men",
     summary: "Some men find orgasm hard to reach, less intense than before, or notice little or no semen (a 'dry' orgasm). Medicines such as some antidepressants, health conditions, surgery and stress can play a part. A doctor can help find the cause.",
-    seoTitle: "Orgasm Difficulties in Men: Causes and Support",
+    seoTitle: "Orgasm difficulties in men: causes and support",
     seoDescription: "Why orgasm can become difficult, weaker or 'dry' in men, including medicines and health conditions, and how a doctor can help.",
     facts: `Also called: anorgasmia, reduced orgasm, dry orgasm
 Common signs: hard to reach orgasm, weaker orgasm, little or no semen, less pleasure
@@ -981,7 +981,7 @@ Some change is normal with age, but a sudden or troubling change is worth discus
     sort: 10,
     title: "Low sexual confidence",
     summary: "Many men worry about their bodies, penis size, experience or performance. Low sexual confidence can affect relationships and mood, but it is common and can improve with accurate information, open communication and support.",
-    seoTitle: "Low Sexual Confidence in Men: Causes and Support",
+    seoTitle: "Low sexual confidence in men: causes and support",
     seoDescription: "Why men can lose sexual confidence, common worries such as body image and penis size, links with anxiety and depression, and where to get help.",
     facts: `Also called: sexual self-esteem, sexual insecurity
 Common signs: worry about body or penis size, comparing yourself, avoiding intimacy, fear of judgement

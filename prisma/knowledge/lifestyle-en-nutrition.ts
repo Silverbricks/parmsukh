@@ -70,7 +70,7 @@ export const LIFESTYLE_NUTRITION: SeedArticle<LifestyleCategorySlug>[] = [
     sort: 1,
     title: "What is nutrition?",
     summary: "Nutrition is how the food and drink you take in gives your body energy and the building blocks it needs. Learn what a balanced diet means, the difference between macronutrients and micronutrients, and why variety matters.",
-    seoTitle: "What Is Nutrition? Balanced Diet and Nutrients Explained",
+    seoTitle: "What is nutrition? Balanced diet and nutrients explained",
     seoDescription: "A plain-language guide to nutrition: what a balanced diet is, macronutrients and micronutrients, and why eating a variety of foods matters.",
     facts: `Macronutrients: carbohydrates, protein and fats (needed in larger amounts)
 Micronutrients: vitamins and minerals (needed in small amounts)
@@ -147,7 +147,7 @@ It can be very healthy, especially when it includes dal, sabzi, whole grains and
     sort: 2,
     title: "Understanding food groups",
     summary: "Food groups sort foods by the main nutrients they provide. Learn the main groups used in Indian, Australian and UK guidelines, what each one gives your body, and simple ways to include them every day.",
-    seoTitle: "Food Groups Explained: What Each Group Gives You",
+    seoTitle: "Food groups explained: what each group gives you",
     seoDescription: "The main food groups, what nutrients each provides, vegetarian options, and easy ways to include all groups in Indian and everyday meals.",
     facts: `Main groups: vegetables and pulses, fruit, grains, protein foods, milk and alternatives
 Also: small amounts of healthy oils, nuts and seeds
@@ -228,7 +228,7 @@ It depends on your age, sex, life stage and activity. Official tables, such as E
     sort: 3,
     title: "Calories and energy",
     summary: "Calories and kilojoules measure the energy in food and drink. Learn what they are, why energy needs differ from person to person, and why the quality of your food matters as much as the number.",
-    seoTitle: "Calories and Kilojoules Explained in Plain Language",
+    seoTitle: "Calories and kilojoules explained in plain language",
     seoDescription: "What calories and kilojoules are, why energy needs vary between people, and why food quality matters as well as quantity.",
     facts: `1 kilocalorie (calorie) = 4.2 kilojoules
 Energy comes from: carbohydrates, protein, fat (and alcohol)
@@ -309,7 +309,7 @@ No. It is a reference figure used on some labels to compare foods. Your own need
     sort: 4,
     title: "Portion sizes and food quality",
     summary: "How much you eat and what kind of food you choose both matter. Learn simple ways to judge portions using your plate and hands, and how to pick better-quality foods without strict rules.",
-    seoTitle: "Portion Sizes and Food Quality: A Simple Guide",
+    seoTitle: "Portion sizes and food quality: a simple guide",
     seoDescription: "Easy ways to judge portion sizes, the plate method, and how to choose good-quality foods for Indian and everyday meals.",
     facts: `Plate idea: about half vegetables and fruit, a quarter grains, a quarter protein
 Serve sizes: official guides use standard serves to compare
@@ -387,7 +387,7 @@ No. Frozen vegetables and pulses are usually nutritious and convenient. Check la
     sort: 5,
     title: "Reading nutrition labels",
     summary: "Food labels can help you compare products and choose ones with less salt, sugar and saturated fat and more fibre. Learn how to read Indian (FSSAI) and Australian labels in general terms.",
-    seoTitle: "How to Read Nutrition Labels: India and Australia",
+    seoTitle: "How to read nutrition labels: India and Australia",
     seoDescription: "How to read packaged food labels in India and Australia: the nutrition panel, per 100 g column, ingredients list, dates and front-of-pack symbols.",
     facts: `Compare: use the per 100 g (or 100 mL) column
 Ingredients: listed in order of weight, largest first
@@ -460,7 +460,7 @@ Fresh vegetables, fruit and unpackaged foods usually have no panel. They are oft
     sort: 1,
     title: "Carbohydrates explained",
     summary: "Carbohydrates are the body's main source of energy. Learn the difference between simple and complex carbohydrates, why whole grains and fibre matter, how to limit refined sugar, and better everyday sources.",
-    seoTitle: "Carbohydrates Explained: Whole Grains, Fibre and Sugar",
+    seoTitle: "Carbohydrates explained: whole grains, fibre and sugar",
     seoDescription: "Simple vs complex carbohydrates, whole grains, fibre, refined sugar and better carbohydrate sources for Indian and everyday meals.",
     facts: `Main job: energy, especially for brain and muscles
 Better sources: whole grains, millets, pulses, vegetables, fruit, milk
@@ -534,7 +534,7 @@ Whole fruit contains natural sugar along with fibre, vitamins and water. Guideli
     sort: 2,
     title: "Protein explained",
     summary: "Protein helps build and repair muscles, skin, blood and many other tissues. Learn about animal and plant proteins, good vegetarian and vegan sources, protein for muscle health and recovery, and what official reference values say.",
-    seoTitle: "Protein Explained: Animal, Plant and Vegetarian Sources",
+    seoTitle: "Protein explained: animal, plant and vegetarian sources",
     seoDescription: "What protein does, animal and plant sources, vegetarian and vegan options, muscle health and official protein reference values.",
     facts: `Main job: build and repair body tissues; make enzymes and hormones
 Animal sources: milk, curd, paneer, eggs, fish, chicken, meat
@@ -609,7 +609,7 @@ Yes. Paneer gives protein and calcium, but it is also high in saturated fat, so 
     sort: 3,
     title: "Dietary fats explained",
     summary: "Fats give energy, help absorb some vitamins and are part of every cell. Learn about saturated, unsaturated and trans fats, omega-3 and omega-6, cooking oils including ghee and mustard oil, and nuts and seeds.",
-    seoTitle: "Dietary Fats Explained: Good Fats, Ghee and Cooking Oils",
+    seoTitle: "Dietary fats explained: good fats, ghee and cooking oils",
     seoDescription: "Saturated, unsaturated and trans fats, omega-3 and omega-6, cooking oils, ghee and mustard oil, and nuts and seeds, explained simply.",
     facts: `Choose more: unsaturated fats (nuts, seeds, most vegetable oils, fish)
 Limit: saturated fat (ghee, butter, cream, coconut and palm oil, fatty meat)
@@ -695,7 +695,7 @@ No single oil is best. Use a variety of unsaturated oils in small amounts.`,
     sort: 1,
     title: "Dietary fibre",
     summary: "Fibre is the part of plant foods your body cannot fully digest. It keeps bowels regular, feeds gut bacteria and supports heart health. Learn the types of fibre, how much is recommended and easy ways to eat more.",
-    seoTitle: "Dietary Fibre: Why It Matters and How to Eat More",
+    seoTitle: "Dietary fibre: why it matters and how to eat more",
     seoDescription: "What dietary fibre is, soluble and insoluble fibre, official intake guidance, and easy Indian and everyday foods to get more fibre.",
     facts: `Found in: whole grains, millets, pulses, vegetables, fruit, nuts, seeds
 WHO: at least 25 g naturally occurring fibre a day for people over 10
@@ -773,7 +773,7 @@ Cooking softens fibre but does not remove much of it. Both raw and cooked vegeta
     sort: 2,
     title: "Gut health and digestion",
     summary: "Your gut breaks down food, absorbs nutrients and is home to trillions of bacteria. Learn how digestion works, what supports a healthy gut, common myths, and symptoms that need a doctor.",
-    seoTitle: "Gut Health and Digestion: What Really Helps",
+    seoTitle: "Gut health and digestion: what really helps",
     seoDescription: "How digestion works, the gut microbiome, everyday habits that support gut health, common myths, and when digestive symptoms need a doctor.",
     facts: `Gut: mouth, oesophagus, stomach, small and large intestine
 Microbiome: trillions of bacteria, mostly in the large bowel
@@ -856,7 +856,7 @@ Only if it bothers you. Some people find spicy or fatty foods trigger heartburn.
     sort: 3,
     title: "Constipation and bowel habits",
     summary: "Normal bowel habits vary from person to person. Learn what constipation is, common causes, everyday habits that help, and the warning signs that mean you should see a doctor.",
-    seoTitle: "Constipation and Healthy Bowel Habits",
+    seoTitle: "Constipation and healthy bowel habits",
     seoDescription: "What normal bowel habits are, causes of constipation, fibre, fluids and routine that help, and red-flag symptoms that need a doctor.",
     facts: `Constipation: pooing fewer than 3 times a week, or hard, difficult stools
 Helps: fibre, fluids, activity, not ignoring the urge
@@ -933,7 +933,7 @@ Yes, it is common in children. Talk to a doctor if it lasts, is painful, or if t
     sort: 4,
     title: "Prebiotics, probiotics and fermented foods",
     summary: "Prebiotics feed helpful gut bacteria; probiotics are live microbes; fermented foods like curd, kanji and idli or dosa batter are part of many diets. Learn what the evidence really says.",
-    seoTitle: "Prebiotics, Probiotics and Fermented Foods: The Evidence",
+    seoTitle: "Prebiotics, probiotics and fermented foods: the evidence",
     seoDescription: "What prebiotics, probiotics and fermented foods are, Indian examples like curd and kanji, and an honest look at the evidence.",
     facts: `Prebiotics: fibres that feed gut bacteria (onion, garlic, banana, oats, pulses)
 Probiotics: live microbes in some foods and products
@@ -1011,7 +1011,7 @@ They add flavour, but many are high in salt and oil, so enjoy small amounts.`,
     sort: 1,
     title: "Hydration and your body",
     summary: "Water is vital for almost every body function. Learn why water matters, the signs of dehydration, water-rich foods, why older adults are at higher risk, and why there is no single daily amount that suits everyone.",
-    seoTitle: "Hydration and Your Body: Why Water Matters",
+    seoTitle: "Hydration and your body: why water matters",
     seoDescription: "Why water matters, signs of dehydration, water-rich foods, hydration for older adults, and why fluid needs vary from person to person.",
     facts: `Best drink: plain, safe water
 Needs vary: age, body size, climate, activity, pregnancy, health conditions
@@ -1107,7 +1107,7 @@ Yes, though rare. Very large amounts in a short time can lower blood sodium. Dri
     sort: 2,
     title: "Staying hydrated in heat and exercise",
     summary: "Heat and physical activity increase how much fluid you lose. Learn how to stay hydrated, the warning signs of heat illness, when electrolyte drinks are and are not useful, and how oral rehydration solution (ORS) helps with dehydration.",
-    seoTitle: "Staying Hydrated in Hot Weather and During Exercise",
+    seoTitle: "Staying hydrated in hot weather and during exercise",
     seoDescription: "How to stay hydrated in heat and exercise, signs of heat exhaustion and heatstroke, sports drinks explained, and ORS for dehydration.",
     facts: `Before, during and after activity: drink regularly
 Heatstroke: a medical emergency – call for help

@@ -36,7 +36,7 @@ export const MENS_HORMONES: SeedArticle<MensHealthCategorySlug>[] = [
     sort: 1,
     title: "Low testosterone (androgen deficiency)",
     summary: "What low testosterone is, the signs people may notice, why it needs repeated morning blood tests and a doctor to diagnose, and why testosterone therapy is a prescribed medicine that needs monitoring.",
-    seoTitle: "Low Testosterone in Men: Signs, Tests and Care",
+    seoTitle: "Low testosterone in men: signs, tests and care",
     seoDescription: "Low testosterone explained simply: common signs, causes, why repeated morning blood tests and a doctor are needed, and what treatment involves.",
     facts: `Also called: androgen deficiency, male hypogonadism
 Common signs: low energy, low sex drive, fewer erections, low mood, less muscle strength, more body fat
@@ -141,7 +141,7 @@ A slow decline is normal. Many symptoms in middle age have other causes. See [ag
     sort: 2,
     title: "Hormonal imbalance in men",
     summary: "A plain-language guide to hormone problems in men – testosterone, thyroid, prolactin, oestrogen and blood sugar – the signs they can cause, and why blood tests and a doctor are needed to find the real cause.",
-    seoTitle: "Hormonal Imbalance in Men: Signs and Assessment",
+    seoTitle: "Hormonal imbalance in men: signs and assessment",
     seoDescription: "How hormone problems in men can show up, the many possible causes, how a doctor checks hormones with blood tests, and safe next steps.",
     facts: `Also called: endocrine problems, hormone disorders
 Common signs: tiredness, weight change, low sex drive, mood changes, breast swelling, hair or skin changes
@@ -252,7 +252,7 @@ The commonest cause of an underactive thyroid is more frequent in women, but any
     sort: 3,
     title: "Symptoms of testosterone deficiency",
     summary: "The signs that can go with low testosterone, why the same signs often have other causes, why testing needs a doctor and repeated morning blood tests, and why buying testosterone or 'T boosters' online is risky.",
-    seoTitle: "Testosterone Deficiency Symptoms: What They Can Mean",
+    seoTitle: "Testosterone deficiency symptoms: what they can mean",
     seoDescription: "Signs linked to low testosterone, other common causes of the same symptoms, how doctors test properly, and the risks of buying testosterone online.",
     facts: `Common signs: low sex drive, fewer erections, tiredness, low mood, less muscle, more body fat
 See a doctor: for symptoms lasting weeks; a doctor arranges and repeats morning blood tests
@@ -366,7 +366,7 @@ Yes. It can lower sperm production. See [hormonal fertility concerns](/mens-heal
     sort: 4,
     title: "Low energy and vitality in men",
     summary: "Feeling tired, flat or 'not yourself' is common. Low testosterone is only one possible cause; sleep, stress, depression, thyroid problems, anaemia, diabetes and medicines are far more common. Learn when to see a doctor.",
-    seoTitle: "Low Energy in Men: Common Causes and When to Get Help",
+    seoTitle: "Low energy in men: common causes and when to get help",
     seoDescription: "Why men feel tired or low in energy – sleep, stress, depression, thyroid, anaemia, diabetes, hormones – and when to see a doctor for tests.",
     facts: `Also called: fatigue, tiredness, lack of drive
 Common signs: tired most days, low motivation, poor concentration, needing more rest, low sex drive
@@ -466,7 +466,7 @@ They may give a short lift but can disturb sleep and make tiredness worse later.
     sort: 5,
     title: "Loss of muscle mass and strength in men",
     summary: "Why men can lose muscle and strength – ageing, inactivity, under-eating, illness, diabetes, thyroid problems, medicines and sometimes low testosterone – when to see a doctor, and why steroids are not the answer.",
-    seoTitle: "Loss of Muscle Mass in Men: Causes and Safe Steps",
+    seoTitle: "Loss of muscle mass in men: causes and safe steps",
     seoDescription: "Common reasons men lose muscle and strength, including ageing, inactivity, illness and hormones, when to see a doctor and how to rebuild safely.",
     facts: `Also called: muscle wasting; age-related muscle loss is called sarcopenia
 Common signs: weaker grip, thinner arms or legs, tiring quickly, trouble with stairs or lifting
@@ -568,7 +568,7 @@ It can contribute, but inactivity, ageing, illness and diet are more common caus
     sort: 6,
     title: "Reduced body or facial hair in men",
     summary: "How much body hair a man has varies naturally with family background and age. A noticeable loss of body or facial hair can sometimes point to low testosterone, thyroid problems or a skin condition, and is worth checking with a doctor.",
-    seoTitle: "Reduced Body Hair in Men: Causes and When to Check",
+    seoTitle: "Reduced body hair in men: causes and when to check",
     seoDescription: "Why some men have less body or facial hair, normal variation versus a change, possible hormone and skin causes, and when to see a doctor.",
     facts: `Common signs: thinning chest, leg or facial hair, slower beard growth, patchy hair loss
 See a doctor: if hair loss is new or with tiredness, low sex drive, breast swelling or patches
@@ -660,7 +660,7 @@ Not usually. Common male-pattern scalp hair loss is a different process. See [ma
     sort: 7,
     title: "Gynaecomastia (enlarged breast tissue in men)",
     summary: "Gynaecomastia is common, especially during puberty and in older men. It is often harmless, but some medicines, anabolic steroids and health conditions can cause it, and any new breast lump should be checked by a doctor.",
-    seoTitle: "Gynaecomastia: Causes, Checks and Treatment Options",
+    seoTitle: "Gynaecomastia: causes, checks and treatment options",
     seoDescription: "Enlarged breast tissue in boys and men: why it is common in puberty, medicines and steroids that can cause it, and why a new lump needs a doctor.",
     facts: `Also called: male breast enlargement
 Common signs: swelling under the nipple, breast tenderness or soreness, one or both sides
@@ -762,7 +762,7 @@ Breast cancer in men is rare and most lumps are not cancer. It usually appears a
     sort: 8,
     title: "Age-related hormonal changes in men",
     summary: "Testosterone falls slowly as men age, but this gradual change rarely causes problems by itself. Learn what is normal, what is not, and why symptoms in midlife often have other causes worth checking.",
-    seoTitle: "Hormone Changes With Age in Men: What Is Normal",
+    seoTitle: "Hormone changes with age in men: what is normal",
     seoDescription: "How hormones change as men get older, why the slow fall in testosterone is usually not a problem, other causes of midlife symptoms, and when to check.",
     facts: `Common signs: less energy, more belly fat, less muscle, lower sex drive, poorer sleep
 See a doctor: if symptoms affect daily life; tests can look for treatable causes
@@ -861,7 +861,7 @@ healthdirect notes that controlling diabetes and losing weight can improve testo
     sort: 9,
     title: "Andropause ('male menopause')",
     summary: "'Andropause' or 'male menopause' is a popular term, but doctors consider it misleading. Midlife symptoms usually have other causes; a small number of men have late-onset hypogonadism, which needs blood tests and a doctor to diagnose.",
-    seoTitle: "Andropause and 'Male Menopause': What It Really Means",
+    seoTitle: "Andropause and 'male menopause': what it really means",
     seoDescription: "Why 'male menopause' is a debated term, how late-onset hypogonadism differs, common causes of midlife symptoms, and when to see a doctor.",
     facts: `Also called: male menopause; the medical condition doctors look for is late-onset hypogonadism
 Common signs: low sex drive, erection problems, low mood, tiredness, belly fat, poor sleep

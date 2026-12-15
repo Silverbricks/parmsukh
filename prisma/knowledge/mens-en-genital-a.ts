@@ -41,7 +41,7 @@ export const MENS_GENITAL_A: SeedArticle<MensHealthCategorySlug>[] = [
     sort: 1,
     title: "Peyronie's disease (curved penis)",
     summary: "Peyronie's disease is scar tissue inside the penis that can cause a new bend, a lump or painful erections. It is a recognised medical condition that doctors and urologists can assess and treat.",
-    seoTitle: "Peyronie's Disease: Signs, Causes and Getting Help",
+    seoTitle: "Peyronie's disease: signs, causes and getting help",
     seoDescription: "Peyronie's disease causes a new curve, lump or painful erections. Learn the signs, possible causes, how doctors assess it and the treatment options.",
     facts: `Also called: curved penis, penile curvature caused by scar tissue
 Common signs: new bend when erect, hard lump under the skin, painful erections, change in length or shape
@@ -156,7 +156,7 @@ No. It is scar tissue. It is not cancer and it cannot be passed to a partner.`,
     sort: 2,
     title: "Penile skin irritation (redness, soreness and rash)",
     summary: "Redness, soreness or a rash on the penis is common and often caused by soaps, sweat, friction or thrush. Some causes need a doctor's check, including infections and skin conditions.",
-    seoTitle: "Penile Skin Irritation: Causes, Care and When to Get Help",
+    seoTitle: "Penile skin irritation: causes, care and when to get help",
     seoDescription: "Why the skin of the penis can become red, sore or itchy, gentle care that helps, and when irritation needs a doctor or sexual health clinic.",
     facts: `Common signs: redness, soreness, itch, burning, dry or flaky skin, small rash
 See a doctor: if it lasts more than a week, keeps coming back, or there are sores, discharge or lumps
@@ -265,7 +265,7 @@ No. Antiseptics can irritate genital skin. Ask a doctor or pharmacist what is su
     sort: 3,
     title: "Balanitis (inflamed head of the penis)",
     summary: "Balanitis is soreness, redness and swelling of the head of the penis. It is common, especially with a foreskin, and usually treatable once a doctor finds the cause, such as thrush, irritation or an infection.",
-    seoTitle: "Balanitis: Symptoms, Causes and Treatment Options",
+    seoTitle: "Balanitis: symptoms, causes and treatment options",
     seoDescription: "Balanitis is inflammation of the head of the penis. Learn the common signs and causes, gentle care, and when to see a doctor or sexual health clinic.",
     facts: `Also called: balanoposthitis (when the foreskin is inflamed too)
 Common signs: red, sore or swollen head of the penis, itch, discharge under the foreskin, unpleasant smell
@@ -375,7 +375,7 @@ It can. Finding the cause, such as a product, thrush or diabetes, helps prevent 
     sort: 4,
     title: "Phimosis (foreskin that does not pull back)",
     summary: "Phimosis means the foreskin cannot be pulled back over the head of the penis. It is normal in babies and young boys. In older boys and adults it can cause problems, and a doctor can help.",
-    seoTitle: "Phimosis: Normal in Boys, Treatable in Adults",
+    seoTitle: "Phimosis: normal in boys, treatable in adults",
     seoDescription: "Phimosis is a foreskin that will not pull back. Why it is normal in young boys, when it needs a doctor, and the treatment options for adults.",
     facts: `Also called: tight foreskin, non-retractable foreskin
 Common signs: foreskin will not pull back, ballooning when passing urine, soreness, painful erections
@@ -483,7 +483,7 @@ It can make erections or sex painful. Treatment usually helps, so it is worth ta
     sort: 5,
     title: "Tight foreskin (including a stuck foreskin)",
     summary: "A tight foreskin is hard to pull back or can feel uncomfortable. It is normal in young boys and often treatable in adults. A pulled-back foreskin that will not return (paraphimosis) is an emergency.",
-    seoTitle: "Tight Foreskin: Common Causes and When It Is an Emergency",
+    seoTitle: "Tight foreskin: common causes and when it is an emergency",
     seoDescription: "Why the foreskin can feel tight, gentle everyday care, treatment options, and why a pulled-back foreskin that is stuck needs emergency care.",
     facts: `Also called: phimosis; a stuck pulled-back foreskin is called paraphimosis
 Common signs: foreskin hard to pull back, tightness during erections, soreness, small splits in the skin
@@ -593,7 +593,7 @@ It can cause pain or splitting. Treatment usually helps, so talk to a doctor.`,
     sort: 6,
     title: "Penile discharge",
     summary: "Discharge from the tip of the penis is often a sign of infection, including sexually transmitted infections (STIs). It usually needs STI testing, and most causes are treatable with medicine from a doctor.",
-    seoTitle: "Penile Discharge: Causes, STI Testing and Treatment",
+    seoTitle: "Penile discharge: causes, STI testing and treatment",
     seoDescription: "Discharge from the penis is often caused by an infection such as an STI. Learn why testing matters, what to expect and how partners can be protected.",
     facts: `Also called: urethral discharge; urethritis when the tube is inflamed
 Common signs: white, yellow, green or cloudy fluid from the tip, burning when passing urine, sore tip
@@ -705,7 +705,7 @@ Yes. Clear fluid during arousal (pre-ejaculate) is normal. New discharge at othe
     sort: 7,
     title: "Genital itching in men (groin, penis and scrotum)",
     summary: "Itching around the groin, penis or scrotum is very common. It is often caused by sweat, friction, a fungal infection or a skin reaction, and sometimes by lice, scabies or an STI. Most causes are easy to treat.",
-    seoTitle: "Genital Itching in Men: Common Causes and Care",
+    seoTitle: "Genital itching in men: common causes and care",
     seoDescription: "Why the groin, penis or scrotum can itch – jock itch, thrush, skin reactions, lice, scabies or STIs – gentle care, and when to see a doctor.",
     facts: `Also called: groin itch, jock itch (tinea cruris) when caused by a fungus
 Common signs: itch, red or ring-shaped rash, flaky skin, small bumps, worse at night or with sweat

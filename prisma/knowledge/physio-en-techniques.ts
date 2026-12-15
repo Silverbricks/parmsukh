@@ -45,7 +45,7 @@ export const PHYSIO_TECHNIQUES: SeedArticle<PhysioCategorySlug>[] = [
     sort: 1,
     title: "Manual therapy",
     summary: "Manual therapy is hands-on treatment such as joint mobilisation and soft tissue techniques. It can ease pain and stiffness for some people, and works best as part of a plan that includes exercise.",
-    seoTitle: "Manual Therapy in Physiotherapy: What to Expect",
+    seoTitle: "Manual therapy in physiotherapy: what to expect",
     seoDescription: "What manual therapy is, including joint mobilisation and soft tissue work, how it is thought to work, possible risks and what the evidence says.",
     facts: `Type: Hands-on treatment
 Includes: Joint mobilisation, manipulation, soft tissue techniques
@@ -126,7 +126,7 @@ S> UK guidance from NICE says manual therapy (manipulation, mobilisation or soft
     sort: 2,
     title: "Therapeutic exercise",
     summary: "Therapeutic exercise is movement chosen by a physiotherapist to improve strength, flexibility, balance and fitness. It has the strongest research support of all physiotherapy treatments for many common problems.",
-    seoTitle: "Therapeutic Exercise and Stretching in Physiotherapy",
+    seoTitle: "Therapeutic exercise and stretching in physiotherapy",
     seoDescription: "What therapeutic exercise and stretching involve, why physiotherapists use them, possible risks, and what the evidence says.",
     facts: `Type: Active treatment (you do the work)
 Includes: Strengthening, stretching, balance, fitness and functional exercise
@@ -201,7 +201,7 @@ S> NICE recommends offering therapeutic exercise tailored to the person's needs 
     sort: 3,
     title: "Electrotherapy and TENS",
     summary: "Electrotherapy uses small electrical currents. TENS may give some people short-term pain relief, but major guidelines do not recommend it for long-term back pain, osteoarthritis or chronic primary pain.",
-    seoTitle: "TENS and Electrotherapy: Uses, Risks and Evidence",
+    seoTitle: "TENS and electrotherapy: uses, risks and evidence",
     seoDescription: "What TENS and other electrotherapy are, how they are thought to ease pain, who should not use them, and what the evidence honestly says.",
     facts: `Type: Electrical stimulation through the skin
 Common form: TENS (transcutaneous electrical nerve stimulation)
@@ -270,7 +270,7 @@ S> Electrotherapy is much less well supported than exercise. NICE guidance for l
     sort: 4,
     title: "Therapeutic ultrasound",
     summary: "Therapeutic ultrasound uses sound waves applied through the skin. It has been widely used for decades, but the evidence that it helps is weak for most conditions, and major guidelines advise against it for back pain and osteoarthritis.",
-    seoTitle: "Therapeutic Ultrasound: What the Evidence Really Says",
+    seoTitle: "Therapeutic ultrasound: what the evidence really says",
     seoDescription: "What therapeutic ultrasound is, how it is meant to work, its risks, and why guidelines say the evidence is weak for most uses.",
     facts: `Type: Sound-wave treatment through the skin
 Not the same as: Ultrasound scans used for imaging
@@ -336,7 +336,7 @@ S> Therapeutic ultrasound is a good example of a treatment that became popular b
     sort: 5,
     title: "Dry needling",
     summary: "Dry needling uses thin needles placed into muscles to try to ease pain and tightness. Minor soreness and bruising are common; serious problems such as a collapsed lung are rare but possible, so training and care matter.",
-    seoTitle: "Dry Needling: How It Works, Risks and Evidence",
+    seoTitle: "Dry needling: how it works, risks and evidence",
     seoDescription: "What dry needling involves, how it differs from acupuncture, its risks including rare pneumothorax, who should avoid it, and what the evidence says.",
     facts: `Type: Thin, solid needles into muscle
 Common side effects: Soreness, bleeding, bruising
@@ -409,7 +409,7 @@ S> Evidence for dry needling is limited and mixed, and it is not a first-line tr
     sort: 6,
     title: "Taping",
     summary: "Physiotherapists use rigid sports tape to support joints and stretchy kinesiology tape to try to ease pain. Taping is generally low risk, but good-quality evidence that it improves pain or recovery is lacking.",
-    seoTitle: "Taping in Physiotherapy: Sports and Kinesiology Tape",
+    seoTitle: "Taping in physiotherapy: sports and kinesiology tape",
     seoDescription: "What sports tape and kinesiology tape are used for, how they are thought to work, skin risks, and why the evidence for taping is uncertain.",
     facts: `Types: Rigid sports tape, elastic kinesiology tape
 Main risk: Skin irritation or allergy
@@ -486,7 +486,7 @@ S> Taping is generally low risk and some people find it comfortable, but the res
     sort: 7,
     title: "Heat and cold therapy",
     summary: "Ice packs and heat packs are simple ways to ease pain, swelling and stiffness. They are widely recommended for self-care, but they can burn the skin if used carelessly, and some people should avoid them.",
-    seoTitle: "Heat and Cold Therapy: Safe Use of Ice and Heat Packs",
+    seoTitle: "Heat and cold therapy: safe use of ice and heat packs",
     seoDescription: "When ice or heat may help, how to avoid burns and cold injury, who should avoid them, and what the evidence says about heat and cold therapy.",
     facts: `Cold: Often used for new injuries, pain and swelling
 Heat: Often used for stiffness and muscle spasm
@@ -563,7 +563,7 @@ S> Heat and cold are recommended by health services such as the NHS as simple se
     sort: 8,
     title: "Hydrotherapy",
     summary: "Hydrotherapy, or aquatic physiotherapy, means exercising in a warm pool under a physiotherapist's guidance. The water supports body weight, which can make movement easier, and research shows small short-term benefits for knee and hip osteoarthritis.",
-    seoTitle: "Hydrotherapy (Aquatic Physiotherapy): Uses and Safety",
+    seoTitle: "Hydrotherapy (aquatic physiotherapy): uses and safety",
     seoDescription: "What hydrotherapy is, why warm-water exercise can help, who should avoid it, and what the evidence says about aquatic physiotherapy.",
     facts: `Setting: Warm, shallow pool
 Led by: Physiotherapist or trained staff
@@ -637,7 +637,7 @@ S> The Cochrane review of 13 trials found people who did aquatic exercise for kn
     sort: 9,
     title: "Gait and balance training",
     summary: "Gait and balance training helps people walk more safely and steadily. For older people, exercise focused on balance and everyday movement has strong evidence for reducing falls.",
-    seoTitle: "Gait and Balance Training: Walking Safely, Fewer Falls",
+    seoTitle: "Gait and balance training: walking safely, fewer falls",
     seoDescription: "What gait and balance training involves, who may benefit, risks and safety, and the strong evidence that balance exercise reduces falls in older people.",
     facts: `Focus: Walking pattern, balance, strength, confidence
 Common users: Older people, after stroke or injury, neurological conditions
@@ -713,7 +713,7 @@ S> The World Health Organization and NICE recommend exercise that challenges bal
     sort: 1,
     title: "Physiotherapy through life",
     summary: "Physiotherapy can help people of every age, from babies and children to older adults. This guide explains how physiotherapy needs change through life and what to expect at each stage.",
-    seoTitle: "Physiotherapy Through Life: Children to Older Adults",
+    seoTitle: "Physiotherapy through life: children to older adults",
     seoDescription: "How physiotherapy can help children, teenagers, adults, women, men and older people, and what to expect at each stage of life.",
     facts: `Ages: Babies to older adults
 Children: Parent or guardian involved and gives consent
@@ -808,7 +808,7 @@ Whatever your age, a good physiotherapist will listen to your goals, assess you,
     sort: 1,
     title: "Warning signs that need urgent medical care",
     summary: "Some symptoms are not a job for physiotherapy alone. Learn the red-flag warning signs, such as new loss of bladder control, leg weakness or stroke signs, that need emergency or urgent medical care straight away.",
-    seoTitle: "Red Flags: When Pain Needs Urgent Medical Care",
+    seoTitle: "Red flags: when pain needs urgent medical care",
     seoDescription: "Warning signs with back, neck or joint pain that need emergency care: bladder or bowel changes, saddle numbness, weakness, stroke signs and more.",
     facts: `Do not wait for: A physiotherapy appointment
 Emergency numbers: 112 in India, 000 in Australia
@@ -865,7 +865,7 @@ S> These warning signs are drawn from NHS guidance on back pain, sciatica, sprai
     sort: 2,
     title: "Exercising safely",
     summary: "Six simple safety rules for exercising with a health problem or injury, how to tell normal discomfort from warning signs, and when to stop and get help.",
-    seoTitle: "Exercising Safely: Pain, Warning Signs and When to Stop",
+    seoTitle: "Exercising safely: pain, warning signs and when to stop",
     seoDescription: "Six safety rules for exercise, how to tell normal discomfort from harm, and the warning signs that mean you should stop and get medical help.",
     facts: `Key idea: Some discomfort can be normal; sharp or worsening pain is not
 Stop for: Chest pain, severe breathlessness, dizziness, new numbness or weakness
@@ -931,7 +931,7 @@ S> The Better Health Channel advises stopping exercise and seeking medical help 
     sort: 1,
     title: "How rehabilitation works",
     summary: "Rehabilitation helps people recover movement, strength and independence after injury, surgery or illness. This guide explains seven general stages that recovery often passes through, and why your physiotherapist sets your own pace.",
-    seoTitle: "How Rehabilitation Works: Stages of Recovery Explained",
+    seoTitle: "How rehabilitation works: stages of recovery explained",
     seoDescription: "A plain guide to the general stages of physiotherapy rehabilitation, from understanding your condition to long-term maintenance, and common programmes.",
     facts: `What it is: Care that helps people function as well as possible
 Stages: Seven general stages (an educational guide only)

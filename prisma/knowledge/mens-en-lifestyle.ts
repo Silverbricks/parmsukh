@@ -47,7 +47,7 @@ export const MENS_LIFESTYLE: SeedArticle<MensHealthCategorySlug>[] = [
     sort: 1,
     title: "Healthy eating for men",
     summary: "Everyday eating habits that support a man's heart, weight, energy and sexual health: balanced plates, more fibre, less salt and sugar, and realistic changes that fit Indian and busy lifestyles.",
-    seoTitle: "Healthy Eating for Men: Simple Everyday Habits",
+    seoTitle: "Healthy eating for men: simple everyday habits",
     seoDescription: "How balanced meals, fibre, less salt and sugar and sensible portions support men's heart, weight, energy and sexual health. General education.",
     facts: `Common signs: low energy, weight gain around the waist, constipation, frequent takeaway or sugary drinks
 See a doctor: for ongoing tiredness, unexplained weight change, or if you have diabetes, heart or kidney disease
@@ -117,7 +117,7 @@ Yes, a well-planned vegetarian diet with dal, pulses, dairy, nuts, seeds and who
     sort: 2,
     title: "Weight management for men",
     summary: "Why weight around the waist matters for men's heart, blood sugar, hormones and sexual health, and how steady changes in eating, activity, sleep and alcohol can help — without crash diets or pills.",
-    seoTitle: "Weight Management for Men: Steady, Realistic Steps",
+    seoTitle: "Weight management for men: steady, realistic steps",
     seoDescription: "Why waist size matters for men and how steady changes in food, activity, sleep and alcohol support a healthier weight. General education only.",
     facts: `Common signs: growing waist, breathlessness on stairs, snoring, tiredness, tight clothes
 See a doctor: before starting a big weight-loss plan, or for unexplained weight gain or loss
@@ -185,7 +185,7 @@ BMI can overestimate fat in very muscular people. Waist size is a helpful extra 
     sort: 3,
     title: "Exercise and fitness for men",
     summary: "How regular activity protects men's heart, weight, mood, sleep and sexual health, what the adult guidelines recommend, and how to start or restart safely at any age and fitness level.",
-    seoTitle: "Exercise and Fitness for Men: Guidelines and Getting Started",
+    seoTitle: "Exercise and fitness for men: guidelines and getting started",
     seoDescription: "What the adult activity guidelines recommend, how exercise supports men's heart, mood and sexual health, and how to start safely at any age.",
     facts: `Common signs: breathless on stairs, stiff joints, low energy, long hours sitting
 See a doctor: before starting if you have heart, lung or joint problems, or chest pain on exertion
@@ -256,7 +256,7 @@ Very heavy training without enough rest, food or sleep can cause injury, tiredne
     sort: 4,
     title: "Building muscle safely",
     summary: "How men can build strength and muscle through training, food, rest and patience, and why anabolic steroids, SARMs and unregulated supplements carry serious risks to fertility, the heart and the liver.",
-    seoTitle: "Building Muscle Safely: Training, Food and Steroid Risks",
+    seoTitle: "Building muscle safely: training, food and steroid risks",
     seoDescription: "Build muscle with training, protein-rich meals and rest. Learn why steroids, SARMs and unregulated supplements can harm fertility and the heart.",
     facts: `Common signs: wanting more strength, losing muscle with age, pressure to look a certain way
 See a doctor: before using any hormone or supplement, or if you have used steroids and have side effects
@@ -326,7 +326,7 @@ See a doctor, who can help you stop safely and arrange tests. Some effects may i
     sort: 5,
     title: "Better sleep for men",
     summary: "Why good sleep matters for men's energy, mood, weight, heart and sexual health, everyday habits that improve sleep, and when snoring or daytime sleepiness could point to sleep apnoea.",
-    seoTitle: "Better Sleep for Men: Habits and When to Get Help",
+    seoTitle: "Better sleep for men: habits and when to get help",
     seoDescription: "How sleep affects men's energy, mood, weight, heart and sexual health, simple habits for better sleep, and signs of sleep apnoea to check.",
     facts: `Common signs: trouble falling asleep, waking often, loud snoring, feeling tired during the day
 See a doctor: for loud snoring with pauses in breathing, or poor sleep lasting more than a few weeks
@@ -399,7 +399,7 @@ Only if a doctor prescribes them, usually for a short time. They do not fix the 
     sort: 6,
     title: "Healthy ageing for men",
     summary: "How men can stay strong, independent and connected as they get older: staying active, eating well, regular health checks, looking after the prostate, heart, mind and sexual health, and avoiding tobacco.",
-    seoTitle: "Healthy Ageing for Men: Staying Strong and Well",
+    seoTitle: "Healthy ageing for men: staying strong and well",
     seoDescription: "Practical ways men can stay active, independent and well with age: activity, food, check-ups, prostate, heart, mind and sexual health.",
     facts: `Common signs: losing strength, slower recovery, waking at night to pass urine, changes in erections, feeling isolated
 See a doctor: for regular check-ups, and for new urinary, sexual, memory or mood changes
@@ -468,7 +468,7 @@ Talk to your doctor about prostate checks in middle age, or earlier if you have 
     sort: 7,
     title: "Sexual wellness: consent, safer sex and healthy expectations",
     summary: "Respectful, practical information on consent, safer sex, STI testing, talking with a partner, and why pornography is not a realistic guide to sex — so sexual health can be safe, healthy and mutual.",
-    seoTitle: "Sexual Wellness for Men: Consent, Safer Sex and STI Testing",
+    seoTitle: "Sexual wellness for men: consent, safer sex and STI testing",
     seoDescription: "Consent, condoms and safer sex, regular STI testing, talking openly with partners, and why pornography is not a realistic guide to sex.",
     facts: `Common signs: worry about sex, unsure about STI risk, pressure from pornography or peers, difficulty talking with a partner
 See a doctor: for STI testing, any genital sore, discharge or pain, or ongoing sexual worries
@@ -546,7 +546,7 @@ Yes. Nerves are common, especially with a new partner. Talking openly usually he
     sort: 8,
     title: "Relationship wellbeing for men",
     summary: "How respect, trust and open communication keep relationships healthy, how couples counselling can help, how stress and health problems affect relationships, and where to find help if there is abuse or violence.",
-    seoTitle: "Relationship Wellbeing for Men: Communication and Support",
+    seoTitle: "Relationship wellbeing for men: communication and support",
     seoDescription: "Respect, trust and open communication in relationships, how couples counselling helps, and where to get help for family or domestic violence.",
     facts: `Common signs: frequent arguments, feeling distant, avoiding difficult talks, stress affecting home life
 See a doctor: if relationship stress is affecting your sleep, mood, drinking or sexual health
@@ -618,7 +618,7 @@ Yes. Abuse can happen to anyone, and men experiencing it deserve support. Confid
     sort: 9,
     title: "Quitting tobacco and getting support for alcohol and drug use",
     summary: "How smoking, chewing tobacco, alcohol and other drugs affect men's heart, lungs, fertility, erections and mental health, and where to find free, confidential support to cut down or quit.",
-    seoTitle: "Quitting Tobacco and Substance Use Support for Men",
+    seoTitle: "Quitting tobacco and substance use support for men",
     seoDescription: "How tobacco, alcohol and drugs affect men's heart, fertility, erections and mood, and where to find free, confidential help to quit or cut down.",
     facts: `Common signs: cravings, needing more to get the same effect, failed attempts to cut down, use affecting work or family
 See a doctor: for help to quit, or for withdrawal symptoms, low mood or health worries

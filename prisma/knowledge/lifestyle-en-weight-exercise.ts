@@ -56,7 +56,7 @@ export const LIFESTYLE_WEIGHT: SeedArticle<LifestyleCategorySlug>[] = [
     sort: 1,
     title: "Understanding body weight",
     summary: "Body weight is one piece of the health picture. Learn what a healthy weight means, why it is different for everyone, and why habits matter more than a single number on the scales.",
-    seoTitle: "Understanding Body Weight and Health",
+    seoTitle: "Understanding body weight and health",
     seoDescription: "What a healthy weight means, why it differs from person to person, how weight links with health, and why everyday habits matter more than one number.",
     body: `Body weight is something many people think about, worry about or feel judged on. It is useful health information, but it is only one piece of the picture. This page explains what "healthy weight" means and why it looks different for different people.
 
@@ -118,7 +118,7 @@ It is a personal choice. If you do weigh yourself, look at the trend over weeks 
     sort: 2,
     title: "What is obesity?",
     summary: "The World Health Organization describes obesity as a chronic disease with many causes, not a personal failing. Learn how it is defined, why it matters for health, and how people living with obesity can get respectful support.",
-    seoTitle: "What Is Obesity? Causes, Health and Support",
+    seoTitle: "What is obesity? Causes, health and support",
     seoDescription: "Obesity explained in plain words: how it is defined, why it is a chronic condition with many causes, how it affects health, and where to get respectful support.",
     body: `Obesity is a common health condition, and people living with it often face blame and unhelpful advice. This page explains what obesity is, using respectful, person-first language: a person **lives with** obesity; obesity does not define who they are.
 
@@ -178,7 +178,7 @@ Health is more than weight. Being active, eating well and sleeping well help eve
     sort: 3,
     title: "BMI and its limitations",
     summary: "Body mass index (BMI) is a quick screening number for adults, not a diagnosis. Learn the official adult categories, why lower action points are used for people of Asian background, and why BMI is not used for children.",
-    seoTitle: "BMI Explained: Categories and Limitations",
+    seoTitle: "BMI explained: categories and limitations",
     seoDescription: "What BMI is, WHO adult categories, lower cut-offs for South Asian and other groups, and why BMI is not a diagnosis and is not used for children.",
     body: `Body mass index (BMI) is one of the most common numbers used to talk about weight. It is quick and cheap, but it is only a **screening number**. It cannot tell you how healthy you are on its own.
 
@@ -246,7 +246,7 @@ The lower action points described above are often used for South Asian people. A
     sort: 4,
     title: "Waist circumference and health",
     summary: "Your waist measurement shows how much fat is stored around your middle, which BMI cannot. Learn how to measure it, the official cut-offs used in Australia, the waist-to-height guide used in the UK, and their limits.",
-    seoTitle: "Waist Circumference: How to Measure and Why",
+    seoTitle: "Waist circumference: how to measure and why",
     seoDescription: "Why waist size matters for health, how to measure your waist correctly, official adult cut-offs, the half-your-height guide, and who they do not apply to.",
     body: `A tape measure can tell you something the scales cannot: how much fat you carry around your middle. This page explains why that matters and how to measure it.
 
@@ -318,7 +318,7 @@ It can. Mention it to your doctor at your next check-up.`,
     sort: 5,
     title: "What affects body weight",
     summary: "Weight is shaped by much more than willpower: genes, metabolism, sleep, stress, medicines, health conditions, life stage and the food around us all play a part. Understanding this can make change kinder and more realistic.",
-    seoTitle: "What Affects Body Weight? Many Factors",
+    seoTitle: "What affects body weight? Many factors",
     seoDescription: "Genes, metabolism, sleep, stress, medicines, health conditions, life stages and the food environment all affect body weight. A plain-language guide.",
     body: `It is easy to think weight is only about eating less and moving more. Energy in and energy out do matter, but many things shape how much we eat, how active we are and how our bodies store fat. Knowing this can help you be kinder to yourself and plan changes that last.
 
@@ -379,7 +379,7 @@ Yes. Families share genes, food habits and routines. Changing habits together ca
     sort: 6,
     title: "Emotional eating and stress",
     summary: "Most people sometimes eat for comfort. Learn why stress and emotions affect eating, gentle ways to respond, and the warning signs of an eating disorder that need professional help.",
-    seoTitle: "Emotional Eating and Stress: What Helps",
+    seoTitle: "Emotional eating and stress: what helps",
     seoDescription: "Why stress and feelings affect eating, kind and practical ways to respond, and the warning signs of an eating disorder that need professional support.",
     body: `Food is not just fuel. We eat to celebrate, to comfort ourselves and to share time with others. Eating for emotional reasons now and then is normal. It becomes a problem when it is the main way of coping, or when it leaves you feeling out of control or ashamed.
 
@@ -447,7 +447,7 @@ Tell them gently that you care and are concerned, avoid comments about their wei
     sort: 7,
     title: "Sustainable weight management",
     summary: "Long-term health comes from habits you can keep, not crash diets. Learn realistic, kind approaches to managing weight, why there is no single right diet, and why children and teenagers need family-based support instead of adult programmes.",
-    seoTitle: "Sustainable Weight Management: Habits That Last",
+    seoTitle: "Sustainable weight management: habits that last",
     seoDescription: "Realistic, kind habits for managing weight over the long term, why crash diets backfire, and how families can support children without adult diets.",
     body: `Many people try diet after diet, only to find the weight returns. Lasting change usually comes from small habits you can keep for years, not from short, strict plans. This page shares general principles. It does not set a target weight or promise any amount of weight loss, because every person is different.
 
@@ -509,7 +509,7 @@ Not necessarily. Many people do well by focusing on food quality, portions and r
     sort: 8,
     title: "Weight stigma and why it matters",
     summary: "Weight stigma means negative attitudes and unfair treatment because of body size. It harms mental and physical health and can keep people away from care. Learn how to recognise it and respond with respect.",
-    seoTitle: "Weight Stigma: What It Is and Why It Matters",
+    seoTitle: "Weight stigma: what it is and why it matters",
     seoDescription: "What weight stigma is, how it harms health, how it shows up in families, schools, workplaces and healthcare, and how to use respectful, person-first language.",
     body: `Teasing, blaming or treating people differently because of their size is common in many families, schools, workplaces and even health services. This is called weight stigma. It hurts, and it does not help anyone become healthier.
 
@@ -577,7 +577,7 @@ It can. People may be passed over for jobs or promotions, or face jokes from col
     sort: 9,
     title: "Healthy weight gain",
     summary: "For people who are underweight, gaining weight in a healthy way means nourishing, regular meals and some strength activity, not junk food. Unexplained weight loss should always be checked by a doctor.",
-    seoTitle: "Healthy Weight Gain for People Who Are Underweight",
+    seoTitle: "Healthy weight gain for people who are underweight",
     seoDescription: "General tips for people who are underweight to gain weight in a healthy way, why junk food is not the answer, and when weight loss needs a doctor's check.",
     body: `Most weight advice is about losing weight, but some people struggle to keep weight on. Being underweight can affect energy, immunity, bones and fertility. This page shares general ideas for healthy weight gain. It is not a personal diet plan.
 
@@ -643,7 +643,7 @@ export const LIFESTYLE_EXERCISE: SeedArticle<LifestyleCategorySlug>[] = [
     sort: 1,
     title: "Starting to exercise",
     summary: "A gentle guide to becoming more active: what the WHO recommends for different ages, how to begin safely, and who should check with a doctor first.",
-    seoTitle: "Starting to Exercise: WHO Guidelines and Safety",
+    seoTitle: "Starting to exercise: WHO guidelines and safety",
     seoDescription: "How much activity WHO recommends for children, adults and older adults, how to start safely, common mistakes, and when to check with a doctor first.",
     facts: `Purpose: Becoming more active safely, step by step
 Difficulty: Beginner
@@ -719,7 +719,7 @@ Yes. Anything that makes you breathe a little faster and feel warmer counts as m
     sort: 2,
     title: "Walking for health",
     summary: "Walking is free, simple and suits almost everyone. Learn the health benefits of brisk walking, how to walk safely in heat and traffic, and simple ways to fit more walking into the day.",
-    seoTitle: "Walking for Health: Benefits and Safety Tips",
+    seoTitle: "Walking for health: benefits and safety tips",
     seoDescription: "Why brisk walking is good for your heart, mood and weight, how to tell if you are walking briskly, safety tips for heat and traffic, and common mistakes.",
     facts: `Purpose: Heart health, stamina, mood and everyday fitness
 Difficulty: Beginner
@@ -794,7 +794,7 @@ Yes. Any movement is better than sitting, and you can increase the pace over tim
     sort: 3,
     title: "Running and cycling basics",
     summary: "Running and cycling are popular ways to build fitness. Learn their benefits, how beginners can start gradually and safely, what equipment helps, and who should check with a doctor first.",
-    seoTitle: "Running and Cycling Basics for Beginners",
+    seoTitle: "Running and cycling basics for beginners",
     seoDescription: "Benefits of running and cycling, how beginners can start gradually, road and heat safety, the equipment you need, and common mistakes to avoid.",
     facts: `Purpose: Heart and lung fitness, stamina and leg strength
 Difficulty: Beginner to intermediate
@@ -862,7 +862,7 @@ Yes. Cycling is a lower-impact option that still builds fitness. See [low-impact
     sort: 4,
     title: "Swimming and water exercise",
     summary: "Water supports your body weight, making swimming and water exercise gentle on the joints. Learn the benefits, how to stay safe in and around water, and who should get advice first.",
-    seoTitle: "Swimming and Water Exercise: Benefits and Safety",
+    seoTitle: "Swimming and water exercise: benefits and safety",
     seoDescription: "Why swimming and water exercise are gentle on joints, how they build fitness, essential water safety tips, equipment, and who should check with a doctor first.",
     facts: `Purpose: Whole-body fitness that is gentle on the joints
 Difficulty: Beginner to intermediate
@@ -939,7 +939,7 @@ Pool chlorine helps keep water clean. Some people get dry skin or itchy eyes; sh
     sort: 5,
     title: "Strength training basics",
     summary: "Strength training keeps muscles and bones strong at every age. Learn what counts, how to start safely with body weight or light resistance, the equipment you might use, and common mistakes.",
-    seoTitle: "Strength Training Basics: A Safe Start",
+    seoTitle: "Strength training basics: a safe start",
     seoDescription: "What strength training is, why WHO recommends it at least twice a week for adults, how to start safely, equipment options, and mistakes to avoid.",
     facts: `Purpose: Building and keeping muscle and bone strength
 Difficulty: Beginner to intermediate
@@ -1018,7 +1018,7 @@ No. Many effective strength exercises use body weight, a chair or a wall at home
     sort: 6,
     title: "Stretching and flexibility",
     summary: "Gentle stretching helps keep joints moving and can make daily tasks easier. Learn what flexibility exercise is, how to stretch safely, and the common mistakes that can cause strain.",
-    seoTitle: "Stretching and Flexibility: How to Stretch Safely",
+    seoTitle: "Stretching and flexibility: how to stretch safely",
     seoDescription: "What flexibility exercise is, its benefits, how to stretch safely without bouncing, simple equipment, common mistakes, and when to get advice first.",
     facts: `Purpose: Keeping joints and muscles moving comfortably
 Difficulty: Beginner
@@ -1096,7 +1096,7 @@ There is no single rule for everyone. Many people find that a few minutes of gen
     sort: 7,
     title: "Low-impact exercise",
     summary: "Low-impact exercise is gentler on the joints while still building fitness. Learn which activities are low-impact, who they suit, how to do them safely, and simple options you can do at home or seated.",
-    seoTitle: "Low-Impact Exercise: Gentle Ways to Stay Active",
+    seoTitle: "Low-impact exercise: gentle ways to stay active",
     seoDescription: "Low-impact activities like walking, cycling, swimming, yoga and seated exercise: their benefits, who they suit, safety tips and common mistakes.",
     facts: `Purpose: Building fitness with less strain on the joints
 Difficulty: Beginner
@@ -1176,7 +1176,7 @@ Seated exercise still counts. Arm movements, marching on the spot while seated, 
     sort: 8,
     title: "Fitness for older adults",
     summary: "Staying active as you age helps you stay independent, steady on your feet and connected with others. Learn what WHO recommends for adults over 65, why balance and strength matter for preventing falls, and how to start safely.",
-    seoTitle: "Fitness for Older Adults: Balance, Strength, Falls",
+    seoTitle: "Fitness for older adults: balance, strength, falls",
     seoDescription: "WHO activity advice for people over 65, why strength and balance help prevent falls, safe ways to start, equipment and who should check with a doctor first.",
     facts: `Purpose: Staying strong, steady and independent with age
 Difficulty: Beginner
@@ -1251,7 +1251,7 @@ Signs include holding on to furniture, feeling unsteady when turning, or near-fa
     sort: 9,
     title: "Moving more at work",
     summary: "Many jobs involve long hours of sitting. Learn why breaking up sitting matters, simple ways to move more during the working day, and how to do desk stretches safely.",
-    seoTitle: "Moving More at Work: Break Up Sitting Time",
+    seoTitle: "Moving more at work: break up sitting time",
     seoDescription: "Why long hours of sitting affect health, simple ways to move more during the workday, safe desk stretches, common mistakes and when to get advice.",
     facts: `Purpose: Breaking up long periods of sitting during the working day
 Difficulty: Beginner

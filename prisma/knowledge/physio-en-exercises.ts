@@ -67,7 +67,7 @@ export const PHYSIO_EXERCISES: SeedArticle<PhysioCategorySlug>[] = [
     sort: 1,
     title: "Gentle neck mobility: chin tucks and head turns",
     summary: "How a physiotherapist may teach gentle chin tucks and slow head turns to keep the neck moving, with step-by-step instructions, common mistakes and safety points.",
-    seoTitle: "Gentle Neck Mobility: Chin Tucks and Head Turns",
+    seoTitle: "Gentle neck mobility: chin tucks and head turns",
     seoDescription: "Step-by-step guide to gentle chin tucks and head turns for neck movement, with breathing, common mistakes and safety. Check with your physiotherapist first.",
     facts: `Body part: Neck
 Purpose: Gentle movement of the neck in comfortable ranges
@@ -130,7 +130,7 @@ Breathe slowly and normally throughout. Many people find it helps to breathe out
     sort: 2,
     title: "Shoulder pendulum exercise",
     summary: "The pendulum is a gentle, relaxed swinging movement of the arm that physiotherapists often use early in shoulder rehabilitation. Learn how it is usually done and when to take care.",
-    seoTitle: "Shoulder Pendulum Exercise: How It Is Done",
+    seoTitle: "Shoulder pendulum exercise: how it is done",
     seoDescription: "How the gentle shoulder pendulum exercise is usually done, with breathing, common mistakes and safety points. Ask your physiotherapist if it suits you.",
     facts: `Body part: Shoulder
 Purpose: Gentle, relaxed movement of the shoulder joint
@@ -185,7 +185,7 @@ Breathe slowly and normally. Relaxed breathing helps the shoulder muscles let go
     sort: 1,
     title: "Cat-camel spine mobility",
     summary: "The cat-camel is a gentle movement on hands and knees that rounds and then hollows the back. Learn how it is usually done, common mistakes and who should check first.",
-    seoTitle: "Cat-Camel Exercise for Spine Mobility",
+    seoTitle: "Cat-camel exercise for spine mobility",
     seoDescription: "How the cat-camel movement on hands and knees is usually done, with breathing tips, common mistakes and safety advice. Check with your physiotherapist.",
     facts: `Body part: Spine (upper and lower back)
 Purpose: Gentle movement of the whole spine through comfortable ranges
@@ -238,7 +238,7 @@ Many people breathe out as they round the back and breathe in as they hollow it.
     sort: 2,
     title: "Pelvic tilt",
     summary: "The pelvic tilt is a small, gentle rocking of the pelvis while lying on your back. Physiotherapists often teach it to help people move the lower back and feel their tummy muscles working.",
-    seoTitle: "Pelvic Tilt Exercise: Step-by-Step Guide",
+    seoTitle: "Pelvic tilt exercise: step-by-step guide",
     seoDescription: "How the lying pelvic tilt is usually done, with breathing, common mistakes and safety points. Ask your physiotherapist whether it suits your condition.",
     facts: `Body part: Lower back and pelvis
 Purpose: Gentle movement of the lower back and awareness of the deep tummy muscles
@@ -291,7 +291,7 @@ Breathe out gently as you tighten your tummy and tilt, and breathe in as you rel
     sort: 3,
     title: "Bridge exercise",
     summary: "The bridge lifts the hips while lying on your back, working the buttock and back-of-thigh muscles. Learn how it is usually done, common mistakes and when to check first.",
-    seoTitle: "Bridge Exercise (Hip Bridge): How It Is Done",
+    seoTitle: "Bridge exercise (hip bridge): how it is done",
     seoDescription: "How the bridge (hip bridge) exercise is usually done, with breathing tips, common mistakes and safety points. Check with your physiotherapist before starting.",
     facts: `Body part: Hips, buttocks and lower back
 Purpose: Strengthening the buttock and back-of-thigh muscles and practising control of the pelvis
@@ -348,7 +348,7 @@ Breathe out as you lift and breathe in as you lower. Do not hold your breath at 
     sort: 1,
     title: "Sit-to-stand",
     summary: "Sit-to-stand practises getting up from a chair and sitting down again with control. It works the thigh and hip muscles used every day. Learn how it is usually done safely.",
-    seoTitle: "Sit-to-Stand Exercise: Safe Step-by-Step Guide",
+    seoTitle: "Sit-to-stand exercise: safe step-by-step guide",
     seoDescription: "How the sit-to-stand exercise is usually done from a sturdy chair, with breathing, common mistakes and safety points. Check with your physiotherapist first.",
     facts: `Body part: Hips, knees and thighs
 Purpose: Strengthening the leg muscles used to get up from a chair, and practising a safe everyday movement
@@ -403,7 +403,7 @@ Breathe out as you stand up and breathe in as you sit down. Do not hold your bre
     sort: 1,
     title: "Heel raises (calf raises)",
     summary: "Heel raises lift the heels off the floor while standing, working the calf muscles and ankles. Learn how they are usually done with support, common mistakes and who should check first.",
-    seoTitle: "Heel Raises (Calf Raises): How They Are Done",
+    seoTitle: "Heel raises (calf raises): how they are done",
     seoDescription: "How standing heel raises (calf raises) are usually done holding a support, with breathing, common mistakes and safety. Check with your physiotherapist first.",
     facts: `Body part: Calves, ankles and feet
 Purpose: Strengthening the calf muscles and supporting ankle control and balance
@@ -454,7 +454,7 @@ Breathe out as you rise and breathe in as you lower. Keep your breathing steady 
     sort: 2,
     title: "Ankle circles",
     summary: "Ankle circles move the ankle slowly in a circle while sitting or lying. Physiotherapists often use them to keep the ankle moving, for example after an injury or while resting.",
-    seoTitle: "Ankle Circles: Gentle Ankle Mobility Exercise",
+    seoTitle: "Ankle circles: gentle ankle mobility exercise",
     seoDescription: "How gentle ankle circles are usually done sitting or lying down, with breathing, common mistakes and safety points. Ask your physiotherapist if they suit you.",
     facts: `Body part: Ankle and foot
 Purpose: Gentle movement of the ankle in all directions
@@ -507,7 +507,7 @@ Breathe normally and stay relaxed. There is no need to time your breathing to th
     sort: 1,
     title: "Wrist and finger mobility",
     summary: "Gentle wrist bends and finger movements such as making a fist and straightening the fingers help keep the hand moving. Learn how they are usually done and when to take care.",
-    seoTitle: "Wrist and Finger Mobility Exercises: A Guide",
+    seoTitle: "Wrist and finger mobility exercises: a guide",
     seoDescription: "How gentle wrist bends, side-to-side wrist movements and fist-to-open finger movements are usually done, with safety points. Check with your physiotherapist.",
     facts: `Body part: Wrist, hand and fingers
 Purpose: Gentle movement of the wrist and finger joints
@@ -569,7 +569,7 @@ Breathe normally and keep the hand, arm and shoulder relaxed. Do not hold your b
     sort: 1,
     title: "Standing balance practice",
     summary: "Balance practice means standing in slightly more challenging positions while holding or staying close to a sturdy support. Learn how it is usually done and how to stay safe from falls.",
-    seoTitle: "Standing Balance Practice: How to Do It Safely",
+    seoTitle: "Standing balance practice: how to do it safely",
     seoDescription: "How standing balance practice is usually done next to a sturdy support, with fall-safety tips, common mistakes and when to check with a physiotherapist.",
     facts: `Body part: Whole body (legs, ankles, hips and trunk)
 Purpose: Practising standing balance to support steadiness in daily life
@@ -631,7 +631,7 @@ export const PHYSIO_POSTURE: SeedArticle<PhysioCategorySlug>[] = [
     sort: 1,
     title: "Sitting posture and desk setup",
     summary: "Practical tips for setting up a desk, chair and screen at work, at home or for study, and why changing position and taking regular breaks matter more than sitting perfectly still.",
-    seoTitle: "Sitting Posture and Desk Setup: Practical Tips",
+    seoTitle: "Sitting posture and desk setup: practical tips",
     seoDescription: "How to set up your chair, desk and screen for work or study, why breaks and movement matter, and what the evidence says about 'perfect posture'.",
     body: `Many of us spend hours sitting: in offices, call centres, shops, classrooms, coaching centres and at home on laptops. A sensible desk setup can make sitting more comfortable. But physiotherapists increasingly agree that there is no single "perfect" sitting position. What matters most is a setup that fits you, and changing position often.
 
@@ -706,7 +706,7 @@ In short, set up your desk so it is comfortable, and then focus on moving regula
     sort: 2,
     title: "Phone, laptop and driving posture",
     summary: "Practical ways to use a mobile phone and a laptop more comfortably, plus brief tips for driving posture, and why moving often matters more than finding one perfect position.",
-    seoTitle: "Phone, Laptop and Driving Posture: Practical Tips",
+    seoTitle: "Phone, laptop and driving posture: practical tips",
     seoDescription: "Comfortable ways to use a mobile phone and laptop, simple driving posture tips, and what the evidence says about 'text neck' and perfect posture.",
     body: `Mobile phones and laptops have changed how we sit and stand. Many people spend hours a day looking down at a phone, working on a laptop on a sofa, or driving long distances. Neck and shoulder stiffness after long phone or laptop sessions is common. The good news is that small changes, and especially regular movement, can make a real difference to comfort.
 
@@ -777,7 +777,7 @@ Because the evidence is limited, it is best to treat these tips as ways to stay 
     sort: 3,
     title: "Lifting safely at home and at work",
     summary: "Practical tips for lifting and carrying at home and at work, including children, shopping and water containers, and an honest look at what research says about lifting technique and back pain.",
-    seoTitle: "Lifting Safely at Home and at Work",
+    seoTitle: "Lifting safely at home and at work",
     seoDescription: "Practical tips for lifting and carrying children, shopping and loads at work, plus what research says about lifting technique and back pain.",
     body: `Lifting and carrying are part of everyday life: picking up a child, bringing home shopping, carrying water containers or gas cylinders, moving furniture, or handling loads at work. Your back is strong and designed to bend and lift. Planning a lift well and avoiding loads that are too heavy for you can make lifting more comfortable and reduce the chance of strain.
 
@@ -848,7 +848,7 @@ This does not mean lifting technique is useless. Good handling helps alongside s
     sort: 4,
     title: "Posture for farm and manual work",
     summary: "Practical tips for staying comfortable during agricultural, factory and other manual work, including bending, repetitive tasks, tools, working in heat and taking rest breaks.",
-    seoTitle: "Posture for Farm and Manual Work: Practical Tips",
+    seoTitle: "Posture for farm and manual work: practical tips",
     seoDescription: "Practical tips for farm, factory and manual workers: bending, lifting, repetitive tasks, tools, working in heat, rest breaks and when to get help.",
     body: `Farm work, factory work, construction, loading and other manual jobs are physically demanding. In Punjab and across India, many families work long hours in the fields during sowing and harvest, often in strong heat. Bending to transplant paddy, cutting and carrying crops, lifting sacks of grain or fertiliser, milking, using hand tools and doing the same movement many times a day can all leave the back, neck, shoulders, wrists and knees sore. A few practical changes can make the work more comfortable and reduce strain.
 

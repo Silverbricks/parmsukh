@@ -39,7 +39,7 @@ export const MENS_GENITAL_B: SeedArticle<MensHealthCategorySlug>[] = [
     sort: 8,
     title: "Genital sores and ulcers",
     summary: "A sore, blister or ulcer on the penis, scrotum or around the anus has many possible causes, including sexually transmitted infections such as herpes and syphilis. It needs a confidential check by a doctor, not home treatment.",
-    seoTitle: "Genital Sores in Men: Causes and When to Get Checked",
+    seoTitle: "Genital sores in men: causes and when to get checked",
     seoDescription: "Sores, blisters or ulcers on the penis or genitals: common causes including STIs, why testing matters, and how a confidential doctor visit works.",
     facts: `Also called: genital ulcers, genital blisters
 Common signs: a sore, blister, ulcer, open patch or painful spot on the penis, scrotum or around the anus
@@ -146,7 +146,7 @@ Usually yes, if the cause is an infection. Your doctor can explain how to tell p
     sort: 9,
     title: "Genital warts (HPV)",
     summary: "Genital warts are small growths on or around the genitals or anus caused by some types of human papillomavirus (HPV). They are common and not usually harmful, and a doctor can treat them. HPV vaccination helps prevent them.",
-    seoTitle: "Genital Warts in Men: HPV, Treatment and Vaccination",
+    seoTitle: "Genital warts in men: HPV, treatment and vaccination",
     seoDescription: "Genital warts are caused by HPV. Learn the signs, why over-the-counter wart products are not for genital skin, doctor treatments and how HPV vaccination helps.",
     facts: `Also called: anogenital warts, HPV warts
 Common signs: small painless skin-coloured lumps on the penis, scrotum, groin or around the anus, sometimes itchy
@@ -245,7 +245,7 @@ Yes. Sexual health care is confidential. See [getting private help](/mens-health
     sort: 10,
     title: "Sexually transmitted infections (STIs)",
     summary: "STIs are infections passed on through sexual contact. They are very common, many cause no symptoms, and most can be cured or well managed with medical care. Testing is simple and confidential.",
-    seoTitle: "Sexually Transmitted Infections (STIs) in Men",
+    seoTitle: "Sexually transmitted infections (STIs) in men",
     seoDescription: "What STIs are, common signs, why many have no symptoms, confidential testing, partner testing, condoms and doctor-prescribed treatment.",
     facts: `Also called: STDs, sexually transmitted diseases, venereal disease
 Common signs: often none; discharge, burning when passing urine, sores, lumps, itching, testicular pain
@@ -345,7 +345,7 @@ Partners may need testing and treatment. Your clinic can help, and some services
     sort: 11,
     title: "Genital herpes",
     summary: "Genital herpes is a very common viral infection that can cause painful blisters that come and go. It cannot be cured, but antiviral medicines prescribed by a doctor manage it well, and most people with herpes live full, healthy lives and relationships.",
-    seoTitle: "Genital Herpes in Men: Symptoms, Testing and Management",
+    seoTitle: "Genital herpes in men: symptoms, testing and management",
     seoDescription: "Genital herpes is common and manageable. The signs, confidential testing, antiviral treatment from a doctor, and how to lower the chance of passing it on.",
     facts: `Also called: HSV, herpes simplex virus infection
 Common signs: often none; tingling, then small painful blisters or sores that heal, and may return
@@ -453,7 +453,7 @@ Yes. Sexual health care is confidential. See [getting private help](/mens-health
     sort: 12,
     title: "Gonorrhoea",
     summary: "Gonorrhoea is a common bacterial sexually transmitted infection. It can cause discharge and burning when passing urine, but sometimes causes no symptoms. It is cured with antibiotics prescribed by a doctor, and growing antibiotic resistance makes correct testing and treatment important.",
-    seoTitle: "Gonorrhoea in Men: Symptoms, Testing and Treatment",
+    seoTitle: "Gonorrhoea in men: symptoms, testing and treatment",
     seoDescription: "Gonorrhoea signs, confidential testing, doctor-prescribed antibiotics, why resistance matters, and why partners need testing too.",
     facts: `Also called: the clap, gonococcal infection
 Common signs: discharge from the penis, burning when passing urine, painful or swollen testicles; sometimes none
@@ -554,7 +554,7 @@ Yes. Your results are private. See [getting private help](/mens-health/private-h
     sort: 13,
     title: "Chlamydia",
     summary: "Chlamydia is one of the most common bacterial sexually transmitted infections. Many people have no symptoms, so testing is the only way to know. It is cured with antibiotics prescribed by a doctor, and partners need testing too.",
-    seoTitle: "Chlamydia in Men: Symptoms, Testing and Treatment",
+    seoTitle: "Chlamydia in men: symptoms, testing and treatment",
     seoDescription: "Chlamydia often has no symptoms. Learn the possible signs, simple confidential urine testing, doctor-prescribed antibiotics and partner testing.",
     facts: `Common signs: often none; burning when passing urine, discharge from the penis, testicular pain
 See a doctor: after unprotected sex with a new partner, if a partner has chlamydia, or with symptoms
@@ -651,7 +651,7 @@ Yes. Doctors and clinics keep your results confidential. See [getting private he
     sort: 14,
     title: "Syphilis",
     summary: "Syphilis is a bacterial sexually transmitted infection that develops in stages. Early signs, such as a painless sore or a rash, can go unnoticed and fade, but untreated syphilis can seriously harm the brain, nerves, eyes and heart. A blood test finds it; antibiotics prescribed by a doctor cure it.",
-    seoTitle: "Syphilis in Men: Stages, Testing and Treatment",
+    seoTitle: "Syphilis in men: stages, testing and treatment",
     seoDescription: "Syphilis stages, from a painless sore to rash and hidden infection, why untreated syphilis is serious, confidential blood tests and doctor-prescribed treatment.",
     facts: `Common signs: a painless sore on the genitals, anus or mouth; later a non-itchy rash on palms or soles; often none
 See a doctor: for any genital sore or unexplained rash, or if a partner has syphilis

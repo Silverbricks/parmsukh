@@ -43,7 +43,7 @@ export const LIFESTYLE_AGE: SeedArticle<LifestyleCategorySlug>[] = [
     sort: 1,
     title: "Healthy lifestyle for children",
     summary: "Simple, family-friendly habits that support a child's growth and development: everyday food, active play, sleep routines, hygiene, screen time and healthy school lunches.",
-    seoTitle: "Healthy Lifestyle for Children: A Guide for Families",
+    seoTitle: "Healthy lifestyle for children: a guide for families",
     seoDescription: "Everyday food, active play, sleep, hygiene, screen time and school lunch ideas that support healthy growth in children aged 5 to 12.",
     facts: `Active play (5–17 years): at least 60 minutes a day of moderate to vigorous activity (Australian guidelines)
 Recreational screen time (5–17 years): no more than 2 hours a day (Australian guidelines)
@@ -131,7 +131,7 @@ Many are high in sugar or salt. Read the label and choose home-made where you ca
     sort: 2,
     title: "Healthy lifestyle for teenagers",
     summary: "Food, movement, sleep, mental wellbeing, body image and digital habits during the teenage years, plus why tobacco, vaping and alcohol are best avoided and where to get help.",
-    seoTitle: "Healthy Lifestyle for Teenagers: Food, Sleep and Mood",
+    seoTitle: "Healthy lifestyle for teenagers: food, sleep and mood",
     seoDescription: "Nutrition for growth, activity, sleep, mental wellbeing, body image, screens and avoiding tobacco, vaping and alcohol – a practical guide for teens.",
     facts: `Activity (5–17 years): at least 60 minutes a day (Australian guidelines)
 Sleep (14–17 years): 8 to 10 hours a night (Australian guidelines)
@@ -220,7 +220,7 @@ Vapes usually contain nicotine, which is addictive, and they are not harmless. T
     sort: 3,
     title: "Healthy lifestyle for adults",
     summary: "Practical habits for working-age adults: balanced meals, staying active around work and family, handling stress, a healthy weight, enough sleep and regular preventive check-ups.",
-    seoTitle: "Healthy Lifestyle for Adults: Everyday Habits That Help",
+    seoTitle: "Healthy lifestyle for adults: everyday habits that help",
     seoDescription: "Balanced eating, exercise, workplace health, stress, healthy weight, sleep and preventive check-ups for busy adults aged 18 to 64.",
     facts: `Activity (adults): at least 150 minutes of moderate-intensity activity a week (WHO)
 Muscle strengthening: benefits everyone (WHO)
@@ -308,7 +308,7 @@ No. Healthy changes bring benefits at any age.`,
     sort: 4,
     title: "Women's health and lifestyle",
     summary: "General lifestyle education for women through life: everyday nutrition, iron, bone health, eating well in pregnancy, wellbeing after birth, menopause and pelvic floor health.",
-    seoTitle: "Women's Health and Lifestyle: Nutrition to Menopause",
+    seoTitle: "Women's health and lifestyle: nutrition to menopause",
     seoDescription: "Iron, bone health, pregnancy nutrition, postnatal wellbeing, menopause and pelvic floor health – general lifestyle education for women.",
     facts: `Iron: women and girls are more likely to have anaemia (WHO)
 Pregnancy: folic acid is advised – ask your doctor or midwife
@@ -383,7 +383,7 @@ Changes in hormones, muscle and activity can make weight gain more likely, but r
     sort: 5,
     title: "Men's health and lifestyle",
     summary: "Lifestyle habits that support men's health: protecting your heart, eating well, staying active, looking after your mental health, sleeping well and having regular check-ups.",
-    seoTitle: "Men's Health and Lifestyle: Heart, Mind and Check-ups",
+    seoTitle: "Men's health and lifestyle: heart, mind and check-ups",
     seoDescription: "Heart health, healthy eating, activity, mental wellbeing, sleep and preventive check-ups – practical lifestyle education for men.",
     facts: `Activity (adults): at least 150 minutes of moderate-intensity activity a week (WHO)
 Heart disease: the world's leading cause of death (WHO)
@@ -468,7 +468,7 @@ Extra fat around the waist is linked to heart disease and diabetes. See [waist c
     sort: 6,
     title: "Healthy lifestyle for seniors",
     summary: "Everyday habits that help older adults stay strong, steady and independent: good nutrition and fluids, strength and balance, bone health, preventing falls, staying connected and using medicines safely.",
-    seoTitle: "Healthy Lifestyle for Seniors: Strength, Balance, Safety",
+    seoTitle: "Healthy lifestyle for seniors: strength, balance, safety",
     seoDescription: "Nutrition, fluids, strength, balance, bone health, fall prevention, social connection and medicine safety – lifestyle education for older adults.",
     facts: `Falls: most fall deaths happen in adults aged 60 and over (WHO)
 Fall prevention: exercise that challenges balance is effective (WHO)

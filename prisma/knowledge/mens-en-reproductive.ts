@@ -45,7 +45,7 @@ export const MENS_REPRODUCTIVE: SeedArticle<MensHealthCategorySlug>[] = [
     sort: 1,
     title: "Male infertility",
     summary: "Male infertility means a man's reproductive system plays a part in a couple not getting pregnant after a year of trying. It is common, often has a cause that can be found, and both partners should be checked.",
-    seoTitle: "Male Infertility: Causes, Tests and When to See a Doctor",
+    seoTitle: "Male infertility: causes, tests and when to see a doctor",
     seoDescription: "What male infertility is, common causes, how both partners are assessed, semen analysis, treatment options and lifestyle steps that support sperm health.",
     facts: `Also called: male factor infertility, male subfertility
 Common signs: often no symptoms, difficulty getting pregnant after 12 months of trying
@@ -141,7 +141,7 @@ No. Only a semen analysis in a laboratory can measure sperm.`,
     sort: 2,
     title: "Low sperm count (oligozoospermia)",
     summary: "A low sperm count means there are fewer sperm in the semen than usual. It is usually found during fertility tests, often has no symptoms, and pregnancy may still be possible naturally or with treatment.",
-    seoTitle: "Low Sperm Count: Causes, Semen Tests and Support",
+    seoTitle: "Low sperm count: causes, semen tests and support",
     seoDescription: "What a low sperm count is, possible causes, how semen analysis works, when to see a doctor and everyday steps that support sperm health.",
     facts: `Also called: oligozoospermia; no sperm at all is called azoospermia
 Common signs: usually none, difficulty getting pregnant
@@ -238,7 +238,7 @@ Not usually. Sperm count is separate from erections, although a hormone problem 
     sort: 3,
     title: "Poor sperm motility (asthenozoospermia)",
     summary: "Poor sperm motility means fewer sperm are moving forward well. It is found on a semen test, usually causes no symptoms, and is one of several things doctors look at when a couple is having trouble getting pregnant.",
-    seoTitle: "Poor Sperm Motility: What It Means and Next Steps",
+    seoTitle: "Poor sperm motility: what it means and next steps",
     seoDescription: "What poor sperm motility (asthenozoospermia) means on a semen test, possible causes, how doctors assess it and everyday steps for sperm health.",
     facts: `Also called: asthenozoospermia, low sperm movement
 Common signs: usually none, found on a semen analysis, difficulty getting pregnant
@@ -329,7 +329,7 @@ Many couples can, either naturally or with fertility treatment. A doctor can exp
     sort: 4,
     title: "Abnormal sperm morphology (teratozoospermia)",
     summary: "Sperm morphology is the size and shape of sperm. Every man has many unusually shaped sperm; a result below the laboratory's reference value is one factor doctors weigh when a couple is having difficulty getting pregnant.",
-    seoTitle: "Abnormal Sperm Morphology: Understanding Sperm Shape",
+    seoTitle: "Abnormal sperm morphology: understanding sperm shape",
     seoDescription: "What sperm morphology (shape) means on a semen test, why most sperm are irregular, possible causes, how doctors assess results and next steps.",
     facts: `Also called: teratozoospermia, abnormal sperm shape
 Common signs: usually none, found on a semen analysis
@@ -423,7 +423,7 @@ Results can vary between tests. Treating causes and healthy habits may help some
     sort: 5,
     title: "Varicocele (swollen veins in the scrotum)",
     summary: "A varicocele is a group of enlarged veins in the scrotum, usually on the left. It is common, often harmless and painless, but can sometimes cause aching, affect testicle growth or play a part in fertility problems.",
-    seoTitle: "Varicocele: Symptoms, Fertility and Treatment Options",
+    seoTitle: "Varicocele: symptoms, fertility and treatment options",
     seoDescription: "What a varicocele is, how it feels, its possible link with fertility and testosterone, how doctors diagnose it and when treatment is considered.",
     facts: `Also called: varicocoele, "bag of worms" feeling in the scrotum
 Common signs: soft lump above a testicle, dull ache or heaviness, worse when standing
@@ -515,7 +515,7 @@ No. Many need only monitoring. Treatment is considered for pain, testicle growth
     sort: 6,
     title: "Testicular pain (pain in the testicles)",
     summary: "Testicle pain has many causes, from infection or injury to a twisted testicle (testicular torsion). Sudden, severe pain is an emergency because surgery within hours may be needed to save the testicle.",
-    seoTitle: "Testicle Pain: Causes, Red Flags and When to Get Help",
+    seoTitle: "Testicle pain: causes, red flags and when to get help",
     seoDescription: "Causes of testicle pain, why sudden severe pain may be testicular torsion (an emergency), how doctors assess it and when to see a doctor.",
     facts: `Also called: testicle pain, scrotal pain, orchialgia
 Common signs: aching, sharp or dull pain, swelling, tenderness, pain spreading to the groin or tummy
@@ -624,7 +624,7 @@ The examination is brief and private. You can ask for a chaperone.`,
     sort: 7,
     title: "Testicular lumps and swelling",
     summary: "Lumps and swelling in the testicles are common and most are not cancer. Every new lump still needs a prompt doctor's check, because testicular cancer, while uncommon, is often treatable when found early.",
-    seoTitle: "Testicular Lumps and Swelling: Causes and Cancer Awareness",
+    seoTitle: "Testicular lumps and swelling: causes and cancer awareness",
     seoDescription: "Common causes of testicular lumps and swelling, testicular cancer awareness, how to get to know your testicles and why any new lump needs a doctor's check.",
     facts: `Common signs: a lump, swelling, heaviness, change in size or shape, uneven testicles
 See a doctor: promptly for any new lump or swelling (not an emergency, but don't wait)
@@ -728,7 +728,7 @@ healthdirect Australia explains that it usually does not, because the remaining 
     sort: 8,
     title: "Epididymitis (inflamed tube behind the testicle)",
     summary: "Epididymitis is swelling and pain of the coiled tube at the back of the testicle, usually caused by an infection. It needs testing and treatment by a doctor, often with antibiotics, and sexual partners may need testing too.",
-    seoTitle: "Epididymitis: Symptoms, Causes and Medical Treatment",
+    seoTitle: "Epididymitis: symptoms, causes and medical treatment",
     seoDescription: "What epididymitis is, common causes including STIs and urine infections, why it needs a doctor and antibiotics, partner testing and when it is an emergency.",
     facts: `Also called: epididymo-orchitis (when the testicle is also inflamed)
 Common signs: pain and swelling at the back of a testicle, warmth, redness, discharge, pain passing urine
@@ -823,7 +823,7 @@ Most people recover fully with treatment. Untreated or repeated infection can so
     sort: 9,
     title: "Hormones and male fertility",
     summary: "Hormones from the brain and testicles control sperm production. Hormone problems, and taking testosterone or anabolic steroids, can lower or stop sperm production. A doctor can test hormones and explain the options.",
-    seoTitle: "Hormones and Male Fertility: Testosterone and Steroids",
+    seoTitle: "Hormones and male fertility: testosterone and steroids",
     seoDescription: "How hormones control sperm production, why testosterone and anabolic steroids can reduce sperm, signs of hormone problems and how doctors assess them.",
     facts: `Also called: hormonal causes of male infertility, hypogonadism
 Common signs: difficulty conceiving, low sex drive, less body hair, small or soft testicles, tiredness
@@ -920,7 +920,7 @@ If you are having difficulty conceiving or have symptoms, a doctor can decide wh
     sort: 10,
     title: "Blood in semen (haematospermia)",
     summary: "Blood in semen can look alarming but is usually not serious and often settles on its own. It should still be checked by a doctor, especially if you are over 40, it keeps happening, or you have other symptoms.",
-    seoTitle: "Blood in Semen (Haematospermia): Causes and When to Act",
+    seoTitle: "Blood in semen (haematospermia): causes and when to act",
     seoDescription: "Why blood can appear in semen, common causes such as infection or a recent procedure, when to see a doctor, what tests involve and how it is managed.",
     facts: `Also called: haematospermia, hematospermia
 Common signs: red, pink or brown semen, sometimes small clots, usually painless

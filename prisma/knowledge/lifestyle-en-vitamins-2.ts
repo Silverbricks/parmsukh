@@ -41,7 +41,7 @@ export const LIFESTYLE_VITAMINS_2: SeedArticle<LifestyleCategorySlug>[] = [
     sort: 6,
     title: "Folate (vitamin B9)",
     summary: "What folate does for your blood and cells, why it matters so much before and in early pregnancy, everyday vegetarian food sources such as dal, chana and leafy greens, general intake figures, and when to talk to a doctor.",
-    seoTitle: "Folate (Vitamin B9): Food Sources and Pregnancy",
+    seoTitle: "Folate (vitamin B9): food sources and pregnancy",
     seoDescription: "What folate does, Indian vegetarian food sources, general intake figures with context, why pregnancy planning matters, and when to see a doctor.",
     facts: `Type: Water-soluble B vitamin
 Other names: Vitamin B9, folacin; folic acid is the man-made form
@@ -116,7 +116,7 @@ Yes. Everyone needs folate for healthy blood and cells, and most people can get 
     sort: 7,
     title: "Vitamin B12",
     summary: "Why your body needs vitamin B12 for blood and nerves, why it is found mainly in animal foods, what vegetarians, vegans and older adults should know, general intake figures, and why possible signs need a blood test.",
-    seoTitle: "Vitamin B12: Food Sources, Vegetarians and Vegans",
+    seoTitle: "Vitamin B12: food sources, vegetarians and vegans",
     seoDescription: "What vitamin B12 does, vegetarian and non-vegetarian food sources, general intake figures, who may be at risk of low levels, and when to see a doctor.",
     facts: `Type: Water-soluble B vitamin
 Other name: Cobalamin
@@ -192,7 +192,7 @@ As people age, many absorb vitamin B12 from food less well. Low B12 and folate a
     sort: 8,
     title: "Vitamin C",
     summary: "What vitamin C does for your skin, gums, wound healing and iron absorption, everyday Indian sources such as amla, guava, citrus and tomatoes, general intake figures, and why fresh fruit and vegetables matter more than tablets.",
-    seoTitle: "Vitamin C: What It Does and Best Food Sources",
+    seoTitle: "Vitamin C: what it does and best food sources",
     seoDescription: "What vitamin C does, Indian and everyday food sources, how cooking affects it, general intake figures, risks of high doses and when to get advice.",
     facts: `Type: Water-soluble vitamin
 Other name: Ascorbic acid
@@ -268,7 +268,7 @@ Whole fruit gives you fibre as well as vitamin C, so it is the better everyday c
     sort: 9,
     title: "Vitamin D",
     summary: "How your body makes vitamin D from sunlight, why it matters for bones and muscles, the few foods that contain it, who may be more likely to have low levels, and why testing and any treatment should be guided by a doctor.",
-    seoTitle: "Vitamin D: Sunlight, Food Sources and Bone Health",
+    seoTitle: "Vitamin D: sunlight, food sources and bone health",
     seoDescription: "How sunlight makes vitamin D, why it matters for bones, food sources, general intake figures, who may be at risk of low levels and when to ask a doctor.",
     facts: `Type: Fat-soluble vitamin (also acts like a hormone)
 Main source: Your skin makes it in sunlight
@@ -348,7 +348,7 @@ Daily sun protection is still advised when UV levels are high. Your doctor can a
     sort: 10,
     title: "Vitamin E",
     summary: "What vitamin E does as an antioxidant for your cells, skin, eyes and immune system, everyday sources such as nuts, seeds and plant oils, general intake figures, and why high-dose supplements are not a routine choice.",
-    seoTitle: "Vitamin E: What It Does and Food Sources",
+    seoTitle: "Vitamin E: what it does and food sources",
     seoDescription: "What vitamin E does, vegetarian food sources such as nuts, seeds and plant oils, general intake figures, risks of high doses and when to get advice.",
     facts: `Type: Fat-soluble vitamin (a group of compounds)
 Main food sources: Almonds, peanuts, sunflower seeds, plant oils, wheatgerm, whole grains, leafy greens
@@ -424,7 +424,7 @@ No. Your body stores vitamin E, so a varied diet over the week is what matters.`
     sort: 11,
     title: "Vitamin K",
     summary: "Why your body needs vitamin K for blood clotting and wound healing, everyday sources such as palak, methi, cabbage and broccoli, general intake figures, and what people taking the blood-thinning medicine warfarin should know.",
-    seoTitle: "Vitamin K: Blood Clotting, Foods and Warfarin",
+    seoTitle: "Vitamin K: blood clotting, foods and warfarin",
     seoDescription: "What vitamin K does, leafy green and other food sources, general intake figures, and why people on warfarin keep vitamin K intake steady with their doctor.",
     facts: `Type: Fat-soluble vitamin (a group of compounds)
 Main food sources: Green leafy vegetables such as palak, methi and sarson, cabbage, broccoli, cauliflower, plant oils

@@ -94,7 +94,7 @@ export const LIFESTYLE_SLEEP_MIND_AGE: SeedArticle<LifestyleCategorySlug>[] = [
     sort: 1,
     title: "Why sleep matters",
     summary: "What happens in your body and brain while you sleep, how sleep cycles work in simple terms, and why regular, good-quality sleep supports your health, mood and safety.",
-    seoTitle: "Why Sleep Matters: Sleep Cycles Explained Simply",
+    seoTitle: "Why sleep matters: sleep cycles explained simply",
     seoDescription: "What sleep does for your body and mind, how sleep cycles of light, deep and REM sleep work, and everyday habits that support good-quality sleep.",
     facts: `Sleep cycle length: about 80–100 minutes (US NIH)
 Cycles per night: usually four to six
@@ -177,7 +177,7 @@ No. Dreaming is a normal part of REM sleep. Remembering a dream usually just mea
     sort: 2,
     title: "How much sleep do you need at each age?",
     summary: "Official sleep ranges for babies, children, teenagers, adults and older adults from the US CDC and Australian Government guidelines, with tips on making sleep fit your life.",
-    seoTitle: "How Much Sleep by Age: Official Recommendations",
+    seoTitle: "How much sleep by age: official recommendations",
     seoDescription: "Recommended hours of sleep for babies, children, teens, adults and older adults from the US CDC and Australian guidelines, and why needs vary.",
     facts: `School-age children (6–12): 9–12 hours (CDC)
 Teenagers (13–17): 8–10 hours (CDC)
@@ -252,7 +252,7 @@ Expert groups review the evidence in slightly different ways and use different a
     sort: 3,
     title: "Bedtime routine and sleep hygiene",
     summary: "Simple daytime and evening habits that make good sleep more likely, with a sleep-habit checklist and a sleep diary to help you spot patterns.",
-    seoTitle: "Bedtime Routine and Sleep Hygiene: A Practical Guide",
+    seoTitle: "Bedtime routine and sleep hygiene: a practical guide",
     seoDescription: "Everyday sleep habits that help: regular times, daylight, a calm wind-down, a sleep-friendly bedroom, plus a sleep-habit checklist and sleep diary.",
     body: `"Sleep hygiene" simply means the daily habits and surroundings that help you sleep well. Small changes, kept up for a few weeks, often make a real difference. This page gives a practical routine you can adapt to your home, work and family.
 
@@ -348,7 +348,7 @@ Yes. A calm, predictable bedtime routine (bath, teeth, story, lights out) helps 
     sort: 4,
     title: "Caffeine, screens and sleep",
     summary: "How tea, coffee, cola, energy drinks and evening screen use can affect sleep, and simple ways to enjoy them without losing rest.",
-    seoTitle: "Caffeine, Screens and Sleep: What Helps",
+    seoTitle: "Caffeine, screens and sleep: what helps",
     seoDescription: "How caffeine in tea, coffee and energy drinks and evening screen use affect sleep, and practical tips for timing caffeine and winding down without screens.",
     facts: `Caffeine sources: tea, coffee, cola and soft drinks, energy drinks, chocolate, some medicines
 Effects: usually last several hours; caffeine can stay in your system much longer
@@ -425,7 +425,7 @@ They are not essential. Dimming screens, using night mode and putting devices aw
     sort: 5,
     title: "Insomnia and sleep problems",
     summary: "What insomnia is, common causes of poor sleep, the warning signs of other sleep problems such as sleep apnoea, and why talking therapy for insomnia (CBT-I) is usually the first treatment professionals recommend.",
-    seoTitle: "Insomnia and Sleep Problems: When to Get Help",
+    seoTitle: "Insomnia and sleep problems: when to get help",
     seoDescription: "Common causes of poor sleep, signs that need a doctor such as snoring with breathing pauses, and why CBT for insomnia is usually the first treatment.",
     body: `Almost everyone has a bad night now and then. When poor sleep goes on for weeks and starts to affect your day, it is worth getting help. This page explains common sleep problems in general terms. It cannot tell you what is causing your sleep difficulties; only a health professional who assesses you can do that.
 
@@ -515,7 +515,7 @@ Most people with insomnia are helped by CBT-I and habit changes. If a doctor pre
     sort: 1,
     title: "Understanding mental wellbeing",
     summary: "What mental wellbeing means, why it matters as much as physical health, and five everyday steps that support it, with information on where to get help.",
-    seoTitle: "Understanding Mental Wellbeing: Everyday Steps",
+    seoTitle: "Understanding mental wellbeing: everyday steps",
     seoDescription: "What mental wellbeing is, how it links with physical health, and simple everyday steps such as connecting, moving, learning, giving and noticing.",
     body: `E> If you are thinking about suicide or self-harm, call your local emergency number or a crisis line now: 112 in India, 000 in Australia. In India you can call Tele MANAS, the free government mental health helpline, on 14416. In Australia you can call Lifeline on 13 11 14, 24 hours a day.
 
@@ -594,7 +594,7 @@ Listen without judging, let them know you care, and encourage them to talk to a 
     sort: 2,
     title: "Managing everyday stress",
     summary: "What stress is, how it shows up in your body and mind, and practical ways to manage everyday pressure at home, work and study, plus when to seek support.",
-    seoTitle: "Managing Everyday Stress: Practical Tips",
+    seoTitle: "Managing everyday stress: practical tips",
     seoDescription: "How stress affects your body and mind, practical ways to manage everyday pressure, and signs that it is time to talk to a health professional.",
     body: `E> If you are thinking about suicide or self-harm, call your local emergency number or a crisis line now: 112 in India, 000 in Australia. In India you can call Tele MANAS, the free government mental health helpline, on 14416. In Australia you can call Lifeline on 13 11 14, 24 hours a day.
 
@@ -678,7 +678,7 @@ Yes, stress can cause headaches, muscle tension, stomach upsets and sleep proble
     sort: 3,
     title: "Mindfulness and meditation",
     summary: "What mindfulness and meditation are, what research says they can and cannot do, and simple ways to start, including short everyday practices.",
-    seoTitle: "Mindfulness and Meditation: A Beginner's Guide",
+    seoTitle: "Mindfulness and meditation: a beginner's guide",
     seoDescription: "What mindfulness and meditation are, what the evidence says about stress, anxiety and low mood, and simple ways to begin a short daily practice.",
     body: `E> If you are thinking about suicide or self-harm, call your local emergency number or a crisis line now: 112 in India, 000 in Australia. In India you can call Tele MANAS, the free government mental health helpline, on 14416. In Australia you can call Lifeline on 13 11 14, 24 hours a day.
 
@@ -753,7 +753,7 @@ Yoga combines postures, breathing and often meditation. It can be a good way to 
     sort: 4,
     title: "Relaxation and breathing techniques",
     summary: "Simple slow-breathing and relaxation techniques you can use at home, work or before sleep, with a guided breathing timer and safety tips.",
-    seoTitle: "Relaxation and Breathing Techniques for Stress",
+    seoTitle: "Relaxation and breathing techniques for stress",
     seoDescription: "Easy slow-breathing and relaxation techniques, including a guided breathing timer and progressive muscle relaxation, to help ease everyday stress.",
     body: `E> If you are thinking about suicide or self-harm, call your local emergency number or a crisis line now: 112 in India, 000 in Australia. In India you can call Tele MANAS, the free government mental health helpline, on 14416. In Australia you can call Lifeline on 13 11 14, 24 hours a day.
 
@@ -842,7 +842,7 @@ A few minutes once or twice a day is a good start.`,
     sort: 5,
     title: "Social connection and relationships",
     summary: "Why feeling connected to other people matters for mental and physical health, how loneliness affects people of all ages, and small steps to build and keep relationships.",
-    seoTitle: "Social Connection, Loneliness and Your Health",
+    seoTitle: "Social connection, loneliness and your health",
     seoDescription: "Why social connection matters for health, how loneliness and isolation affect young and older people, and simple ways to build supportive relationships.",
     facts: `Loneliness worldwide: about 1 in 6 people (WHO, 2025)
 Most affected: young people and people in low-income countries
@@ -916,7 +916,7 @@ It can help, especially when you live far away. Balance it with in-person contac
     sort: 6,
     title: "Healthy digital habits",
     summary: "How phones, social media and screens can affect mood, sleep and focus, and practical ways for adults, teenagers and families to use technology in a healthier way.",
-    seoTitle: "Healthy Digital Habits for Mood, Sleep and Focus",
+    seoTitle: "Healthy digital habits for mood, sleep and focus",
     seoDescription: "How phones, social media and screens can affect mood, sleep and focus, and practical habits for adults and families to use technology in a healthier way.",
     body: `E> If you are thinking about suicide or self-harm, call your local emergency number or a crisis line now: 112 in India, 000 in Australia. In India you can call Tele MANAS, the free government mental health helpline, on 14416. In Australia you can call Lifeline on 13 11 14, 24 hours a day.
 
@@ -993,7 +993,7 @@ Some apps for mindfulness, breathing or sleep can be helpful tools. They do not 
     sort: 7,
     title: "Understanding anxiety",
     summary: "The difference between everyday worry and anxiety that needs support, common signs, self-help steps, and the effective treatments health professionals can offer.",
-    seoTitle: "Understanding Anxiety: Signs, Self-Help and Support",
+    seoTitle: "Understanding anxiety: signs, self-help and support",
     seoDescription: "The difference between everyday worry and ongoing anxiety, common signs, helpful self-help steps, and when to talk to a doctor or psychologist.",
     body: `E> If you are thinking about suicide or self-harm, call your local emergency number or a crisis line now: 112 in India, 000 in Australia. In India you can call Tele MANAS, the free government mental health helpline, on 14416. In Australia you can call Lifeline on 13 11 14, 24 hours a day.
 
@@ -1082,7 +1082,7 @@ Many people find their anxiety improves a lot with the right support and skills.
     sort: 8,
     title: "Understanding depression",
     summary: "How depression differs from a normal low mood, common signs, how it can affect daily life and the body, and the effective help that is available.",
-    seoTitle: "Understanding Depression: Signs and Getting Help",
+    seoTitle: "Understanding depression: signs and getting help",
     seoDescription: "How depression differs from a normal low mood, common signs, everyday steps that support recovery, and why talking to a health professional helps.",
     body: `E> If you are thinking about suicide or self-harm, call your local emergency number or a crisis line now: 112 in India, 000 in Australia. In India you can call Tele MANAS, the free government mental health helpline, on 14416. In Australia you can call Lifeline on 13 11 14, 24 hours a day.
 
@@ -1172,7 +1172,7 @@ No. Asking directly and caring about the answer can help a person feel less alon
     sort: 9,
     title: "When to seek mental health support",
     summary: "Signs that it is time to talk to someone about your mental health, the different kinds of help available, how to start the conversation, and what to do in a crisis.",
-    seoTitle: "When to Seek Mental Health Support",
+    seoTitle: "When to seek mental health support",
     seoDescription: "Signs it is time to get help for your mental health, who can help, how to start the conversation, and crisis lines for India and Australia.",
     body: `E> If you are thinking about suicide or self-harm, call your local emergency number or a crisis line now: 112 in India, 000 in Australia. In India you can call Tele MANAS, the free government mental health helpline, on 14416. In Australia you can call Lifeline on 13 11 14, 24 hours a day.
 

@@ -82,7 +82,7 @@ export const LIFESTYLE_MINERALS: SeedArticle<LifestyleCategorySlug>[] = [
     sort: 1,
     title: "Calcium",
     summary: "What calcium does for your bones, teeth, muscles and nerves, everyday foods that provide it (including non-dairy options), how much is generally recommended, and when to ask a professional.",
-    seoTitle: "Calcium: Why You Need It and Food Sources",
+    seoTitle: "Calcium: why you need it and food sources",
     seoDescription: "What calcium does, dairy and non-dairy food sources, general intake figures with context, risks of too much, and when professional advice may help.",
     facts: `Type: Mineral
 Main food sources: Milk, curd (dahi), yoghurt, paneer, cheese, calcium-set tofu, ragi, sesame seeds, leafy greens
@@ -164,7 +164,7 @@ Large amounts of caffeine may slightly reduce how much calcium you absorb. Moder
     sort: 2,
     title: "Iron",
     summary: "Why your body needs iron, the difference between iron from animal and plant foods, how much is generally recommended, and why tiredness or paleness needs a blood test rather than self-treatment with iron tablets.",
-    seoTitle: "Iron: Food Sources, Needs and Anaemia Basics",
+    seoTitle: "Iron: food sources, needs and anaemia basics",
     seoDescription: "What iron does, vegetarian and non-vegetarian food sources, how to absorb more from meals, general intake figures, and why anaemia needs a blood test.",
     facts: `Type: Mineral
 Main food sources: Pulses, chana, rajma, leafy greens, bajra, ragi, whole grains, eggs, meat, fish, poultry
@@ -246,7 +246,7 @@ Jaggery contains some iron, but it is mostly sugar. Pulses, greens and millets a
     sort: 3,
     title: "Magnesium",
     summary: "What magnesium does for your muscles, nerves, bones and energy, everyday foods rich in it, how much is generally recommended, and why supplements need professional advice.",
-    seoTitle: "Magnesium: What It Does and Food Sources",
+    seoTitle: "Magnesium: what it does and food sources",
     seoDescription: "What magnesium does, whole grains, nuts, seeds, pulses and greens as food sources, general intake figures, risks of too much and when to get advice.",
     facts: `Type: Mineral
 Main food sources: Whole grains, millets, nuts, seeds, pulses, leafy greens, bananas
@@ -327,7 +327,7 @@ No. Cramps have many causes, including dehydration, overuse and some medicines. 
     sort: 4,
     title: "Zinc",
     summary: "What zinc does for growth, healing, taste and the immune system, vegetarian and non-vegetarian food sources, how much is generally recommended, and the risks of taking too much.",
-    seoTitle: "Zinc: What It Does and Where to Find It",
+    seoTitle: "Zinc: what it does and where to find it",
     seoDescription: "What zinc does, food sources for vegetarians and meat-eaters, general intake figures with context, risks of too much and when professional advice helps.",
     facts: `Type: Mineral
 Main food sources: Pulses, whole grains, nuts, seeds, dairy, eggs, meat, poultry, seafood
@@ -407,7 +407,7 @@ Yes, with planning. Choose a variety of pulses, whole grains, nuts, seeds and da
     sort: 5,
     title: "Potassium",
     summary: "What potassium does for your heart, muscles and blood pressure, everyday foods rich in it, how much is generally recommended, and why people with kidney disease or on some blood-pressure medicines must follow their doctor's advice.",
-    seoTitle: "Potassium: Heart, Muscles and Food Sources",
+    seoTitle: "Potassium: heart, muscles and food sources",
     seoDescription: "What potassium does, fruit, vegetable and pulse sources, general intake figures, and why people with kidney disease must follow their doctor's advice.",
     facts: `Type: Mineral
 Main food sources: Fruit, vegetables, pulses, potatoes, curd, milk, nuts
@@ -492,7 +492,7 @@ No. Many contain potassium. They can suit some people but may be unsafe with kid
     sort: 6,
     title: "Iodine",
     summary: "Why your thyroid needs iodine, how iodised salt helps protect people in India and elsewhere, how to balance iodised salt with eating less salt overall, and how much is generally recommended.",
-    seoTitle: "Iodine: Thyroid Health and Iodised Salt",
+    seoTitle: "Iodine: thyroid health and iodised salt",
     seoDescription: "What iodine does, food sources, why iodised salt matters in India, how to use less salt while keeping it iodised, and when to get professional advice.",
     facts: `Type: Mineral
 Main food sources: Iodised salt, seafood, seaweed, milk, curd, eggs, bread made with iodised salt
@@ -579,7 +579,7 @@ Using less salt is good for blood pressure. Keep the smaller amount you do use i
     sort: 7,
     title: "Selenium",
     summary: "What selenium does for your cells, thyroid and immune system, foods that provide it, how much is generally recommended, and why too much from supplements or Brazil nuts can be harmful.",
-    seoTitle: "Selenium: What It Does and Food Sources",
+    seoTitle: "Selenium: what it does and food sources",
     seoDescription: "What selenium does, fish, eggs, grains and nuts as food sources, general intake figures with context, the risks of too much and when to get advice.",
     facts: `Type: Mineral
 Main food sources: Fish, seafood, eggs, meat, whole grains, pulses, nuts (especially Brazil nuts), dairy
@@ -662,7 +662,7 @@ export const LIFESTYLE_FOODS: SeedArticle<LifestyleCategorySlug>[] = [
     sort: 1,
     title: "Fruits",
     summary: "What counts as fruit, what fruit offers in general terms, easy ways to enjoy it, who should take care, and how to buy, store and wash it safely.",
-    seoTitle: "Fruits: Nutrition, Everyday Use and Food Safety",
+    seoTitle: "Fruits: nutrition, everyday use and food safety",
     seoDescription: "What fruit offers, fresh, frozen and dried options, simple ways to eat more, allergy notes, and how to buy, store and wash fruit safely.",
     facts: `Food group: Fruit
 Rich in: Fibre, vitamin C, potassium, folate, natural plant compounds
@@ -725,7 +725,7 @@ Sugar inside whole fruit comes with fibre, water and nutrients, which is differe
     sort: 2,
     title: "Vegetables",
     summary: "What counts as vegetables, what they offer in general terms, practical ways to eat more of them in Indian and everyday meals, and how to wash, store and cook them safely.",
-    seoTitle: "Vegetables: Nutrition, Cooking and Storage",
+    seoTitle: "Vegetables: nutrition, cooking and storage",
     seoDescription: "What vegetables offer, ideas for sabzi, dal, salads and snacks, who should take care, and how to buy, wash, store and cook vegetables safely.",
     facts: `Food group: Vegetables
 Rich in: Fibre, vitamins A, C, K and folate, potassium, magnesium, plant compounds
@@ -792,7 +792,7 @@ Some vitamins are lost with long cooking in lots of water, but others become eas
     sort: 3,
     title: "Whole grains and millets",
     summary: "What whole grains and millets such as bajra, jowar and ragi are, how they differ from refined grains, easy ways to use them, who should take care, and how to store them.",
-    seoTitle: "Whole Grains and Millets: Bajra, Jowar, Ragi",
+    seoTitle: "Whole grains and millets: bajra, jowar, ragi",
     seoDescription: "What whole grains and millets offer, how to use atta, bajra, jowar and ragi, gluten and coeliac notes, and how to store grains safely.",
     facts: `Food group: Grain (cereal) foods
 Rich in: Fibre, B vitamins, iron, magnesium, zinc, carbohydrate for energy
@@ -859,7 +859,7 @@ Only people with coeliac disease or a diagnosed sensitivity need to avoid gluten
     sort: 4,
     title: "Pulses and lentils",
     summary: "What pulses, dals and legumes offer, everyday ways to cook them, why rajma must be soaked and boiled well, who should take care, and how to store them.",
-    seoTitle: "Pulses and Lentils: Dal, Chana, Rajma and More",
+    seoTitle: "Pulses and lentils: dal, chana, rajma and more",
     seoDescription: "What pulses and lentils offer, ways to cook dal, chana and rajma, allergy and digestion notes, and how to soak, cook and store them safely.",
     facts: `Food group: Legumes (counted with vegetables and with protein foods)
 Rich in: Protein, fibre, folate, iron, zinc, magnesium, potassium
@@ -921,7 +921,7 @@ Dal is a good source, especially when eaten with grains, dairy, nuts or seeds ac
     sort: 5,
     title: "Nuts and seeds",
     summary: "What nuts and seeds offer, simple ways to use them, serious allergy and choking risks, and how to store them so they stay fresh and safe.",
-    seoTitle: "Nuts and Seeds: Nutrition, Allergies and Storage",
+    seoTitle: "Nuts and seeds: nutrition, allergies and storage",
     seoDescription: "What nuts and seeds offer, ways to add them to meals, peanut and tree nut allergy, choking risks for young children, and safe storage.",
     facts: `Food group: Protein foods (nuts and seeds)
 Rich in: Healthy unsaturated fats, protein, fibre, vitamin E, magnesium, zinc
@@ -987,7 +987,7 @@ They are nutritious but very high in selenium, so enjoy them only occasionally a
     sort: 6,
     title: "Dairy and alternatives",
     summary: "What milk, curd, paneer, cheese and plant-based alternatives offer, how to use them, milk allergy and lactose intolerance, and how to store dairy safely.",
-    seoTitle: "Dairy and Alternatives: Milk, Curd, Paneer",
+    seoTitle: "Dairy and alternatives: milk, curd, paneer",
     seoDescription: "What dairy foods and plant milks offer, everyday uses, milk allergy and lactose intolerance, choosing fortified alternatives and safe storage.",
     facts: `Food group: Milk, yoghurt, cheese and/or alternatives
 Rich in: Calcium, protein, iodine, vitamin B12, riboflavin (dairy); fortified alternatives vary
@@ -1051,7 +1051,7 @@ Both are nutritious. Curd may be easier for some people with lactose intolerance
     sort: 7,
     title: "Eggs",
     summary: "What eggs offer in general terms, easy ways to cook them, egg allergy, and how to buy, store and cook eggs safely to avoid food poisoning.",
-    seoTitle: "Eggs: Nutrition, Cooking and Food Safety",
+    seoTitle: "Eggs: nutrition, cooking and food safety",
     seoDescription: "What eggs offer, quick ways to cook them, egg allergy notes, and how to buy, store and cook eggs safely to lower the risk of Salmonella.",
     facts: `Food group: Protein foods (eggs)
 Rich in: Protein, vitamin B12, vitamin D, riboflavin, iodine, selenium, choline
@@ -1113,7 +1113,7 @@ There is no single number that suits everyone. It depends on your overall diet a
     sort: 8,
     title: "Fish and seafood",
     summary: "What fish and seafood offer, healthy ways to cook them, mercury advice for pregnancy and young children, shellfish and fish allergy, and how to buy and store seafood safely.",
-    seoTitle: "Fish and Seafood: Nutrition, Mercury and Safety",
+    seoTitle: "Fish and seafood: nutrition, mercury and safety",
     seoDescription: "What fish and seafood offer, healthy cooking ideas, mercury advice for pregnancy and children, allergy notes, and how to store seafood safely.",
     facts: `Food group: Protein foods (fish and seafood)
 Rich in: Protein, omega-3 fats (oily fish), iodine, selenium, vitamin B12, vitamin D
@@ -1175,7 +1175,7 @@ Vegetarians can get protein, iodine and other nutrients from other foods. Flaxse
     sort: 9,
     title: "Meat and poultry",
     summary: "What meat and poultry offer, choosing lean cuts and limiting processed meat, healthier cooking methods, and how to handle and cook meat safely.",
-    seoTitle: "Meat and Poultry: Nutrition and Safe Cooking",
+    seoTitle: "Meat and poultry: nutrition and safe cooking",
     seoDescription: "What meat and chicken offer, lean cuts versus processed meat, healthier cooking, and how to store, handle and cook meat and poultry safely.",
     facts: `Food group: Protein foods (lean meat and poultry)
 Rich in: Protein, iron, zinc, vitamin B12, niacin
@@ -1238,7 +1238,7 @@ No. Well-planned vegetarian diets can meet nutritional needs, with attention to 
     sort: 10,
     title: "Plant proteins: tofu, soya, chana and more",
     summary: "What plant protein foods such as tofu, soya chunks, chana and other pulses offer, how they compare with paneer, ways to cook them, allergy notes, and safe storage.",
-    seoTitle: "Plant Proteins: Tofu, Soya, Chana vs Paneer",
+    seoTitle: "Plant proteins: tofu, soya, chana vs paneer",
     seoDescription: "What tofu, soya, chana and other plant proteins offer, how they compare with paneer, cooking ideas, soy allergy and how to store them safely.",
     facts: `Food group: Protein foods (plant sources)
 Rich in: Protein, fibre (except tofu, which has little), iron, zinc, folate, magnesium
@@ -1304,7 +1304,7 @@ No. Eating a variety of plant proteins across the day is enough.`,
     sort: 11,
     title: "Oils and healthy fats",
     summary: "The difference between unsaturated, saturated and trans fats, how to choose and use cooking oils, ghee and butter, and how to store oils and avoid reusing them for deep-frying.",
-    seoTitle: "Oils and Healthy Fats: Choosing and Using Them",
+    seoTitle: "Oils and healthy fats: choosing and using them",
     seoDescription: "Unsaturated, saturated and trans fats explained, choosing cooking oils, ghee and butter in moderation, and how to store oils and avoid reusing frying oil.",
     facts: `Food group: Fats and oils (use in small amounts)
 Rich in: Energy, essential fats, vitamin E (vegetable oils)
@@ -1373,7 +1373,7 @@ No single oil is best. Using a variety of unsaturated oils in small amounts is a
     sort: 12,
     title: "Herbs and spices",
     summary: "How culinary herbs and spices add flavour and help you use less salt, sugar and fat, ways to use them in everyday cooking, traditional beliefs explained honestly, and how to buy and store them safely.",
-    seoTitle: "Herbs and Spices: Flavour, Cooking and Storage",
+    seoTitle: "Herbs and spices: flavour, cooking and storage",
     seoDescription: "Using culinary herbs and spices to cut salt, sugar and fat, everyday cooking ideas, traditional beliefs explained honestly, and safe buying and storage.",
     facts: `Food group: Flavourings (used in small amounts)
 Rich in: Flavour and aroma; small amounts of plant compounds

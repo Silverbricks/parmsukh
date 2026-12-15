@@ -74,7 +74,7 @@ export const LIFESTYLE_DIET_MEALS: SeedArticle<LifestyleCategorySlug>[] = [
     sort: 1,
     title: "A balanced diet explained",
     summary: "What a balanced diet means in everyday meals: a variety of foods from each food group, mostly whole and minimally processed, in amounts that suit your age, body and activity.",
-    seoTitle: "A Balanced Diet Explained: Food Groups and Variety",
+    seoTitle: "A balanced diet explained: food groups and variety",
     seoDescription: "What a balanced diet looks like day to day, the main food groups, nutrients to plan for, its limits, and who should get personal advice from a dietitian.",
     facts: `Main idea: variety from all food groups, mostly whole foods
 Plate guide: about half vegetables and fruit
@@ -155,7 +155,7 @@ Occasionally and in small amounts, yes. The aim is for most of your food to come
     sort: 2,
     title: "Vegetarian diet",
     summary: "How a vegetarian diet works, its possible benefits, nutrients worth planning for such as protein, iron, vitamin B12 and zinc, and who should get personal advice first.",
-    seoTitle: "Vegetarian Diet: Benefits, Nutrients and Planning",
+    seoTitle: "Vegetarian diet: benefits, nutrients and planning",
     seoDescription: "A plain-language guide to vegetarian eating: types, possible benefits, nutrients to plan for (B12, iron, zinc, protein) and when to talk to a dietitian.",
     facts: `Types: lacto, lacto-ovo, ovo vegetarian
 Plan for: protein, iron, vitamin B12, zinc, omega-3
@@ -240,7 +240,7 @@ It can be, with careful planning for growth. Get advice from a paediatrician or 
     sort: 3,
     title: "Vegan diet",
     summary: "What a vegan diet includes, possible benefits and limitations, the nutrients that need careful planning (especially vitamin B12, calcium, iodine, iron and omega-3), and who should get advice first.",
-    seoTitle: "Vegan Diet: Benefits, Limits and Key Nutrients",
+    seoTitle: "Vegan diet: benefits, limits and key nutrients",
     seoDescription: "A balanced look at vegan eating: what it includes, possible benefits, nutrients to plan for such as vitamin B12, calcium and iodine, and when to get advice.",
     facts: `Leaves out: meat, fish, eggs, dairy, honey
 Must plan for: vitamin B12 (not reliably found in plant foods)
@@ -321,7 +321,7 @@ Some people may benefit from occasional checks, for example of vitamin B12 or ir
     sort: 4,
     title: "Mediterranean-style eating",
     summary: "The Mediterranean eating pattern explained: lots of vegetables, pulses, whole grains, nuts and olive oil, with fish and modest dairy. Possible benefits, limits and how to adapt it to Indian kitchens.",
-    seoTitle: "Mediterranean-Style Eating Explained Simply",
+    seoTitle: "Mediterranean-style eating explained simply",
     seoDescription: "What Mediterranean-style eating includes, the evidence for heart health, its limits, and how to use the same ideas with Indian and Australian foods.",
     facts: `Based on: vegetables, fruit, pulses, whole grains, nuts, olive oil
 Moderate: fish, poultry, curd and cheese
@@ -410,7 +410,7 @@ Yes. Use pulses, nuts, curd and eggs as the main protein foods.`,
     sort: 5,
     title: "Plant-based eating",
     summary: "Plant-based eating means building most meals around vegetables, fruit, whole grains, pulses, nuts and seeds. It may or may not include some animal foods. Benefits, limits and nutrients to plan for.",
-    seoTitle: "Plant-Based Eating: What It Means and How to Start",
+    seoTitle: "Plant-based eating: what it means and how to start",
     seoDescription: "Plant-based eating explained: how it differs from vegetarian and vegan diets, possible benefits, nutrients to plan for and who should get advice first.",
     body: `"Plant-based" is a broad term. For some people it means fully vegan. For many others it simply means that **most** of the plate comes from plants, while smaller amounts of dairy, eggs, fish or meat may still be eaten. This flexible approach is sometimes called "flexitarian".
 
@@ -491,7 +491,7 @@ Some are reasonable choices; others are highly processed. Check the label for sa
     sort: 6,
     title: "High-fibre eating",
     summary: "Eating more fibre from whole grains, pulses, vegetables, fruit, nuts and seeds supports digestion and long-term health. How to increase fibre gradually, what to watch, and who needs advice first.",
-    seoTitle: "High-Fibre Eating: Benefits and How to Start",
+    seoTitle: "High-fibre eating: benefits and how to start",
     seoDescription: "Why fibre matters, the best high-fibre foods in Indian and Australian kitchens, how to add fibre slowly, and when to get medical or dietitian advice.",
     facts: `Found in: whole grains, pulses, vegetables, fruit, nuts, seeds
 Not found in: meat, fish, eggs, most dairy
@@ -575,7 +575,7 @@ Brown rice has more fibre. White rice can still be part of a balanced meal with 
     sort: 7,
     title: "Low-sugar eating",
     summary: "Low-sugar eating means cutting down on added and free sugars from sweets, sugary drinks, juices and packaged foods, while still enjoying whole fruit, milk and other nutritious foods.",
-    seoTitle: "Low-Sugar Eating: Cutting Down on Added Sugar",
+    seoTitle: "Low-sugar eating: cutting down on added sugar",
     seoDescription: "What free and added sugars are, WHO advice on limiting them, where hidden sugar hides, simple swaps, and who should get medical advice before changing diet.",
     facts: `Limit: free sugars (added sugar, honey, syrups, juices)
 WHO advice: free sugars below 10% of daily energy
@@ -658,7 +658,7 @@ No. Whole fruit is part of a healthy diet. See [reducing added sugar](/lifestyle
     sort: 8,
     title: "Heart-healthy eating",
     summary: "Heart-healthy eating focuses on vegetables, fruit, whole grains, pulses, nuts, healthy oils and fish, with less salt, saturated fat and processed food. What it involves and who needs personal advice.",
-    seoTitle: "Heart-Healthy Eating: Foods, Fats and Salt",
+    seoTitle: "Heart-healthy eating: foods, fats and salt",
     seoDescription: "Everyday heart-healthy eating explained: helpful foods, fats and salt, Indian-kitchen tips, and when people with heart or kidney conditions need advice.",
     facts: `More of: vegetables, fruit, whole grains, pulses, nuts, seeds, fish
 Less of: salt, saturated and trans fat, processed meat, sugary drinks
@@ -746,7 +746,7 @@ Do not stop or change prescribed medicines on your own. Talk with your doctor ab
     sort: 9,
     title: "The traditional Indian diet",
     summary: "Traditional Indian home cooking, with dal, sabzi, roti, rice, curd, millets and spices, can be a strong base for healthy eating. How to keep its strengths and adjust oil, salt, sugar and refined grains.",
-    seoTitle: "Traditional Indian Diet: Strengths and Smart Swaps",
+    seoTitle: "Traditional Indian diet: strengths and smart swaps",
     seoDescription: "How traditional Indian meals can support health, common pitfalls such as excess oil, salt and refined grains, and simple changes that keep food familiar.",
     facts: `Strengths: pulses, vegetables, whole grains, millets, curd, spices
 Watch: oil, ghee, salt, sugar, refined flour and white rice portions
@@ -836,7 +836,7 @@ Millets add variety, fibre and minerals. Mixing grains is a good idea; no single
     sort: 10,
     title: "Punjabi food and balanced eating",
     summary: "Punjabi food is rich in flavour and tradition: makki di roti, sarson da saag, rajma-chawal, lassi, ghee and butter. Practical ways to enjoy these dishes as part of a balanced diet.",
-    seoTitle: "Punjabi Food and Balanced Eating: Practical Tips",
+    seoTitle: "Punjabi food and balanced eating: practical tips",
     seoDescription: "How to enjoy Punjabi favourites like sarson da saag, makki di roti, rajma-chawal and lassi in balance, with practical tips on ghee, butter, salt and portions.",
     facts: `Strengths: greens, pulses, whole grains, curd and buttermilk
 Watch: amounts of ghee, butter, cream, sugar and salt
@@ -925,7 +925,7 @@ Plain or lightly salted lassi and chaas can be good choices. Sweet lassi is best
     sort: 11,
     title: "Budget-friendly healthy eating",
     summary: "Healthy eating does not have to cost more. Practical ways to plan, shop and cook nutritious meals on a budget using pulses, seasonal produce, whole grains, eggs and home cooking.",
-    seoTitle: "Healthy Eating on a Budget: Practical Tips",
+    seoTitle: "Healthy eating on a budget: practical tips",
     seoDescription: "Practical tips to eat well for less: planning, shopping, low-cost nutritious foods like dal, millets, eggs and seasonal vegetables, and reducing food waste.",
     body: `Many people think healthy food is expensive. In fact, some of the most nutritious foods, such as dal, chana, seasonal vegetables, millets, eggs and oats, are among the cheapest. With a little planning, eating well on a budget is possible for most families.
 
@@ -1011,7 +1011,7 @@ Even a few pots of coriander, mint, methi or curry leaves can save money and add
     sort: 1,
     title: "Meal planning basics",
     summary: "Planning meals ahead makes healthy eating easier, saves money and reduces waste. A simple step-by-step way to plan a week of balanced meals using the plate method.",
-    seoTitle: "Meal Planning Basics: A Simple Weekly Method",
+    seoTitle: "Meal planning basics: a simple weekly method",
     seoDescription: "How to plan a week of balanced meals: the plate method, shopping lists, batch cooking, leftovers and tips for busy households. General education only.",
     facts: `Plan: a few days to a week at a time
 Plate guide: half vegetables, a quarter grains, a quarter protein
@@ -1098,7 +1098,7 @@ Build a shared base, such as dal, sabzi and roti, and add different protein food
     sort: 2,
     title: "Healthy breakfast ideas",
     summary: "Practical, balanced breakfast ideas for vegetarian, vegan and non-vegetarian eaters, from oats and poha to eggs, idli and besan chilla, plus quick options for busy mornings.",
-    seoTitle: "Healthy Breakfast Ideas: Indian and Quick Options",
+    seoTitle: "Healthy breakfast ideas: Indian and quick options",
     seoDescription: "Balanced breakfast ideas for every eater: oats, poha, upma, idli, chilla, eggs and quick options, plus tips on fibre, protein and sugary cereals.",
     body: `!> This is general educational information, not a personalised meal plan or prescription. People with medical conditions, pregnancy, allergies or special needs should get advice from a doctor or qualified dietitian.
 
@@ -1181,7 +1181,7 @@ For most healthy people, eggs can be part of a balanced diet. People with specif
     sort: 3,
     title: "Healthy lunch ideas",
     summary: "Balanced lunch ideas for home, work and school: thali-style meals, packed lunches and quick bowls for vegetarian, vegan and non-vegetarian eaters, built with the plate method.",
-    seoTitle: "Healthy Lunch Ideas for Home, Work and School",
+    seoTitle: "Healthy lunch ideas for home, work and school",
     seoDescription: "Balanced lunch ideas using the plate method: thalis, tiffin and packed lunches, quick bowls and wraps for vegetarian, vegan and non-vegetarian eaters.",
     body: `!> This is general educational information, not a personalised meal plan or prescription. People with medical conditions, pregnancy, allergies or special needs should get advice from a doctor or qualified dietitian.
 
@@ -1260,7 +1260,7 @@ Water, plain chaas, or unsweetened tea. See [healthy snacks and drinks](/lifesty
     sort: 4,
     title: "Healthy dinner ideas",
     summary: "Balanced, practical dinner ideas for weeknights, with vegetarian, vegan and non-vegetarian options, one-pot meals, batch cooking tips and simple ways to keep dinner lighter on oil and salt.",
-    seoTitle: "Healthy Dinner Ideas: Quick, Balanced Weeknight Meals",
+    seoTitle: "Healthy dinner ideas: quick, balanced weeknight meals",
     seoDescription: "Balanced weeknight dinner ideas using the plate method: dal and sabzi, khichdi, stir-fries, curries and one-pot meals, with veg, vegan and non-veg options.",
     body: `!> This is general educational information, not a personalised meal plan or prescription. People with medical conditions, pregnancy, allergies or special needs should get advice from a doctor or qualified dietitian.
 
@@ -1335,7 +1335,7 @@ It varies. Some people sleep better and have less reflux if they finish eating a
     sort: 5,
     title: "Healthy snacks and drinks",
     summary: "Snacks can add nutrients between meals when chosen well. Ideas for healthier snacks and everyday drinks, plus how to spot hidden sugar, salt and fat in packaged options.",
-    seoTitle: "Healthy Snacks and Drinks: Simple Everyday Ideas",
+    seoTitle: "Healthy snacks and drinks: simple everyday ideas",
     seoDescription: "Healthier snack ideas such as fruit, nuts, roasted chana and curd, everyday drink choices, and how to spot hidden sugar and salt in packaged snacks.",
     body: `!> This is general educational information, not a personalised meal plan or prescription. People with medical conditions, pregnancy, allergies or special needs should get advice from a doctor or qualified dietitian.
 
@@ -1413,7 +1413,7 @@ It depends on your appetite, routine and activity. Some people like a snack betw
     sort: 6,
     title: "Protein-rich foods",
     summary: "A practical list of protein-rich foods for vegetarian, vegan and non-vegetarian eaters, with simple ways to include protein at each meal and who needs personal advice on protein.",
-    seoTitle: "Protein-Rich Foods: Vegetarian, Vegan and Non-Veg",
+    seoTitle: "Protein-rich foods: vegetarian, vegan and non-veg",
     seoDescription: "Lists of protein-rich foods for vegetarians, vegans and non-vegetarians, how to spread protein across meals, and when protein needs differ.",
     facts: `Vegetarian: dal, paneer, curd, milk, eggs (if eaten)
 Vegan: pulses, soya, tofu, nuts, seeds
@@ -1493,7 +1493,7 @@ Needs depend on age, sex, body size, life stage and health. Official tables from
     sort: 7,
     title: "Family meal planning",
     summary: "How to plan meals that work for the whole family, from young children to grandparents, with one shared base meal, simple adaptations for different needs, and tips for fussy eaters.",
-    seoTitle: "Family Meal Planning: One Meal for All Ages",
+    seoTitle: "Family meal planning: one meal for all ages",
     seoDescription: "Plan family meals that suit children, adults and older relatives: a shared base, easy adaptations, fussy eaters, packed lunches and eating together.",
     body: `!> This is general educational information, not a personalised meal plan or prescription. People with medical conditions, pregnancy, allergies or special needs should get advice from a doctor or qualified dietitian.
 
@@ -1576,7 +1576,7 @@ Cook a shared plant-based base and add separate protein dishes for vegetarian an
     sort: 8,
     title: "An example day of healthy eating",
     summary: "One example day of balanced eating, with breakfast, lunch, an evening snack and dinner, plus vegetarian, vegan and non-vegetarian swaps, plate-method portions and room for cultural preferences.",
-    seoTitle: "An Example Day of Healthy Eating (Not a Diet Plan)",
+    seoTitle: "An example day of healthy eating (not a diet plan)",
     seoDescription: "An example day of balanced meals with vegetarian, vegan and non-veg swaps and plate-method portions. General education only, not a personal meal plan.",
     facts: `Meals: breakfast, lunch, evening snack, dinner
 Portions: plate method, not grams or calories

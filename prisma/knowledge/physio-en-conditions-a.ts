@@ -46,7 +46,7 @@ export const PHYSIO_CONDITIONS_A: SeedArticle<PhysioCategorySlug>[] = [
     sort: 1,
     title: "Lower back pain",
     summary: "Lower back pain is very common and usually improves within a few weeks. Learn the usual symptoms and causes, how it is assessed, how physiotherapy may help, everyday self-care and the warning signs that need urgent care.",
-    seoTitle: "Lower Back Pain: Causes, Physiotherapy and Self-Care",
+    seoTitle: "Lower back pain: causes, physiotherapy and self-care",
     seoDescription: "Why lower back pain happens, how it is assessed, what the evidence says about physiotherapy and exercise, everyday self-care and urgent warning signs.",
     facts: `Body area: Lower back
 Also called: Low back pain, lumbago, non-specific low back pain
@@ -157,7 +157,7 @@ In many places, including India and Australia, you can see a physiotherapist dir
     sort: 2,
     title: "Sciatica",
     summary: "Sciatica is pain, tingling or numbness that travels from the lower back or buttock down the leg, usually because a nerve root is irritated. It often settles within weeks to months. Learn how it is assessed, how physiotherapy may help and which symptoms need emergency care.",
-    seoTitle: "Sciatica: Symptoms, Physiotherapy and Warning Signs",
+    seoTitle: "Sciatica: symptoms, physiotherapy and warning signs",
     seoDescription: "What sciatica is, common causes, how it is assessed, what the evidence says about physiotherapy, everyday self-care and emergency warning signs.",
     facts: `Body area: Lower back, buttock and leg
 Also called: Lumbar radiculopathy, nerve root pain, "pinched nerve"
@@ -257,7 +257,7 @@ The NHS advises that even if moving hurts, it is not harmful and can help you ge
     sort: 1,
     title: "Neck pain",
     summary: "Neck pain and stiffness are common and usually improve within a few weeks. Learn about common causes, including posture and desk work, headaches that start in the neck, how neck pain is assessed, how physiotherapy may help and when to get urgent care.",
-    seoTitle: "Neck Pain: Causes, Physiotherapy and Self-Care",
+    seoTitle: "Neck pain: causes, physiotherapy and self-care",
     seoDescription: "Common causes of neck pain and stiffness, neck-related headaches, how physiotherapy may help, everyday self-care and warning signs that need urgent care.",
     facts: `Body area: Neck and upper shoulders
 Also called: Stiff neck, non-specific neck pain, cervical pain
@@ -362,7 +362,7 @@ Yes, some headaches start in the neck. However, many headaches have other causes
     sort: 2,
     title: "Whiplash",
     summary: "Whiplash is a neck injury caused by a sudden jolt of the head, most often in a road accident. It usually gets better within 2 to 3 months. Learn the symptoms, why a medical check comes first after an accident, how physiotherapy may help and the warning signs that need emergency care.",
-    seoTitle: "Whiplash: Symptoms, Recovery and Physiotherapy",
+    seoTitle: "Whiplash: symptoms, recovery and physiotherapy",
     seoDescription: "What whiplash is, symptoms after a road accident or fall, why a medical check comes first, how physiotherapy may help and urgent warning signs.",
     facts: `Body area: Neck and upper back
 Also called: Whiplash-associated disorder (WAD), neck sprain or strain
@@ -461,7 +461,7 @@ Only drive when you can turn your head fully and comfortably to check mirrors an
     sort: 1,
     title: "Frozen shoulder",
     summary: "Frozen shoulder makes the shoulder painful and stiff for months, sometimes years, but most people slowly improve. Learn the stages, who is more likely to get it, how it is assessed, how physiotherapy and other treatments may help and when to get urgent care.",
-    seoTitle: "Frozen Shoulder: Stages, Treatment and Physiotherapy",
+    seoTitle: "Frozen shoulder: stages, treatment and physiotherapy",
     seoDescription: "What frozen shoulder is, its stages and risk factors such as diabetes, how it is assessed, what the evidence says about physiotherapy and self-care.",
     facts: `Body area: Shoulder
 Also called: Adhesive capsulitis
@@ -562,7 +562,7 @@ Forcing a painful shoulder is not usually recommended, especially in the early p
     sort: 2,
     title: "Rotator cuff problems",
     summary: "The rotator cuff is a group of muscles and tendons that keep the shoulder stable. Tendon irritation, pain when lifting the arm (sometimes called impingement) and tears are common causes of shoulder pain. Learn how they are assessed, how physiotherapy and exercise may help and when to get urgent care.",
-    seoTitle: "Rotator Cuff Problems: Tendinopathy, Tears and Physio",
+    seoTitle: "Rotator cuff problems: tendinopathy, tears and physio",
     seoDescription: "Rotator cuff tendinopathy, tears and impingement-related shoulder pain: symptoms, causes, assessment, what the evidence says about exercise and red flags.",
     facts: `Body area: Shoulder
 Also called: Rotator cuff tendinopathy, rotator cuff-related shoulder pain, subacromial pain, shoulder impingement, rotator cuff tear
@@ -664,7 +664,7 @@ Complete rest is not usually recommended, because it can lead to stiffness and w
     sort: 1,
     title: "Tennis elbow",
     summary: "Tennis elbow causes pain on the outer side of the elbow and forearm, usually from repeated gripping and wrist movements. Most people do not get it from tennis. Learn the symptoms, how it is assessed, how physiotherapy may help, and how it differs from golfer's elbow.",
-    seoTitle: "Tennis Elbow: Symptoms, Physiotherapy and Self-Care",
+    seoTitle: "Tennis elbow: symptoms, physiotherapy and self-care",
     seoDescription: "What tennis elbow is, common causes such as gripping and repeated wrist movement, how physiotherapy may help, golfer's elbow and when to see a doctor.",
     facts: `Body area: Outer elbow and forearm
 Also called: Lateral epicondylitis, lateral elbow tendinopathy, lateral epicondylalgia
@@ -762,7 +762,7 @@ It can give short-term relief, but studies suggest it may slow longer-term recov
     sort: 2,
     title: "Carpal tunnel syndrome",
     summary: "Carpal tunnel syndrome happens when a nerve at the wrist is squeezed, causing tingling, numbness and pain in the hand, often at night. It sometimes settles on its own. Learn the symptoms, risk factors such as pregnancy and diabetes, how it is assessed and how splints, physiotherapy and other treatments may help.",
-    seoTitle: "Carpal Tunnel Syndrome: Symptoms, Splints and Physio",
+    seoTitle: "Carpal tunnel syndrome: symptoms, splints and physio",
     seoDescription: "What carpal tunnel syndrome is, symptoms such as night-time tingling, risk factors, how it is assessed and what the evidence says about splints and physio.",
     facts: `Body area: Wrist and hand
 Also called: CTS, median nerve compression at the wrist

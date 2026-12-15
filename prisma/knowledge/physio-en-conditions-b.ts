@@ -44,7 +44,7 @@ export const PHYSIO_CONDITIONS_B: SeedArticle<PhysioCategorySlug>[] = [
     sort: 1,
     title: "Knee osteoarthritis",
     summary: "Knee osteoarthritis is a common, long-term joint condition that causes pain and stiffness. Exercise and, where it applies, weight management are the core treatments, and a physiotherapist can help you find a way to keep moving.",
-    seoTitle: "Knee Osteoarthritis: Symptoms and How Physio May Help",
+    seoTitle: "Knee osteoarthritis: symptoms and how physio may help",
     seoDescription: "What knee osteoarthritis is, common symptoms and risk factors, how physiotherapy and exercise may help, honest evidence, and when to get urgent help.",
     facts: `Body area: Knee
 Also called: Knee OA, "wear and tear" arthritis of the knee
@@ -146,7 +146,7 @@ People often call it that, but it is more than simple wear. The body is constant
     sort: 2,
     title: "Patellofemoral pain (runner's knee)",
     summary: "Patellofemoral pain is a dull ache at the front of the knee, around or behind the kneecap. It is common in active teenagers and young adults, and exercise therapy guided by a physiotherapist is the main treatment.",
-    seoTitle: "Patellofemoral Pain (Runner's Knee): Physio Guide",
+    seoTitle: "Patellofemoral pain (runner's knee): physio guide",
     seoDescription: "Pain around or behind the kneecap: common symptoms, causes, how physiotherapy and exercise may help, what the evidence says, and when to get urgent help.",
     facts: `Body area: Knee (front, around the kneecap)
 Also called: Runner's knee, patellofemoral pain syndrome (PFPS), anterior knee pain
@@ -242,7 +242,7 @@ The hip muscles help control how the thigh and knee line up when you move. Stren
     sort: 3,
     title: "ACL injury (anterior cruciate ligament)",
     summary: "An ACL injury is a tear of a key ligament in the middle of the knee, often during sport. Rehabilitation with a physiotherapist is central, whether or not surgery is chosen, and return to sport takes months.",
-    seoTitle: "ACL Injury: Symptoms, Rehab and Physiotherapy",
+    seoTitle: "ACL injury: symptoms, rehab and physiotherapy",
     seoDescription: "What an ACL tear is, common symptoms, how it is assessed, the role of physiotherapy with or without reconstruction, recovery time and when to get urgent help.",
     facts: `Body area: Knee
 Also called: ACL tear, cruciate ligament injury, ACL rupture
@@ -340,7 +340,7 @@ Not every injury can be prevented, but warm-up programmes that train strength, b
     sort: 1,
     title: "Ankle sprain",
     summary: "An ankle sprain is a stretch or tear of the ligaments around the ankle, usually from rolling or twisting it. Most heal within weeks, and physiotherapy can help restore strength and balance and lower the risk of the ankle giving way again.",
-    seoTitle: "Ankle Sprain: Symptoms, Self-care and Physiotherapy",
+    seoTitle: "Ankle sprain: symptoms, self-care and physiotherapy",
     seoDescription: "What an ankle sprain is, common symptoms, first self-care steps, how physiotherapy may help, recovery time, and signs of a fracture needing urgent help.",
     facts: `Body area: Ankle
 Also called: Sprained ankle, rolled ankle, twisted ankle
@@ -434,7 +434,7 @@ Not always. A doctor will decide based on where it hurts, whether you can walk a
     sort: 2,
     title: "Plantar fasciitis (heel pain)",
     summary: "Plantar fasciitis causes pain under the heel and along the arch, often worst with the first steps in the morning. It usually settles with self-care, supportive footwear and stretching, though it can take months.",
-    seoTitle: "Plantar Fasciitis: Heel Pain and How Physio May Help",
+    seoTitle: "Plantar fasciitis: heel pain and how physio may help",
     seoDescription: "Heel and arch pain from plantar fasciitis: symptoms, causes, self-care, how physiotherapy may help, honest evidence and when heel pain needs urgent care.",
     facts: `Body area: Heel and sole of the foot
 Also called: Plantar heel pain, policeman's heel, plantar fasciopathy
@@ -529,7 +529,7 @@ Usually you do not need to stop completely, but cutting down long periods on you
     sort: 3,
     title: "Achilles tendinopathy",
     summary: "Achilles tendinopathy is pain and stiffness in the large tendon at the back of the heel, usually from overload. Guided, gradual loading exercises are a main treatment, but recovery often takes months. A sudden snap may mean a rupture and needs urgent care.",
-    seoTitle: "Achilles Tendinopathy: Symptoms and Physiotherapy",
+    seoTitle: "Achilles tendinopathy: symptoms and physiotherapy",
     seoDescription: "Pain at the back of the heel from Achilles tendinopathy: symptoms, causes, how physiotherapy may help, recovery time, and why a sudden snap needs urgent care.",
     facts: `Body area: Back of the heel and lower calf
 Also called: Achilles tendinitis, Achilles tendinosis
@@ -624,7 +624,7 @@ Tendons often stiffen after rest. Pain and stiffness frequently ease as you star
     sort: 1,
     title: "Hip osteoarthritis",
     summary: "Hip osteoarthritis is a long-term condition causing pain and stiffness in the hip, often felt in the groin. Exercise, weight management and support are the core treatments, and physiotherapy is also key after hip replacement.",
-    seoTitle: "Hip Osteoarthritis: Symptoms and How Physio May Help",
+    seoTitle: "Hip osteoarthritis: symptoms and how physio may help",
     seoDescription: "What hip osteoarthritis is, symptoms and risk factors, how physiotherapy may help, honest evidence, hip replacement rehab and when hip pain needs urgent help.",
     facts: `Body area: Hip
 Also called: Hip OA, "wear and tear" arthritis of the hip
@@ -719,7 +719,7 @@ Pain from the hip joint is often felt in the groin and can spread down the thigh
     sort: 1,
     title: "Muscle cramps",
     summary: "Muscle cramps are sudden, painful tightening of a muscle, often in the calf and often at night. They are common and usually harmless, but frequent, long-lasting or unusual cramps, or cramps with other symptoms, need a doctor.",
-    seoTitle: "Muscle Cramps: Causes, Self-care and When to See a Doctor",
+    seoTitle: "Muscle cramps: causes, self-care and when to see a doctor",
     seoDescription: "Why muscle cramps happen, what may ease them, how a physiotherapist may help, and signs that leg pain or cramps need a doctor or urgent care.",
     facts: `Body area: Usually calf and foot; any muscle can be affected
 Also called: Leg cramps, night cramps, muscle spasm, "charley horse"

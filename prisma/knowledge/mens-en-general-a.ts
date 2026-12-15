@@ -43,7 +43,7 @@ export const MENS_GENERAL_A: SeedArticle<MensHealthCategorySlug>[] = [
     sort: 1,
     title: "Male hair loss (male pattern baldness)",
     summary: "Male pattern hair loss is common and often runs in families. Learn about other causes of hair loss, when to see a doctor, how treatments are prescribed after assessment, and why to be careful with unregulated hair products.",
-    seoTitle: "Male Hair Loss: Causes, Checks and Safe Treatment Options",
+    seoTitle: "Male hair loss: causes, checks and safe treatment options",
     seoDescription: "Male pattern hair loss is common and often inherited. Learn about causes, when to see a doctor, treatment after assessment and risky hair products.",
     facts: `Also called: male pattern baldness, androgenetic alopecia
 Common signs: receding hairline, thinning at the crown, gradual thinning over years
@@ -139,7 +139,7 @@ Not always. Many are unregulated. Talk to a doctor or pharmacist before using th
     sort: 2,
     title: "Premature greying of hair",
     summary: "Grey hair at a young age is usually inherited and harmless, but it is sometimes linked to vitamin B12 deficiency, thyroid problems, vitiligo or smoking. Learn what may cause it and when a doctor's check makes sense.",
-    seoTitle: "Premature Greying of Hair in Men: Causes and When to Check",
+    seoTitle: "Premature greying of hair in men: causes and when to check",
     seoDescription: "Why hair can turn grey early, which health conditions are sometimes linked, when to see a doctor, and what the evidence says about natural approaches.",
     facts: `Also called: premature canities, early grey or white hair
 Common signs: grey or white hairs at a young age, often at the temples or in the beard
@@ -229,7 +229,7 @@ Usually not. It is most often inherited. A doctor can check for treatable causes
     sort: 3,
     title: "Weight gain in men",
     summary: "Gaining weight, especially around the waist, can raise the risk of diabetes, heart disease and other problems. Learn common causes, the health checks that help, and safe, realistic ways to manage weight.",
-    seoTitle: "Weight Gain in Men: Causes, Health Risks and Safe Steps",
+    seoTitle: "Weight gain in men: causes, health risks and safe steps",
     seoDescription: "Why men gain weight, why belly fat matters, the checks a doctor may do, and safe, realistic steps for managing weight without crash diets or pills.",
     facts: `Also called: overweight, obesity, central (belly) weight gain
 Common signs: growing waist size, tighter clothes, breathlessness, snoring, tiredness
@@ -327,7 +327,7 @@ It can. Being overweight is linked with conditions such as diabetes and high blo
     sort: 4,
     title: "Diabetes and sexual health",
     summary: "Over time, high blood sugar can damage nerves and blood vessels, which can lead to erection problems and other sexual health concerns. Regular diabetes care helps protect sexual health, and doctors can help confidentially.",
-    seoTitle: "Diabetes and Sexual Health in Men: What You Should Know",
+    seoTitle: "Diabetes and sexual health in men: what you should know",
     seoDescription: "How diabetes can affect erections, ejaculation and sex drive through blood sugar, nerve and blood vessel changes, and why regular diabetes care helps.",
     facts: `Common signs: difficulty getting or keeping an erection, low sex drive, changes in ejaculation
 See a doctor: if erection or sexual problems happen often – it is a common, treatable concern
@@ -424,7 +424,7 @@ Your GP or diabetes doctor is a good place to start. You can also see our [priva
     sort: 5,
     title: "High blood pressure (hypertension) in men",
     summary: "High blood pressure is common and usually causes no symptoms, so the only way to know is to have it checked. Left untreated it raises the risk of heart attack, stroke and kidney disease – and it can affect erections too.",
-    seoTitle: "High Blood Pressure in Men: Checks, Risks and Care",
+    seoTitle: "High blood pressure in men: checks, risks and care",
     seoDescription: "High blood pressure is often silent. Learn why regular checks matter, what raises your risk, how doctors treat it, and everyday steps that help.",
     facts: `Also called: hypertension
 Common signs: usually none; very high readings may cause severe headache, chest pain or blurred vision
@@ -522,7 +522,7 @@ It can. High blood pressure can damage blood vessels needed for erections, and s
     sort: 6,
     title: "High cholesterol in men",
     summary: "High cholesterol does not usually cause symptoms, so a blood test is the only way to find out. Over time it can narrow arteries and raise the risk of heart attack and stroke. Learn about checks, treatment and everyday steps.",
-    seoTitle: "High Cholesterol in Men: Testing, Risks and Treatment",
+    seoTitle: "High cholesterol in men: testing, risks and treatment",
     seoDescription: "High cholesterol is usually silent. Learn who should get a blood test, what raises cholesterol, how doctors treat it, and food and activity steps that help.",
     facts: `Also called: hypercholesterolaemia, high blood lipids
 Common signs: usually none – found by a blood test

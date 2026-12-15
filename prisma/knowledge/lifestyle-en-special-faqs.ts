@@ -90,7 +90,7 @@ export const LIFESTYLE_SPECIAL: SeedArticle<LifestyleCategorySlug>[] = [
     sort: 1,
     title: "Healthy cooking methods",
     summary: "How steaming, boiling, pressure cooking, baking, grilling and light stir-frying compare with deep-frying, and simple ways to make everyday Indian and family dishes healthier without losing flavour.",
-    seoTitle: "Healthy Cooking Methods for Everyday Meals",
+    seoTitle: "Healthy cooking methods for everyday meals",
     seoDescription: "Compare steaming, pressure cooking, baking, grilling and frying, and learn easy ways to use less oil, salt and sugar in everyday home cooking.",
     body: `How you cook food can matter as much as what you cook. The same vegetables, dal or paneer can be a light, nourishing meal or a heavy, oily one depending on the method. Small changes in the kitchen add up over months and years.
 
@@ -167,7 +167,7 @@ See also: [dietary fats explained](/lifestyle-guidance/nutrition/dietary-fats-ex
     sort: 2,
     title: "Food safety at home",
     summary: "The five simple keys to safer food – keep clean, separate raw and cooked, cook thoroughly, keep food at safe temperatures and use safe water and ingredients – with tips for Indian and family kitchens.",
-    seoTitle: "Food Safety at Home: Five Keys to Safer Food",
+    seoTitle: "Food safety at home: five keys to safer food",
     seoDescription: "How to prevent food poisoning at home: clean hands and surfaces, separate raw and cooked foods, cook well, store safely and use safe water.",
     body: `Food poisoning is common and mostly preventable. Bacteria, viruses and parasites can get into food at any stage, but a few simple kitchen habits greatly lower the risk for the whole family.
 
@@ -244,7 +244,7 @@ Read more about [handwashing](/lifestyle-guidance/healthy-habits/handwashing) an
     sort: 3,
     title: "Reducing salt",
     summary: "Why most people eat more salt than WHO recommends, where hidden salt comes from (pickles, papad, namkeen, sauces, bread and takeaway), and practical ways to enjoy food with less.",
-    seoTitle: "Reducing Salt: WHO Advice and Practical Tips",
+    seoTitle: "Reducing salt: WHO advice and practical tips",
     seoDescription: "WHO advises adults to have less than 5 g of salt a day. Learn where hidden salt comes from and easy ways to cut down at home and when eating out.",
     body: `Salt adds flavour, but most people around the world eat far more than they need. Eating less salt is one of the simplest changes that can help protect your heart and blood pressure.
 
@@ -325,7 +325,7 @@ See also: [reading nutrition labels](/lifestyle-guidance/nutrition/reading-nutri
     sort: 4,
     title: "Reducing added sugar",
     summary: "What \"free sugars\" are, WHO advice to keep them below 10% of daily energy (with extra benefit below 5%), where they hide in Indian and Western diets, and gentle ways to cut back.",
-    seoTitle: "Reducing Added Sugar: WHO Free Sugars Advice",
+    seoTitle: "Reducing added sugar: WHO free sugars advice",
     seoDescription: "What free sugars are, WHO advice to keep them under 10% of energy, where sugar hides in drinks and snacks, and practical tips to cut back.",
     body: `Sugar makes food enjoyable, and an occasional sweet is part of many celebrations. But many people now get a lot of sugar every day without noticing, especially from drinks.
 
@@ -410,7 +410,7 @@ See also: [low-sugar eating](/lifestyle-guidance/healthy-diet/low-sugar-eating),
     sort: 5,
     title: "Eating well while travelling",
     summary: "Practical ways to eat balanced, safe meals on trains, flights, road trips and holidays, including vegetarian choices, food and water safety, staying hydrated and keeping active.",
-    seoTitle: "Eating Well While Travelling: Practical Tips",
+    seoTitle: "Eating well while travelling: practical tips",
     seoDescription: "Tips for eating balanced, safe food on trips: pack smart snacks, choose well when eating out, drink safe water and stay active while travelling.",
     body: `Travel changes your routine – early starts, long journeys, new foods and eating out. With a little planning you can enjoy local food while still eating well and staying safe.
 
@@ -492,7 +492,7 @@ Read more about [food safety at home](/lifestyle-guidance/special-topics/food-sa
     sort: 6,
     title: "Shift work and health",
     summary: "How night and rotating shifts affect sleep, digestion and wellbeing, and practical habits for sleep, meals, movement and safety that can help shift workers stay well.",
-    seoTitle: "Shift Work and Health: Sleep, Meals and Safety",
+    seoTitle: "Shift work and health: sleep, meals and safety",
     seoDescription: "How shift work affects the body clock, and practical tips for daytime sleep, meal timing, staying active and getting home safely after night shifts.",
     body: `Nurses, drivers, security staff, factory workers, call-centre teams and many others work outside the usual daytime hours. Shift work keeps society running, but it can be hard on the body. Good habits can make a real difference.
 
@@ -572,7 +572,7 @@ See also: [bedtime routine and sleep hygiene](/lifestyle-guidance/sleep/bedtime-
     sort: 7,
     title: "Staying well in hot weather",
     summary: "How heat affects the body, who is most at risk, practical ways to keep cool and hydrated during heatwaves, and the warning signs of heat exhaustion and heatstroke that need urgent help.",
-    seoTitle: "Staying Well in Hot Weather and Heatwaves",
+    seoTitle: "Staying well in hot weather and heatwaves",
     seoDescription: "Keep cool and safe in hot weather: who is most at risk, everyday tips for heatwaves, and the warning signs of heat exhaustion and heatstroke.",
     body: `Hot summers and heatwaves are becoming more common in India, Australia and many other places. Heat can be dangerous, but most heat illness can be prevented with simple steps.
 
@@ -658,7 +658,7 @@ See also: [staying hydrated in heat and exercise](/lifestyle-guidance/nutrition/
     sort: 8,
     title: "Quitting tobacco",
     summary: "Why cigarettes, bidis, gutkha, khaini and other chewing tobacco all harm health, the benefits of quitting at any age, practical steps to quit, and free quitline support in India and Australia.",
-    seoTitle: "Quitting Tobacco: Smoking, Bidi and Gutkha",
+    seoTitle: "Quitting tobacco: smoking, bidi and gutkha",
     seoDescription: "Why all forms of tobacco harm health, the benefits of quitting, practical steps to stop, and free quitlines: India 1800 112 356, Australia 13 78 48.",
     body: `Quitting tobacco is one of the best things you can do for your health, at any age. It can be hard because nicotine is addictive, but many people succeed, especially with support.
 
@@ -738,7 +738,7 @@ See also: [managing everyday stress](/lifestyle-guidance/mental-wellness/managin
     sort: 9,
     title: "Alcohol and health",
     summary: "What the World Health Organization says about alcohol and health, how alcohol affects the body, practical ways to drink less or not at all, and where to find help.",
-    seoTitle: "Alcohol and Health: Risks and Getting Help",
+    seoTitle: "Alcohol and health: risks and getting help",
     seoDescription: "WHO says no level of alcohol is safe for health. Learn how alcohol affects the body, ways to cut down or stop, and where to get help.",
     body: `Alcohol is part of social life in many communities, but it carries real health risks. This page explains the facts without judgement and shares ways to drink less or not at all.
 
@@ -822,7 +822,7 @@ See also: [managing everyday stress](/lifestyle-guidance/mental-wellness/managin
     sort: 10,
     title: "Healthy habits for busy people",
     summary: "Realistic ways to fit healthy eating, movement, sleep and rest into a packed day – quick meals, short bursts of activity, better sleep and small habits that build over time.",
-    seoTitle: "Healthy Habits for Busy People: Small Steps",
+    seoTitle: "Healthy habits for busy people: small steps",
     seoDescription: "Short on time? Simple ways to eat better, move more, sleep well and manage stress when work, study and family keep you busy.",
     body: `Work, study, commuting, children and caring for parents can leave little time for yourself. The good news: health does not need hours each day. Small, steady habits work.
 
