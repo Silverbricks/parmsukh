@@ -93,8 +93,9 @@ async function packs(): Promise<Pack[]> {
       translations: [["hi", mergeTr([MENS_CATEGORIES_HI])], ["pa", mergeTr([MENS_CATEGORIES_PA])]],
     },
     {
-      // Structure only: Ayurveda pages are written and clinically reviewed in Admin → Knowledge Centre (none are seeded).
-      system: "AYURVEDA", faqKey: "ayurveda-faq", categories: AYURVEDA_CATEGORIES, articles: [], faqs: [],
+      // First English drafts (owner instruction 15 Dec 2026): IN_REVIEW in production until a qualified Ayurveda reviewer approves them.
+      system: "AYURVEDA", faqKey: "ayurveda-faq", categories: AYURVEDA_CATEGORIES,
+      articles: await list<SeedArticle<string>>([["ayurveda-en.ts", "AYURVEDA_ARTICLES"]]), faqs: [],
       translations: [["hi", mergeTr([AYURVEDA_CATEGORIES_HI])], ["pa", mergeTr([AYURVEDA_CATEGORIES_PA])]],
     },
   ];

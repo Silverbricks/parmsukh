@@ -37,7 +37,7 @@ export const WELLNESS_ARTICLES_PART1: SeedArticle<WellnessCategorySlug>[] = [
     sort: 1,
     title: "What is natural wellness?",
     summary: "Natural wellness means the everyday habits that help you stay well – food, movement, sleep, rest, breathing, your surroundings and the people around you. It supports medical care but never replaces it.",
-    seoTitle: "What Is Natural Wellness? Everyday Habits for Health",
+    seoTitle: "What is natural wellness? Everyday habits for health",
     seoDescription: "What natural wellness means, what everyday habits can and cannot do, how to read our evidence labels, and when to see a doctor.",
     body: `Natural wellness is about the small things you do every day that help your body and mind work well. It is not a special product, a secret diet or a single therapy. It is the steady, ordinary habits that, over months and years, make a real difference to how you feel and how healthy you stay.
 
@@ -172,7 +172,7 @@ For general questions about our services, you can [contact us](/contact).`,
     sort: 1,
     title: "Balanced everyday eating",
     summary: "A balanced diet does not need special foods. Learn how to build a healthy plate with everyday Indian meals like dal, roti, sabzi and curd, cut down on salt, sugar and processed foods, and eat well on a budget.",
-    seoTitle: "Balanced Everyday Eating: A Simple Indian Guide",
+    seoTitle: "Balanced everyday eating: a simple Indian guide",
     seoDescription: "How to build a balanced plate with everyday Indian foods, limit salt, sugar and processed foods, read labels and eat well on a budget.",
     body: `Eating well does not mean expensive "superfoods" or strict diets. For most people, it means eating a variety of fresh, mostly home-cooked foods, in sensible amounts, most of the time. A traditional Indian meal of dal, roti, sabzi and curd can already be a very balanced plate.
 
@@ -300,7 +300,7 @@ Read more in [Staying active every day](/library/natural-wellness/staying-active
     sort: 1,
     title: "Staying active every day",
     summary: "Any movement is better than none. Learn how much activity the World Health Organization recommends for adults, children and older people, how to start safely, and the warning signs that mean you should stop.",
-    seoTitle: "Staying Active Every Day: How Much and How to Start",
+    seoTitle: "Staying active every day: how much and how to start",
     seoDescription: "WHO activity guidelines in plain language, easy ways to move more at home and work, how to start safely, and when to stop and get help.",
     body: `Being active is one of the best things you can do for your health. You do not need a gym or special equipment. Walking, climbing stairs, gardening, cleaning the house and playing with children all count. The most important message is simple: some activity is better than none, and more is better still.
 
@@ -427,7 +427,7 @@ Read more in [Yoga and breathing basics](/library/natural-wellness/yoga-and-brea
     sort: 1,
     title: "Looking after your mental wellbeing",
     summary: "Simple daily habits – connecting with people, staying active, learning, giving and paying attention to the present – can help you feel better and cope with stress. Learn the difference between everyday stress and mental illness, and when to get help.",
-    seoTitle: "Looking After Your Mental Wellbeing: Simple Daily Steps",
+    seoTitle: "Looking after your mental wellbeing: simple daily steps",
     seoDescription: "Five everyday steps for mental wellbeing, the difference between stress and mental illness, and when and where to get help in India.",
     body: `E> If you or someone you know is thinking about suicide or self-harm, or is in danger, call your local emergency number now – 112 in India – or go to the nearest hospital emergency department. In India you can also call Tele MANAS, the Government of India's free, 24x7 mental health helpline, on 14416 or 1-800 891 4416.
 

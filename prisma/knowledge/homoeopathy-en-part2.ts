@@ -42,17 +42,17 @@ export const ARTICLES_PART2: SeedArticle[] = [
     slug: "benefits-and-limitations",
     category: "evidence",
     sort: 2,
-    title: "Benefits and Limitations of Homoeopathy",
-    summary: "Many people say they feel better after using Homoeopathy. This page separates what is traditionally claimed from what research has shown, and explains placebo, natural recovery and why feeling better after a product does not prove the product caused it.",
-    seoTitle: "Homoeopathy: Claimed Benefits, Evidence and Limits",
-    seoDescription: "Traditional claims, what research shows, the placebo effect and natural recovery – an honest guide to the benefits and limits of Homoeopathy.",
-    body: `People who use Homoeopathy often describe it warmly. They talk about long, unhurried consultations, gentle-feeling medicines and a sense of being listened to. Those experiences are real and they matter. But "I felt better" and "the medicine worked" are two different statements, and this page explains why.
+    title: "Benefits and limitations of homoeopathy",
+    summary: "Many people say they feel better after using homoeopathy. This page separates what is traditionally claimed from what research has shown, and explains placebo, natural recovery and why feeling better after a product does not prove the product caused it.",
+    seoTitle: "Homoeopathy: claimed benefits, evidence and limits",
+    seoDescription: "Traditional claims, what research shows, the placebo effect and natural recovery – an honest guide to the benefits and limits of homoeopathy.",
+    body: `People who use homoeopathy often describe it warmly. They talk about long, unhurried consultations, gentle-feeling medicines and a sense of being listened to. Those experiences are real and they matter. But "I felt better" and "the medicine worked" are two different statements, and this page explains why.
 
 ## What is traditionally claimed
 
 Homoeopathy has been used for more than 200 years. Practitioners describe a number of benefits.
 
-T> Practitioners believe Homoeopathy treats the whole person rather than a single symptom, that carefully chosen medicines encourage the body's own healing response, and that it can help with long-term complaints such as allergies, skin problems, sleep difficulties and stress. These are traditional and practitioner beliefs, not established scientific findings.
+T> Practitioners believe homoeopathy treats the whole person rather than a single symptom, that carefully chosen medicines encourage the body's own healing response, and that it can help with long-term complaints such as allergies, skin problems, sleep difficulties and stress. These are traditional and practitioner beliefs, not established scientific findings.
 
 Some people also value the low-dose approach, the time a practitioner spends with them, and having a sense of control over their own care.
 
@@ -67,9 +67,9 @@ Not all "evidence" is equally strong. It helps to know the different levels, fro
 5. **Systematic reviews** – experts gather all the good-quality clinical studies on a question and weigh them together.
 6. **Established effectiveness** – consistent, reliable results from good studies, accepted by independent health authorities.
 
-S> Australia's National Health and Medical Research Council assessed more than 1,800 papers and concluded that there are no health conditions for which there is reliable evidence that homeopathy is effective. The NHS in the UK and the US National Center for Complementary and Integrative Health reach similar conclusions: there is little or no good-quality evidence that Homoeopathy works for any specific health condition.
+S> Australia's National Health and Medical Research Council assessed more than 1,800 papers and concluded that there are no health conditions for which there is reliable evidence that homeopathy is effective. The NHS in the UK and the US National Center for Complementary and Integrative Health reach similar conclusions: there is little or no good-quality evidence that homoeopathy works for any specific health condition.
 
-This does not mean every person who felt better imagined it. It means that, when Homoeopathy has been tested carefully, the improvement has not been shown to come from the medicine itself.
+This does not mean every person who felt better imagined it. It means that, when homoeopathy has been tested carefully, the improvement has not been shown to come from the medicine itself.
 
 ## Understanding the placebo effect
 
@@ -100,9 +100,13 @@ If you take a product on Monday and feel better on Thursday, it is natural to co
 - Use Homoeopathy, if you choose to, only alongside – never instead of – treatment your doctor recommends.
 - If symptoms are severe, getting worse or not improving, seek medical advice.
 
-!> Never stop, reduce or replace prescribed medication because of Homoeopathy without first discussing it with your treating healthcare professional.
+!> Never stop, reduce or replace prescribed medication because of homoeopathy without first discussing it with your treating healthcare professional.
 
-Read more in [What does the scientific evidence say?](/knowledge-centre/scientific-evidence) and [Are Homoeopathic Medicines Safe?](/knowledge-centre/side-effects-and-safety).`,
+## Where to go next
+
+- [What does the scientific evidence say?](/knowledge-centre/scientific-evidence)
+- [Are homoeopathic medicines safe?](/knowledge-centre/side-effects-and-safety)
+- [How homoeopathy is said to work](/knowledge-centre/how-homoeopathy-works)`,
     references: refs(R.nhmrc, R.nhmrcInfo, R.nhs, R.nccih, R.placeboBh, R.placeboCochrane),
     related: ["scientific-evidence", "why-people-choose-homoeopathy", "side-effects-and-safety"],
   },
@@ -112,9 +116,9 @@ Read more in [What does the scientific evidence say?](/knowledge-centre/scientif
     slug: "side-effects-and-safety",
     category: "safety",
     sort: 1,
-    title: "Are Homoeopathic Medicines Safe?",
+    title: "Are homoeopathic medicines safe?",
     summary: "Homoeopathic medicines are often seen as harmless, but they can still carry risks – most of all when they delay proper treatment. Learn the main risks, what \"homoeopathic aggravation\" means, and exactly when to stop and get medical advice.",
-    seoTitle: "Are Homoeopathic Medicines Safe? Risks and Warning Signs",
+    seoTitle: "Are homoeopathic medicines safe? Risks and warning signs",
     seoDescription: "The real risks of homoeopathic products, why worsening symptoms are not a sign of healing, and when to stop and seek medical help.",
     body: `E> If someone has trouble breathing, chest pain, a seizure, severe bleeding, sudden weakness or confusion, or is hard to wake, call your local emergency number – 112 in India, 000 in Australia – straight away. Do not wait to see whether a remedy works.
 
@@ -160,9 +164,13 @@ Seek **urgent** help for any of the emergency signs at the top of this page.
 - Buy from reliable sources and check the label carefully – see [Understand your medicine label](/knowledge-centre/understand-your-medicine-label).
 - Keep all medicines out of reach of children.
 
-!> Never stop, reduce or replace prescribed medication because of Homoeopathy without first discussing it with your treating healthcare professional.
+!> Never stop, reduce or replace prescribed medication because of homoeopathy without first discussing it with your treating healthcare professional.
 
-For practical steps, read [How to Use Homoeopathic Medicines Safely](/knowledge-centre/how-to-use-safely).`,
+## Where to go next
+
+- [How to use homoeopathic medicines safely](/knowledge-centre/how-to-use-safely)
+- [Homoeopathic medicines: what they are and how to read a label](/knowledge-centre/homoeopathic-medicines)
+- [When to contact a doctor](/knowledge-centre/when-to-contact-a-doctor)`,
     references: refs(R.hd, R.nccih, R.nhs, R.nhmrc, R.in112),
     related: ["how-to-use-safely", "when-to-contact-a-doctor", "homoeopathic-medicines"],
   },
@@ -172,9 +180,9 @@ For practical steps, read [How to Use Homoeopathic Medicines Safely](/knowledge-
     slug: "how-to-use-safely",
     category: "safety",
     sort: 2,
-    title: "How to Use Homoeopathic Medicines Safely",
+    title: "How to use homoeopathic medicines safely",
     summary: "Practical steps before you use a homoeopathic product, the treatments it must never replace, how to store medicines safely, and how to tell a genuine, properly labelled product from a doubtful one.",
-    seoTitle: "Using Homoeopathic Medicines Safely: A Practical Guide",
+    seoTitle: "Using homoeopathic medicines safely: a practical guide",
     seoDescription: "Check before you use, never drop prescribed treatment, store medicines safely and buy genuine, properly labelled homoeopathic products.",
     body: `If you choose to use a homoeopathic product, a few simple habits make it much safer. Think of this page as a checklist you can come back to.
 
@@ -186,9 +194,9 @@ For practical steps, read [How to Use Homoeopathic Medicines Safely](/knowledge-
 - **Take extra care for vulnerable people.** Babies, children, pregnant or breastfeeding women, older people and anyone with a long-term illness should get advice first.
 - **Decide in advance when you will seek help.** For example: "If this cough is not better in a week, or I feel worse, I will see my GP."
 
-## Treatments Homoeopathy must not replace
+## Treatments homoeopathy must not replace
 
-!> Never stop, reduce or replace prescribed medication because of Homoeopathy without first discussing it with your treating healthcare professional.
+!> Never stop, reduce or replace prescribed medication because of homoeopathy without first discussing it with your treating healthcare professional.
 
 Homoeopathy must never be used instead of:
 
@@ -201,7 +209,7 @@ Homoeopathy must never be used instead of:
 - treatment of serious infections;
 - treatment of serious mental health conditions.
 
-S> Health authorities including the NHS and healthdirect advise talking to your doctor before making any change to prescribed treatment or skipping vaccinations, and the NHMRC advises that Homoeopathy should not be used for chronic, serious or potentially serious conditions.
+S> Health authorities including the NHS and healthdirect advise talking to your doctor before making any change to prescribed treatment or skipping vaccinations, and the NHMRC advises that homoeopathy should not be used for chronic, serious or potentially serious conditions.
 
 ## Storing medicines safely
 
@@ -228,7 +236,13 @@ A trustworthy product tells you clearly what it is. Look for:
 
 [[tool:label]]
 
-If you are unsure about a product, ask a pharmacist, or [ask PARMSUKH](/knowledge-centre/ask-parmsukh).`,
+If you are unsure about a product, ask a pharmacist, or [ask PARMSUKH](/knowledge-centre/ask-parmsukh).
+
+## Where to go next
+
+- [Are homoeopathic medicines safe?](/knowledge-centre/side-effects-and-safety)
+- [Homoeopathic medicines: what they are and how to read a label](/knowledge-centre/homoeopathic-medicines)
+- [When to contact a doctor](/knowledge-centre/when-to-contact-a-doctor)`,
     references: refs(R.nhs, R.hd, R.nhmrc, R.tga, R.drugsRules, R.nccih),
     related: ["side-effects-and-safety", "homoeopathic-medicines", "potencies-explained"],
   },
@@ -238,9 +252,9 @@ If you are unsure about a product, ask a pharmacist, or [ask PARMSUKH](/knowledg
     slug: "homoeopathy-for-children",
     category: "life-stages",
     sort: 1,
-    title: "Homoeopathy for Children and Babies",
+    title: "Homoeopathy for children and babies",
     summary: "Children and especially babies can become seriously ill quickly. This page explains why necessary treatment must never be delayed, why babies need prompt medical assessment rather than self-treatment, and the warning signs that need urgent help.",
-    seoTitle: "Homoeopathy for Children and Babies: Safety First",
+    seoTitle: "Homoeopathy for children and babies: safety first",
     seoDescription: "Why children and babies need prompt medical assessment, why treatment must never be delayed, and the urgent warning signs every parent should know.",
     body: `E> If a baby or child has difficulty breathing, blue, grey or very pale skin, a rash that does not fade when you press a glass on it, a fit (seizure), or is very hard to wake, call your local emergency number – 112 in India, 000 in Australia – now.
 
@@ -252,7 +266,7 @@ Children are not small adults. Their bodies handle illness and medicines differe
 
 !> Homoeopathy must never delay or replace necessary medical treatment for a child. This includes vaccinations, antibiotics when a doctor says they are needed, asthma inhalers, and treatment for any serious or worsening illness.
 
-S> Health authorities including the NHS and the US National Center for Complementary and Integrative Health state that there is no good-quality evidence that Homoeopathy works for any specific condition, and that homeopathic products are not a substitute for vaccination.
+S> Health authorities including the NHS and the US National Center for Complementary and Integrative Health state that there is no good-quality evidence that homoeopathy works for any specific condition, and that homeopathic products are not a substitute for vaccination.
 
 If you choose to use a homoeopathic product for a child:
 
@@ -287,7 +301,11 @@ Trust your instincts. You know your baby best, and if something feels wrong, get
 
 In Australia you can call healthdirect on 1800 022 222 to speak with a registered nurse at any time. In India, call 112 in an emergency. For non-urgent questions, your family doctor, paediatrician, child health nurse or pharmacist is the right person to ask.
 
-Read more in [When to Contact a Doctor](/knowledge-centre/when-to-contact-a-doctor).`,
+## Where to go next
+
+- [When to contact a doctor](/knowledge-centre/when-to-contact-a-doctor)
+- [Homoeopathy during pregnancy and breastfeeding](/knowledge-centre/homoeopathy-during-pregnancy)
+- [How to use homoeopathic medicines safely](/knowledge-centre/how-to-use-safely)`,
     references: refs(R.nhsUrgentBaby, R.nhsSeriouslyIll, R.nhs, R.nccih, R.hdContact),
     related: ["when-to-contact-a-doctor", "side-effects-and-safety", "homoeopathy-during-pregnancy"],
   },
@@ -297,9 +315,9 @@ Read more in [When to Contact a Doctor](/knowledge-centre/when-to-contact-a-doct
     slug: "homoeopathy-during-pregnancy",
     category: "life-stages",
     sort: 2,
-    title: "Homoeopathy During Pregnancy and Breastfeeding",
+    title: "Homoeopathy during pregnancy and breastfeeding",
     summary: "During pregnancy, every product you take can matter for two people. Diluted or natural does not automatically mean safe. Talk to your doctor, midwife or pharmacist first, and take extra care with alcohol-based liquids and mother tinctures.",
-    seoTitle: "Homoeopathy in Pregnancy: What to Check First",
+    seoTitle: "Homoeopathy in pregnancy: what to check first",
     seoDescription: "Before using homoeopathic products in pregnancy, speak with your doctor, midwife or pharmacist. Natural or diluted does not automatically mean safe.",
     body: `Pregnancy is a time when many people want to avoid medicines where they can, and some turn to natural or homoeopathic products for that reason. Wanting to protect your baby is exactly right – and it is also why it is worth checking before you take anything.
 
@@ -341,11 +359,17 @@ E> In an emergency, call your local emergency number – 112 in India, 000 in Au
 
 ## Don't stop prescribed care
 
-!> Never stop, reduce or replace prescribed medication because of Homoeopathy without first discussing it with your treating healthcare professional.
+!> Never stop, reduce or replace prescribed medication because of homoeopathy without first discussing it with your treating healthcare professional.
 
 This includes medicines for conditions such as epilepsy, diabetes, thyroid problems, high blood pressure, asthma and depression, as well as recommended pregnancy supplements and vaccinations.
 
-In Australia you can call healthdirect on 1800 022 222 at any time to speak to a registered nurse. For more about product safety, read [Are Homoeopathic Medicines Safe?](/knowledge-centre/side-effects-and-safety).`,
+In Australia you can call healthdirect on 1800 022 222 at any time to speak to a registered nurse. For more about product safety, read [Are homoeopathic medicines safe?](/knowledge-centre/side-effects-and-safety).
+
+## Where to go next
+
+- [Are homoeopathic medicines safe?](/knowledge-centre/side-effects-and-safety)
+- [Homoeopathy for children and babies](/knowledge-centre/homoeopathy-for-children)
+- [When to contact a doctor](/knowledge-centre/when-to-contact-a-doctor)`,
     references: refs(R.hdPregnancy, R.hd, R.nccih, R.hdContact),
     related: ["side-effects-and-safety", "homoeopathic-medicines", "how-to-use-safely"],
   },
@@ -355,11 +379,11 @@ In Australia you can call healthdirect on 1800 022 222 at any time to speak to a
     slug: "adults-and-older-people",
     category: "life-stages",
     sort: 3,
-    title: "Homoeopathy for Adults and Older People",
+    title: "Homoeopathy for adults and older people",
     summary: "Adults and older people often manage long-term conditions and several medicines at once. Learn how to use homoeopathic products sensibly alongside medical care, why interactions and medicine lists matter, and when to seek advice.",
-    seoTitle: "Homoeopathy for Adults and Older People: Using It Safely",
-    seoDescription: "How adults and older people can think about Homoeopathy alongside existing conditions and multiple medicines, and when to get medical advice.",
-    body: `Many adults try Homoeopathy for everyday complaints, or because they want a more personal kind of care. Older people may be drawn to it because they already take a lot of tablets and would like something gentler. This page helps you weigh those choices safely.
+    seoTitle: "Homoeopathy for adults and older people: using it safely",
+    seoDescription: "How adults and older people can think about homoeopathy alongside existing conditions and multiple medicines, and when to get medical advice.",
+    body: `Many adults try homoeopathy for everyday complaints, or because they want a more personal kind of care. Older people may be drawn to it because they already take a lot of tablets and would like something gentler. This page helps you weigh those choices safely.
 
 ## Adults
 
@@ -370,7 +394,7 @@ For a healthy adult with a minor, short-lived problem – a mild cold or a stiff
 - **Keep up screening and vaccinations.** Cervical, breast and bowel screening, blood pressure checks and recommended vaccines catch problems early.
 - **Be cautious about mental health.** Low mood, anxiety or sleep problems that last more than a couple of weeks deserve a proper conversation with a doctor.
 
-S> Reviews by Australia's NHMRC and information from the NHS and the US NCCIH found no reliable evidence that Homoeopathy is effective for any specific health condition. The NHMRC advises that it should not be used for chronic, serious or potentially serious conditions.
+S> Reviews by Australia's NHMRC and information from the NHS and the US NCCIH found no reliable evidence that homoeopathy is effective for any specific health condition. The NHMRC advises that it should not be used for chronic, serious or potentially serious conditions.
 
 ## Older people
 
@@ -391,7 +415,7 @@ Highly diluted homoeopathic medicines are unlikely to interact with other medici
 - Use a pill organiser, and keep products in their labelled packets.
 - Ask a family member or carer to help if reading labels is difficult.
 
-!> Never stop, reduce or replace prescribed medication because of Homoeopathy without first discussing it with your treating healthcare professional.
+!> Never stop, reduce or replace prescribed medication because of homoeopathy without first discussing it with your treating healthcare professional.
 
 ## When to seek advice
 
@@ -404,7 +428,11 @@ Talk to your doctor or pharmacist before starting any new product, and seek medi
 
 E> For chest pain, severe breathlessness, sudden weakness, slurred speech or a face that droops on one side, call your local emergency number – 112 in India, 000 in Australia – immediately.
 
-Read more in [When to Contact a Doctor](/knowledge-centre/when-to-contact-a-doctor) and [How to Use Homoeopathic Medicines Safely](/knowledge-centre/how-to-use-safely).`,
+## Where to go next
+
+- [When to contact a doctor](/knowledge-centre/when-to-contact-a-doctor)
+- [How to use homoeopathic medicines safely](/knowledge-centre/how-to-use-safely)
+- [Are homoeopathic medicines safe?](/knowledge-centre/side-effects-and-safety)`,
     references: refs(R.hdOlder, R.nhmrc, R.nhs, R.nccih, R.hd),
     related: ["how-to-use-safely", "when-to-contact-a-doctor", "side-effects-and-safety"],
   },
@@ -414,9 +442,9 @@ Read more in [When to Contact a Doctor](/knowledge-centre/when-to-contact-a-doct
     slug: "when-to-contact-a-doctor",
     category: "getting-help",
     sort: 1,
-    title: "When to Contact a Doctor",
+    title: "When to contact a doctor",
     summary: "Knowing who to call can save precious time. This guide sorts symptoms into emergencies, problems that need urgent assessment, things your regular doctor can handle, and questions for a pharmacist or qualified practitioner.",
-    seoTitle: "When to Contact a Doctor: Emergency, Urgent or Routine",
+    seoTitle: "When to contact a doctor: emergency, urgent or routine",
     seoDescription: "Know when to call 112 or 000, when to get urgent care, when to see your GP and who to ask about homoeopathic products.",
     body: `Whatever kind of care you prefer, some situations need a doctor – and some need one right now. This page helps you decide quickly.
 
@@ -462,7 +490,7 @@ See your regular doctor (GP) for:
 - a medicines review, especially if you take several medicines;
 - before making any change to prescribed treatment.
 
-!> Never stop, reduce or replace prescribed medication because of Homoeopathy without first discussing it with your treating healthcare professional.
+!> Never stop, reduce or replace prescribed medication because of homoeopathy without first discussing it with your treating healthcare professional.
 
 ## Questions about homoeopathic products
 
@@ -474,7 +502,11 @@ For questions about a particular product – what is in it, its potency, alcohol
 
 i> If you are ever unsure whether something is urgent, treat it as urgent and get advice.
 
-See also [Frequently asked questions](/knowledge-centre/faqs).`,
+## Where to go next
+
+- [Are homoeopathic medicines safe?](/knowledge-centre/side-effects-and-safety)
+- [How to use homoeopathic medicines safely](/knowledge-centre/how-to-use-safely)
+- [Frequently asked questions](/knowledge-centre/faqs)`,
     references: refs(R.erss, R.in112, R.hdContact, R.nhsUrgentBaby, R.nhs),
     related: ["side-effects-and-safety", "homoeopathy-for-children", "adults-and-older-people"],
   },
@@ -483,18 +515,18 @@ See also [Frequently asked questions](/knowledge-centre/faqs).`,
 // ------------------------------------------------------------------ §10 FAQs (SRS order)
 export const FAQS: SeedFaq[] = [
   {
-    sort: 1, category: "understanding", question: "What is Homoeopathy?", article: "about-homoeopathy",
+    sort: 1, category: "understanding", question: "What is homoeopathy?", article: "about-homoeopathy",
     answer: "Homoeopathy is a system of natural medicine developed in Germany in the late 1700s. It uses very small, often highly diluted, doses of substances from plants, minerals or animals, chosen according to the idea of \"like cures like\". It is widely used in India and many other countries. Major health authorities have found no reliable evidence that it is effective for any specific health condition, so it should only ever be used alongside, not instead of, medical care.",
     references: refs(R.nhs, R.nhmrc),
   },
   {
-    sort: 2, category: "understanding", question: "Who developed Homoeopathy?", article: "history-of-homoeopathy",
-    answer: "Homoeopathy was developed by Samuel Hahnemann, a German physician, in the late 18th century. He was unhappy with harsh medical practices of his time, such as bloodletting, and looked for a gentler approach. His ideas spread through Europe, to America and to India, where Homoeopathy remains popular today.",
+    sort: 2, category: "understanding", question: "Who developed homoeopathy?", article: "history-of-homoeopathy",
+    answer: "Homoeopathy was developed by Samuel Hahnemann, a German physician, in the late 18th century. He was unhappy with harsh medical practices of his time, such as bloodletting, and looked for a gentler approach. His ideas spread through Europe, to America and to India, where homoeopathy remains popular today.",
     references: refs(R.nhs, R.nccih),
   },
   {
     sort: 3, category: "understanding", question: "What is the meaning of like cures like?", article: "how-homoeopathy-works",
-    answer: "\"Like cures like\" is the central idea of Homoeopathy: a substance that causes certain symptoms in a healthy person is believed, in tiny doses, to help similar symptoms in someone who is unwell. For example, onion makes the eyes water, so a remedy made from onion is traditionally used for watery-eyed colds. This is a traditional principle, not an established scientific finding.",
+    answer: "\"Like cures like\" is the central idea of homoeopathy: a substance that causes certain symptoms in a healthy person is believed, in tiny doses, to help similar symptoms in someone who is unwell. For example, onion makes the eyes water, so a remedy made from onion is traditionally used for watery-eyed colds. This is a traditional principle, not an established scientific finding.",
     references: refs(R.nccih, R.nhs),
   },
   {
@@ -533,8 +565,8 @@ export const FAQS: SeedFaq[] = [
     references: refs(R.nccih, R.hdOlder),
   },
   {
-    sort: 11, category: "safety", question: "Can I take Homoeopathy with conventional medicine?", article: "how-to-use-safely",
-    answer: "Many people do, and it is usually only a concern if a product contains active ingredients or alcohol. The important thing is that Homoeopathy is used alongside, never instead of, the treatment your doctor recommends. Tell your doctor and pharmacist what you are using so your care stays safe and joined up.",
+    sort: 11, category: "safety", question: "Can I take homoeopathy with conventional medicine?", article: "how-to-use-safely",
+    answer: "Many people do, and it is usually only a concern if a product contains active ingredients or alcohol. The important thing is that homoeopathy is used alongside, never instead of, the treatment your doctor recommends. Tell your doctor and pharmacist what you are using so your care stays safe and joined up.",
     references: refs(R.hd, R.nhs),
   },
   {
@@ -548,7 +580,7 @@ export const FAQS: SeedFaq[] = [
     references: refs(R.nhsUrgentBaby, R.nccih),
   },
   {
-    sort: 14, category: "life-stages", question: "Can pregnant women use Homoeopathy?", article: "homoeopathy-during-pregnancy",
+    sort: 14, category: "life-stages", question: "Can pregnant women use homoeopathy?", article: "homoeopathy-during-pregnancy",
     answer: "Talk to your doctor, midwife or pharmacist before using any homoeopathic product while pregnant or breastfeeding. Healthdirect points out that complementary medicines may be described as natural, but that does not make them safe, and their safety in pregnancy is often poorly understood. Take extra care with alcohol-based liquids and mother tinctures.",
     references: refs(R.hdPregnancy),
   },
@@ -564,7 +596,7 @@ export const FAQS: SeedFaq[] = [
   },
   {
     sort: 17, category: "evidence", question: "Can Homoeopathy cure serious diseases?", article: "scientific-evidence",
-    answer: "There is no reliable evidence that Homoeopathy can cure serious diseases such as cancer, heart disease, diabetes or serious infections. Australia's NHMRC advises that it should not be used for chronic, serious or potentially serious conditions. People who choose Homoeopathy instead of effective treatment may put their health at serious risk.",
+    answer: "There is no reliable evidence that homoeopathy can cure serious diseases such as cancer, heart disease, diabetes or serious infections. Australia's NHMRC advises that it should not be used for chronic, serious or potentially serious conditions. People who choose homoeopathy instead of effective treatment may put their health at serious risk.",
     references: refs(R.nhmrc, R.nccih),
   },
   {
@@ -588,17 +620,17 @@ export const FAQS: SeedFaq[] = [
     references: refs(R.hd, R.in112),
   },
   {
-    sort: 22, category: "evidence", question: "Can I use Homoeopathy for long-term health problems?", article: "benefits-and-limitations",
-    answer: "Long-term conditions such as asthma, diabetes, arthritis or depression need proper diagnosis and regular medical care. Australia's NHMRC advises against using Homoeopathy for chronic or serious conditions, as there is no reliable evidence that it is effective. If you choose to use it, do so only alongside your prescribed treatment and tell your doctor.",
+    sort: 22, category: "evidence", question: "Can I use homoeopathy for long-term health problems?", article: "benefits-and-limitations",
+    answer: "Long-term conditions such as asthma, diabetes, arthritis or depression need proper diagnosis and regular medical care. Australia's NHMRC advises against using homoeopathy for chronic or serious conditions, as there is no reliable evidence that it is effective. If you choose to use it, do so only alongside your prescribed treatment and tell your doctor.",
     references: refs(R.nhmrc, R.hd),
   },
   {
     sort: 23, category: "evidence", question: "Is Homoeopathy scientifically proven?", article: "scientific-evidence",
-    answer: "No. Its effectiveness has not been established by reliable scientific evidence. A major review by Australia's NHMRC, which assessed more than 1,800 papers, found no health condition for which there was reliable evidence that Homoeopathy is effective, and the NHS and the US NCCIH reach similar conclusions. Many people still report feeling better, which may be explained by natural recovery and the placebo effect.",
+    answer: "No. Its effectiveness has not been established by reliable scientific evidence. A major review by Australia's NHMRC, which assessed more than 1,800 papers, found no health condition for which there was reliable evidence that homoeopathy is effective, and the NHS and the US NCCIH reach similar conclusions. Many people still report feeling better, which may be explained by natural recovery and the placebo effect.",
     references: refs(R.nhmrc, R.nhmrcInfo, R.nhs, R.nccih),
   },
   {
-    sort: 24, category: "understanding", question: "What is the difference between Homoeopathy and herbal medicine?", article: "homoeopathy-and-other-systems",
+    sort: 24, category: "understanding", question: "What is the difference between homoeopathy and herbal medicine?", article: "homoeopathy-and-other-systems",
     answer: "Herbal medicine uses measurable amounts of plant material, such as teas, capsules or extracts, so the plant's chemicals are present and can have effects and side effects. Homoeopathy uses substances from plants, minerals or animals that are usually diluted many times, often until little or none of the original remains, and is based on the idea of \"like cures like\". Mother tinctures are the exception: they are close to herbal extracts in strength.",
     references: refs(R.nhs, R.nccih),
   },

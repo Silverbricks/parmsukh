@@ -41,3 +41,21 @@ test("every section has a title and intro in all three languages, and the three 
     assert.ok(j.disclaimer.p1 && j.disclaimer.p2, l);
   }
 });
+
+test("Ayurveda first drafts: one per section, pass the knowledge rules, no doses, links resolve, safety on every page", async () => {
+  const { AYURVEDA_ARTICLES } = await import("../../prisma/knowledge/ayurveda-en.ts");
+  const K = await import("../../src/lib/knowledge.ts");
+  const slugs = new Set(AYURVEDA_ARTICLES.map((a: { slug: string }) => a.slug));
+  assert.deepEqual(new Set(AYURVEDA_ARTICLES.map((a: { category: string }) => a.category)), new Set(AYURVEDA_CATEGORIES.map((c: { slug: string }) => c.slug)));
+  for (const a of AYURVEDA_ARTICLES) {
+    assert.deepEqual(K.articleProblems(a, { forPublish: true }), [], a.slug);
+    assert.ok(!S.RESERVED_SLUGS.has(a.slug), a.slug);
+    // never a dose: no amounts per day, no milligrams, spoons or drops
+    assert.doesNotMatch(a.body, /\b\d+\s?(mg|g|ml|grams?|teaspoons?|tablespoons?|drops?|capsules?|tablets?)\b|\btimes a day\b|\btwice daily\b/i, a.slug);
+    assert.match(a.body, /^(E|!)> /m, `${a.slug}: safety or emergency box`);
+    assert.match(a.body, /^## Where to go next$/m, a.slug);
+    for (const m of a.body.matchAll(/\]\(\/knowledge\/([a-z0-9-]+)\)/g)) assert.ok(slugs.has(m[1]), `${a.slug} links ${m[1]}`);
+    for (const r of a.related) assert.ok(slugs.has(r), `${a.slug} related ${r}`);
+    assert.ok(K.referenceList(a.references).length >= 4, a.slug);
+  }
+});

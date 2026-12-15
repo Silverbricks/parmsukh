@@ -42,7 +42,7 @@ export const WELLNESS_ARTICLES_PART3: SeedArticle<WellnessCategorySlug>[] = [
     sort: 1,
     title: "Healthy ageing: habits for later life",
     summary: "Healthy ageing is about staying able to do the things you value as you grow older. This guide covers strength and balance, preventing falls, staying connected, eating well, check-ups and medicine reviews.",
-    seoTitle: "Healthy Ageing: Everyday Habits for Older Adults",
+    seoTitle: "Healthy ageing: everyday habits for older adults",
     seoDescription: "Strength, balance, fall-proofing your home, staying social, eating well, hearing and vision checks and medicine reviews for healthy ageing.",
     body: `Growing older is a normal part of life. Many people stay active, curious and independent well into their 70s, 80s and beyond. Small daily habits can help you keep doing the things that matter to you, at any age.
 
@@ -163,7 +163,7 @@ E> Call **112** in India (or your local emergency number) straight away after a 
     sort: 1,
     title: "Everyday hygiene and personal care",
     summary: "Simple daily habits such as washing your hands, brushing your teeth, protecting your skin and handling food safely help prevent infections and keep you comfortable and confident.",
-    seoTitle: "Everyday Hygiene: Hands, Teeth, Skin, Feet and Food",
+    seoTitle: "Everyday hygiene: hands, teeth, skin, feet and food",
     seoDescription: "Handwashing, oral care, sun protection, foot and nail care, menstrual hygiene and safe food handling at home, explained simply.",
     body: `Good hygiene is one of the simplest and cheapest ways to protect your health. It helps stop germs spreading, keeps your teeth and skin healthy, and helps you feel fresh and confident. None of it needs special products.
 
@@ -294,7 +294,7 @@ E> See a doctor promptly for a foot wound that is not healing (especially with d
     sort: 1,
     title: "Family, friends and community: why connection matters",
     summary: "Good relationships are good for health. This guide explains how social connection affects wellbeing, gives practical ways to connect, and covers caring for others, family habits, loneliness and safety at home.",
-    seoTitle: "Social Connection, Loneliness and Family Wellbeing",
+    seoTitle: "Social connection, loneliness and family wellbeing",
     seoDescription: "How family, friends and community support health, practical ways to connect, caring for carers, spotting loneliness and staying safe at home.",
     body: `People are social. Feeling close to family, friends and neighbours is not just pleasant: it is linked with better health and a longer life. In India and many other cultures, family and community have always been at the centre of daily life. This page looks at how to make the most of those connections and what to do when they are missing or unsafe.
 
@@ -411,7 +411,7 @@ E> If anyone is in immediate danger, including from violence at home, call **112
     sort: 1,
     title: "Planning a healthy day: putting it all together",
     summary: "A healthy day does not need to be perfect. This guide shows how to build a realistic daily routine around light, water, movement, meals, breaks, people and sleep, and how to make small habits last.",
-    seoTitle: "Planning a Healthy Day: A Realistic Daily Routine",
+    seoTitle: "Planning a healthy day: a realistic daily routine",
     seoDescription: "A simple daily routine for movement, meals, water, breaks, connection and sleep, plus tips to build habits that last for workers, students and parents.",
     body: `Eating well, moving more, sleeping better and staying connected are all easier when they fit into a routine. You do not need a perfect day. A realistic plan that you can repeat most days does far more good than an ambitious plan you give up after a week.
 

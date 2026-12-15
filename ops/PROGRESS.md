@@ -1,7 +1,7 @@
 # PARMSUKH – development progress (persistent)
 
 PARMSUKH is the platform brand. Dr Parmsukh is the owner and founder.
-Production: https://www.parmsukh.com on commit 722bd3a. **Production is read-only.** No push, merge, deploy,
+Production: https://www.parmsukh.com on commit a79a354 (deployed 13 Dec 2026 06:39 UTC on the owner's written instruction). **Production is read-only.** No push, merge, deploy,
 production migration or production data change without separate written approval from Dr Parmsukh.
 
 On resumption: read this file, continue from "Next steps", and do not repeat finished work.
@@ -42,6 +42,7 @@ On resumption: read this file, continue from "Next steps", and do not repeat fin
 | 16 | Owner decisions of 13 Dec 2026: six-state clinical workflow (Draft, Under review, Changes requested, Approved, Published, Archived) for library, conditions, knowledge, FAQs and anatomy; condition groups in the database (ConditionGroup, /admin/conditions/groups); Platform Admin scope widened (practitioners, content editing, audit log; never content:review); Verification Team: request more evidence (MORE_INFO), escalate, history tab; treatment plans Active/Paused/Completed/Discontinued with reasons and a read-only patient view | Done | 439/439 unit (owner-decisions.test.mts); owner-decisions.spec.ts + updated specs; full browser suite 254/254 browser tests | Approved 13 Dec (development). Clinical content still needs qualified reviewers |
 | 17 | Release preparation | ops/DEPLOYMENT-READINESS.md, ROLES-AND-PERMISSIONS.md, CLINICAL-GOVERNANCE.md, migrations/2026-12-13-DATABASE-CHANGES.md, migrations/2026-12-13-rehearse-upgrade.sh. Server checks (read-only): backup 13 Dec 03:15 OK, restore test OK (57 tables, 1,028 rows), upgrade rehearsed on a copy (57→69 tables, rows kept, integrity ok) | Done | Deployment waits for credential rotation, email settings and written "deploy" |
 | 18 | Release readiness 13 Dec: authenticator sign-in for all staff (recovery codes, admin reset, lockout), sign-out everywhere, security alerts to a set address, audit search and export, plan-change and review notifications, approval history, email failure banner, patched Prisma tool dependencies (npm audit 0), phone-width checks, functional review tests, deployment script with dry run, rollback rehearsed | Done | see COMPLETION-REPORT §4 | Deployment not authorised |
+| 19 | Content check 15 Dec (owner instruction, against the owner's 16 reference PDFs): headings in sentence case (7 Homoeopathy titles, 19 SEO titles), "homoeopathy" lower case mid-sentence, principles 1–5 in order, "Where to go next" on 7 articles in en/hi/pa, Patanjali definition and eight aids added to Yoga and breathing basics; 8 Ayurveda English drafts (one per section). Applied to production by ops/content/2026-12-15-content-fixes.ts and 2026-12-15-load-ayurveda.ts after fresh backups; seeds updated to match | Done; production verified (80/80 translations current, 38 audit entries) | unit 450/450 | Ayurveda drafts: qualified Ayurveda reviewer (BAMS+); then Hindi/Punjabi translation and language review |
 
 ## Database changes awaiting deployment approval
 

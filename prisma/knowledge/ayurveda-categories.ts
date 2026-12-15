@@ -1,8 +1,9 @@
 import type { AyurvedaCategorySlug, SeedCategory, SeedTranslation } from "./types";
 
 /**
- * Ayurveda Knowledge Centre – starter categories, one per section (/treatments/ayurveda/<section>). Structure only:
- * no articles are seeded. Pages are written in Admin → Knowledge Centre and go through the same two-person review
+ * Ayurveda Knowledge Centre – starter categories, one per section (/treatments/ayurveda/<section>). First English
+ * drafts are in ayurveda-en.ts (IN_REVIEW in production). Further
+ * pages are written in Admin → Knowledge Centre and go through the same two-person review
  * (a qualified clinical reviewer approves each one). Admins change all of this in Admin → Knowledge Centre → Categories.
  */
 export const AYURVEDA_CATEGORIES: SeedCategory<AyurvedaCategorySlug>[] = [

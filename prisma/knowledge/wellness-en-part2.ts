@@ -21,6 +21,8 @@ const R = {
 
   nccihYoga: "Yoga: Effectiveness and Safety – National Center for Complementary and Integrative Health (US NIH), accessed 2026. https://www.nccih.nih.gov/health/yoga-effectiveness-and-safety",
   unYoga: "International Day of Yoga, 21 June – United Nations, accessed 2026. https://www.un.org/en/observances/yoga-day",
+  patanjaliWoods: "The Yoga-System of Patanjali, translated by James Haughton Woods (Harvard Oriental Series, vol. 17) – Harvard University Press, 1914. https://archive.org/details/in.ernet.dli.2015.40668",
+  patanjaliDasgupta: "The Study of Patanjali, Surendranath Dasgupta – University of Calcutta, 1920. https://archive.org/details/studyofpatanjali00dasgiala",
   ayush: "Ministry of Ayush – Government of India, accessed 2026. https://ayush.gov.in/",
 
   whoHousehold: "Household air pollution – World Health Organization, accessed 2026. https://www.who.int/news-room/fact-sheets/detail/household-air-pollution-and-health",
@@ -41,7 +43,7 @@ export const WELLNESS_ARTICLES_PART2: SeedArticle<WellnessCategorySlug>[] = [
     sort: 1,
     title: "Healthy sleep habits",
     summary: "How much sleep people of different ages need, simple habits that make good sleep more likely, and the signs that poor sleep needs a doctor's attention.",
-    seoTitle: "Healthy Sleep Habits: How Much Sleep You Need",
+    seoTitle: "Healthy sleep habits: how much sleep you need",
     seoDescription: "How much sleep adults and children need, everyday sleep habits that help, naps and shift work, and when poor sleep means it is time to see a doctor.",
     body: `Sleep is not wasted time. While you sleep, your body and brain rest, repair and sort through the day. Most people can sleep better by changing a few everyday habits. This article explains how much sleep you need, what helps, and when poor sleep is a sign to talk to a doctor.
 
@@ -163,7 +165,7 @@ Light snoring is common. **Loud snoring with pauses in breathing, gasping or cho
     sort: 1,
     title: "Drinking enough water",
     summary: "Why fluids matter, how to tell if you are drinking enough, how to stay safe in hot weather, and why some people need to follow their doctor's advice about fluids.",
-    seoTitle: "Drinking Enough Water: Hydration and Heat Safety",
+    seoTitle: "Drinking enough water: hydration and heat safety",
     seoDescription: "Why water matters, signs of dehydration, staying safe in hot weather and heatwaves, safe drinking water, and who should follow a doctor's fluid advice.",
     body: `Water is part of almost everything your body does. Most people can stay well hydrated by drinking regularly through the day and paying attention to thirst and the colour of their urine. In hot weather, and for babies, children and older people, it needs more care.
 
@@ -290,7 +292,7 @@ E> Call 112 in India (or your local emergency number) straight away if someone h
     sort: 1,
     title: "Yoga and breathing basics",
     summary: "What yoga is, what research suggests it may help with, and how to start safely – including which poses and breathing practices need extra care.",
-    seoTitle: "Yoga and Breathing Basics: Starting Safely",
+    seoTitle: "Yoga and breathing basics: starting safely",
     seoDescription: "An honest guide to yoga and breathing practice: what it is, what research suggests, how to start safely and who should take extra care.",
     body: `Yoga is one of India's best-known gifts to the world. Millions of people practise it for flexibility, strength, calm and wellbeing. You do not need to be young, slim or flexible to start. You do need to start gently and respect your body's limits.
 
@@ -305,6 +307,8 @@ Yoga combines three main parts:
 There are many styles. Some are slow and gentle; others are fast and physically demanding.
 
 T> Yoga began in ancient India as a spiritual discipline. Traditional texts describe it as a path to union of body, mind and spirit, with ethical practices, breath control and meditation leading to inner peace. Ideas such as prana (life energy) and chakras come from this tradition; they are part of yoga's philosophy, not findings from modern science.
+
+The best-known classical text on yoga, the **Yoga Sutras of Patanjali**, defines yoga as "the restriction of the fluctuations of mind-stuff" (sutra 1.2, in J. H. Woods' 1914 translation). The same text names eight aids, or limbs, of yoga: ethical abstentions (yama), observances (niyama), postures (asana), regulation of the breath (pranayama), withdrawal of the senses (pratyahara), fixed attention (dharana), contemplation (dhyana) and concentration (samadhi). Postures and breathing are only two of the eight.
 
 The United Nations recognises **21 June as the International Day of Yoga**, and India's Ministry of Ayush promotes yoga as part of everyday healthy living.
 
@@ -410,7 +414,7 @@ Videos can help once you know the basics. A qualified teacher is safer at first,
 No. Yoga can be a helpful addition to a healthy life, but do not change or stop any treatment without talking to your doctor.
 
 !> Stop and seek medical help if you feel chest pain, severe shortness of breath, fainting, sudden severe headache, or sharp pain during practice. For chest pain, collapse or trouble breathing, call 112 in India or your local emergency number straight away.`,
-    references: refs(R.nccihYoga, R.unYoga, R.ayush),
+    references: refs(R.nccihYoga, R.unYoga, R.ayush, R.patanjaliWoods, R.patanjaliDasgupta),
     related: ["staying-active-every-day", "looking-after-your-mental-wellbeing", "healthy-sleep-habits", "healthy-ageing-habits"],
   },
 
@@ -421,7 +425,7 @@ No. Yoga can be a helpful addition to a healthy life, but do not change or stop 
     sort: 1,
     title: "A healthier home and surroundings",
     summary: "Practical ways to make the air in your home cleaner, cope with polluted days, prevent damp, mosquitoes, falls and poisoning, and enjoy more daylight and green space.",
-    seoTitle: "A Healthier Home: Air, Safety and Surroundings",
+    seoTitle: "A healthier home: air, safety and surroundings",
     seoDescription: "Simple steps for cleaner indoor air, polluted days, damp and mould, mosquitoes, safe storage of medicines, preventing falls and finding green space.",
     body: `The places where we live, work and spend time affect our health every day. You cannot control everything around you, but many small changes – opening a window, storing medicines safely, emptying standing water – can make a real difference for your whole family.
 

@@ -358,15 +358,15 @@ This is the opposite of what we see with ordinary medicines and chemicals, where
 
 S> The claim that a medicine becomes more powerful the more it is diluted is not established by science. It conflicts with basic principles of chemistry and physics.
 
-## How a homoeopathic medicine is prepared
-
-[[diagram:preparation]]
-
 ## 5. The individual approach
 
 Homoeopaths usually choose one medicine to match the whole person – physical symptoms, mood, sleep, food preferences and more – rather than the name of the illness. Two people with the same diagnosis may be given different medicines.
 
 A careful, personal consultation can be a genuinely helpful experience. However, studies that compared individualised homoeopathy with placebo have not produced reliable evidence that the medicines themselves are effective.
+
+## How a homoeopathic medicine is prepared
+
+[[diagram:preparation]]
 
 ## Putting it together
 
