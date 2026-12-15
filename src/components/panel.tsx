@@ -1,12 +1,14 @@
+import { Suspense } from "react";
 import { Logo } from "./brand";
 import { NavLinks } from "./nav-links";
 import { logout } from "@/app/actions/auth";
 import { getT } from "@/i18n/server";
 import { LanguageMenu } from "./language-switcher";
 
-export type NavItem = { href: string; label: string; exact?: boolean };
+export type NavItem = { href: string; label: string; exact?: boolean; group?: string };
+export type NavGroup = { key: string; label: string };
 
-export async function PanelShell({ portal, nav, user, children }: { portal: string; nav: NavItem[]; user: { name: string; sub?: string }; children: React.ReactNode }) {
+export async function PanelShell({ portal, nav, groups, user, children }: { portal: string; nav: NavItem[]; groups?: NavGroup[]; user: { name: string; sub?: string }; children: React.ReactNode }) {
   const t = await getT();
   return (
     <div className="min-h-screen md:grid md:grid-cols-[250px_1fr]">
@@ -15,7 +17,7 @@ export async function PanelShell({ portal, nav, user, children }: { portal: stri
           <Logo href="/" light className="h-8" />
           <div className="mt-0 text-xs uppercase tracking-[0.2em] text-gold-300 md:mt-2">{portal}</div>
         </div>
-        <NavLinks items={nav} />
+        <Suspense><NavLinks items={nav} groups={groups} /></Suspense>
         <div className="border-t border-forest-700 p-4 text-sm">
           <div className="font-medium">{user.name}</div>
           {user.sub && <div className="text-xs text-ivory-100/90">{user.sub}</div>}

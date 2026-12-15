@@ -75,14 +75,17 @@ export function nextReviewFrom(date: Date) {
 
 /** Same six-state workflow as the libraries: approval (clinical sign-off) is separate from publication. */
 export type KnowledgeAction = "SUBMIT" | "APPROVE" | "REJECT" | "PUBLISH" | "ARCHIVE" | "RESTORE" | "REVISE";
-export const KNOWLEDGE_ACTIONS: Record<KnowledgeAction, { from: KnowledgeStatus[]; to: KnowledgeStatus; review: boolean }> = {
-  SUBMIT: { from: ["DRAFT", "CHANGES_REQUESTED"], to: "IN_REVIEW", review: false },
-  APPROVE: { from: ["IN_REVIEW"], to: "APPROVED", review: true },
-  REJECT: { from: ["IN_REVIEW"], to: "CHANGES_REQUESTED", review: true },
-  PUBLISH: { from: ["APPROVED"], to: "PUBLISHED", review: true },
-  ARCHIVE: { from: ["DRAFT", "IN_REVIEW", "CHANGES_REQUESTED", "APPROVED", "PUBLISHED"], to: "ARCHIVED", review: false },
-  RESTORE: { from: ["ARCHIVED"], to: "DRAFT", review: false },
-  REVISE: { from: ["APPROVED", "PUBLISHED"], to: "DRAFT", review: false },
+// perm: what the actor needs besides content:edit. Approval is the clinical sign-off (content:review); putting approved
+// content live is publishing (content:publish, CMS Phase 0: writers draft, reviewers review, administrators publish).
+export type KnowledgePerm = "content:review" | "content:publish" | null;
+export const KNOWLEDGE_ACTIONS: Record<KnowledgeAction, { from: KnowledgeStatus[]; to: KnowledgeStatus; perm: KnowledgePerm }> = {
+  SUBMIT: { from: ["DRAFT", "CHANGES_REQUESTED"], to: "IN_REVIEW", perm: null },
+  APPROVE: { from: ["IN_REVIEW"], to: "APPROVED", perm: "content:review" },
+  REJECT: { from: ["IN_REVIEW"], to: "CHANGES_REQUESTED", perm: "content:review" },
+  PUBLISH: { from: ["APPROVED"], to: "PUBLISHED", perm: "content:publish" },
+  ARCHIVE: { from: ["DRAFT", "IN_REVIEW", "CHANGES_REQUESTED", "APPROVED", "PUBLISHED"], to: "ARCHIVED", perm: null },
+  RESTORE: { from: ["ARCHIVED"], to: "DRAFT", perm: null },
+  REVISE: { from: ["APPROVED", "PUBLISHED"], to: "DRAFT", perm: null },
 };
 
 /**
@@ -90,14 +93,20 @@ export const KNOWLEDGE_ACTIONS: Record<KnowledgeAction, { from: KnowledgeStatus[
  * article's author (authorId null = drafted by the content team / AI-assisted seed, reviewable by any reviewer).
  */
 export function knowledgeActionProblem(
-  action: KnowledgeAction, item: { status: string; authorId: string | null }, actor: { uid: string; canReview: boolean },
+  action: KnowledgeAction, item: { status: string; authorId: string | null }, actor: { uid: string; can: (p: "content:review" | "content:publish") => boolean },
 ): string | null {
   const a = KNOWLEDGE_ACTIONS[action];
   if (!a) return "unknownAction";
   if (!a.from.includes(item.status as KnowledgeStatus)) return "wrongStatus";
-  if (a.review && !actor.canReview) return "reviewerOnly";
+  if (a.perm === "content:review" && !actor.can(a.perm)) return "reviewerOnly";
+  if (a.perm === "content:publish" && !actor.can(a.perm)) return "publisherOnly";
   if (action === "APPROVE" && item.authorId && item.authorId === actor.uid) return "ownWork";
   return null;
+}
+
+/** The workflow buttons one person may use on one item (the same rules as knowledgeActionProblem). */
+export function allowedKnowledgeActions(item: { status: string; authorId: string | null }, actor: { uid: string; can: (p: "content:review" | "content:publish") => boolean }) {
+  return (Object.keys(KNOWLEDGE_ACTIONS) as KnowledgeAction[]).filter((a) => knowledgeActionProblem(a, item, actor) === null);
 }
 
 /** Parse a homoeopathic potency as printed on a label: 6C, 30 CH, 12X, D6, LM1, Q3, 0/3, MT, Ø, "Mother tincture". */

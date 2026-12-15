@@ -69,12 +69,12 @@ test("publishing rules: medical articles need references and must not promise cu
 
 test("review workflow: authors cannot approve their own work; only reviewers approve", () => {
   const item = { status: "IN_REVIEW", authorId: "u1" };
-  assert.equal(K.knowledgeActionProblem("APPROVE", item, { uid: "u1", canReview: true }), "ownWork");
-  assert.equal(K.knowledgeActionProblem("APPROVE", item, { uid: "u2", canReview: false }), "reviewerOnly");
-  assert.equal(K.knowledgeActionProblem("APPROVE", item, { uid: "u2", canReview: true }), null);
-  assert.equal(K.knowledgeActionProblem("APPROVE", { status: "DRAFT", authorId: "u1" }, { uid: "u2", canReview: true }), "wrongStatus");
+  assert.equal(K.knowledgeActionProblem("APPROVE", item, { uid: "u1", can: () => true }), "ownWork");
+  assert.equal(K.knowledgeActionProblem("APPROVE", item, { uid: "u2", can: () => false }), "reviewerOnly");
+  assert.equal(K.knowledgeActionProblem("APPROVE", item, { uid: "u2", can: () => true }), null);
+  assert.equal(K.knowledgeActionProblem("APPROVE", { status: "DRAFT", authorId: "u1" }, { uid: "u2", can: () => true }), "wrongStatus");
   // Seeded content has no author account, so any reviewer may approve it.
-  assert.equal(K.knowledgeActionProblem("APPROVE", { status: "IN_REVIEW", authorId: null }, { uid: "u2", canReview: true }), null);
+  assert.equal(K.knowledgeActionProblem("APPROVE", { status: "IN_REVIEW", authorId: null }, { uid: "u2", can: () => true }), null);
 });
 
 test("seed content: every article passes the publishing checks, links resolve and widgets are known", () => {

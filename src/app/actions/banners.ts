@@ -22,7 +22,7 @@ const revalidateBanners = () => { revalidatePath("/admin/banners"); revalidatePa
 
 /** Admin → Banners: create or edit a banner. Banners are presentation, not medical claims: content editors publish them. */
 export async function saveBanner(_: FormState, fd: FormData): Promise<FormState> {
-  const s = await requirePermission("content:edit");
+  const s = await requirePermission("site:manage");
   const t = await getT();
   const id = str(fd, "id");
   const placement = str(fd, "placement"), locale = str(fd, "locale");
@@ -63,7 +63,7 @@ export async function saveBanner(_: FormState, fd: FormData): Promise<FormState>
 }
 
 export async function deleteBanner(_: FormState, fd: FormData): Promise<FormState> {
-  const s = await requirePermission("content:edit");
+  const s = await requirePermission("site:manage");
   const t = await getT();
   const b = await db.banner.findUnique({ where: { id: str(fd, "id") } });
   if (!b) return { error: t("adminBanners.err.notFound") };

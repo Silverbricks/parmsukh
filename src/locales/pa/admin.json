@@ -24,7 +24,8 @@
   "banners": "ਬੈਨਰ ਅਤੇ ਪੋਸਟਰ",
   "private-enquiries": "ਨਿੱਜੀ ਪੁੱਛਗਿੱਛ",
   "redirects": "ਵੈੱਬ ਪਤੇ ਅਤੇ ਰੀਡਾਇਰੈਕਟ",
-  "verification": "ਪ੍ਰੈਕਟੀਸ਼ਨਰ ਤਸਦੀਕ"
+  "verification": "ਪ੍ਰੈਕਟੀਸ਼ਨਰ ਤਸਦੀਕ",
+  "email": "ਈਮੇਲ ਡਿਲੀਵਰੀ"
  },
  "role": {
   "SUPER_ADMIN": "ਸੁਪਰ ਐਡਮਿਨ",
@@ -37,7 +38,10 @@
   "PATIENT": "ਮਰੀਜ਼",
   "ENQUIRY_COORDINATOR": "ਪੁੱਛਗਿੱਛ ਕੋਆਰਡੀਨੇਟਰ",
   "PLATFORM_ADMIN": "ਪਲੇਟਫਾਰਮ ਐਡਮਿਨ",
-  "VERIFICATION_TEAM": "ਤਸਦੀਕ ਟੀਮ"
+  "VERIFICATION_TEAM": "ਤਸਦੀਕ ਟੀਮ",
+  "CONTENT_WRITER": "ਸਮੱਗਰੀ ਲੇਖਕ",
+  "CONTENT_ADMIN": "ਸਮੱਗਰੀ ਪ੍ਰਸ਼ਾਸਕ",
+  "SEO_MANAGER": "SEO ਮੈਨੇਜਰ"
  },
  "dash": {
   "customers": "ਰਜਿਸਟਰਡ ਗਾਹਕ",
@@ -552,5 +556,16 @@
   "physioEnabled": "ਫ਼ਿਜ਼ੀਓਥੈਰੇਪੀ ਬੁਕਿੰਗ"
  },
  "emailFailures": "ਪਿਛਲੇ 7 ਦਿਨਾਂ ਵਿੱਚ {n} ਈਮੇਲ ਨਹੀਂ ਭੇਜੀਆਂ ਜਾ ਸਕੀਆਂ। ਈਮੇਲ ਸੈਟਿੰਗਾਂ ਅਤੇ ਡਿਲੀਵਰੀ ਲੌਗ ਜਾਂਚੋ।",
- "emailFailuresLink": "ਡਿਲੀਵਰੀ ਲੌਗ ਖੋਲ੍ਹੋ"
+ "emailFailuresLink": "ਡਿਲੀਵਰੀ ਲੌਗ ਖੋਲ੍ਹੋ",
+ "navGroup": {
+  "overview": "ਝਲਕ",
+  "website": "ਵੈੱਬਸਾਈਟ CMS",
+  "store": "ਦਵਾਈਆਂ ਅਤੇ ਸਟੋਰ",
+  "knowledge": "ਸਿਹਤ ਗਿਆਨ",
+  "customers": "ਗਾਹਕ ਅਤੇ ਪੁੱਛਗਿੱਛ",
+  "practitioners": "ਪ੍ਰੈਕਟੀਸ਼ਨਰ",
+  "seo": "SEO ਅਤੇ ਮਾਰਕੀਟਿੰਗ",
+  "users": "ਵਰਤੋਂਕਾਰ ਅਤੇ ਭੂਮਿਕਾਵਾਂ",
+  "settings": "ਸੈਟਿੰਗਾਂ ਅਤੇ ਪਾਲਣਾ"
+ }
 }

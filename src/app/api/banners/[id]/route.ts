@@ -11,7 +11,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   if (!b?.imageFile || !b.imageMime) return NextResponse.json({ error: "Not found" }, { status: 404 });
   if (!b.active) {
     const s = await getSession();
-    if (!s || !can(s.role, "content:edit")) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    if (!s || !can(s.role, "site:manage")) return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
   const buf = await readUpload(b.imageFile).catch(() => null);
   if (!buf) return NextResponse.json({ error: "Not found" }, { status: 404 });

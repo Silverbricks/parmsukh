@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
+import { can } from "@/lib/rbac";
 import { Badge, Empty, PageHeader } from "@/components/ui";
 import { KnowledgeTabs, adminSystem } from "@/components/knowledge/admin-tabs";
 import { KSTATUS_BADGE } from "@/components/knowledge/admin-forms";
@@ -8,7 +9,7 @@ import { KNOWLEDGE_STATUSES } from "@/lib/knowledge";
 import { getT } from "@/i18n/server";
 
 export default async function AdminKnowledgeFaqs({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; system?: string }> }) {
-  await requirePermission("content:edit");
+  const s = await requirePermission("content:edit");
   const [t, sp] = await Promise.all([getT(), searchParams]);
   const system = adminSystem(sp.system);
   const rows = await db.knowledgeFaq.findMany({
@@ -22,7 +23,7 @@ export default async function AdminKnowledgeFaqs({ searchParams }: { searchParam
   return (
     <div className="space-y-6">
       <PageHeader title={t("adminKnowledge.title")} sub={t("adminKnowledge.sub")} actions={<Link href={`/admin/knowledge/faqs/new?system=${system}`} className="btn-primary">{t("adminKnowledge.newFaq")}</Link>} />
-      <KnowledgeTabs t={t} active="faqs" system={system} />
+      <KnowledgeTabs t={t} active="faqs" system={system} categories={can(s.role, "site:manage")} />
       <form className="card flex flex-wrap gap-2">
         <input type="hidden" name="system" value={system} />
         <input className="input max-w-xs" name="q" defaultValue={sp.q} placeholder={t("adminKnowledge.search")} />

@@ -39,7 +39,7 @@ function BannerForm({ t, b, placement }: { t: T; b?: B; placement: string }) {
 
 /** Admin → Banners & posters (Lifestyle SRS §18.2): image, heading, text, button, link, order, language, dates, on/off. */
 export default async function AdminBanners({ searchParams }: { searchParams: Promise<{ placement?: string }> }) {
-  await requirePermission("content:edit");
+  await requirePermission("site:manage");
   const sp = await searchParams;
   const placement = isPlacement(sp.placement) ? sp.placement : "lifestyle";
   const [t, rows] = await Promise.all([getT(), db.banner.findMany({ where: { placement }, orderBy: [{ sort: "asc" }, { createdAt: "desc" }] })]);

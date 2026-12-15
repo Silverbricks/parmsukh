@@ -1,5 +1,5 @@
 import "server-only";
-import { randomUUID } from "crypto";
+import { createHmac, randomUUID } from "crypto";
 import * as T from "./email-templates";
 import { isLocale } from "@/i18n/config";
 
@@ -32,13 +32,29 @@ function backoffMs(attempt: number, retryAfter: string | null) {
   return Math.min(400 * 2 ** (attempt - 1), 3000);
 }
 
+/** Keyed hash of an address, so Admin → Email delivery can answer "did this person get it?" without storing the address. */
+export function emailHash(e: string) {
+  return createHmac("sha256", process.env.AUTH_SECRET || "parmsukh-email-log").update(e.trim().toLowerCase()).digest("hex").slice(0, 32);
+}
+
+/** CMS Phase 0: every attempt is recorded (masked address, outcome, Resend id or error). Logging never blocks or breaks sending. */
+async function recordDelivery(to: string, tag: string, r: EmailResult, attempts: number) {
+  try {
+    const { db } = await import("./db");
+    await db.emailDelivery.create({ data: { tag, toMasked: maskEmail(to), toHash: emailHash(to), status: r.ok ? "SENT" : "FAILED", providerMessageId: r.ok ? r.id : null, error: r.ok ? "" : r.error.slice(0, 300), attempts } });
+  } catch (e) {
+    console.error(`[EMAIL] could not record delivery: ${(e as Error).message}`);
+  }
+}
+
 export async function sendEmail(to: string, content: Content, opts: { idempotencyKey?: string; tag?: string } = {}): Promise<EmailResult> {
-  if (!emailConfigured()) return { ok: false, error: "Resend not configured" };
   const tag = opts.tag ?? "email";
+  if (!emailConfigured()) { const r: EmailResult = { ok: false, error: "Resend not configured" }; await recordDelivery(to, tag, r, 0); return r; }
   // Resend keeps idempotency keys for 24 hours; max 256 characters.
   const idempotencyKey = (opts.idempotencyKey ?? randomUUID()).slice(0, 256);
-  let lastError = "unknown error";
+  let lastError = "unknown error", tried = 0;
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    tried = attempt;
     let retryAfter: string | null = null;
     try {
       const res = await fetch(`${apiBase()}/emails`, {
@@ -50,7 +66,9 @@ export async function sendEmail(to: string, content: Content, opts: { idempotenc
       const data = (await res.json().catch(() => ({}))) as { id?: string; name?: string; message?: string };
       if (res.ok && data.id) {
         console.log(`[EMAIL] sent ${tag} to ${maskEmail(to)} id=${data.id}${attempt > 1 ? ` after ${attempt} attempts` : ""}`);
-        return { ok: true, id: data.id };
+        const r: EmailResult = { ok: true, id: data.id };
+        await recordDelivery(to, tag, r, attempt);
+        return r;
       }
       lastError = `Resend ${res.status}${data.name ? ` ${data.name}` : ""}: ${data.message ?? "request failed"}`;
       const retryable = res.status === 429 || res.status >= 500 || data.name === "concurrent_idempotent_requests";
@@ -62,7 +80,9 @@ export async function sendEmail(to: string, content: Content, opts: { idempotenc
     if (attempt < MAX_ATTEMPTS) await sleep(backoffMs(attempt, retryAfter));
   }
   console.error(`[EMAIL] FAILED ${tag} to ${maskEmail(to)}: ${lastError}`);
-  return { ok: false, error: lastError };
+  const failed: EmailResult = { ok: false, error: lastError };
+  await recordDelivery(to, tag, failed, tried);
+  return failed;
 }
 
 /**

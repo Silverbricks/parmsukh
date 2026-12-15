@@ -12,9 +12,10 @@ import { LOCALES } from "@/i18n/config";
 import { getLocale, getT } from "@/i18n/server";
 import { articleHref, knowledgeHref } from "@/lib/knowledge-systems";
 import { AddressEditor } from "@/components/address-editor";
+import { RevisionHistory } from "@/components/revision-history";
 
-export default async function KnowledgeArticleAdmin({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+export default async function KnowledgeArticleAdmin({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ restored?: string }> }) {
+  const [{ id }, { restored }] = await Promise.all([params, searchParams]);
   const s = await requirePermission("content:edit");
   const [t, locale] = await Promise.all([getT(), getLocale()]);
   const intl = LOCALES[locale].intl;
@@ -30,6 +31,7 @@ export default async function KnowledgeArticleAdmin({ params }: { params: Promis
   return (
     <div className="space-y-6">
       <PageHeader title={a.title} sub={articleHref(a.system, a)} actions={a.status === "PUBLISHED" ? <Link href={articleHref(a.system, a)} className="btn-outline" target="_blank">{t("adminKnowledge.view")}</Link> : undefined} />
+      {restored === "1" && <p className="rounded-lg bg-forest-50 p-4 text-sm text-forest-900" role="status" data-testid="revision-restored">{t("adminCms.rev.restored")}</p>}
       <Workflow t={t} kind="article" s={s} intl={intl} item={a} problems={articleProblems(a, { forPublish: true })} />
       <AddressEditor entity="KnowledgeArticle" id={a.id} slug={a.slug} path={articleHref(a.system, a)} />
       {editable && <div className="card"><ArticleForm t={t} a={a} cats={cats} others={others} base={knowledgeHref(a.system)} /></div>}
@@ -39,6 +41,7 @@ export default async function KnowledgeArticleAdmin({ params }: { params: Promis
         <p className="mt-2 text-charcoal-700">{a.summary}</p>
         <div className="mt-4"><ArticleBody body={a.body} t={t} countries={countries} /></div>
       </section>
+      <RevisionHistory t={t} intl={intl} entity="KnowledgeArticle" row={a} editable={editable} />
       {history.length > 0 && (
         <section className="card">
           <h2 className="section-title mb-2">{t("adminKnowledge.history")}</h2>

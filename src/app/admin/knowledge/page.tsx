@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
+import { can } from "@/lib/rbac";
 import { Badge, Empty, PageHeader } from "@/components/ui";
 import { KnowledgeTabs, adminSystem } from "@/components/knowledge/admin-tabs";
 import { articleHref, knowledgeHref } from "@/lib/knowledge-systems";
@@ -11,7 +12,7 @@ import { LOCALES } from "@/i18n/config";
 import { getLocale, getT } from "@/i18n/server";
 
 export default async function AdminKnowledge({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; category?: string; system?: string }> }) {
-  await requirePermission("content:edit");
+  const s = await requirePermission("content:edit");
   const [t, locale, sp] = await Promise.all([getT(), getLocale(), searchParams]);
   const intl = LOCALES[locale].intl;
   const today = new Date().toISOString().slice(0, 10);
@@ -33,7 +34,7 @@ export default async function AdminKnowledge({ searchParams }: { searchParams: P
   return (
     <div className="space-y-6">
       <PageHeader title={t("adminKnowledge.title")} sub={t("adminKnowledge.sub")} actions={<Link href={`/admin/knowledge/new?system=${system}`} className="btn-primary">{t("adminKnowledge.newArticle")}</Link>} />
-      <KnowledgeTabs t={t} active="articles" system={system} />
+      <KnowledgeTabs t={t} active="articles" system={system} categories={can(s.role, "site:manage")} />
       {pending > 0 && <p className="text-sm font-medium text-forest-800"><Link href={`/admin/knowledge?system=${system}&status=IN_REVIEW`} className="underline">{t("adminKnowledge.pendingReview", { n: pending })}</Link></p>}
       <form className="card flex flex-wrap gap-2">
         <input type="hidden" name="system" value={system} />

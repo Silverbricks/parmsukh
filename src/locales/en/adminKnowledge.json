@@ -106,6 +106,7 @@
   "referenceUrl": "Every reference link must start with https://.",
   "wrongStatus": "Not possible in the current status.",
   "reviewerOnly": "Only a Content Reviewer can do this.",
+  "publisherOnly": "Only a Content Administrator or another publisher can do this.",
   "ownWork": "You cannot approve your own work.",
   "unknownAction": "Unknown action."
  },
@@ -132,6 +133,7 @@
   "WELLNESS": "Natural Wellness",
   "PHYSIOTHERAPY": "Physiotherapy & Rehabilitation",
   "LIFESTYLE": "Lifestyle Guidance",
-  "AYURVEDA": "Ayurveda Knowledge Centre"
+  "AYURVEDA": "Ayurveda Knowledge Centre",
+  "MENS_HEALTH": "Men’s Health"
  }
 }

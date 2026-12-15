@@ -1535,3 +1535,37 @@ model ClinicalAccessGrant {
 
   @@index([userId, patientId])
 }
+
+/// CMS Phase 0 (15 Dec 2026): one row per email the site tried to send, so failures are visible in Admin → Email delivery.
+/// Never stores the message, links, codes or the full address: a masked address and a keyed hash (for "did X get it?").
+model EmailDelivery {
+  id                String   @id @default(cuid())
+  tag               String // verify_email | reset_password | guest_code | welcome | security | notification | …
+  toMasked          String
+  toHash            String
+  status            String // SENT | FAILED
+  providerMessageId String?
+  error             String   @default("")
+  attempts          Int      @default(1)
+  createdAt         DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([toHash])
+}
+
+/// CMS Phase 0 (15 Dec 2026): saved previous versions of content. A snapshot of the editable fields is kept before every
+/// save, so any earlier version can be compared and restored (restoring is itself a saved, audited edit).
+model ContentRevision {
+  id        String   @id @default(cuid())
+  entity    String // KnowledgeArticle | KnowledgeFaq | … (later phases: Product, Page, BlogPost)
+  entityId  String
+  version   Int
+  status    String
+  data      String // JSON of the editable fields
+  userId    String?
+  userName  String   @default("")
+  reason    String   @default("EDIT") // EDIT | RESTORE
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId, createdAt])
+}

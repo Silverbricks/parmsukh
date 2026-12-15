@@ -13,6 +13,8 @@ import type { FormState } from "./auth";
 import { KNOWLEDGE_SYSTEM_KEYS, RESERVED_SLUGS, articleHref, isKnowledgeSystem, knowledgeHref, splitBodyParts, systemSections, usesBodyParts } from "@/lib/knowledge-systems";
 import { recordUrlChange } from "@/lib/redirects";
 import { slugTaken } from "@/lib/url-addresses";
+import { saveRevision } from "@/lib/revisions";
+import { parseRevision, type RevisionEntity } from "@/lib/revision-fields";
 
 /**
  * Admin → Knowledge Centre. Articles and FAQs follow the medical-content rules: only drafts are edited, a reviewer
@@ -80,6 +82,7 @@ export async function saveArticle(_: FormState, fd: FormData): Promise<FormState
     if (!a) return { error: t("adminKnowledge.notFound") };
     if (!isKnowledgeEditable(a.status)) return { error: t("adminKnowledge.onlyDrafts") };
     const before = await articlePaths({ id });
+    await saveRevision("KnowledgeArticle", a, s);
     const r = await db.knowledgeArticle.updateMany({ where: { id, status: a.status, updatedAt: a.updatedAt }, data: { ...data, categoryId, system, ...author } });
     if (!r.count) return { error: t("adminKnowledge.changed") };
     await recordMoves(before, await articlePaths({ id }), s);
@@ -104,7 +107,7 @@ async function transition(kind: "article" | "faq", fd: FormData): Promise<FormSt
     ? await db.knowledgeArticle.findUnique({ where: { id } })
     : await db.knowledgeFaq.findUnique({ where: { id } });
   if (!item) return { error: t("adminKnowledge.notFound") };
-  const err = knowledgeActionProblem(action, item, { uid: s.uid, canReview: can(s.role, "content:review") });
+  const err = knowledgeActionProblem(action, item, { uid: s.uid, can: (p) => can(s.role, p) });
   if (err) return { error: t.label("adminKnowledge.problem", err, err) };
   if (action === "REJECT" && !note) return { error: t("adminKnowledge.giveReason") };
   if ((action === "SUBMIT" || action === "APPROVE" || action === "PUBLISH") && kind === "article") {
@@ -152,6 +155,7 @@ export async function saveFaq(_: FormState, fd: FormData): Promise<FormState> {
     const f = await db.knowledgeFaq.findUnique({ where: { id } });
     if (!f) return { error: t("adminKnowledge.notFound") };
     if (!isKnowledgeEditable(f.status)) return { error: t("adminKnowledge.onlyDrafts") };
+    await saveRevision("KnowledgeFaq", f, s);
     await db.knowledgeFaq.update({ where: { id }, data: { ...data, ...author } });
     await audit(s, "KNOWLEDGE_FAQ_UPDATED", "KnowledgeFaq", id);
     revalidatePath(`/admin/knowledge/faqs/${id}`);
@@ -162,9 +166,9 @@ export async function saveFaq(_: FormState, fd: FormData): Promise<FormState> {
   redirect(`/admin/knowledge/faqs/${f.id}`);
 }
 
-/** Categories are labels, not medical content: content editors may change them directly. */
+/** Categories are labels, not medical content, but they change the live site at once: site:manage (CMS Phase 0). */
 export async function saveKnowledgeCategory(_: FormState, fd: FormData): Promise<FormState> {
-  const s = await requirePermission("content:edit");
+  const s = await requirePermission("site:manage");
   const t = await getT();
   const id = str(fd, "id");
   const data = { name: str(fd, "name").slice(0, 80), description: str(fd, "description").slice(0, 300), sort: Math.round(Number(str(fd, "sort")) || 0), active: fd.get("active") === "on" };
@@ -193,4 +197,34 @@ export async function saveKnowledgeCategory(_: FormState, fd: FormData): Promise
   revalidatePath("/admin/knowledge/categories");
   for (const sys of KNOWLEDGE_SYSTEM_KEYS) revalidateKnowledge(sys);
   return { message: t("adminKnowledge.categorySaved") };
+}
+
+/**
+ * Restore a previous version (CMS Phase 0). Same rule as editing: only drafts and items sent back for changes, so
+ * reviewed text never changes unseen; the restored text goes through review again. The current text is kept first.
+ */
+export async function restoreRevision(_: FormState, fd: FormData): Promise<FormState> {
+  const s = await requirePermission("content:edit");
+  const t = await getT();
+  const rev = await db.contentRevision.findUnique({ where: { id: str(fd, "revisionId") } });
+  if (!rev || (rev.entity !== "KnowledgeArticle" && rev.entity !== "KnowledgeFaq")) return { error: t("adminCms.rev.notFound") };
+  const entity = rev.entity as RevisionEntity;
+  const data = parseRevision(entity, rev.data);
+  const author = { authorId: s.uid, authorName: await editorName(s.uid) };
+  const item = entity === "KnowledgeArticle"
+    ? await db.knowledgeArticle.findUnique({ where: { id: rev.entityId } })
+    : await db.knowledgeFaq.findUnique({ where: { id: rev.entityId } });
+  if (!item) return { error: t("adminKnowledge.notFound") };
+  if (!isKnowledgeEditable(item.status)) return { error: t("adminCms.rev.onlyDrafts") };
+  await saveRevision(entity, item, s, "RESTORE");
+  const where = { id: item.id, status: item.status, updatedAt: item.updatedAt };
+  const r = entity === "KnowledgeArticle"
+    ? await db.knowledgeArticle.updateMany({ where, data: { ...data, sort: Number(data.sort) || 0, ...author } })
+    : await db.knowledgeFaq.updateMany({ where, data: { ...data, sort: Number(data.sort) || 0, ...author } });
+  if (!r.count) return { error: t("adminKnowledge.changed") };
+  await audit(s, entity === "KnowledgeArticle" ? "KNOWLEDGE_ARTICLE_REVISION_RESTORED" : "KNOWLEDGE_FAQ_REVISION_RESTORED", entity, item.id, { revisionId: rev.id, savedAt: rev.createdAt.toISOString(), version: rev.version });
+  const path = entity === "KnowledgeArticle" ? `/admin/knowledge/${item.id}` : `/admin/knowledge/faqs/${item.id}`;
+  revalidatePath(path);
+  // Reload so the editor shows the restored text; the notice survives the reload.
+  redirect(`${path}?restored=1`);
 }

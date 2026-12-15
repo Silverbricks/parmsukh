@@ -10,7 +10,9 @@ const pr = await import("../../src/lib/practitioners.ts");
 const rules = await import("../../src/lib/practitioner-rules.ts");
 const clin = await import("../../src/lib/clinical-rules.ts");
 
-const reviewer = (id: string) => ({ id, perms: (p: string) => p === "content:review" || p === "content:edit" });
+// The Content Reviewer role approves and publishes (CMS Phase 0 split content:publish from content:review).
+const reviewer = (id: string) => ({ id, perms: (p: string) => p === "content:review" || p === "content:edit" || p === "content:publish" });
+const approverOnly = (id: string) => ({ id, perms: (p: string) => p === "content:review" || p === "content:edit" });
 const editor = (id: string) => ({ id, perms: (p: string) => p === "content:edit" });
 
 test("clinical content moves Draft → Under review → Approved → Published, with Changes requested and Archived", () => {
@@ -34,6 +36,7 @@ test("only a second person with review rights approves or publishes; editors can
   assert.ok(library.checkEntryAction("PUBLISH", { status: "IN_REVIEW", authorId: "a" }, reviewer("b"), []), "cannot publish before approval");
   assert.equal(library.checkEntryAction("PUBLISH", { status: "APPROVED", authorId: "a" }, reviewer("b"), []), null);
   assert.ok(library.checkEntryAction("PUBLISH", { status: "APPROVED", authorId: "a" }, editor("b"), []));
+  assert.ok(library.checkEntryAction("PUBLISH", { status: "APPROVED", authorId: "a" }, approverOnly("b"), []), "approving is not publishing");
   assert.ok(library.checkEntryAction("PUBLISH", { status: "APPROVED", authorId: "a" }, reviewer("b"), ["Summary contains a dose"]), "rules are checked again at publication");
   assert.equal(library.checkEntryAction("SUBMIT", { status: "CHANGES_REQUESTED", authorId: "a" }, editor("a"), []), null);
   assert.ok(library.ENTRY_NOTE_REQUIRED.includes("REJECT"), "requesting changes needs a reason");
@@ -50,10 +53,13 @@ test("Knowledge Centre articles (Homoeopathy, Ayurveda, Herbal) use the same six
   const K = knowledge.KNOWLEDGE_ACTIONS;
   assert.equal(K.APPROVE.to, "APPROVED");
   assert.equal(K.REJECT.to, "CHANGES_REQUESTED");
-  assert.ok(K.PUBLISH.review && K.PUBLISH.from.includes("APPROVED"));
-  assert.equal(knowledge.knowledgeActionProblem("PUBLISH", { status: "APPROVED", authorId: "a" }, { uid: "b", canReview: false }), "reviewerOnly");
-  assert.equal(knowledge.knowledgeActionProblem("PUBLISH", { status: "IN_REVIEW", authorId: "a" }, { uid: "b", canReview: true }), "wrongStatus");
-  assert.equal(knowledge.knowledgeActionProblem("SUBMIT", { status: "CHANGES_REQUESTED", authorId: "a" }, { uid: "a", canReview: false }), null);
+  assert.ok(K.PUBLISH.perm === "content:publish" && K.PUBLISH.from.includes("APPROVED"));
+  assert.equal(K.APPROVE.perm, "content:review");
+  const none = { uid: "b", can: () => false }, all = { uid: "b", can: () => true };
+  assert.equal(knowledge.knowledgeActionProblem("PUBLISH", { status: "APPROVED", authorId: "a" }, none), "publisherOnly");
+  assert.equal(knowledge.knowledgeActionProblem("PUBLISH", { status: "APPROVED", authorId: "a" }, { uid: "b", can: (p: string) => p === "content:review" }), "publisherOnly");
+  assert.equal(knowledge.knowledgeActionProblem("PUBLISH", { status: "IN_REVIEW", authorId: "a" }, all), "wrongStatus");
+  assert.equal(knowledge.knowledgeActionProblem("SUBMIT", { status: "CHANGES_REQUESTED", authorId: "a" }, { uid: "a", can: () => false }), null);
   // Every state and action has a label in all three languages.
   for (const l of ["en", "hi", "pa"]) {
     const k = JSON.parse(fs.readFileSync(`src/locales/${l}/adminKnowledge.json`, "utf8"));

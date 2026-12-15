@@ -70,7 +70,7 @@ export async function anatomyTransition(_: FormState, fd: FormData): Promise<For
   if (!(action in KNOWLEDGE_ACTIONS)) return { error: t.label("adminKnowledge.problem", "unknownAction", "unknownAction") };
   const item = what === "page" ? await db.anatomyPage.findUnique({ where: { id } }) : await db.anatomyDiagram.findUnique({ where: { id } });
   if (!item) return { error: t("anatomy.admin.notFound") };
-  const err = knowledgeActionProblem(action, item, { uid: s.uid, canReview: can(s.role, "content:review") });
+  const err = knowledgeActionProblem(action, item, { uid: s.uid, can: (p) => can(s.role, p) });
   if (err) return { error: t.label("adminKnowledge.problem", err, err) };
   if (action === "REJECT" && !note) return { error: t("adminKnowledge.giveReason") };
   if (action === "SUBMIT" || action === "APPROVE" || action === "PUBLISH") {

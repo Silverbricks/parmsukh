@@ -83,10 +83,10 @@ export const ENTRY_ACTIONS: Record<EntryAction, { from: string[]; to: string; pe
   SUBMIT: { from: ["DRAFT", "CHANGES_REQUESTED"], to: "IN_REVIEW", perm: "content:edit", label: "Submit for review" },
   APPROVE: { from: ["IN_REVIEW"], to: "APPROVED", perm: "content:review", label: "Approve" },
   REJECT: { from: ["IN_REVIEW"], to: "CHANGES_REQUESTED", perm: "content:review", label: "Request changes" },
-  PUBLISH: { from: ["APPROVED"], to: "PUBLISHED", perm: "content:review", label: "Publish" },
-  PAUSE: { from: ["PUBLISHED"], to: "PAUSED", perm: "content:review", label: "Pause (hide from the public)" },
-  RESUME: { from: ["PAUSED"], to: "PUBLISHED", perm: "content:review", label: "Resume publication" },
-  WITHDRAW: { from: ["APPROVED", "PUBLISHED", "PAUSED"], to: "WITHDRAWN", perm: "content:review", label: "Archive" },
+  PUBLISH: { from: ["APPROVED"], to: "PUBLISHED", perm: "content:publish", label: "Publish" },
+  PAUSE: { from: ["PUBLISHED"], to: "PAUSED", perm: "content:publish", label: "Pause (hide from the public)" },
+  RESUME: { from: ["PAUSED"], to: "PUBLISHED", perm: "content:publish", label: "Resume publication" },
+  WITHDRAW: { from: ["APPROVED", "PUBLISHED", "PAUSED"], to: "WITHDRAWN", perm: "content:publish", label: "Archive" },
   REVISE: { from: ["WITHDRAWN"], to: "DRAFT", perm: "content:edit", label: "Revise as new version" },
 };
 

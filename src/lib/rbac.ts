@@ -23,35 +23,46 @@ export type Permission =
   // Verification Team: review practitioner documents and decide on verification, without managing the practitioner.
   | "practitioners:verify"
   // Release readiness 13 Dec 2026: exporting the audit log (a copy leaves the system): Super Admin and Platform Admin.
-  | "audit:export";
+  | "audit:export"
+  // CMS Phase 0 (owner-approved plan, 15 Dec 2026): "writers draft, reviewers review, administrators publish".
+  // content:review is the clinical sign-off (approve / request changes); content:publish puts approved content live, pauses
+  // or archives it; site:manage changes things that go live at once without review (banners, knowledge categories, and
+  // later pages, menus and footer); seo:manage is the SEO manager (Phase 4).
+  | "content:publish" | "site:manage" | "seo:manage";
 
 const ADMIN_ALL: Permission[] = [
   "admin:access", "doctors:manage", "staff:manage", "clinic:manage", "products:manage",
   "orders:manage", "appointments:manage", "patients:read", "patients:create", "patients:manage",
   "reports:view", "audit:view", "products:approve", "content:edit", "content:review", "countries:manage",
   "translations:edit", "languages:manage", "private:manage", "private:identity", "urls:manage",
-  "notifications:manage", "practitioners:verify", "audit:export",
+  "notifications:manage", "practitioners:verify", "audit:export", "content:publish", "site:manage", "seo:manage",
 ];
 
 export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   SUPER_ADMIN: ADMIN_ALL,
   // Private enquiries are limited to the Super Admin and Enquiry Coordinators (least privilege, SRS §7).
-  DOCTOR_ADMIN: ADMIN_ALL.filter((p) => p !== "audit:view" && p !== "audit:export" && p !== "countries:manage" && p !== "languages:manage" && p !== "urls:manage" && p !== "notifications:manage" && !p.startsWith("private:")),
+  DOCTOR_ADMIN: ADMIN_ALL.filter((p) => p !== "audit:view" && p !== "audit:export" && p !== "countries:manage" && p !== "languages:manage" && p !== "urls:manage" && p !== "seo:manage" && p !== "notifications:manage" && !p.startsWith("private:")),
   DOCTOR: ["doctor:panel"],
   RECEPTIONIST: ["admin:access", "appointments:manage", "patients:read", "patients:create"],
   STORE_MANAGER: ["admin:access", "products:manage"],
   ORDER_MANAGER: ["admin:access", "orders:manage"],
-  CONTENT_REVIEWER: ["admin:access", "content:edit", "content:review", "products:approve", "translations:edit"],
+  CONTENT_REVIEWER: ["admin:access", "content:edit", "content:review", "content:publish", "site:manage", "products:approve", "translations:edit"],
   ENQUIRY_COORDINATOR: ["admin:access", "private:manage", "private:identity"],
   PATIENT: ["patient:portal"],
   // Owner decision 13 Dec 2026: platform-wide administration (configuration, staff accounts and permissions, practitioners,
   // organisation settings, content workflows as an editor, reports, audit log viewing). Clinical governance limits: no
   // content:review (cannot approve clinical content), no patient records or registry, no private enquiries, and audit
   // records are read-only for everyone (no role can erase them).
-  PLATFORM_ADMIN: ["admin:access", "staff:manage", "clinic:manage", "doctors:manage", "practitioners:verify", "products:manage", "countries:manage", "languages:manage", "translations:edit", "urls:manage", "notifications:manage", "reports:view", "audit:view", "audit:export", "content:edit"],
+  PLATFORM_ADMIN: ["admin:access", "staff:manage", "clinic:manage", "doctors:manage", "practitioners:verify", "products:manage", "countries:manage", "languages:manage", "translations:edit", "urls:manage", "notifications:manage", "reports:view", "audit:view", "audit:export", "content:edit", "site:manage", "seo:manage"],
   // Practitioner verification only: qualifications, registration and documents, requesting more evidence, and the
   // verification decision (approve, send back, escalate). No patients, clinical records, prescriptions or finance.
   VERIFICATION_TEAM: ["admin:access", "practitioners:verify"],
+  // CMS Phase 0 (15 Dec 2026). Content Writer: drafts and submits for review; cannot approve, publish or change live site parts.
+  CONTENT_WRITER: ["admin:access", "content:edit"],
+  // Content Administrator: runs content and site parts, publishes approved content; clinical approval stays with reviewers.
+  CONTENT_ADMIN: ["admin:access", "content:edit", "content:publish", "site:manage", "translations:edit", "reports:view"],
+  // SEO Manager: web addresses, redirects and (Phase 4) the SEO manager; no content editing.
+  SEO_MANAGER: ["admin:access", "urls:manage", "seo:manage", "reports:view"],
 };
 
 export function can(role: Role | undefined | null, perm: Permission) {
@@ -74,4 +85,5 @@ export const ROLE_LABELS: Record<Role, string> = {
   RECEPTIONIST: "Receptionist", STORE_MANAGER: "Store Manager",
   ORDER_MANAGER: "Order Manager", CONTENT_REVIEWER: "Clinical / Content Reviewer", ENQUIRY_COORDINATOR: "Enquiry Coordinator", PATIENT: "Patient",
   PLATFORM_ADMIN: "Platform Admin", VERIFICATION_TEAM: "Verification Team",
+  CONTENT_WRITER: "Content Writer", CONTENT_ADMIN: "Content Administrator", SEO_MANAGER: "SEO Manager",
 };

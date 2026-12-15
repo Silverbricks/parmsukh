@@ -8,6 +8,7 @@ import { Badge, PageHeader, Stat } from "@/components/ui";
 import { addDays, fmtDate, inr, istNow, label } from "@/lib/format";
 import { getLocale, getT } from "@/i18n/server";
 import { LOCALES } from "@/i18n/config";
+import { DashboardOverview } from "./dashboard-overview";
 
 export default async function AdminDashboard() {
   const s = await requirePermission("admin:access");
@@ -31,6 +32,8 @@ export default async function AdminDashboard() {
     db.doctor.count({ where: { OR: [{ status: "SUBMITTED" }, { status: "APPROVED", verified: false }] } }),
   ]);
   const showStore = can(s.role, "orders:manage") || can(s.role, "products:manage");
+  // Clinic figures (patients, appointments, practitioners) only for roles that work with them, not for writers or SEO.
+  const clinic = can(s.role, "appointments:manage") || can(s.role, "patients:read") || can(s.role, "doctors:manage");
   const [orderAgg, pendingOrders, apptRevenue, batches, recentOrders] = showStore ? await Promise.all([
     db.order.aggregate({ _sum: { total: true }, _count: true, where: { status: { notIn: ["CANCELLED", "RETURNED"] }, createdAt: { gte: monthStart } } }),
     db.order.count({ where: { status: { in: ["PENDING", "CONFIRMED", "PROCESSING"] } } }),
@@ -50,8 +53,9 @@ export default async function AdminDashboard() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t("admin.nav.admin")} sub={fmtDate(today, intl)} />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <DashboardOverview s={s} t={t} intl={intl} />
+      {clinic && <PageHeader title={t("adminCms.dash.clinicToday")} sub={fmtDate(today, intl)} />}
+      {clinic && <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <Stat label={t("admin.dash.customers")} value={patients} href="/admin/patients" />
         <Stat label={t("admin.dash.newCustomers")} value={newPatients} />
         <Stat label={t("admin.dash.bookable")} value={doctors} href={can(s.role, "doctors:manage") ? "/admin/practitioners" : undefined} />
@@ -61,7 +65,7 @@ export default async function AdminDashboard() {
         <Stat label={t("admin.dash.pending")} value={requested} tone="gold" href="/admin/appointments?status=REQUESTED" />
         <Stat label={t("admin.dash.attended")} value={completed} />
         <Stat label={t("admin.dash.cancelled")} value={cancelled} tone={cancelled ? "red" : "forest"} />
-      </div>
+      </div>}
 
       {showStore && (
         <>

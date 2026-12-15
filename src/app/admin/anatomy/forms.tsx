@@ -4,7 +4,7 @@ import { ActionForm } from "@/components/action-form";
 import { Area, Badge, Field, Notice, Select } from "@/components/ui";
 import { can } from "@/lib/rbac";
 import type { SessionPayload } from "@/lib/session";
-import { KNOWLEDGE_ACTIONS, type KnowledgeAction } from "@/lib/knowledge";
+import { KNOWLEDGE_ACTIONS, allowedKnowledgeActions, type KnowledgeAction } from "@/lib/knowledge";
 import { ANATOMY_SYSTEMS } from "@/lib/anatomy-rules";
 import { anatomyTransition, saveAnatomyPage } from "@/app/actions/anatomy";
 import type { getT } from "@/i18n/server";
@@ -47,7 +47,7 @@ export function Workflow({ t, what, item, s }: {
 }) {
   const canReview = can(s.role, "content:review");
   const own = !!item.authorId && item.authorId === s.uid;
-  const actions = (Object.keys(KNOWLEDGE_ACTIONS) as KnowledgeAction[]).filter((a) => KNOWLEDGE_ACTIONS[a].from.includes(item.status as never) && (!KNOWLEDGE_ACTIONS[a].review || (canReview && !own)));
+  const actions = allowedKnowledgeActions(item, { uid: s.uid, can: (p) => can(s.role, p) });
   const danger = (a: KnowledgeAction) => a === "REJECT" || a === "ARCHIVE" || a === "REVISE";
   return (
     <div className="space-y-2" data-testid={`${what}-workflow`}>

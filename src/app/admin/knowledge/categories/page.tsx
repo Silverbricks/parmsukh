@@ -32,7 +32,7 @@ function Placement({ t, system, section = "", bodyParts = "" }: { t: T; system: 
 }
 
 export default async function KnowledgeCategories({ searchParams }: { searchParams: Promise<{ system?: string }> }) {
-  await requirePermission("content:edit");
+  await requirePermission("site:manage");
   const system = adminSystem((await searchParams).system);
   const [t, cats] = await Promise.all([getT(), db.knowledgeCategory.findMany({ where: { system }, orderBy: { sort: "asc" }, include: { _count: { select: { articles: true } } } })]);
   return (

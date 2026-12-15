@@ -24,7 +24,8 @@
   "banners": "बैनर और पोस्टर",
   "private-enquiries": "निजी पूछताछ",
   "redirects": "वेब पते और रीडायरेक्ट",
-  "verification": "चिकित्सक सत्यापन"
+  "verification": "चिकित्सक सत्यापन",
+  "email": "ईमेल डिलीवरी"
  },
  "role": {
   "SUPER_ADMIN": "सुपर एडमिन",
@@ -37,7 +38,10 @@
   "PATIENT": "मरीज़",
   "ENQUIRY_COORDINATOR": "पूछताछ समन्वयक",
   "PLATFORM_ADMIN": "प्लेटफ़ॉर्म एडमिन",
-  "VERIFICATION_TEAM": "सत्यापन टीम"
+  "VERIFICATION_TEAM": "सत्यापन टीम",
+  "CONTENT_WRITER": "सामग्री लेखक",
+  "CONTENT_ADMIN": "सामग्री प्रशासक",
+  "SEO_MANAGER": "SEO प्रबंधक"
  },
  "dash": {
   "customers": "पंजीकृत ग्राहक",
@@ -552,5 +556,16 @@
   "physioEnabled": "फ़िज़ियोथेरेपी बुकिंग"
  },
  "emailFailures": "पिछले 7 दिनों में {n} ईमेल नहीं भेजे जा सके। ईमेल सेटिंग और डिलीवरी लॉग जाँचें।",
- "emailFailuresLink": "डिलीवरी लॉग खोलें"
+ "emailFailuresLink": "डिलीवरी लॉग खोलें",
+ "navGroup": {
+  "overview": "अवलोकन",
+  "website": "वेबसाइट CMS",
+  "store": "दवाएँ और स्टोर",
+  "knowledge": "स्वास्थ्य ज्ञान",
+  "customers": "ग्राहक और पूछताछ",
+  "practitioners": "प्रैक्टिशनर",
+  "seo": "SEO और मार्केटिंग",
+  "users": "उपयोगकर्ता और भूमिकाएँ",
+  "settings": "सेटिंग्स और अनुपालन"
+ }
 }

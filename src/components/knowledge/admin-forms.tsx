@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { Area, Badge, Field, Notice, Select } from "@/components/ui";
 import { articleTransition, faqTransition, saveArticle, saveFaq } from "@/app/actions/knowledge";
-import { KNOWLEDGE_ACTIONS, type KnowledgeAction } from "@/lib/knowledge";
+import { KNOWLEDGE_ACTIONS, allowedKnowledgeActions, type KnowledgeAction } from "@/lib/knowledge";
 import { can } from "@/lib/rbac";
 import { fmtDate, fmtDateTime } from "@/lib/format";
 import type { T } from "@/i18n/format";
@@ -87,7 +87,7 @@ export function Workflow({ t, kind, item, s, intl, problems }: {
 }) {
   const canReview = can(s.role, "content:review");
   const own = !!item.authorId && item.authorId === s.uid;
-  const actions = (Object.keys(KNOWLEDGE_ACTIONS) as KnowledgeAction[]).filter((a) => KNOWLEDGE_ACTIONS[a].from.includes(item.status as never) && (!KNOWLEDGE_ACTIONS[a].review || (canReview && !own)));
+  const actions = allowedKnowledgeActions(item, { uid: s.uid, can: (p) => can(s.role, p) });
   const st = kStatus(item);
   const danger = (a: KnowledgeAction) => a === "REJECT" || a === "ARCHIVE" || a === "REVISE";
   return (
