@@ -97,7 +97,7 @@ test("registering with an email that already has an account gives the same reply
     await page.fill("input[name=confirmPassword]", "a-strong-passphrase-42");
     await fillRegistryBasics(page);
     await page.click("button:has-text('Register now')");
-    const msg = page.getByText(/We've sent a confirmation link to/);
+    const msg = page.getByText(/We've sent a 6-digit code to/);
     await expect(msg).toBeVisible();
     return (await msg.textContent())!.replace(email, "<email>");
   };

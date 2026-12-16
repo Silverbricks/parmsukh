@@ -2,15 +2,21 @@ import "server-only";
 import { createHash, randomBytes, randomInt, timingSafeEqual } from "crypto";
 import { db } from "./db";
 import { emailConfigured, sendOtpEmail } from "./email";
-import { limitMultiplier } from "./rate-limit";
+import { limitMultiplier, limited } from "./rate-limit";
+import { audit } from "./audit";
 
 /**
- * 6-digit email codes for guests (booking, checkout, order tracking) – people without an account.
- * Patient accounts use single-use email links instead (see tokens.ts). Mobile numbers are contact details only.
+ * 6-digit email codes for guests (booking, checkout, order tracking) and the staff sign-in code. Account codes
+ * (confirm email, reset password, change email) are in tokens.ts. Rules (Commercial Launch SRS §2, 16 Dec 2026):
+ * valid 5 minutes, 5 wrong tries, a new code at most once a minute (5 per 15 minutes per address), a new code
+ * replaces the earlier ones, codes are stored hashed and never logged, and every check is audited by a hash of the address.
  */
 
-const TTL_MIN = 10;
+export const OTP_TTL_MIN = 5;
+const TTL_MIN = OTP_TTL_MIN;
 const MAX_ATTEMPTS = 5;
+const GAP_SEC = 60;
+const auditKey = (email: string) => createHash("sha256").update(`otp:${email}`).digest("hex").slice(0, 32);
 const hash = (email: string, code: string) =>
   createHash("sha256").update(`${email}:${code}:${process.env.AUTH_SECRET}`).digest("hex");
 
@@ -29,12 +35,17 @@ export async function sendOtp(email: string, purpose: string) {
   // Rate limit: max 5 codes per email per 15 minutes.
   const recent = await db.otpVerification.count({ where: { email, createdAt: { gt: new Date(Date.now() - 15 * 60_000) } } });
   if (recent >= 5 * limitMultiplier()) return { ok: false as const, error: "Too many code requests. Please wait a few minutes." };
+  const last = await db.otpVerification.findFirst({ where: { email, purpose }, orderBy: { createdAt: "desc" }, select: { createdAt: true } });
+  if (last && last.createdAt.getTime() > Date.now() - GAP_SEC * 1000 && limitMultiplier() === 1)
+    return { ok: false as const, error: "Please wait a minute before asking for another code." };
   const devMode = process.env.DEV_SHOW_OTP === "true" && process.env.NODE_ENV !== "production";
   if (!devMode && !emailConfigured()) {
     console.error("[OTP] Email is not configured: set RESEND_API_KEY and RESEND_FROM_EMAIL.");
     return { ok: false as const, error: "We can't send verification codes right now. Please call the clinic." };
   }
   const code = String(randomInt(100000, 1000000));
+  // A new code replaces every earlier unused one for this address and purpose.
+  await db.otpVerification.updateMany({ where: { email, purpose, verifiedAt: null, expiresAt: { gt: new Date() } }, data: { expiresAt: new Date() } });
   const otp = await db.otpVerification.create({
     data: { email, purpose, codeHash: hash(email, code), expiresAt: new Date(Date.now() + TTL_MIN * 60_000) },
   });
@@ -53,16 +64,23 @@ export async function sendOtp(email: string, purpose: string) {
 
 /** Verifies the latest code and returns a one-time token proving the email was verified. */
 export async function verifyOtp(email: string, purpose: string, code: string) {
+  // Per IP and device, on top of the 5 tries per code.
+  if (await limited("codeCheck")) return { ok: false as const, error: "Too many codes tried. Please wait a few minutes." };
   const rec = await db.otpVerification.findFirst({
     where: { email, purpose, verifiedAt: null }, orderBy: { createdAt: "desc" },
   });
-  if (!rec || rec.expiresAt < new Date()) return { ok: false as const, error: "Code expired. Please request a new one." };
-  if (rec.attempts >= MAX_ATTEMPTS) return { ok: false as const, error: "Too many attempts. Request a new code." };
+  const rejected = async (why: string, error: string) => {
+    await audit(null, "CODE_REJECTED", "EmailHash", auditKey(email), { purpose, why });
+    return { ok: false as const, error };
+  };
+  if (!rec || rec.expiresAt < new Date()) return rejected("expired", "Code expired. Please request a new one.");
+  if (rec.attempts >= MAX_ATTEMPTS) return rejected("tooMany", "Too many attempts. Request a new code.");
   const given = Buffer.from(hash(email, code.trim()), "hex"), stored = Buffer.from(rec.codeHash, "hex");
   if (given.length !== stored.length || !timingSafeEqual(given, stored)) {
     await db.otpVerification.update({ where: { id: rec.id }, data: { attempts: { increment: 1 } } });
-    return { ok: false as const, error: "Incorrect code." };
+    return rejected("wrong", "Incorrect code.");
   }
+  await audit(null, "CODE_ACCEPTED", "EmailHash", auditKey(email), { purpose });
   const token = randomBytes(24).toString("hex");
   await db.otpVerification.update({ where: { id: rec.id }, data: { verifiedAt: new Date(), token } });
   return { ok: true as const, token };

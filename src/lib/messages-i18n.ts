@@ -13,6 +13,8 @@ const EXACT: Record<string, string> = {
   "Code expired. Please request a new one.": "otp.expired",
   "Too many attempts. Request a new code.": "otp.attempts",
   "Incorrect code.": "otp.incorrect",
+  "Please wait a minute before asking for another code.": "otp.wait",
+  "Too many codes tried. Please wait a few minutes.": "otp.tooManyChecks",
   "Please choose a file.": "file.choose",
   "File is larger than 10 MB.": "file.tooLarge",
   "Only PDF, JPG, PNG or WEBP files are allowed.": "file.type",

@@ -8,7 +8,7 @@ import { legacyTarget, type LegacyContext } from "@/lib/url-map";
  */
 type State = { at: number; map: Map<string, string>; ctx: LegacyContext };
 const TTL_MS = 30_000;
-const g = globalThis as unknown as { __psRedirects?: State | null; __psRedirectsLoading?: Promise<State> | null };
+const g = globalThis as unknown as { __psRedirects?: State | null; __psRedirectsLoading?: Promise<State> | null; __psRedirectsGen?: number };
 
 async function load(): Promise<State> {
   const [rows, mens] = await Promise.all([
@@ -22,13 +22,15 @@ async function load(): Promise<State> {
 export async function redirectState(): Promise<State> {
   const s = g.__psRedirects;
   if (s && Date.now() - s.at < TTL_MS) return s;
+  const gen = g.__psRedirectsGen ?? 0;
+  // A load that started before a change must not put the old list back in the cache.
   g.__psRedirectsLoading ??= load().then(
-    (st) => { g.__psRedirects = st; return st; },
+    (st) => { if ((g.__psRedirectsGen ?? 0) === gen) g.__psRedirects = st; return st; },
     () => s ?? { at: Date.now(), map: new Map(), ctx: {} },
   ).finally(() => { g.__psRedirectsLoading = null; });
   return g.__psRedirectsLoading;
 }
-export const clearRedirectCache = () => { g.__psRedirects = null; };
+export const clearRedirectCache = () => { g.__psRedirectsGen = (g.__psRedirectsGen ?? 0) + 1; g.__psRedirects = null; g.__psRedirectsLoading = null; };
 
 const splitQuery = (u: string): [string, string] => { const i = u.indexOf("?"); return i < 0 ? [u, ""] : [u.slice(0, i), u.slice(i)]; };
 const qs = (search: string) => (!search || search === "?" ? "" : search.startsWith("?") ? search : `?${search}`);

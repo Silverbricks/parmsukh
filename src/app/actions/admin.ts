@@ -453,14 +453,15 @@ export async function sendTestEmail(_: FormState, __: FormData): Promise<FormSta
 /**
  * Account access for patients from before email verification (or registered at reception) who have no usable
  * email: after checking the patient's identity, staff set the email on the record. If the patient has a portal
- * account, a single-use "set your password" link is sent to that address – opening it proves the patient
- * controls the email (and confirms it). Staff never see or set the password.
+ * account, a single-use 6-digit code to set a password is sent to that address (valid 5 minutes; after that the patient
+ * asks for a new one under Forgot password) – using it proves the patient controls the email (and confirms it).
+ * Staff never see or set the password, or the code.
  */
 export async function sendPatientAccessLink(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("patients:create");
   const { normaliseEmail } = await import("@/lib/otp");
-  const { issueToken, linkRateLimited, TOKEN_TTL_MIN } = await import("@/lib/tokens");
-  const { emailConfigured, emailLang, maskEmail, sendLinkEmail, sendSecurityNotice } = await import("@/lib/email");
+  const { issueCode, codeRateLimited, CODE_TTL_MIN } = await import("@/lib/tokens");
+  const { emailConfigured, emailLang, maskEmail, sendCodeEmail, sendSecurityNotice } = await import("@/lib/email");
   const code = str(fd, "patientCode").toUpperCase();
   const email = normaliseEmail(str(fd, "email"));
   if (fd.get("identityChecked") !== "on") return { error: await msg("confirmIdentity") };
@@ -480,23 +481,23 @@ export async function sendPatientAccessLink(_: FormState, fd: FormData): Promise
   // so only a Super Admin may do it, the old address is told, and every existing sign-in ends.
   const oldEmail = p.user.email, replacing = !!oldEmail && oldEmail !== email;
   if (replacing && p.user.emailVerifiedAt && s.role !== "SUPER_ADMIN") return { error: await msg("superOnlyEmailChange") };
-  if (await linkRateLimited(p.user.id, "RESET_PASSWORD")) return { error: await msg("linkRecent") };
+  if (await codeRateLimited(p.user.id, "RESET_PASSWORD")) return { error: await msg("linkRecent") };
   await db.$transaction([
-    // The address is unconfirmed until the patient opens the link.
+    // The address is unconfirmed until the patient uses the code.
     db.user.update({ where: { id: p.user.id }, data: { email, ...(replacing ? { emailVerifiedAt: null, sessionVersion: { increment: 1 } } : {}) } }),
     db.patient.update({ where: { id: p.id }, data: { email } }),
   ]);
-  const { token, id } = await issueToken(p.user.id, "RESET_PASSWORD", email);
-  const r = await sendLinkEmail(email, "RESET_PASSWORD", token, TOKEN_TTL_MIN, { idempotencyKey: `link-${id}` });
+  const { code: resetCode, id } = await issueCode(p.user.id, "RESET_PASSWORD", email);
+  const r = await sendCodeEmail(email, "RESET_PASSWORD", resetCode, CODE_TTL_MIN, { idempotencyKey: `code-${id}`, locale: p.user.locale });
   if (!r.ok) {
     await db.authToken.update({ where: { id }, data: { usedAt: new Date() } });
     return { error: await msg("couldNotSend", { error: String(r.error) }) };
   }
-  await db.notification.create({ data: { userId: p.user.id, email, channel: "EMAIL", subject: "RESET_PASSWORD", message: "Account access link sent by staff (link not stored).", status: "SENT", providerMessageId: r.id } });
+  await db.notification.create({ data: { userId: p.user.id, email, channel: "EMAIL", subject: "RESET_PASSWORD", message: "Account access code sent by staff (code not stored).", status: "SENT", providerMessageId: r.id } });
   if (replacing && oldEmail) {
     const { t } = await emailLang(p.user.locale);
     await sendSecurityNotice(oldEmail, t("emails.security.emailChangedTitle"), t("emails.security.emailChangedBody", { email: maskEmail(email) }), p.user.locale);
   }
   await audit(s, "PATIENT_ACCESS_LINK_SENT", "Patient", p.id, { emailReplaced: replacing });
-  return { message: await msg("linkSent", { email, minutes: TOKEN_TTL_MIN }) };
+  return { message: await msg("linkSent", { email, minutes: CODE_TTL_MIN }) };
 }

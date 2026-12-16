@@ -14,30 +14,32 @@ datasource db {
 // ───────────────────────── Authentication & roles ─────────────────────────
 
 model User {
-  id              String    @id @default(cuid())
-  role            String // SUPER_ADMIN | DOCTOR_ADMIN | DOCTOR | RECEPTIONIST | STORE_MANAGER | ORDER_MANAGER | PATIENT
-  name            String
-  email           String?   @unique
-  mobile          String?   @unique
-  passwordHash    String?
-  active          Boolean   @default(true)
+  id               String    @id @default(cuid())
+  role             String // SUPER_ADMIN | DOCTOR_ADMIN | DOCTOR | RECEPTIONIST | STORE_MANAGER | ORDER_MANAGER | PATIENT
+  name             String
+  email            String?   @unique
+  mobile           String?   @unique
+  passwordHash     String?
+  active           Boolean   @default(true)
   // Patients must verify their email before they can sign in. Staff accounts are created by admins.
-  emailVerifiedAt DateTime?
+  emailVerifiedAt  DateTime?
+  // Mobile confirmed with an SMS code (Commercial Launch SRS, 16 Dec 2026). Cleared when the number changes.
+  mobileVerifiedAt DateTime?
   // Incremented to sign the user out everywhere (password reset / change).
-  sessionVersion  Int       @default(0)
-  lastLoginAt     DateTime?
+  sessionVersion   Int       @default(0)
+  lastLoginAt      DateTime?
   // Authenticator app (staff second sign-in step, release readiness 13 Dec 2026). The secret is encrypted with
   // HEALTH_DATA_KEY; totpPendingEnc holds a secret being set up until its first code is confirmed. totpLastStep is the
   // newest 30-second step already used (codes cannot be replayed). Recovery codes are stored as SHA-256 hashes (JSON).
-  totpSecretEnc   String?
-  totpPendingEnc  String?
-  totpEnabledAt   DateTime?
-  totpLastStep    Int       @default(0)
-  totpRecovery    String?
+  totpSecretEnc    String?
+  totpPendingEnc   String?
+  totpEnabledAt    DateTime?
+  totpLastStep     Int       @default(0)
+  totpRecovery     String?
   // Preferred language (en | hi | pa). Restored on every sign-in, so it follows the user across devices.
-  locale          String?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  locale           String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
   doctor     Doctor?
   patient    Patient?
@@ -54,8 +56,9 @@ model AuthToken {
   userId    String
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   purpose   String // VERIFY_EMAIL | RESET_PASSWORD | CHANGE_EMAIL
-  tokenHash String    @unique
-  email     String // address the link was sent to (the new address for CHANGE_EMAIL)
+  tokenHash String    @unique // "<salt>.<keyed hash of the 6-digit code>" (codes replaced links on 16 Dec 2026)
+  email     String // address the code was sent to (the new address for CHANGE_EMAIL)
+  attempts  Int       @default(0) // wrong tries; the 5th burns the code
   data      String? // JSON: pending registration details for VERIFY_EMAIL
   expiresAt DateTime
   usedAt    DateTime?
@@ -1555,6 +1558,25 @@ model EmailDelivery {
   @@index([createdAt])
   @@index([toHash])
   @@index([providerMessageId])
+}
+
+/// Commercial Launch (16 Dec 2026): every SMS the site tries to send, through Twilio or MSG91. Never the text or a code,
+/// only the message type, a masked number and a keyed hash (to find one person's messages), the outcome and the provider id.
+model SmsDelivery {
+  id                String    @id @default(cuid())
+  tag               String // otp | booking_confirmed | order_placed | …
+  provider          String // twilio | msg91
+  toMasked          String
+  toHash            String
+  status            String // SENT | FAILED (later: DELIVERED | UNDELIVERED from provider callbacks)
+  providerMessageId String?
+  error             String    @default("")
+  attempts          Int       @default(1)
+  createdAt         DateTime  @default(now())
+  sentAt            DateTime?
+
+  @@index([createdAt])
+  @@index([toHash])
 }
 
 /// CMS Phase 0 (15 Dec 2026): saved previous versions of content. A snapshot of the editable fields is kept before every

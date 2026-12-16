@@ -6,38 +6,27 @@
  "ignore": "If you did not request this, you can safely ignore this email.",
  "hello": "Hello,",
  "helloName": "Hello {name},",
- "linkOnce": "This link can be used once and expires in {minutes} minutes.",
- "newLinkOnce": "This new link can be used once and expires in {minutes} minutes.",
  "verify": {
-  "subject": "Verify your email for PARMSUKH",
   "heading": "Verify your email",
-  "button": "Verify email address",
   "preheaderPatient": "Confirm your email address to activate your patient account.",
   "introPatient": "Thank you for registering with PARMSUKH. Please confirm your email address to activate your patient account.",
   "preheaderPractitioner": "Confirm your email address to continue your practitioner registration.",
-  "introPractitioner": "Thank you for registering as a practitioner with PARMSUKH. Please confirm your email address. You can then sign in, complete your profile and submit it for verification."
- },
- "expired": {
-  "subject": "Your PARMSUKH verification link expired – here is a new one",
-  "preheader": "Your previous link expired. Use this new link to verify your email.",
-  "heading": "Your verification link expired",
-  "body": "The link you used to verify your email address has expired. Here is a new one."
+  "introPractitioner": "Thank you for registering as a practitioner with PARMSUKH. Please confirm your email address. You can then sign in, complete your profile and submit it for verification.",
+  "codeSubject": "{code} is your PARMSUKH confirmation code"
  },
  "reset": {
-  "subject": "Reset your PARMSUKH password",
   "preheader": "Choose a new password for your patient account.",
   "heading": "Reset your password",
   "body": "We received a request to reset the password for your PARMSUKH patient account.",
-  "button": "Choose a new password",
-  "noChange": "Your password will not change unless you use the link."
+  "noChange": "Your password will not change unless the code is used.",
+  "codeSubject": "{code} is your PARMSUKH password reset code"
  },
  "change": {
-  "subject": "Confirm your new PARMSUKH email address",
   "preheader": "Confirm this address for your patient account.",
   "heading": "Confirm your new email address",
   "body": "Please confirm that you want to use this address for your PARMSUKH patient account.",
   "body2": "Your email will not change until you confirm.",
-  "button": "Confirm new email address"
+  "codeSubject": "{code} confirms your new PARMSUKH email address"
  },
  "welcome": {
   "subject": "Welcome to PARMSUKH",
@@ -91,5 +80,11 @@
   "body2": "Your current password keeps working until you use the link.",
   "button": "Set a new password",
   "validFor": "This link can be used once and is valid for {validFor}."
+ },
+ "acode": {
+  "enter": "Enter this code on the PARMSUKH page where you asked for it:",
+  "button": "Open PARMSUKH to enter the code",
+  "once": "The code works once and expires in {minutes} minutes.",
+  "never": "Never share it: PARMSUKH staff will never ask you for it."
  }
 }

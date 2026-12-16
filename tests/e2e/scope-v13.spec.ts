@@ -189,9 +189,12 @@ test.describe("practitioner registration and verification", () => {
     await page.click("button[type=submit]");
     await expect(page).toHaveURL(/staff-login/);
 
-    let link = "";
-    await expect.poll(() => { const m = mailsTo(EMAIL).find((x) => x.text.includes("/verify-email/")); link = m?.text.match(/https?:\/\/[^\s"<>]+\/verify-email\/[A-Za-z0-9_-]{43}/)?.[0] ?? ""; return link; }).not.toBe("");
-    await page.goto(link);
+    // The 6-digit code from the confirmation email (16 Dec 2026: codes replaced links), typed in on /verify-email.
+    let code = "";
+    await expect.poll(() => { const m = mailsTo(EMAIL).find((x) => /^\d{6} is your PARMSUKH confirmation code/.test(x.subject)); code = m?.subject.slice(0, 6) ?? ""; return code; }).not.toBe("");
+    await page.goto("/verify-email?practitioner=1");
+    await page.locator("[data-testid=verify-code] input[name=email]").fill(EMAIL);
+    await page.locator("[data-testid=verify-code] input[name=code]").fill(code);
     await page.click("button:has-text('Confirm my email address')");
     await expect(page).toHaveURL(/\/staff-login\?verified=1/);
 

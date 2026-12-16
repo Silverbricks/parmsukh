@@ -75,8 +75,16 @@ db = sqlite3.connect(sys.argv[1])
 need = {
     "EmailDelivery": {"createdAt", "toHash", "providerMessageId"},
     "ContentRevision": {"entity,entityId,createdAt"},
+    "SmsDelivery": {"createdAt", "toHash"},
 }
+# Account codes and mobile confirmation (16 Dec 2026): new columns on existing tables.
+columns = {"AuthToken": {"attempts"}, "User": {"mobileVerifiedAt"}}
 bad = False
+for table, wanted in columns.items():
+    have = {r[1] for r in db.execute(f'pragma table_info("{table}")')}
+    missing = wanted - have
+    print(f"{table}: columns {sorted(wanted & have)} present" + (f"; MISSING {sorted(missing)}" if missing else ""))
+    bad = bad or bool(missing)
 for table, wanted in need.items():
     have = set()
     for (name,) in db.execute("select name from sqlite_master where type='index' and tbl_name=?", (table,)):

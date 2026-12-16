@@ -1,0 +1,24 @@
+{
+ "label": "Mobile number:",
+ "notVerified": "Not confirmed",
+ "soon": "Confirming your mobile number by SMS code will be available soon.",
+ "send": "Text me a confirmation code",
+ "resend": "Send a new code",
+ "codeLabel": "6-digit code from the SMS",
+ "confirm": "Confirm mobile number",
+ "sent": "We've sent a 6-digit code by SMS. It is valid for {minutes} minutes.",
+ "done": "Your mobile number is confirmed.",
+ "already": "Your mobile number is already confirmed.",
+ "noMobile": "Your account has no mobile number. Please contact the clinic to add one.",
+ "err": {
+  "invalid": "This mobile number cannot receive codes. Please contact the clinic to update it.",
+  "unavailable": "SMS codes cannot be sent right now. Please try again later.",
+  "wait": "Please wait {seconds} seconds before asking for another code.",
+  "tooMany": "Too many codes requested. Please wait 15 minutes.",
+  "sendFailed": "We couldn't send the SMS. Please try again in a few minutes."
+ },
+ "check": {
+  "wrong": "That code is not right or has expired. Check the latest SMS, or ask for a new code.",
+  "tooMany": "Too many wrong tries for this code. Please ask for a new code."
+ }
+}

@@ -126,5 +126,14 @@
   "body": "Nothing was changed. Try again; if it keeps happening, tell the site administrator and give them the reference below.",
   "ref": "Reference: {ref}",
   "retry": "Try again"
+ },
+ "sms": {
+  "title": "Text messages (SMS)",
+  "provider": "SMS is sent through {name}.",
+  "none": "No SMS provider is set up yet, so no text messages or SMS codes are sent. Set SMS_PROVIDER with the Twilio or MSG91 settings on the server.",
+  "sentWeek": "SMS sent in the last 7 days",
+  "failedWeek": "SMS failed in the last 7 days",
+  "empty": "No text messages yet.",
+  "privacy": "The log keeps no message text or codes, and only a masked number."
  }
 }

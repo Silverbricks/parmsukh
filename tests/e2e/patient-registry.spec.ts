@@ -15,13 +15,14 @@ test.describe.configure({ mode: "serial" });
 const EMAIL = "registry.person@example.com";
 const PW = "registry person passphrase";
 
-async function verifyLink(email: string) {
+/** The 6-digit confirmation code emailed to `email` (the code is the subject's first word; codes replaced links on 16 Dec 2026). */
+async function verifyCode(email: string) {
   for (let i = 0; i < 50; i++) {
     const files = fs.readdirSync(MAIL_DIR).sort().reverse();
     for (const f of files) {
       const m = JSON.parse(fs.readFileSync(path.join(MAIL_DIR, f), "utf8"));
-      const link = String(m.text).match(/https?:\/\/[^\s"<>]+\/verify-email\/[A-Za-z0-9_-]{43}/)?.[0];
-      if (m.to.includes(email) && link) return link;
+      const code = String(m.subject).match(/^(\d{6}) is your PARMSUKH confirmation code/)?.[1];
+      if (m.to.includes(email) && code) return code;
     }
     await new Promise((r) => setTimeout(r, 200));
   }
@@ -70,8 +71,8 @@ test("registration stores title, gender, encrypted concerns, the original submis
   await page.fill("textarea[name=comments]", "Interested in improving general health and lifestyle.");
   await page.check("input[name=consent_TERMS_PRIVACY]");
   await page.click("button:has-text('Register now')");
-  await expect(page.getByText(`We've sent a confirmation link to ${EMAIL}`)).toBeVisible();
-  await page.goto(await verifyLink(EMAIL));
+  await expect(page.getByText(`We've sent a 6-digit code to ${EMAIL}`)).toBeVisible();
+  await page.locator("[data-testid=verify-code] input[name=code]").fill(await verifyCode(EMAIL));
   await page.click("button:has-text('Confirm my email address')");
   await expect(page).toHaveURL(/\/login\?verified=1/);
 

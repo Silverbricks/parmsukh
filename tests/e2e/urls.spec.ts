@@ -89,7 +89,7 @@ test("Super Admin: tester, manual redirect and switching it off", async ({ page,
   await page.fill("input[name=toPath]", "/knowledge/potencies-explained");
   await page.locator("form:has(input[name=fromPath])").first().locator("button[type=submit]").click();
   await expect(page.getByText("Redirect saved.")).toBeVisible();
-  let r = await request.get("/old-campaign-page", { maxRedirects: 0 });
+  const r = await request.get("/old-campaign-page", { maxRedirects: 0 });
   expect(r.status()).toBe(301);
 
   // A redirect may not take over a live page, and may not point at itself.
@@ -103,9 +103,9 @@ test("Super Admin: tester, manual redirect and switching it off", async ({ page,
   await page.goto("/admin/redirects?q=old-campaign");
   await page.getByTestId("redirect-list").locator(`form:has(input[name=id][value='${row.id}'])`).first().locator("button[type=submit]").click();
   await expect.poll(async () => (await db.urlRedirect.findUniqueOrThrow({ where: { id: row.id } })).active).toBe(false);
-  // The redirect cache lives up to 30 seconds in other processes; this server clears it on save.
-  r = await request.get("/old-campaign-page", { maxRedirects: 0 });
-  expect(r.status()).toBe(404);
+  // The redirect cache lives up to 30 seconds in other processes; this server clears it on save, so the old address
+  // stops redirecting within a few seconds (the database update can be seen slightly before the save finishes).
+  await expect.poll(async () => (await request.get("/old-campaign-page", { maxRedirects: 0 })).status(), { timeout: 5_000 }).toBe(404);
   expect(await db.urlRedirect.count({ where: { id: row.id } })).toBe(1); // switched off, never deleted
 });
 

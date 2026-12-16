@@ -5,7 +5,9 @@
   "sendFailed": "We couldn't send the code. Please check the email address and try again.",
   "expired": "Code expired. Please request a new one.",
   "attempts": "Too many attempts. Request a new code.",
-  "incorrect": "Incorrect code."
+  "incorrect": "Incorrect code.",
+  "wait": "Please wait a minute before asking for another code.",
+  "tooManyChecks": "Too many codes tried. Please wait a few minutes."
  },
  "file": {
   "choose": "Please choose a file.",

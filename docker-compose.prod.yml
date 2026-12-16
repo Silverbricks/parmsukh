@@ -23,8 +23,14 @@ services:
       - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-Parmsukh <noreply@parmsukh.com>}
       # Optional: Resend webhook signing secret (whsec_…) for delivered/bounced results in Admin > Email delivery.
       - RESEND_WEBHOOK_SECRET=${RESEND_WEBHOOK_SECRET:-}
-      # Optional MSG91 text messages for booking/order updates (DLT-approved templates).
+      # Text messages and SMS codes: SMS_PROVIDER=twilio|msg91 with that provider's settings (DLT-registered in India).
+      - SMS_PROVIDER=${SMS_PROVIDER:-}
+      - TWILIO_ACCOUNT_SID=${TWILIO_ACCOUNT_SID:-}
+      - TWILIO_AUTH_TOKEN=${TWILIO_AUTH_TOKEN:-}
+      - TWILIO_FROM=${TWILIO_FROM:-}
+      - TWILIO_MESSAGING_SERVICE_SID=${TWILIO_MESSAGING_SERVICE_SID:-}
       - MSG91_AUTHKEY=${MSG91_AUTHKEY:-}
+      - MSG91_TEMPLATE_OTP=${MSG91_TEMPLATE_OTP:-}
       - MSG91_TEMPLATE_BOOKING_CONFIRMED=${MSG91_TEMPLATE_BOOKING_CONFIRMED:-}
       - MSG91_TEMPLATE_BOOKING_CANCELLED=${MSG91_TEMPLATE_BOOKING_CANCELLED:-}
       - MSG91_TEMPLATE_ORDER_PLACED=${MSG91_TEMPLATE_ORDER_PLACED:-}

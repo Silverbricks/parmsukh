@@ -48,44 +48,33 @@ ${h(l, "emails.footerHtml")}</td></tr>
 
 const text = (l: EmailLang, lines: (string | undefined | false)[]) => `${lines.filter(Boolean).join("\n\n")}\n\n—\n${l.t("emails.footerText")}`;
 
-export function verifyEmail(link: string, ttlMin: number, firstName?: string, account: "patient" | "practitioner" = "patient", l: EmailLang = EMAIL_EN): EmailContent {
-  const { t } = l;
-  const hiHtml = firstName ? h(l, "emails.helloName", { name: firstName }) : h(l, "emails.hello");
-  const hiText = firstName ? t("emails.helloName", { name: firstName }) : t("emails.hello");
-  const kind = account === "practitioner" ? "Practitioner" : "Patient";
-  const intro = `emails.verify.intro${kind}`;
-  const once = `${t("emails.linkOnce", { minutes: ttlMin })} ${t("emails.ignore")}`;
-  return {
-    subject: t("emails.verify.subject"),
-    html: layout(l, { preheader: t(`emails.verify.preheader${kind}`), heading: t("emails.verify.heading"), paragraphs: [hiHtml, h(l, intro)], button: { label: t("emails.verify.button"), url: link }, note: `${h(l, "emails.linkOnce", { minutes: ttlMin })} ${h(l, "emails.ignore")}` }),
-    text: text(l, [hiText, t(intro), `${t("emails.verify.button")}: ${link}`, once]),
-  };
-}
+export type CodePurpose = "VERIFY_EMAIL" | "RESET_PASSWORD" | "CHANGE_EMAIL";
 
-export function verificationExpired(link: string, ttlMin: number, l: EmailLang = EMAIL_EN): EmailContent {
+/**
+ * Account codes (Commercial Launch SRS §2, 16 Dec 2026 – replaced the emailed links): the 6-digit code, how long it
+ * lasts, and a button to the page where it is typed in. The button never carries the code, so a mail scanner that
+ * opens it uses nothing up.
+ */
+export function accountCode(purpose: CodePurpose, code: string, ttlMin: number, pageUrl: string, o: { firstName?: string; practitioner?: boolean } = {}, l: EmailLang = EMAIL_EN): EmailContent {
   const { t } = l;
+  const key = purpose === "RESET_PASSWORD" ? "reset" : purpose === "CHANGE_EMAIL" ? "change" : "verify";
+  const kind = o.practitioner ? "Practitioner" : "Patient";
+  const hiHtml = o.firstName ? h(l, "emails.helloName", { name: o.firstName }) : h(l, "emails.hello");
+  const hiText = o.firstName ? t("emails.helloName", { name: o.firstName }) : t("emails.hello");
+  const introKey = key === "verify" ? `emails.verify.intro${kind}` : key === "reset" ? "emails.reset.body" : "emails.change.body";
+  const preKey = key === "verify" ? `emails.verify.preheader${kind}` : `emails.${key}.preheader`;
+  const extra = key === "reset" ? ` ${h(l, "emails.reset.noChange")}` : key === "change" ? ` ${h(l, "emails.change.body2")}` : "";
+  const extraText = key === "reset" ? ` ${t("emails.reset.noChange")}` : key === "change" ? ` ${t("emails.change.body2")}` : "";
   return {
-    subject: t("emails.expired.subject"),
-    html: layout(l, { preheader: t("emails.expired.preheader"), heading: t("emails.expired.heading"), paragraphs: [h(l, "emails.expired.body")], button: { label: t("emails.verify.button"), url: link }, note: `${h(l, "emails.newLinkOnce", { minutes: ttlMin })} ${h(l, "emails.ignore")}` }),
-    text: text(l, [t("emails.expired.body"), `${t("emails.verify.button")}: ${link}`, `${t("emails.newLinkOnce", { minutes: ttlMin })} ${t("emails.ignore")}`]),
-  };
-}
-
-export function passwordReset(link: string, ttlMin: number, l: EmailLang = EMAIL_EN): EmailContent {
-  const { t } = l;
-  return {
-    subject: t("emails.reset.subject"),
-    html: layout(l, { preheader: t("emails.reset.preheader"), heading: t("emails.reset.heading"), paragraphs: [h(l, "emails.reset.body")], button: { label: t("emails.reset.button"), url: link }, note: `${h(l, "emails.linkOnce", { minutes: ttlMin })} ${h(l, "emails.ignore")} ${h(l, "emails.reset.noChange")}` }),
-    text: text(l, [t("emails.reset.body"), `${t("emails.reset.button")}: ${link}`, `${t("emails.linkOnce", { minutes: ttlMin })} ${t("emails.ignore")}`]),
-  };
-}
-
-export function emailChange(link: string, ttlMin: number, l: EmailLang = EMAIL_EN): EmailContent {
-  const { t } = l;
-  return {
-    subject: t("emails.change.subject"),
-    html: layout(l, { preheader: t("emails.change.preheader"), heading: t("emails.change.heading"), paragraphs: [`${h(l, "emails.change.body")} ${h(l, "emails.change.body2")}`], button: { label: t("emails.change.button"), url: link }, note: `${h(l, "emails.linkOnce", { minutes: ttlMin })} ${h(l, "emails.ignore")}` }),
-    text: text(l, [t("emails.change.body"), `${t("emails.change.button")}: ${link}`, `${t("emails.linkOnce", { minutes: ttlMin })} ${t("emails.ignore")}`]),
+    subject: t(`emails.${key}.codeSubject`, { code }),
+    html: layout(l, {
+      preheader: t(preKey), heading: t(`emails.${key}.heading`),
+      paragraphs: [hiHtml, h(l, introKey), h(l, "emails.acode.enter")], code,
+      button: { label: t("emails.acode.button"), url: pageUrl },
+      note: `${h(l, "emails.acode.once", { minutes: ttlMin })} ${h(l, "emails.acode.never")} ${h(l, "emails.ignore")}${extra}`,
+    }),
+    text: text(l, [hiText, t(introKey), `${t("emails.acode.enter")} ${code}`, `${t("emails.acode.button")}: ${pageUrl}`,
+      `${t("emails.acode.once", { minutes: ttlMin })} ${t("emails.acode.never")} ${t("emails.ignore")}${extraText}`]),
   };
 }
 

@@ -4,6 +4,9 @@
 // Failure modes for tests: POST /__mode {"mode": "...", "times": n}
 //   ok | fail500 | fail429 | reject403 | drop   (drop = accept the email but cut the connection before replying)
 // Usage as a script: node tests/helpers/fake-resend.mjs <port> <outDir>   (one JSON file per accepted email)
+// It also stands in for the SMS providers (16 Dec 2026): Twilio POST /2010-04-01/Accounts/<sid>/Messages.json and
+// MSG91 POST /flow. Accepted texts are written as JSON files to <outDir>/../sms ({ provider, to, body | vars }).
+export const FAKE_TWILIO = { sid: "ACtest0000000000000000000000000000", token: "twilio-test-token" };
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -12,7 +15,7 @@ import { pathToFileURL } from "node:url";
 
 export const FAKE_KEY = "re_test_0123456789abcdef";
 
-export function startFakeResend(port, onMail) {
+export function startFakeResend(port, onMail, onSms = () => {}) {
   const byKey = new Map();
   const state = { mode: "ok", times: 0, requests: 0 };
   const json = (res, status, body, headers = {}) => { res.writeHead(status, { "content-type": "application/json", ...headers }); res.end(JSON.stringify(body)); };
@@ -22,6 +25,20 @@ export function startFakeResend(port, onMail) {
     req.on("end", () => {
       if (req.method === "POST" && req.url === "/__mode") { Object.assign(state, JSON.parse(raw), { requests: 0 }); return json(res, 200, state); }
       if (req.method === "GET" && req.url === "/__state") return json(res, 200, { ...state, accepted: byKey.size });
+      if (req.method === "POST" && req.url === `/2010-04-01/Accounts/${FAKE_TWILIO.sid}/Messages.json`) {
+        if (req.headers.authorization !== `Basic ${Buffer.from(`${FAKE_TWILIO.sid}:${FAKE_TWILIO.token}`).toString("base64")}`) return json(res, 401, { code: 20003, message: "Authenticate" });
+        if (state.mode === "smsFail" && state.times !== 0) { if (state.times > 0) state.times--; return json(res, 400, { code: 21211, message: "The 'To' number is not a valid phone number." }); }
+        const form = new URLSearchParams(raw);
+        const sid = `SM${randomUUID().replace(/-/g, "")}`;
+        onSms({ provider: "twilio", id: sid, to: form.get("To"), body: form.get("Body") });
+        return json(res, 201, { sid, status: "queued" });
+      }
+      if (req.method === "POST" && req.url === "/flow") {
+        const body = JSON.parse(raw || "{}");
+        const id = randomUUID();
+        for (const r of body.recipients ?? []) onSms({ provider: "msg91", id, to: `+${r.mobiles}`, template: body.template_id, vars: r });
+        return json(res, 200, { type: "success", message: id });
+      }
       if (req.headers.authorization !== `Bearer ${FAKE_KEY}`) return json(res, 401, { statusCode: 401, name: "validation_error", message: "API key is invalid" });
       if (req.method === "GET" && req.url === "/domains") return json(res, 401, { statusCode: 401, name: "restricted_api_key", message: "This API key is restricted to only send emails" });
       if (req.method !== "POST" || req.url !== "/emails") return json(res, 404, { name: "not_found" });
@@ -50,6 +67,10 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const [port, dir] = [Number(process.argv[2] ?? 2632), process.argv[3] ?? "tmp-mail"];
   fs.mkdirSync(dir, { recursive: true });
   let n = 0;
-  await startFakeResend(port, (m) => fs.writeFileSync(path.join(dir, `${Date.now()}-${String(++n).padStart(4, "0")}.json`), JSON.stringify(m)));
+  const smsDir = path.join(dir, "..", "sms");
+  fs.mkdirSync(smsDir, { recursive: true });
+  await startFakeResend(port,
+    (m) => fs.writeFileSync(path.join(dir, `${Date.now()}-${String(++n).padStart(4, "0")}.json`), JSON.stringify(m)),
+    (s) => fs.writeFileSync(path.join(smsDir, `${Date.now()}-${String(++n).padStart(4, "0")}.json`), JSON.stringify(s)));
   console.log(`fake Resend API listening on ${port}, writing to ${dir}`);
 }

@@ -1,4 +1,4 @@
-// Library-level tests: email links, Resend delivery (retries, failures, no duplicates), guest codes,
+// Library-level tests: account codes, Resend delivery (retries, failures, no duplicates), guest codes,
 // record matching and configuration checks. Uses a throwaway SQLite database and a local fake Resend API.
 import { after, beforeEach, describe, test } from "node:test";
 import assert from "node:assert/strict";
@@ -36,69 +36,100 @@ function restoreEnv(saved: NodeJS.ProcessEnv) {
 const newUser = (n: string) => db.user.create({ data: { role: "PATIENT", name: n, email: `${n}@example.com`, mobile: `98${String(Math.floor(Math.random() * 1e8)).padStart(8, "0")}` } });
 const content = T.notification("Test", "Hello");
 
-describe("single-use email links", () => {
-  test("only a hash is stored and the link expires after 30 minutes", async () => {
+describe("single-use account codes (6 digits, replaced the emailed links on 16 Dec 2026)", () => {
+  test("only a salted hash is stored and the code expires after 5 minutes", async () => {
     const u = await newUser("hash");
-    const { token: t } = await tokens.issueToken(u.id, "VERIFY_EMAIL", u.email!);
-    assert.match(t, /^[A-Za-z0-9_-]{43}$/);
+    const { code } = await tokens.issueCode(u.id, "VERIFY_EMAIL", u.email!);
+    assert.match(code, /^\d{6}$/);
     const row = await db.authToken.findFirstOrThrow({ where: { userId: u.id } });
-    assert.notEqual(row.tokenHash, t);
-    assert.ok(!JSON.stringify(row).includes(t), "raw token must not be stored");
+    assert.ok(!JSON.stringify(row).includes(code), "raw code must not be stored");
+    assert.match(row.tokenHash, /^[A-Za-z0-9_-]+\.[0-9a-f]{64}$/);
     const ttl = (row.expiresAt.getTime() - row.createdAt.getTime()) / 60_000;
-    assert.ok(Math.abs(ttl - 30) < 0.1, `ttl ${ttl}`);
+    assert.ok(Math.abs(ttl - 5) < 0.1, `ttl ${ttl}`);
   });
 
-  test("a link works exactly once", async () => {
+  test("the same code for two accounts gets different hashes", async () => {
+    const a = await newUser("salt-a"), b = await newUser("salt-b");
+    await tokens.issueCode(a.id, "RESET_PASSWORD", a.email!);
+    await tokens.issueCode(b.id, "RESET_PASSWORD", b.email!);
+    const [ra, rb] = await Promise.all([a, b].map((u) => db.authToken.findFirstOrThrow({ where: { userId: u.id } })));
+    assert.notEqual(ra.tokenHash.split(".")[0], rb.tokenHash.split(".")[0], "each code has its own salt");
+  });
+
+  test("a code works exactly once; checking does not use it up", async () => {
     const u = await newUser("once");
-    const { token: t } = await tokens.issueToken(u.id, "RESET_PASSWORD", u.email!);
-    assert.equal((await tokens.checkToken(t, "RESET_PASSWORD")).ok, true, "checking does not use it up");
-    assert.equal((await tokens.consumeToken(t, "RESET_PASSWORD")).ok, true);
-    assert.deepEqual(await tokens.consumeToken(t, "RESET_PASSWORD"), { ok: false, reason: "used" });
+    const { code } = await tokens.issueCode(u.id, "RESET_PASSWORD", u.email!);
+    const c = await tokens.checkCode("RESET_PASSWORD", u.email!, code);
+    assert.equal(c.ok, true);
+    assert.equal((await tokens.checkCode("RESET_PASSWORD", u.email!, code)).ok, true, "a check alone does not use it");
+    assert.equal(await tokens.consumeCode(c.ok ? c.token.id : ""), true);
+    assert.deepEqual(await tokens.checkCode("RESET_PASSWORD", u.email!, code), { ok: false, reason: "wrong" });
+  });
+
+  test("codes typed with spaces or a dash still count", async () => {
+    const u = await newUser("spaces");
+    const { code } = await tokens.issueCode(u.id, "VERIFY_EMAIL", u.email!);
+    assert.equal((await tokens.checkCode("VERIFY_EMAIL", u.email!, `${code.slice(0, 3)} ${code.slice(3)}`)).ok, true);
+    assert.equal((await tokens.checkCode("VERIFY_EMAIL", u.email!, `${code.slice(0, 3)}-${code.slice(3)}`)).ok, true);
   });
 
   test("concurrent use: only one request succeeds", async () => {
     const u = await newUser("race");
-    const { token: t } = await tokens.issueToken(u.id, "CHANGE_EMAIL", "new-race@example.com");
-    const results = await Promise.all(Array.from({ length: 8 }, () => tokens.consumeToken(t, "CHANGE_EMAIL")));
-    assert.equal(results.filter((r) => r.ok).length, 1);
+    const { id } = await tokens.issueCode(u.id, "CHANGE_EMAIL", "new-race@example.com");
+    const results = await Promise.all(Array.from({ length: 8 }, () => tokens.consumeCode(id)));
+    assert.equal(results.filter(Boolean).length, 1);
   });
 
-  test("expired links are rejected", async () => {
+  test("expired codes are rejected", async () => {
     const u = await newUser("expired");
-    const { token: t } = await tokens.issueToken(u.id, "VERIFY_EMAIL", u.email!);
+    const { code } = await tokens.issueCode(u.id, "VERIFY_EMAIL", u.email!);
     await db.authToken.updateMany({ where: { userId: u.id }, data: { expiresAt: new Date(Date.now() - 1000) } });
-    assert.deepEqual(await tokens.consumeToken(t, "VERIFY_EMAIL"), { ok: false, reason: "expired" });
+    assert.deepEqual(await tokens.checkCode("VERIFY_EMAIL", u.email!, code), { ok: false, reason: "wrong" });
   });
 
-  test("a link only works for its own purpose, and junk is rejected", async () => {
-    const u = await newUser("purpose");
-    const { token: t } = await tokens.issueToken(u.id, "VERIFY_EMAIL", u.email!);
-    assert.deepEqual(await tokens.consumeToken(t, "RESET_PASSWORD"), { ok: false, reason: "invalid" });
-    assert.deepEqual(await tokens.checkToken("x' OR 1=1 --", "VERIFY_EMAIL"), { ok: false, reason: "invalid" });
-    assert.deepEqual(await tokens.checkToken("A".repeat(43), "VERIFY_EMAIL"), { ok: false, reason: "invalid" });
+  test("five wrong tries burn the code; the right code is then refused", async () => {
+    const u = await newUser("tries");
+    const { code } = await tokens.issueCode(u.id, "VERIFY_EMAIL", u.email!);
+    const wrong = code === "000000" ? "111111" : "000000";
+    for (let i = 1; i <= 4; i++) assert.deepEqual(await tokens.checkCode("VERIFY_EMAIL", u.email!, wrong), { ok: false, reason: "wrong" }, `try ${i}`);
+    assert.deepEqual(await tokens.checkCode("VERIFY_EMAIL", u.email!, wrong), { ok: false, reason: "tooMany" });
+    assert.equal((await tokens.checkCode("VERIFY_EMAIL", u.email!, code)).ok, false);
+    const row = await db.authToken.findFirstOrThrow({ where: { userId: u.id } });
+    assert.equal(row.attempts, 5);
+    assert.ok(row.usedAt, "burned");
   });
 
-  test("issuing a new link revokes the previous one", async () => {
+  test("a code only works for its own purpose, address and account; junk is rejected", async () => {
+    const u = await newUser("purpose"), other = await newUser("purpose-other");
+    const { code } = await tokens.issueCode(u.id, "VERIFY_EMAIL", u.email!);
+    assert.equal((await tokens.checkCode("RESET_PASSWORD", u.email!, code)).ok, false);
+    assert.equal((await tokens.checkCode("VERIFY_EMAIL", "someone.else@example.com", code)).ok, false);
+    assert.equal((await tokens.checkCode("VERIFY_EMAIL", u.email!, code, other.id)).ok, false);
+    assert.equal((await tokens.checkCode("VERIFY_EMAIL", u.email!, "x' OR 1=1 --")).ok, false);
+    assert.equal((await tokens.checkCode("VERIFY_EMAIL", u.email!, code)).ok, true, "junk tries did not burn it");
+  });
+
+  test("issuing a new code revokes the previous one", async () => {
     const u = await newUser("revoke");
-    const { token: first } = await tokens.issueToken(u.id, "RESET_PASSWORD", u.email!);
-    const { token: second } = await tokens.issueToken(u.id, "RESET_PASSWORD", u.email!);
-    assert.equal((await tokens.checkToken(first, "RESET_PASSWORD")).ok, false);
-    assert.equal((await tokens.checkToken(second, "RESET_PASSWORD")).ok, true);
+    const { code: first } = await tokens.issueCode(u.id, "RESET_PASSWORD", u.email!);
+    const { code: second } = await tokens.issueCode(u.id, "RESET_PASSWORD", u.email!);
+    if (first !== second) assert.equal((await tokens.checkCode("RESET_PASSWORD", u.email!, first)).ok, false);
+    assert.equal((await tokens.checkCode("RESET_PASSWORD", u.email!, second)).ok, true);
   });
 
-  test("resend rate limit: 60 seconds apart and 3 per 15 minutes", async () => {
+  test("resend limit: 60 seconds apart and 5 per 15 minutes", async () => {
     const u = await newUser("rate");
-    assert.equal(await tokens.linkRateLimited(u.id, "VERIFY_EMAIL"), false);
-    await tokens.issueToken(u.id, "VERIFY_EMAIL", u.email!);
-    assert.equal(await tokens.linkRateLimited(u.id, "VERIFY_EMAIL"), true, "second link within 60s is limited");
+    assert.equal(await tokens.codeWait(u.id, "VERIFY_EMAIL"), 0);
+    await tokens.issueCode(u.id, "VERIFY_EMAIL", u.email!);
+    const w = await tokens.codeWait(u.id, "VERIFY_EMAIL");
+    assert.ok(w > 50 && w <= 60, `second code within 60 s waits (${w} s)`);
     await db.authToken.updateMany({ where: { userId: u.id }, data: { createdAt: new Date(Date.now() - 2 * 60_000) } });
-    assert.equal(await tokens.linkRateLimited(u.id, "VERIFY_EMAIL"), false);
-    await tokens.issueToken(u.id, "VERIFY_EMAIL", u.email!);
-    await tokens.issueToken(u.id, "VERIFY_EMAIL", u.email!);
+    assert.equal(await tokens.codeRateLimited(u.id, "VERIFY_EMAIL"), false);
+    for (let i = 0; i < 4; i++) await tokens.issueCode(u.id, "VERIFY_EMAIL", u.email!);
     await db.authToken.updateMany({ where: { userId: u.id }, data: { createdAt: new Date(Date.now() - 2 * 60_000) } });
-    assert.equal(await tokens.linkRateLimited(u.id, "VERIFY_EMAIL"), true, "4th link within 15 minutes is limited");
+    assert.equal(await tokens.codeRateLimited(u.id, "VERIFY_EMAIL"), true, "6th code within 15 minutes is limited");
     await db.authToken.updateMany({ where: { userId: u.id }, data: { createdAt: new Date(Date.now() - 16 * 60_000) } });
-    assert.equal(await tokens.linkRateLimited(u.id, "VERIFY_EMAIL"), false, "window resets after 15 minutes");
+    assert.equal(await tokens.codeRateLimited(u.id, "VERIFY_EMAIL"), false, "window resets after 15 minutes");
   });
 });
 
@@ -184,19 +215,23 @@ describe("Resend delivery", () => {
 });
 
 describe("email content and configuration", () => {
-  test("link emails use APP_URL, are branded, and contain no clinical details", async () => {
-    const r = await email.sendLinkEmail("link@example.com", "RESET_PASSWORD", "T".repeat(43), 30, { idempotencyKey: "t-link" });
+  test("code emails use APP_URL for the page, carry the code only in the body, and are branded", async () => {
+    const r = await email.sendCodeEmail("code@example.com", "RESET_PASSWORD", "482913", 5, { idempotencyKey: "t-code" });
     assert.ok(r.ok);
-    const m = mails.find((x) => x.idempotencyKey === "t-link")!;
-    assert.ok(m.text.includes(`https://parmsukh.test/reset-password/${"T".repeat(43)}`));
-    assert.match(m.text, /expires in 30 minutes/);
+    const m = mails.find((x) => x.idempotencyKey === "t-code")!;
+    assert.match(m.subject, /^482913 is your PARMSUKH password reset code$/);
+    assert.ok(m.text.includes("https://parmsukh.test/reset-password"));
+    assert.ok(!/href="[^"]*482913/.test(m.html), "the button never carries the code");
+    assert.match(m.text, /expires in 5 minutes/);
+    assert.match(m.text, /Never share it/);
     assert.match(m.html, /PARMSUKH/);
     assert.match(m.html, /max-width:560px/);
   });
 
-  test("all templates render, escape user input, and carry no tokens in security notices", () => {
-    const all = [T.verifyEmail("https://x/verify-email/abc", 30, "<script>"), T.verificationExpired("https://x/verify-email/abc", 30), T.passwordReset("https://x/r", 30),
-      T.emailChange("https://x/c", 30), T.welcome("Asha", "PAR-000001", "https://x/login"), T.securityNotice("password changed", "Changed."), T.guestCode("123456", 10), T.notification("Booking confirmed", "PARMSUKH: consultation APT-1 confirmed.")];
+  test("all templates render, escape user input, and carry no links in security notices", () => {
+    const all = [T.accountCode("VERIFY_EMAIL", "123456", 5, "https://x/verify-email", { firstName: "<script>" }), T.accountCode("VERIFY_EMAIL", "123456", 5, "https://x/verify-email", { practitioner: true }),
+      T.accountCode("RESET_PASSWORD", "123456", 5, "https://x/reset-password"), T.accountCode("CHANGE_EMAIL", "123456", 5, "https://x/account/profile"),
+      T.welcome("Asha", "PAR-000001", "https://x/login"), T.securityNotice("password changed", "Changed."), T.guestCode("123456", 5), T.notification("Booking confirmed", "PARMSUKH: consultation APT-1 confirmed.")];
     for (const c of all) { assert.ok(c.subject && c.html.startsWith("<!DOCTYPE html>") && c.text.length > 20); }
     assert.ok(!all[0].html.includes("<script>"), "user input is escaped");
     assert.ok(!/https?:\/\//.test(T.securityNotice("x", "y").text), "security notices contain no links");

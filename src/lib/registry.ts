@@ -2,7 +2,7 @@ import "server-only";
 import { db } from "./db";
 import { openText } from "./secure-data";
 import { accountStatus, type AccountStatus, type Concerns } from "./registry-rules";
-import { TOKEN_TTL_MIN } from "./tokens";
+import { PENDING_REGISTRATION_MIN } from "./tokens";
 
 /**
  * Patient Registry (administrative). Registration details only: nothing here reads case studies, consultations,
@@ -19,7 +19,7 @@ export function openJson<T>(sealed: string | null | undefined): T | null {
 /** Registrations still waiting for their email to be confirmed (no patient record or Patient ID yet). */
 const pendingRegistrationWhere = () => ({
   role: "PATIENT", emailVerifiedAt: null, patient: { is: null }, active: true,
-  createdAt: { gt: new Date(Date.now() - TOKEN_TTL_MIN * 60_000) },
+  createdAt: { gt: new Date(Date.now() - PENDING_REGISTRATION_MIN * 60_000) },
 });
 
 export async function registryStats() {

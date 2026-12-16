@@ -8,6 +8,8 @@ import { LanguagePreference } from "@/components/language-preference";
 import { getT } from "@/i18n/server";
 import Link from "next/link";
 import { loadAddress } from "@/lib/user-address";
+import { MobileVerifyForm } from "@/components/mobile-verify";
+import { smsCanSend } from "@/lib/sms";
 
 // Stored values stay in English; only what is shown is translated.
 const SEX = [["Male", "sexMale"], ["Female", "sexFemale"], ["Intersex", "sexIntersex"], ["Prefer not to say", "sexNotSay"]] as const;
@@ -17,7 +19,11 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
   const { session, patient: p } = await requirePatient();
   const t = await getT();
   // Each part loads on its own: if one fails, the rest still shows.
-  const me = await db.user.findUnique({ where: { id: session.uid }, select: { email: true } }).catch(() => null);
+  const me = await db.user.findUnique({ where: { id: session.uid }, select: { email: true, mobile: true, mobileVerifiedAt: true } }).catch(() => null);
+  // SMS codes are offered only once an SMS provider is set up (or in development, where the code is shown on screen).
+  const canSms = smsCanSend("OTP") || (process.env.DEV_SHOW_OTP === "true" && process.env.NODE_ENV !== "production");
+  // An email-change code that is still valid can be typed in after a reload, or from the email's button.
+  const pendingChange = await db.authToken.findFirst({ where: { userId: session.uid, purpose: "CHANGE_EMAIL", usedAt: null, expiresAt: { gt: new Date() } }, orderBy: { createdAt: "desc" }, select: { email: true } }).catch(() => null);
   const home = await loadAddress(session.uid).catch(() => null);
   const addresses = await db.address.findMany({ where: { userId: session.uid }, orderBy: { isDefault: "desc" } }).catch(() => []);
   return (
@@ -52,7 +58,17 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
         <h2 className="section-title">{t("dashboard.profile.security")}</h2>
         {emailStatus === "changed" && <p className="rounded-lg bg-forest-50 px-3 py-2 text-sm text-forest-800">{t("dashboard.profile.emailChanged")}</p>}
         <p className="text-sm">{t("dashboard.profile.loginEmail")} <b>{me?.email}</b> <span className="badge ml-1 bg-forest-100 text-forest-800">{t("dashboard.profile.verified")}</span></p>
-        <div><h3 className="mb-2 text-sm font-medium">{t("dashboard.profile.changeEmail")}</h3><p className="mb-3 text-xs text-charcoal-500">{t("dashboard.profile.changeEmailNote")}</p><ChangeEmailForm /></div>
+        {me?.mobile && (
+          <div className="space-y-2" data-testid="mobile-status">
+            <p className="text-sm">{t("mobileVerify.label")} <b>{me.mobile}</b>{" "}
+              {me.mobileVerifiedAt
+                ? <span className="badge ml-1 bg-forest-100 text-forest-800">{t("dashboard.profile.verified")}</span>
+                : <span className="badge ml-1 bg-amber-100 text-amber-900">{t("mobileVerify.notVerified")}</span>}
+            </p>
+            {!me.mobileVerifiedAt && (canSms ? <MobileVerifyForm /> : <p className="text-xs text-charcoal-500">{t("mobileVerify.soon")}</p>)}
+          </div>
+        )}
+        <div><h3 className="mb-2 text-sm font-medium">{t("dashboard.profile.changeEmail")}</h3><p className="mb-3 text-xs text-charcoal-500">{t("dashboard.profile.changeEmailNote")}</p><ChangeEmailForm pendingEmail={pendingChange?.email} /></div>
         <div><h3 className="mb-2 text-sm font-medium">{t("dashboard.profile.changePassword")}</h3><ChangePasswordForm /></div>
       </div>
 

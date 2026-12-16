@@ -32,6 +32,9 @@ export default defineConfig({
         APP_URL: `http://localhost:${PORT}`,
         RESEND_API_KEY: "re_test_0123456789abcdef", RESEND_FROM_EMAIL: "Parmsukh <noreply@parmsukh.com>",
         RESEND_API_BASE: `http://127.0.0.1:${RESEND_PORT}`,
+        // Text messages go to the same local stand-in (tests/helpers/fake-resend.mjs), as Twilio.
+        SMS_PROVIDER: "twilio", TWILIO_ACCOUNT_SID: "ACtest0000000000000000000000000000", TWILIO_AUTH_TOKEN: "twilio-test-token",
+        TWILIO_FROM: "+15005550006", TWILIO_API_BASE: `http://127.0.0.1:${RESEND_PORT}`,
         DEV_SHOW_OTP: "false",
         REMINDER_INTERVAL_MINUTES: "0",
         STORAGE_DIR: path.join(root, "storage"),

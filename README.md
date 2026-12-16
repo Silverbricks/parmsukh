@@ -205,7 +205,9 @@ Copy `.env.example` and fill it in **on the server only**. Never commit real val
 | `RESEND_FROM_EMAIL` | `Parmsukh <noreply@parmsukh.com>` (the domain must be verified in Resend). |
 | `RESEND_WEBHOOK_SECRET` | Optional. Signing secret of a Resend webhook pointing at `https://www.parmsukh.com/api/webhooks/resend` (events: sent, delivered, delivery delayed, bounced, complained, failed). Adds delivered/bounced results to Admin > Email delivery. Secret. |
 | `SEED_SUPERADMIN_EMAIL`, `SEED_SUPERADMIN_PASSWORD` | Create the first Super Admin. Remove the password after the first sign-in. |
-| `MSG91_AUTHKEY`, `MSG91_TEMPLATE_*` | Optional SMS (DLT-registered templates). |
+| `SMS_PROVIDER` | Optional. `twilio` or `msg91`; empty uses whichever is set up (Twilio first). |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` or `TWILIO_MESSAGING_SERVICE_SID` | Twilio SMS. The auth token is a secret. |
+| `MSG91_AUTHKEY`, `MSG91_TEMPLATE_*` | MSG91 SMS: one DLT-approved Flow template per message type, including `MSG91_TEMPLATE_OTP` (variable `##otp##`). The key is a secret. |
 
 ## Email (Resend)
 
@@ -216,9 +218,17 @@ Copy `.env.example` and fill it in **on the server only**. Never commit real val
 - **Retries:** temporary failures are retried up to 3 times. An idempotency key stops a retry from sending the same email twice.
 - **Logging:** API keys, tokens and passwords are never logged.
 
-## SMS (MSG91, optional)
+## SMS (Twilio or MSG91)
 
-Booking and order updates can also be sent by text message. India requires DLT-registered templates: create one per message in MSG91 and set `MSG91_AUTHKEY` plus the template IDs (`MSG91_TEMPLATE_BOOKING_CONFIRMED`, `MSG91_TEMPLATE_BOOKING_CANCELLED`, `MSG91_TEMPLATE_ORDER_PLACED`, `MSG91_TEMPLATE_ORDER_STATUS`). A text whose template is not set stays queued.
+Text messages carry the mobile confirmation code (Account › Profile) and booking and order updates. Both providers are
+built in; choose one with `SMS_PROVIDER` (owner decision pending, 16 Dec 2026). Nothing is sent until one is set up,
+and Admin › Email delivery › Text messages shows which provider is in use, settings problems and every attempt (masked
+number, outcome, provider id; never the text or a code).
+
+India requires the sender ID and every message text to be registered on the DLT portal first, whichever provider is
+used. The texts to register are in `src/lib/sms.ts` (`SMS_TEMPLATES`). With MSG91, create one Flow template per type and
+set `MSG91_TEMPLATE_OTP`, `MSG91_TEMPLATE_BOOKING_CONFIRMED`, `MSG91_TEMPLATE_BOOKING_CANCELLED`,
+`MSG91_TEMPLATE_ORDER_PLACED`, `MSG91_TEMPLATE_ORDER_STATUS` and `MSG91_TEMPLATE_REPORT_AVAILABLE`.
 
 ## Before relying on it in production
 

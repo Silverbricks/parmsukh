@@ -1,13 +1,13 @@
 import { db } from "./db";
 import { sendNotificationEmail } from "./email";
-import { sendTemplateSms, type SmsTemplate } from "./sms";
+import { sendSms, type SmsTemplate } from "./sms";
 import { allowedToSend } from "./notification-rules";
 
 type Channel = "SMS" | "EMAIL" | "WHATSAPP" | "IN_APP";
 
 /**
  * Notification outbox. Messages must never include clinical details (SRS §19).
- * - SMS with a `template` is delivered through MSG91 when that template is configured.
+ * - SMS with a `template` is delivered through the SMS provider in use (Twilio or MSG91, see sms.ts).
  * - When an `email` is given on an SMS notification, the same message is also emailed (its own EMAIL row).
  * - EMAIL is delivered through Resend when configured (the Resend message id is stored on the row).
  * Delivered rows are marked SENT, failures FAILED; anything not configured stays QUEUED.
@@ -56,10 +56,9 @@ type Row = { userId?: string; mobile?: string; email?: string; channel: Channel;
 async function deliverSms(row: Row, template?: SmsTemplate, vars?: Record<string, string>) {
   const rec = await db.notification.create({ data: row });
   if (!template) return;
-  const r = await sendTemplateSms(row.mobile!, template, vars ?? {});
-  if (!r.ok && r.error.endsWith("not set")) return; // not configured: leave QUEUED
-  if (!r.ok) console.error(`[SMS] ${template} to ******${row.mobile!.slice(-4)} failed: ${r.error}`);
-  await db.notification.update({ where: { id: rec.id }, data: { status: r.ok ? "SENT" : "FAILED" } });
+  const r = await sendSms(row.mobile!, template, vars ?? {});
+  if (!r.ok && r.notConfigured) return; // not configured: leave QUEUED
+  await db.notification.update({ where: { id: rec.id }, data: r.ok ? { status: "SENT", providerMessageId: r.id ?? null } : { status: "FAILED" } });
 }
 
 async function deliverEmail(row: Row, locale?: string | null) {

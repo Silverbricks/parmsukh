@@ -27,8 +27,12 @@ export function clientIpFrom(h: { get(name: string): string | null }) {
 
 /** The visitor's IP inside a server action or server component. */
 export async function clientIp() {
-  const { headers } = await import("next/headers");
-  return clientIpFrom(await headers());
+  try {
+    const { headers } = await import("next/headers");
+    return clientIpFrom(await headers());
+  } catch {
+    return "local"; // outside a request (scripts, unit tests)
+  }
 }
 
 const keyOf = (bucket: string, id: string) => `${bucket}:${createHash("sha256").update(id).digest("hex").slice(0, 24)}`;
@@ -71,6 +75,8 @@ export const LIMITS = {
   enquiry: { max: 5, windowMs: 60 * 60_000 },
   privateEnquiry: { max: 5, windowMs: 60 * 60_000 },
   otp: { max: 10, windowMs: 15 * 60_000 },
+  /** Typing in a 6-digit code (account and guest codes; each code also allows only 5 wrong tries). */
+  codeCheck: { max: 20, windowMs: 15 * 60_000 },
   passwordReset: { max: 10, windowMs: 15 * 60_000 },
   coupon: { max: 20, windowMs: 15 * 60_000 },
   guidance: { max: 30, windowMs: 15 * 60_000 },
@@ -82,7 +88,36 @@ export type LimitName = keyof typeof LIMITS;
 /** Browser tests run every visitor from one address: RATE_LIMIT_MULTIPLIER (e.g. 100) loosens limits there. Never set it in production. */
 export const limitMultiplier = () => Math.max(1, Math.min(1000, Number(process.env.RATE_LIMIT_MULTIPLIER) || 1));
 
+/**
+ * Per IP and per device (Commercial Launch SRS §2: rate limits by account, device and IP). The device is a random,
+ * anonymous id in an http-only cookie; clearing it only falls back to the IP limit, which always applies.
+ */
 export async function limited(name: LimitName) {
   const l = LIMITS[name];
-  return limitByIp(name, l.max * limitMultiplier(), l.windowMs);
+  const max = l.max * limitMultiplier();
+  const byIp = await limitByIp(name, max, l.windowMs);
+  const device = await deviceId();
+  const byDevice = device ? hit(`${name}:device`, device, max, l.windowMs) : 0;
+  return Math.max(byIp, byDevice);
+}
+
+const DEVICE_COOKIE = "psd";
+/** The anonymous device id; set on first use inside a server action (pages cannot set cookies, so there it may be null). */
+export async function deviceId(): Promise<string | null> {
+  let jar;
+  try {
+    jar = await (await import("next/headers")).cookies();
+  } catch {
+    return null; // outside a request (scripts, unit tests)
+  }
+  const have = jar.get(DEVICE_COOKIE)?.value;
+  if (have && /^[A-Za-z0-9_-]{22}$/.test(have)) return have;
+  const { randomBytes } = await import("crypto");
+  const id = randomBytes(16).toString("base64url");
+  try {
+    jar.set(DEVICE_COOKIE, id, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 365 * 86400 });
+    return id;
+  } catch {
+    return null;
+  }
 }

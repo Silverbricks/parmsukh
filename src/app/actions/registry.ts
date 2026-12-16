@@ -108,7 +108,8 @@ export async function adminUpdatePatient(_: FormState, fd: FormData): Promise<Fo
   if (!diff.length) return { message: await m("noChanges") };
   await db.$transaction([
     db.patient.update({ where: { id: p.id }, data: v }),
-    ...(p.user && v.mobile !== p.mobile ? [db.user.update({ where: { id: p.user.id }, data: { mobile: v.mobile } })] : []),
+    // A new number is not confirmed yet: the SMS confirmation is cleared (Commercial Launch SRS, 16 Dec 2026).
+    ...(p.user && v.mobile !== p.mobile ? [db.user.update({ where: { id: p.user.id }, data: { mobile: v.mobile, mobileVerifiedAt: null } })] : []),
     db.patientRecordChange.create({
       data: { patientId: p.id, changedById: s.uid, role: s.role, fields: diff.map((d) => d.field).join(","), diffEnc: sealText(JSON.stringify(diff)), reasonEnc: sealText(reason) },
     }),

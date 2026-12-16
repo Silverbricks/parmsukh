@@ -8,39 +8,46 @@ import { getSession, requirePatient, startSession } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { findOrCreatePatientByMobile, linkGuestRecords } from "@/lib/clinical";
 import { CONSENT_TYPES, MIN_PASSWORD } from "@/lib/constants";
-import { emailConfigured, emailLang, linkFor, maskEmail, sendLinkEmail, sendSecurityNotice, sendWelcomeEmail } from "@/lib/email";
+import { emailConfigured, emailLang, maskEmail, sendCodeEmail, sendSecurityNotice, sendWelcomeEmail } from "@/lib/email";
 import { str } from "@/lib/format";
 import { normaliseEmail, normaliseMobile } from "@/lib/otp";
 import { openAddress, readAddressForm, readMobile, sealAddress, storeAddress } from "@/lib/user-address";
 import { POLICY_VERSIONS, isGender, isTitle, readConcerns } from "@/lib/registry-rules";
 import { sealText } from "@/lib/secure-data";
-import { checkToken, consumeToken, findToken, issueToken, linkRateLimited, TOKEN_TTL_MIN, type TokenPurpose } from "@/lib/tokens";
+import {
+  CODE_LIMIT, CODE_TTL_MIN, PENDING_REGISTRATION_MIN, checkCode, codeWait, consumeCode, issueCode, lastCodeData, revokeCodes,
+  type CodeProblem, type TokenPurpose,
+} from "@/lib/tokens";
 import { getLocale, getT } from "@/i18n/server";
 import type { T, Vars } from "@/i18n/format";
 
 /**
- * Patient accounts: email + password. The email must be confirmed through a single-use link before the
- * account can sign in. Mobile numbers are contact details only and never prove identity.
+ * Patient accounts: email + password. The email is confirmed with a 6-digit code before the account can sign in
+ * (Commercial Launch SRS, 16 Dec 2026: codes replaced the emailed links for confirming an email, resetting a password
+ * and changing the email). Mobile numbers are confirmed separately by SMS code (actions/mobile.ts).
  * Responses never reveal whether an email has an account, except to its signed-in owner.
  */
 
-export type AuthState = { error?: string; message?: string; devLink?: string; unverifiedEmail?: string; fields?: Record<string, string> } | null;
+/** step "code": the form now asks for the code sent to `unverifiedEmail` (or, for an email change, the new address). */
+export type AuthState = {
+  error?: string; message?: string; devCode?: string; unverifiedEmail?: string; step?: "code"; practitioner?: boolean;
+  fields?: Record<string, string>;
+} | null;
 
 /** React clears a form after each submission: hand back what was typed (never passwords) so nothing is lost on an error. */
 const keep = (fd: FormData, names: string[]) => Object.fromEntries(names.map((n) => [n, String(fd.get(n) ?? "").slice(0, 200)]));
 const withFields = (r: AuthState, fd: FormData, names: string[]): AuthState => (r?.error ? { ...r, fields: keep(fd, names) } : r);
 
 const BCRYPT_COST = 12;
-const PENDING_MINUTES = TOKEN_TTL_MIN; // an unconfirmed registration holds its email/mobile this long
 const LOGIN_FAILS = { max: 8, windowMin: 15 };
 /** Where a sign-in may return to: a plain path on this site (no "//", backslashes, tabs or other control characters). */
 const SAFE_NEXT = /^\/(?![/\\])[\w\-/?=&.%~+,]*$/;
 
-// Development only (never in production): show links on screen so the flows work without an email provider.
+// Development only (never in production): show codes on screen so the flows work without an email provider.
 const devMode = () => process.env.DEV_SHOW_OTP === "true" && process.env.NODE_ENV !== "production";
 const emailReady = () => emailConfigured() && (!!process.env.APP_URL?.trim() || process.env.NODE_ENV !== "production");
-/** Link errors in the visitor's language (same wording as TOKEN_ERRORS in lib/tokens). */
-const tokenError = (t: T, reason: "invalid" | "used" | "expired") => t(`auth.tokenError.${reason}`, { minutes: TOKEN_TTL_MIN });
+const codeError = (t: T, reason: CodeProblem) => t(`auth.code.${reason}`);
+const slowDown = (t: T, wait: number) => ({ error: t("messages.slowDown", { minutes: Math.ceil(wait / 60) }) });
 
 let dummyHash: string | undefined;
 async function passwordMatches(hash: string | null | undefined, password: string) {
@@ -74,7 +81,7 @@ async function loginThrottled(email: string) {
 
 const isPendingRegistration = async (u: { id: string; role: string; emailVerifiedAt: Date | null; passwordHash: string | null }) =>
   u.role === "PATIENT" && !u.emailVerifiedAt && !(await db.patient.findUnique({ where: { userId: u.id }, select: { id: true } }));
-const isStale = (u: { createdAt: Date }) => u.createdAt.getTime() < Date.now() - PENDING_MINUTES * 60_000;
+const isStale = (u: { createdAt: Date }) => u.createdAt.getTime() < Date.now() - PENDING_REGISTRATION_MIN * 60_000;
 
 /** Security notice in the account holder's language (titles and bodies from emails.security.*). */
 async function notice(to: string, locale: string | null | undefined, title: string, body: string, vars?: Vars) {
@@ -82,24 +89,32 @@ async function notice(to: string, locale: string | null | undefined, title: stri
   await sendSecurityNotice(to, t(`emails.security.${title}`), t(`emails.security.${body}`, vars), locale);
 }
 
+/** Every code check is audited by a hash of the address only (never the address or the code). */
+const auditCode = (purpose: TokenPurpose, email: string, ok: boolean, why?: string) =>
+  audit(null, ok ? "CODE_ACCEPTED" : "CODE_REJECTED", "EmailHash", emailKey(email), { purpose, ...(why ? { why } : {}) });
+
 /** opts.locale: the recipient's language for the email (their saved User.locale, or the current page language for a new registration). */
-async function sendLink(userId: string, purpose: TokenPurpose, to: string, data?: unknown, opts: { expiredResend?: boolean; locale?: string | null } = {}) {
-  const { token, id } = await issueToken(userId, purpose, to, data);
+async function sendCode(userId: string, purpose: TokenPurpose, to: string, data?: unknown, opts: { locale?: string | null } = {}) {
+  const { code, id } = await issueCode(userId, purpose, to, data);
   let sent = false, providerMessageId: string | undefined;
+  const { firstName, practitioner } = (data as { firstName?: string; practitioner?: boolean } | undefined) ?? {};
   if (emailConfigured()) {
-    const { firstName, practitioner } = (data as { firstName?: string; practitioner?: boolean } | undefined) ?? {};
-    // One idempotency key per link: retries can never deliver the same email twice.
-    const r = await sendLinkEmail(to, purpose, token, TOKEN_TTL_MIN, { idempotencyKey: `link-${id}`, firstName, expiredResend: opts.expiredResend, practitioner, locale: opts.locale });
+    // One idempotency key per code: retries can never deliver the same email twice.
+    const r = await sendCodeEmail(to, purpose, code, CODE_TTL_MIN, { idempotencyKey: `code-${id}`, firstName, practitioner, locale: opts.locale });
     sent = r.ok;
     if (r.ok) providerMessageId = r.id;
   }
-  if (!sent && emailConfigured()) {
-    // Not delivered: revoke the link so nothing unusable stays active.
-    await db.authToken.update({ where: { id }, data: { usedAt: new Date() } });
-  }
-  // Outbox record without the link (the token must never be stored or logged in readable form).
-  await db.notification.create({ data: { userId, email: to, channel: "EMAIL", subject: purpose, message: "Account link email (link not stored).", status: sent ? "SENT" : emailConfigured() ? "FAILED" : "QUEUED", providerMessageId } });
-  return { sent, devLink: devMode() ? linkFor(purpose, token) : undefined };
+  // Not delivered: revoke the code so nothing unusable stays active.
+  if (!sent && emailConfigured()) await db.authToken.update({ where: { id }, data: { usedAt: new Date() } });
+  // Outbox record without the code (codes are never stored or logged in readable form).
+  await db.notification.create({ data: { userId, email: to, channel: "EMAIL", subject: purpose, message: "Account code email (code not stored).", status: sent ? "SENT" : emailConfigured() ? "FAILED" : "QUEUED", providerMessageId } });
+  return { sent, devCode: devMode() ? code : undefined };
+}
+
+/** Per IP (and per device, see rate-limit.ts): how many codes may be typed in. Each code also allows only 5 tries. */
+async function codeCheckLimited(t: T) {
+  const wait = await limited("codeCheck");
+  return wait ? slowDown(t, wait) : null;
 }
 
 // ───────────────────────── Registration & email confirmation ─────────────────────────
@@ -112,7 +127,7 @@ export async function registerPatient(s: AuthState, fd: FormData): Promise<AuthS
 async function register(_: AuthState, fd: FormData): Promise<AuthState> {
   const t = await getT();
   const wait = await limited("register");
-  if (wait) return { error: t("messages.slowDown", { minutes: Math.ceil(wait / 60) }) };
+  if (wait) return slowDown(t, wait);
   const email = normaliseEmail(str(fd, "email"));
   // Mobile with its country code: stored as E.164, Indian numbers keep the 10-digit key.
   const phone = readMobile(str(fd, "dialCode"), str(fd, "mobile"));
@@ -141,8 +156,8 @@ async function register(_: AuthState, fd: FormData): Promise<AuthState> {
   if (!emailReady() && !devMode()) return { error: t("auth.msg.notReady") };
 
   // Security audit 2026-12-12: the page never reveals whether an email or mobile is already registered. Every outcome
-  // below shows the same "check your email" reply; what actually happened is explained only in an email to the inbox.
-  const sameReply: AuthState = { message: t("auth.msg.registered", { email, minutes: TOKEN_TTL_MIN }), unverifiedEmail: email };
+  // below shows the same "enter the code" reply; what actually happened is explained only in an email to the inbox.
+  const sameReply: AuthState = { message: t("auth.msg.registered", { email, minutes: CODE_TTL_MIN }), unverifiedEmail: email, step: "code" };
   const blocked = async (why: string) => {
     await audit(null, "REGISTER_BLOCKED", "EmailHash", emailKey(email), { why });
     if (emailConfigured()) await notice(email, await getLocale(), "registerBlockedTitle", "registerBlockedBody");
@@ -155,7 +170,7 @@ async function register(_: AuthState, fd: FormData): Promise<AuthState> {
       if (emailConfigured()) await notice(email, byEmail.locale, "registerAttemptTitle", "registerAttemptBody");
       return sameReply;
     }
-    if (!isStale(byEmail)) return sameReply; // an unconfirmed registration is waiting; "send again" is offered
+    if (!isStale(byEmail)) return sameReply; // an unconfirmed registration is waiting; "send a new code" is offered
 
     await db.user.delete({ where: { id: byEmail.id } }); // expired, never-confirmed registration: holds no data
   }
@@ -178,8 +193,8 @@ async function register(_: AuthState, fd: FormData): Promise<AuthState> {
   const user = await db.user.create({
     data: { role: "PATIENT", name: `${firstName} ${lastName}`.trim(), email, mobile, locale, passwordHash: await bcrypt.hash(password, BCRYPT_COST) },
   });
-  // The address waits, encrypted, in the verification token until the email address is confirmed.
-  const r = await sendLink(user.id, "VERIFY_EMAIL", email, {
+  // The address waits, encrypted, with the code until the email address is confirmed.
+  const r = await sendCode(user.id, "VERIFY_EMAIL", email, {
     firstName, lastName, middleName, title, gender, dob, consents, consentAt: new Date().toISOString(), versions: POLICY_VERSIONS,
     address: addr && "value" in addr ? sealAddress(addr.value) : null, phone: phone!.e164,
     concerns: concerns.concerns.length || concerns.comments ? sealText(JSON.stringify(concerns)) : "",
@@ -189,35 +204,44 @@ async function register(_: AuthState, fd: FormData): Promise<AuthState> {
     return { error: t("auth.msg.sendFailed") };
   }
   await audit(null, "REGISTER_PENDING", "User", user.id);
-  return { message: t("auth.msg.registered", { email, minutes: TOKEN_TTL_MIN }), devLink: r.devLink, unverifiedEmail: email };
+  return { ...sameReply, devCode: r.devCode };
 }
 
+/** "Send a new code" for an unconfirmed account (patient or practitioner). Same answer whether or not the account exists. */
 export async function resendVerification(_: AuthState, fd: FormData): Promise<AuthState> {
   const t = await getT();
   const wait = await limited("passwordReset");
-  if (wait) return { error: t("messages.slowDown", { minutes: Math.ceil(wait / 60) }) };
+  if (wait) return slowDown(t, wait);
   const email = normaliseEmail(str(fd, "email"));
   if (!email) return { error: t("auth.msg.emailInvalid") };
   if (!emailReady() && !devMode()) return { error: t("auth.msg.notReady") };
-  const generic = t("auth.msg.resendGeneric", { email, minutes: TOKEN_TTL_MIN, rate: t("auth.msg.rateNote") });
+  const practitioner = fd.get("practitioner") === "1";
+  const generic: AuthState = { message: t("auth.msg.resendGeneric", { email, minutes: CODE_TTL_MIN, rate: t("auth.msg.rateNote") }), unverifiedEmail: email, step: "code", practitioner };
   const u = await db.user.findUnique({ where: { email } });
-  if (!u || u.role !== "PATIENT" || u.emailVerifiedAt || !u.active) return { message: generic };
-  if (await linkRateLimited(u.id, "VERIFY_EMAIL")) return { message: generic };
-  const last = await db.authToken.findFirst({ where: { userId: u.id, purpose: "VERIFY_EMAIL" }, orderBy: { createdAt: "desc" } });
-  const r = await sendLink(u.id, "VERIFY_EMAIL", email, last?.data ? JSON.parse(last.data) : undefined, { locale: u.locale ?? (await getLocale()) });
+  if (!u || (u.role !== "PATIENT" && u.role !== "DOCTOR") || u.emailVerifiedAt || !u.active) return generic;
+  // Within the 60-second gap the answer stays generic (a "please wait" here would reveal that the account exists).
+  if ((await codeWait(u.id, "VERIFY_EMAIL")) > 0) return generic;
+  const r = await sendCode(u.id, "VERIFY_EMAIL", email, await lastCodeData(u.id, "VERIFY_EMAIL"), { locale: u.locale ?? (await getLocale()) });
   await audit(null, "VERIFY_EMAIL_RESENT", "User", u.id);
-  return { message: generic, devLink: r.devLink };
+  return { ...generic, practitioner: u.role === "DOCTOR", devCode: r.devCode };
 }
 
+/** Confirms an account's email with the code that was sent to it. */
 export async function confirmEmailVerification(_: AuthState, fd: FormData): Promise<AuthState> {
   const t = await getT();
-  const raw = str(fd, "token");
-  const c = await checkToken(raw, "VERIFY_EMAIL");
-  if (!c.ok) return { error: tokenError(t, c.reason) };
+  const email = normaliseEmail(str(fd, "email"));
+  const back: AuthState = { unverifiedEmail: email ?? "", step: "code", practitioner: fd.get("practitioner") === "1" };
+  const limitedNow = await codeCheckLimited(t);
+  if (limitedNow) return { ...back, ...limitedNow };
+  if (!email) return { ...back, error: t("auth.msg.emailInvalid") };
+  const c = await checkCode("VERIFY_EMAIL", email, str(fd, "code"));
+  await auditCode("VERIFY_EMAIL", email, c.ok, c.ok ? undefined : c.reason);
+  if (!c.ok) return { ...back, error: codeError(t, c.reason) };
   const u = c.token.user;
-  if (u.role === "DOCTOR" && u.email === c.token.email) return confirmPractitionerEmail(raw, u.id);
-  if (u.role !== "PATIENT" || u.email !== c.token.email) return { error: tokenError(t, "invalid") };
-  if (u.emailVerifiedAt) { await consumeToken(raw, "VERIFY_EMAIL"); redirect("/login?verified=1"); }
+  if (u.email !== c.token.email || !u.active) return { ...back, error: codeError(t, "wrong") };
+  if (u.role === "DOCTOR") return confirmPractitionerEmail(c.token.id, u.id, t);
+  if (u.role !== "PATIENT") return { ...back, error: codeError(t, "wrong") };
+  if (u.emailVerifiedAt) { await consumeCode(c.token.id); redirect("/login?verified=1"); }
 
   const reg = (c.token.data ? JSON.parse(c.token.data) : {}) as {
     firstName?: string; lastName?: string; middleName?: string; title?: string; gender?: string; dob?: string; consents?: Record<string, boolean>;
@@ -225,16 +249,15 @@ export async function confirmEmailVerification(_: AuthState, fd: FormData): Prom
   };
   let patient = await db.patient.findUnique({ where: { userId: u.id } });
   if (!patient) {
-    if (!u.mobile) return { error: t("auth.msg.noMobile") };
+    if (!u.mobile) return { ...back, error: t("auth.msg.noMobile") };
     const found = await findOrCreatePatientByMobile(u.mobile, { verifiedEmail: u.email }, { firstName: reg.firstName ?? u.name, lastName: reg.lastName, email: u.email, dob: reg.dob });
     if (found.conflict || (found.patient.userId && found.patient.userId !== u.id)) {
       await audit(null, "REGISTER_MOBILE_CONFLICT", "User", u.id);
-      return { error: t("auth.msg.mobileConflict") };
+      return { ...back, error: t("auth.msg.mobileConflict") };
     }
     patient = found.patient;
   }
-  const used = await consumeToken(raw, "VERIFY_EMAIL");
-  if (!used.ok) return { error: tokenError(t, used.reason) };
+  if (!(await consumeCode(c.token.id))) return { ...back, error: codeError(t, "wrong") };
 
   const isNewLink = !patient.userId;
   const address = reg.address ? openAddress(reg.address) : null;
@@ -276,22 +299,6 @@ export async function confirmEmailVerification(_: AuthState, fd: FormData): Prom
   redirect("/login?verified=1");
 }
 
-/** From an expired (or already replaced) verification link: email a fresh one. Same answer in every case. */
-export async function resendExpiredVerification(_: AuthState, fd: FormData): Promise<AuthState> {
-  const t = await getT();
-  const wait = await limited("passwordReset");
-  if (wait) return { error: t("messages.slowDown", { minutes: Math.ceil(wait / 60) }) };
-  const generic = t("auth.msg.expiredGeneric", { minutes: TOKEN_TTL_MIN, rate: t("auth.msg.rateNote") });
-  if (!emailReady() && !devMode()) return { error: t("auth.msg.notReady") };
-  const tok = await findToken(str(fd, "token"));
-  const u = tok?.user;
-  if (!tok || tok.purpose !== "VERIFY_EMAIL" || !u || u.role !== "PATIENT" || u.emailVerifiedAt || !u.active || u.email !== tok.email) return { message: generic };
-  if (await linkRateLimited(u.id, "VERIFY_EMAIL")) return { message: generic };
-  const r = await sendLink(u.id, "VERIFY_EMAIL", u.email!, tok.data ? JSON.parse(tok.data) : undefined, { expiredResend: true, locale: u.locale ?? (await getLocale()) });
-  await audit(null, "VERIFY_EMAIL_RESENT", "User", u.id, { from: "expired_link" });
-  return { message: generic, devLink: r.devLink };
-}
-
 // ───────────────────────── Login ─────────────────────────
 
 export async function loginPatient(s: AuthState, fd: FormData): Promise<AuthState> {
@@ -304,7 +311,7 @@ async function login(_: AuthState, fd: FormData): Promise<AuthState> {
   const password = String(fd.get("password") ?? "");
   if (!email || !password) return { error: t("auth.msg.loginMissing") };
   const wait = await limited("patientLogin");
-  if (wait) return { error: t("messages.slowDown", { minutes: Math.ceil(wait / 60) }) };
+  if (wait) return slowDown(t, wait);
   if (await loginThrottled(email)) return { error: t("auth.msg.throttled", { minutes: LOGIN_FAILS.windowMin }) };
   const u = await db.user.findUnique({ where: { email } });
   const ok = await passwordMatches(u?.role === "PATIENT" ? u.passwordHash : null, password);
@@ -328,34 +335,40 @@ async function login(_: AuthState, fd: FormData): Promise<AuthState> {
 export async function requestPasswordReset(_: AuthState, fd: FormData): Promise<AuthState> {
   const t = await getT();
   const wait = await limited("passwordReset");
-  if (wait) return { error: t("messages.slowDown", { minutes: Math.ceil(wait / 60) }) };
+  if (wait) return slowDown(t, wait);
   const email = normaliseEmail(str(fd, "email"));
   if (!email) return { error: t("auth.msg.emailInvalid") };
   if (!emailReady() && !devMode()) return { error: t("auth.msg.notReady") };
-  const generic = t("auth.msg.resetGeneric", { email, minutes: TOKEN_TTL_MIN, rate: t("auth.msg.rateNote") });
+  const generic: AuthState = { message: t("auth.msg.resetGeneric", { email, minutes: CODE_TTL_MIN, rate: t("auth.msg.rateNote") }), unverifiedEmail: email, step: "code" };
   const u = await db.user.findUnique({ where: { email } });
-  if (!u || u.role !== "PATIENT" || !u.active) return { message: generic };
-  if (await linkRateLimited(u.id, "RESET_PASSWORD")) return { message: generic };
-  const r = await sendLink(u.id, "RESET_PASSWORD", email, undefined, { locale: u.locale ?? (await getLocale()) });
+  if (!u || u.role !== "PATIENT" || !u.active) return generic;
+  // Within the 60-second gap the answer stays generic (it must not reveal that this address has an account).
+  if ((await codeWait(u.id, "RESET_PASSWORD")) > 0) return generic;
+  const r = await sendCode(u.id, "RESET_PASSWORD", email, undefined, { locale: u.locale ?? (await getLocale()) });
   await audit(null, "PASSWORD_RESET_REQUESTED", "User", u.id);
-  return { message: generic, devLink: r.devLink };
+  return { ...generic, devCode: r.devCode };
 }
 
 export async function resetPassword(_: AuthState, fd: FormData): Promise<AuthState> {
   const t = await getT();
-  const raw = str(fd, "token");
+  const email = normaliseEmail(str(fd, "email"));
+  const back: AuthState = { unverifiedEmail: email ?? "", step: "code" };
+  const limitedNow = await codeCheckLimited(t);
+  if (limitedNow) return { ...back, ...limitedNow };
+  if (!email) return { ...back, error: t("auth.msg.emailInvalid") };
   const password = String(fd.get("password") ?? ""), confirm = String(fd.get("confirmPassword") ?? "");
-  const c = await checkToken(raw, "RESET_PASSWORD");
-  if (!c.ok) return { error: tokenError(t, c.reason) };
+  // The password is checked first: a weak or mismatched password must not use up a try of the code.
+  const pwErr = passwordProblem(t, password, email);
+  if (pwErr) return { ...back, error: pwErr };
+  if (password !== confirm) return { ...back, error: t("auth.msg.pwMismatch") };
+  const c = await checkCode("RESET_PASSWORD", email, str(fd, "code"));
+  await auditCode("RESET_PASSWORD", email, c.ok, c.ok ? undefined : c.reason);
+  if (!c.ok) return { ...back, error: codeError(t, c.reason) };
   const u = c.token.user;
-  if (u.role !== "PATIENT" || !u.active || u.email !== c.token.email) return { error: tokenError(t, "invalid") };
-  const pwErr = passwordProblem(t, password, u.email);
-  if (pwErr) return { error: pwErr };
-  if (password !== confirm) return { error: t("auth.msg.pwMismatch") };
-  const used = await consumeToken(raw, "RESET_PASSWORD");
-  if (!used.ok) return { error: tokenError(t, used.reason) };
+  if (u.role !== "PATIENT" || !u.active || u.email !== c.token.email) return { ...back, error: codeError(t, "wrong") };
+  if (!(await consumeCode(c.token.id))) return { ...back, error: codeError(t, "wrong") };
 
-  // The link proves the person controls this email, so an existing patient whose email was never
+  // The code proves the person controls this email, so an existing patient whose email was never
   // confirmed (accounts from before email verification) is confirmed too.
   const hasPatient = !!(await db.patient.findUnique({ where: { userId: u.id }, select: { id: true } }));
   await db.user.update({
@@ -366,7 +379,7 @@ export async function resetPassword(_: AuthState, fd: FormData): Promise<AuthSta
       ...(hasPatient && !u.emailVerifiedAt ? { emailVerifiedAt: new Date() } : {}),
     },
   });
-  await db.authToken.updateMany({ where: { userId: u.id, purpose: "RESET_PASSWORD", usedAt: null }, data: { usedAt: new Date() } });
+  await revokeCodes(u.id, ["RESET_PASSWORD"]);
   await audit({ uid: u.id, role: "PATIENT" }, "PASSWORD_RESET", "User", u.id);
   if (emailConfigured()) await notice(u.email!, u.locale, "passwordChangedTitle", "passwordResetBody");
   redirect(hasPatient ? "/login?reset=1" : "/login?reset=1&confirm=1");
@@ -410,26 +423,33 @@ async function emailChangeRequest(_: AuthState, fd: FormData): Promise<AuthState
   }
   if (!emailReady() && !devMode()) return { error: t("auth.msg.notReady") };
   if (await db.user.findUnique({ where: { email: newEmail }, select: { id: true } })) return { error: t("auth.msg.emailTaken") };
-  if (await linkRateLimited(u.id, "CHANGE_EMAIL")) return { error: t("auth.msg.waitLink", { rate: t("auth.msg.rateNote") }) };
-  const r = await sendLink(u.id, "CHANGE_EMAIL", newEmail, undefined, { locale: u.locale });
+  const w = await codeWait(u.id, "CHANGE_EMAIL");
+  if (w > 0) return { error: t("auth.code.wait", { seconds: w }) };
+  const r = await sendCode(u.id, "CHANGE_EMAIL", newEmail, undefined, { locale: u.locale });
   if (!r.sent && !devMode()) return { error: t("auth.msg.emailSendFailed") };
   if (emailConfigured() && u.email) await notice(u.email, u.locale, "emailChangeRequestedTitle", "emailChangeRequestedBody", { email: maskEmail(newEmail) });
   await audit(session, "EMAIL_CHANGE_REQUESTED", "User", u.id);
-  return { message: t("auth.msg.emailChangeSent", { email: newEmail, minutes: TOKEN_TTL_MIN }), devLink: r.devLink };
+  return { message: t("auth.msg.emailChangeSent", { email: newEmail, minutes: CODE_TTL_MIN }), devCode: r.devCode, unverifiedEmail: newEmail, step: "code" };
 }
 
+/** Signed in: the code sent to the new address changes the account's email. */
 export async function confirmEmailChange(_: AuthState, fd: FormData): Promise<AuthState> {
+  const { session } = await requirePatient();
   const t = await getT();
-  const raw = str(fd, "token");
-  const c = await checkToken(raw, "CHANGE_EMAIL");
-  if (!c.ok) return { error: tokenError(t, c.reason) };
+  const pending = await db.authToken.findFirst({ where: { userId: session.uid, purpose: "CHANGE_EMAIL", usedAt: null }, orderBy: { createdAt: "desc" }, select: { email: true } });
+  const back: AuthState = { unverifiedEmail: pending?.email ?? "", step: "code" };
+  const limitedNow = await codeCheckLimited(t);
+  if (limitedNow) return { ...back, ...limitedNow };
+  if (!pending) return { error: codeError(t, "wrong") };
+  const c = await checkCode("CHANGE_EMAIL", pending.email, str(fd, "code"), session.uid);
+  await auditCode("CHANGE_EMAIL", pending.email, c.ok, c.ok ? undefined : c.reason);
+  if (!c.ok) return { ...back, error: codeError(t, c.reason) };
   const u = c.token.user, newEmail = c.token.email;
-  if (u.role !== "PATIENT" || !u.active) return { error: tokenError(t, "invalid") };
+  if (u.role !== "PATIENT" || !u.active) return { ...back, error: codeError(t, "wrong") };
   if (await db.user.findFirst({ where: { email: newEmail, id: { not: u.id } }, select: { id: true } })) return { error: t("auth.msg.emailTakenNow") };
-  const used = await consumeToken(raw, "CHANGE_EMAIL");
-  if (!used.ok) return { error: tokenError(t, used.reason) };
+  if (!(await consumeCode(c.token.id))) return { ...back, error: codeError(t, "wrong") };
   const oldEmail = u.email;
-  const here = await getSession(); // read before the change: the device confirming it stays signed in
+  const here = await getSession();
   await db.$transaction([
     // A new sign-in email signs the account out on every other device.
     db.user.update({ where: { id: u.id }, data: { email: newEmail, emailVerifiedAt: new Date(), sessionVersion: { increment: 1 } } }),
@@ -442,7 +462,7 @@ export async function confirmEmailChange(_: AuthState, fd: FormData): Promise<Au
     const fresh = await db.user.findUnique({ where: { id: u.id } });
     if (fresh) await startSession(fresh);
   }
-  redirect(here?.uid === u.id ? "/account/profile?email=changed" : "/login?emailChanged=1");
+  redirect("/account/profile?email=changed");
 }
 
 // ───────────────────────── Practitioner self-registration (SRS v1.3 §8) ─────────────────────────
@@ -453,13 +473,13 @@ export async function registerPractitioner(s: AuthState, fd: FormData): Promise<
 }
 
 /**
- * Creates a practitioner account in DRAFT. The practitioner confirms their email, signs in, completes their profile,
- * uploads documents and submits for verification. Nobody can book them until an administrator approves them.
+ * Creates a practitioner account in DRAFT. The practitioner confirms their email with a code, signs in, completes their
+ * profile, uploads documents and submits for verification. Nobody can book them until an administrator approves them.
  */
 async function registerPractitionerInner(_: AuthState, fd: FormData): Promise<AuthState> {
   const t = await getT();
   const wait = await limited("register");
-  if (wait) return { error: t("messages.slowDown", { minutes: Math.ceil(wait / 60) }) };
+  if (wait) return slowDown(t, wait);
   const practiceType = str(fd, "practiceType");
   const name = str(fd, "name").slice(0, 120);
   const email = normaliseEmail(str(fd, "email"));
@@ -475,6 +495,7 @@ async function registerPractitionerInner(_: AuthState, fd: FormData): Promise<Au
   if (fd.get("declaration") !== "on") return { error: t("auth.msg.declaration") };
   if (fd.get("consent_PRIVACY_POLICY") !== "on") return { error: t("auth.msg.acceptPrivacy") };
   if (!emailReady() && !devMode()) return { error: t("auth.msg.notReady") };
+  const sameReply: AuthState = { message: t("auth.msg.practitionerRegistered", { email, minutes: CODE_TTL_MIN }), unverifiedEmail: email, step: "code", practitioner: true };
 
   for (const existing of [await db.user.findUnique({ where: { email } }), await db.user.findUnique({ where: { mobile } })]) {
     if (!existing) continue;
@@ -483,7 +504,7 @@ async function registerPractitionerInner(_: AuthState, fd: FormData): Promise<Au
       // Same reply as a new registration; the inbox owner is told by email (security audit 2026-12-12).
       await audit(null, "REGISTER_BLOCKED", "EmailHash", emailKey(email), { why: "practitionerExists" });
       if (emailConfigured()) await notice(email, await getLocale(), existing.email === email ? "registerAttemptTitle" : "registerBlockedTitle", existing.email === email ? "registerAttemptBody" : "registerBlockedBody");
-      return { message: t("auth.msg.practitionerRegistered", { email, minutes: TOKEN_TTL_MIN }) };
+      return sameReply;
     }
     // An expired, never-confirmed practitioner registration holds no bookings: remove it.
     await db.doctor.deleteMany({ where: { userId: existing.id } });
@@ -503,19 +524,18 @@ async function registerPractitionerInner(_: AuthState, fd: FormData): Promise<Au
       onlineAvailable: false, phoneAvailable: false, inPersonAvailable: true,
     },
   });
-  const r = await sendLink(user.id, "VERIFY_EMAIL", email, { firstName: name, practitioner: true }, { locale });
+  const r = await sendCode(user.id, "VERIFY_EMAIL", email, { firstName: name, practitioner: true }, { locale });
   if (!r.sent && !devMode()) {
     await db.doctor.delete({ where: { id: doctor.id } });
     await db.user.delete({ where: { id: user.id } });
     return { error: t("auth.msg.sendFailed") };
   }
   await audit(null, "PRACTITIONER_REGISTERED", "Doctor", doctor.id, { practiceType });
-  return { message: t("auth.msg.practitionerRegistered", { email, minutes: TOKEN_TTL_MIN }), devLink: r.devLink };
+  return { ...sameReply, devCode: r.devCode };
 }
 
-async function confirmPractitionerEmail(raw: string, userId: string): Promise<AuthState> {
-  const used = await consumeToken(raw, "VERIFY_EMAIL");
-  if (!used.ok) return { error: tokenError(await getT(), used.reason) };
+async function confirmPractitionerEmail(tokenId: string, userId: string, t: T): Promise<AuthState> {
+  if (!(await consumeCode(tokenId))) return { step: "code", practitioner: true, error: codeError(t, "wrong") };
   await db.user.update({ where: { id: userId }, data: { emailVerifiedAt: new Date() } });
   await audit({ uid: userId, role: "DOCTOR" }, "EMAIL_VERIFIED", "User", userId);
   redirect("/staff-login?verified=1");

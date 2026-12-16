@@ -97,11 +97,11 @@ export function appUrl() {
   throw new Error("APP_URL is not set");
 }
 
-const LINK_PATHS = { VERIFY_EMAIL: "/verify-email/", RESET_PASSWORD: "/reset-password/", CHANGE_EMAIL: "/confirm-email-change/" } as const;
-export type LinkPurpose = keyof typeof LINK_PATHS;
-
-/** Builds the link for a token (also shown on screen in development mode only). */
-export const linkFor = (purpose: LinkPurpose, token: string) => `${appUrl()}${LINK_PATHS[purpose]}${token}`;
+/** The page where each account code is typed in (linked from the email; the link never carries the code). */
+const CODE_PAGES = { VERIFY_EMAIL: "/verify-email", RESET_PASSWORD: "/reset-password", CHANGE_EMAIL: "/account/profile" } as const;
+export type CodePurpose = keyof typeof CODE_PAGES;
+export const codePageFor = (purpose: CodePurpose, practitioner = false) =>
+  `${appUrl()}${purpose === "VERIFY_EMAIL" && practitioner ? "/verify-email?practitioner=1" : CODE_PAGES[purpose]}`;
 
 /**
  * The language for an email (SRS LANG-010): a known user's saved User.locale; for a guest, the current request's
@@ -127,12 +127,9 @@ export async function requestLocale(): Promise<string | null> {
   }
 }
 
-export async function sendLinkEmail(to: string, purpose: LinkPurpose, token: string, ttlMin: number, o: { idempotencyKey: string; firstName?: string; expiredResend?: boolean; practitioner?: boolean; locale?: string | null }) {
-  const link = linkFor(purpose, token);
-  const l = await emailLang(o.locale);
-  const content = purpose === "RESET_PASSWORD" ? T.passwordReset(link, ttlMin, l)
-    : purpose === "CHANGE_EMAIL" ? T.emailChange(link, ttlMin, l)
-    : o.expiredResend ? T.verificationExpired(link, ttlMin, l) : T.verifyEmail(link, ttlMin, o.firstName, o.practitioner ? "practitioner" : "patient", l);
+/** Account code email (verify email, reset password, confirm a new email), in the recipient's language. */
+export async function sendCodeEmail(to: string, purpose: CodePurpose, code: string, ttlMin: number, o: { idempotencyKey: string; firstName?: string; practitioner?: boolean; locale?: string | null }) {
+  const content = T.accountCode(purpose, code, ttlMin, codePageFor(purpose, o.practitioner), { firstName: o.firstName, practitioner: o.practitioner }, await emailLang(o.locale));
   return sendEmail(to, content, { idempotencyKey: o.idempotencyKey, tag: purpose.toLowerCase() });
 }
 

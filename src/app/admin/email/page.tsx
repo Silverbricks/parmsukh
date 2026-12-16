@@ -5,6 +5,7 @@ import { can } from "@/lib/rbac";
 import { Badge, Notice, PageHeader, Stat } from "@/components/ui";
 import { ActionForm } from "@/components/action-form";
 import { checkEmailConfig, emailHash } from "@/lib/email";
+import { checkSmsConfig, smsProvider } from "@/lib/sms";
 import { sendTestEmail } from "@/app/actions/admin";
 import { fmtDateTime } from "@/lib/format";
 import { getLocale, getT } from "@/i18n/server";
@@ -54,6 +55,14 @@ export default async function EmailDeliveryPage({ searchParams }: { searchParams
   // Settings problems are listed on their own line above; this is only what the last attempts show.
   const health = latest?.status === "FAILED" ? "failing" : !lastOk ? "unconfirmed" : "ok";
   const webhookOn = !!process.env.RESEND_WEBHOOK_SECRET?.trim();
+  // Text messages (Commercial Launch SRS §3): which provider is in use, settings problems, and the latest attempts.
+  const provider = smsProvider();
+  const smsProblems = checkSmsConfig();
+  const [smsSent, smsFailed, smsRows] = await Promise.all([
+    db.smsDelivery.count({ where: { status: "SENT", createdAt: { gte: since } } }),
+    db.smsDelivery.count({ where: { status: "FAILED", createdAt: { gte: since } } }),
+    db.smsDelivery.findMany({ orderBy: { createdAt: "desc" }, take: 50 }),
+  ]);
   const filtered = !!(q || status || tag || days !== "30");
   return (
     <div className="space-y-6">
@@ -133,6 +142,39 @@ export default async function EmailDeliveryPage({ searchParams }: { searchParams
           </table>
         </div>
         {rows.length === 100 && <p className="text-xs text-charcoal-500">{t("adminCms.email.latest100")}</p>}
+      </div>
+      <div className="card space-y-3" data-testid="sms-section">
+        <h2 className="section-title">{t("adminCms.sms.title")}</h2>
+        <p className="text-sm" data-testid="sms-provider">
+          {provider ? t("adminCms.sms.provider", { name: provider === "twilio" ? "Twilio" : "MSG91" }) : t("adminCms.sms.none")}
+        </p>
+        {smsProblems.length > 0 && <ul className="list-disc rounded-lg bg-red-50 py-2 pl-8 pr-3 text-sm text-red-800">{smsProblems.map((p) => <li key={p}>{p}</li>)}</ul>}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Stat label={t("adminCms.sms.sentWeek")} value={smsSent} />
+          <Stat label={t("adminCms.sms.failedWeek")} value={smsFailed} tone={smsFailed ? "red" : "forest"} />
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm" data-testid="sms-log">
+            <thead><tr className="border-b border-ivory-200 text-left text-charcoal-500">
+              <th className="py-2 pr-3">{t("adminCms.email.when")}</th><th className="pr-3">{t("adminCms.email.type")}</th><th className="pr-3">{t("adminCms.email.to")}</th>
+              <th className="pr-3">{t("adminCms.email.status")}</th><th className="pr-3">{t("adminCms.email.tries")}</th><th>{t("adminCms.email.detail")}</th>
+            </tr></thead>
+            <tbody>
+              {smsRows.map((r) => (
+                <tr key={r.id} className="border-b border-ivory-100 align-top">
+                  <td className="py-2 pr-3 whitespace-nowrap">{fmtDateTime(r.createdAt, intl)}</td>
+                  <td className="pr-3">{r.tag} <span className="text-xs text-charcoal-500">({r.provider})</span></td>
+                  <td className="pr-3">{r.toMasked}</td>
+                  <td className="pr-3"><Badge s={r.status === "SENT" ? "COMPLETED" : "CANCELLED"} text={t.label("adminCms.email.st", r.status, r.status)} /></td>
+                  <td className="pr-3">{r.attempts}</td>
+                  <td className="break-words text-charcoal-700">{r.error || r.providerMessageId || "—"}</td>
+                </tr>
+              ))}
+              {!smsRows.length && <tr><td colSpan={6} className="py-3 text-charcoal-500">{t("adminCms.sms.empty")}</td></tr>}
+            </tbody>
+          </table>
+        </div>
+        <Notice tone="info">{t("adminCms.sms.privacy")}</Notice>
       </div>
     </div>
   );

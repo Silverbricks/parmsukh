@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { registerPractitioner, type AuthState } from "@/app/actions/account";
 import { Submit } from "@/components/submit";
+import { CodeStep } from "@/components/account-forms";
 import { PRACTICE_TYPES } from "@/lib/practitioners";
 import { Rich, useT } from "@/i18n/client";
 
@@ -10,11 +11,10 @@ export function PractitionerSignupForm({ type }: { type: string }) {
   const t = useT();
   const [state, action] = useActionState<AuthState, FormData>(registerPractitioner, null);
   const f = state?.fields ?? {};
-  if (state?.message) {
+  if (state?.step === "code") {
     return (
       <div className="space-y-3" role="status" data-testid="signup-done">
-        <p className="rounded-lg bg-forest-50 px-3 py-2 text-sm text-forest-800">{state.message}</p>
-        {state.devLink && <p className="text-xs">{t("signup.devLink")} <a className="underline" href={state.devLink}>{state.devLink}</a></p>}
+        <CodeStep state={state} practitioner />
         <Link href="/staff-login" className="btn-outline">{t("signup.goSignIn")}</Link>
       </div>
     );
