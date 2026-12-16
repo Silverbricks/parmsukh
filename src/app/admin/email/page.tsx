@@ -38,14 +38,21 @@ export default async function EmailDeliveryPage({ searchParams }: { searchParams
     ...(tag ? { tag } : {}),
     ...(days !== "all" ? { createdAt: { gte: new Date(Date.now() - Number(days) * 864e5) } } : {}),
   };
-  const [problems, sent, failed, rows, tags, lastEvent] = await Promise.all([
+  const [problems, sent, failed, rows, tags, lastEvent, latest, lastOk] = await Promise.all([
     checkEmailConfig(),
     db.emailDelivery.count({ where: { status: { in: ["SENT", "DELIVERED", "DELAYED"] }, createdAt: { gte: since } } }),
     db.emailDelivery.count({ where: { status: { in: PROBLEM_STATUSES }, createdAt: { gte: since } } }),
     db.emailDelivery.findMany({ where, orderBy: { createdAt: "desc" }, take: 100 }),
     db.emailDelivery.findMany({ distinct: ["tag"], select: { tag: true }, orderBy: { tag: "asc" } }),
     db.emailDelivery.findFirst({ where: { lastEventAt: { not: null } }, orderBy: { lastEventAt: "desc" }, select: { lastEventAt: true } }),
+    db.emailDelivery.findFirst({ orderBy: { createdAt: "desc" }, select: { status: true, error: true, createdAt: true } }),
+    db.emailDelivery.findFirst({ where: { sentAt: { not: null } }, orderBy: { sentAt: "desc" }, select: { sentAt: true } }),
   ]);
+  // The set-up line follows what really happened, not only the settings (16 Dec 2026): a sending-only key can be accepted
+  // while the sender domain is unverified, and then every email is refused. So it is "working" only once Resend has
+  // accepted an email and the latest attempt did not fail.
+  // Settings problems are listed on their own line above; this is only what the last attempts show.
+  const health = latest?.status === "FAILED" ? "failing" : !lastOk ? "unconfirmed" : "ok";
   const webhookOn = !!process.env.RESEND_WEBHOOK_SECRET?.trim();
   const filtered = !!(q || status || tag || days !== "30");
   return (
@@ -53,9 +60,15 @@ export default async function EmailDeliveryPage({ searchParams }: { searchParams
       <PageHeader title={t("adminCms.email.title")} sub={t("adminCms.email.sub")} />
       <div className="card space-y-3" data-testid="email-config">
         <h2 className="section-title">{t("adminCms.email.setup")}</h2>
-        {problems.length
-          ? <ul className="list-disc rounded-lg bg-red-50 py-2 pl-8 pr-3 text-sm text-red-800">{problems.map((p) => <li key={p}>{p}</li>)}</ul>
-          : <p className="rounded-lg bg-forest-50 px-3 py-2 text-sm text-forest-800">{t("adminCms.email.setupOk")}</p>}
+        {problems.length > 0 && <ul className="list-disc rounded-lg bg-red-50 py-2 pl-8 pr-3 text-sm text-red-800" data-testid="email-problems">{problems.map((p) => <li key={p}>{p}</li>)}</ul>}
+        <div data-testid="email-health" data-health={health}>
+          {health === "failing" && latest && <div className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+            <p className="font-medium">{t("adminCms.email.failing", { when: fmtDateTime(latest.createdAt, intl) })}</p>
+            {latest.error && <p className="mt-1">{t("adminCms.email.failingReason", { reason: latest.error })}</p>}
+            <p className="mt-1">{t("adminCms.email.failingHelp")}</p></div>}
+          {health === "unconfirmed" && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">{t("adminCms.email.unconfirmed")}</p>}
+          {health === "ok" && lastOk?.sentAt && <p className="rounded-lg bg-forest-50 px-3 py-2 text-sm text-forest-800">{t("adminCms.email.setupOk", { when: fmtDateTime(lastOk.sentAt, intl) })}</p>}
+        </div>
         <p className="text-sm text-charcoal-700" data-testid="email-webhook">
           {webhookOn
             ? t("adminCms.email.webhookOn", { when: lastEvent?.lastEventAt ? fmtDateTime(lastEvent.lastEventAt, intl) : t("adminCms.email.never") })

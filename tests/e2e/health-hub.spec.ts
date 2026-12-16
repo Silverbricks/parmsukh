@@ -173,7 +173,8 @@ test.describe("search engines", () => {
   test("robots.txt keeps private areas out and points to the sitemap", async ({ request }) => {
     const txt = await (await request.get("/robots.txt")).text();
     for (const p of ["/admin", "/account", "/api/", "/checkout"]) expect(txt).toContain(`Disallow: ${p}`);
-    expect(txt).toMatch(/Sitemap: .*\/sitemap\.xml/);
+    // The running site's APP_URL (port 3100 here), not the build-time fallback (localhost:3000), as was live until 16 Dec 2026.
+    expect(txt).toContain("Sitemap: http://localhost:3100/sitemap.xml");
   });
 });
 

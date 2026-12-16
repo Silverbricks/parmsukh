@@ -14,7 +14,9 @@ if (process.env.NODE_ENV === "production") {
     console.error("[config] WARNING: RATE_LIMIT_MULTIPLIER is set – abuse limits are loosened. Remove it on the live site.");
   checkEmailConfig({ connect: true }).then((problems) => {
     if (problems.length) console.error(`[config] Email is NOT ready – patients cannot register, confirm their email or reset passwords:\n  - ${problems.join("\n  - ")}`);
-    else console.log("[config] Email configuration OK (Resend API key accepted).");
+    // A sending-only key cannot read the domain list, so a verified sender domain is only proven by an accepted email
+    // (Admin › Email delivery shows the real result). Do not claim more than was checked.
+    else console.log("[config] Email settings present and the Resend key is recognised. Sender domain not confirmed until an email is accepted – see Admin › Email delivery.");
   }, (e) => console.error(`[config] Email check failed: ${(e as Error).message}`));
 }
 

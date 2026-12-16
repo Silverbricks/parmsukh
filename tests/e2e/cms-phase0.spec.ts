@@ -55,6 +55,25 @@ test("Email delivery page: set-up check and the delivery log", async ({ page }) 
   await page.goto("/admin/email");
   await expect(page.getByRole("heading", { name: "Email delivery" })).toBeVisible();
   await expect(page.getByTestId("email-config")).toBeVisible();
+  // The set-up line follows real results: once the fake Resend has accepted an email it reads as working, before that
+  // as not yet confirmed (never "set up" on settings alone)…
+  const accepted = await db.emailDelivery.count({ where: { sentAt: { not: null } } });
+  const latest = await db.emailDelivery.findFirst({ orderBy: { createdAt: "desc" }, select: { status: true } });
+  const expectedHealth = latest?.status === "FAILED" ? "failing" : accepted ? "ok" : "unconfirmed";
+  await expect(page.getByTestId("email-health")).toHaveAttribute("data-health", expectedHealth);
+  if (expectedHealth === "ok") await expect(page.getByTestId("email-health")).toContainText("Email is working");
+  if (expectedHealth === "unconfirmed") await expect(page.getByTestId("email-health")).toContainText("no email has been accepted by Resend yet");
+  // …and when the latest attempt was refused (as on the live site with an unverified domain) it says so, with the reason.
+  const refused = await db.emailDelivery.create({ data: { tag: "verify_email", toMasked: "t***@example.com", toHash: "test-refused", status: "FAILED", error: "The parmsukh.com domain is not verified.", createdAt: new Date(Date.now() + 3600_000) } });
+  try {
+    await page.reload();
+    await expect(page.getByTestId("email-health")).toHaveAttribute("data-health", "failing");
+    await expect(page.getByTestId("email-health")).toContainText("Email is NOT working");
+    await expect(page.getByTestId("email-health")).toContainText("The parmsukh.com domain is not verified.");
+  } finally {
+    await db.emailDelivery.delete({ where: { id: refused.id } });
+  }
+  await page.reload();
   await expect(page.getByTestId("email-log")).toBeVisible();
   await page.fill("input[name=q]", "nobody@example.com");
   await page.getByRole("button", { name: "Show" }).click();
