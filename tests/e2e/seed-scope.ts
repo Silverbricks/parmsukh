@@ -18,6 +18,8 @@ await staff("ENQUIRY_COORDINATOR", "Enquiry Coordinator", "coordinator@example.c
 await staff("VERIFICATION_TEAM", "Verification Officer", "verify@example.com");
 await staff("PLATFORM_ADMIN", "Platform Admin", "platform@example.com");
 await staff("CONTENT_WRITER", "Content Writer", "writer@example.com");
+await staff("CONTENT_ADMIN", "Content Administrator", "contentadmin@example.com");
+await staff("SEO_MANAGER", "SEO Manager", "seo@example.com");
 await seedDemoV41(db, admin.id, reviewer.id);
 await seedKnowledge(db, { publish: true, reviewerId: reviewer.id, reviewerName: reviewer.name });
 await seedDemoHealthHub(db, admin.id, reviewer.id);

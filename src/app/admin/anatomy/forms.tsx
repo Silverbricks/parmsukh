@@ -13,8 +13,8 @@ type T = Awaited<ReturnType<typeof getT>>;
 export const BADGE: Record<string, string> = { DRAFT: "PENDING", IN_REVIEW: "PENDING", CHANGES_REQUESTED: "PENDING", APPROVED: "PROCESSING", PUBLISHED: "CONFIRMED", ARCHIVED: "CANCELLED" };
 
 /** Page editor: all fields; locked (read-only) unless the page is a draft. */
-export function PageForm({ t, p }: { t: T; p?: AnatomyPage | null }) {
-  const locked = !!p && p.status !== "DRAFT" && p.status !== "CHANGES_REQUESTED";
+export function PageForm({ t, p, readOnly = false }: { t: T; p?: AnatomyPage | null; readOnly?: boolean }) {
+  const locked = readOnly || (!!p && p.status !== "DRAFT" && p.status !== "CHANGES_REQUESTED");
   return (
     <ActionForm action={saveAnatomyPage} submit={t("anatomy.admin.save")} className="space-y-3">
       {p && <input type="hidden" name="id" value={p.id} />}

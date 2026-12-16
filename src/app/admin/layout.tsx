@@ -46,7 +46,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // Menu labels in the staff member's language: key admin.nav.<last part of the address>.
   // Email delivery monitoring (release readiness 13 Dec 2026): failed emails in the last 7 days, for those who manage delivery.
   const failedEmails = can(s.role, "notifications:manage") || can(s.role, "clinic:manage")
-    ? await db.emailDelivery.count({ where: { status: "FAILED", createdAt: { gte: new Date(Date.now() - 7 * 864e5) } } }) : 0;
+    ? await db.emailDelivery.count({ where: { status: { in: ["FAILED", "BOUNCED", "COMPLAINED"] }, createdAt: { gte: new Date(Date.now() - 7 * 864e5) } } }) : 0;
   const nav = NAV.filter((n) => can(s.role, n.perm)).map((n) => ({ ...n, label: t.label("admin.nav", n.key ?? n.href.split("/").pop()!, n.label) }));
   return (
     <PanelShell portal={t("admin.portal")} nav={nav} groups={GROUPS.map((key) => ({ key, label: t(`admin.navGroup.${key}`) }))} user={{ name: s.name, sub: t.label("admin.role", s.role, ROLE_LABELS[s.role]) }}>

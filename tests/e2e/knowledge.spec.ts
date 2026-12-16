@@ -166,7 +166,9 @@ test("two-person review: an author cannot publish their own article; a reviewer 
   await page.goto("/knowledge/storing-your-medicines");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Storing your medicines");
   await expect(page.getByTestId("article-meta")).toContainText("Content Reviewer");
-  const audit = await db.auditLog.count({ where: { action: { in: ["KNOWLEDGE_ARTICLE_SUBMIT", "KNOWLEDGE_ARTICLE_APPROVE"] } } });
+  // Count only this article's entries: other tests also submit and approve articles in the same database.
+  const art = await db.knowledgeArticle.findUniqueOrThrow({ where: { slug: "storing-your-medicines" } });
+  const audit = await db.auditLog.count({ where: { entityId: art.id, action: { in: ["KNOWLEDGE_ARTICLE_SUBMIT", "KNOWLEDGE_ARTICLE_APPROVE"] } } });
   expect(audit).toBe(2);
 });
 

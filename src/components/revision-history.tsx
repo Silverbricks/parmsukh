@@ -14,6 +14,8 @@ export async function RevisionHistory({ t, intl, entity, row, editable }: {
 }) {
   const revs = await listRevisions(entity, row.id);
   const current = pickRevision(entity, row);
+  const byId = new Map(revs.map((r) => [r.id, r]));
+  const fromDate = (id: string | null) => { const f = id ? byId.get(id) : undefined; return f ? fmtDateTime(f.createdAt, intl) : "—"; };
   return (
     <section className="card" data-testid="revision-history">
       <h2 className="section-title">{t("adminCms.rev.title")}</h2>
@@ -35,6 +37,11 @@ export async function RevisionHistory({ t, intl, entity, row, editable }: {
                 )}
               </div>
               <p className="mt-1 text-charcoal-700">{heading}</p>
+              {r.reason === "RESTORE" && (
+                <p className="mt-1 text-xs text-charcoal-600" data-testid="revision-restore-note">
+                  {t("adminCms.rev.restoredBy", { name: r.savedByName || "—", when: fmtDateTime(r.createdAt, intl), from: fromDate(r.restoredFromId) })}
+                </p>
+              )}
               <p className="mt-1 text-xs text-charcoal-500">{diff.length ? t("adminCms.rev.differs", { fields: diff.map((f) => t.label("adminCms.rev.field", f, f)).join(", ") }) : t("adminCms.rev.same")}</p>
               {diff.length > 0 && (
                 <details className="mt-1">

@@ -2,6 +2,7 @@ import "server-only";
 import { createHmac, randomUUID } from "crypto";
 import * as T from "./email-templates";
 import { isLocale } from "@/i18n/config";
+import { redactAddresses } from "./resend-webhook";
 
 /**
  * Transactional email through the Resend API (https://resend.com/docs/api-reference/emails/send-email).
@@ -41,7 +42,7 @@ export function emailHash(e: string) {
 async function recordDelivery(to: string, tag: string, r: EmailResult, attempts: number) {
   try {
     const { db } = await import("./db");
-    await db.emailDelivery.create({ data: { tag, toMasked: maskEmail(to), toHash: emailHash(to), status: r.ok ? "SENT" : "FAILED", providerMessageId: r.ok ? r.id : null, error: r.ok ? "" : r.error.slice(0, 300), attempts } });
+    await db.emailDelivery.create({ data: { tag, toMasked: maskEmail(to), toHash: emailHash(to), status: r.ok ? "SENT" : "FAILED", providerMessageId: r.ok ? r.id : null, error: r.ok ? "" : redactAddresses(r.error).slice(0, 300), attempts, sentAt: r.ok ? new Date() : null } });
   } catch (e) {
     console.error(`[EMAIL] could not record delivery: ${(e as Error).message}`);
   }

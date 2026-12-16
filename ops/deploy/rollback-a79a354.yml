@@ -1,0 +1,11 @@
+# Rollback override for the CMS Phase 0 release (16 Dec 2026). deploy-release.sh tags the live image as
+# parmsukh-parmsukh:a79a354 before deploying. This runs that previous image on the UPGRADED database, keeping everything
+# entered after the release. Its own start-up schema step is skipped on purpose: it would try to drop the new
+# EmailDelivery and ContentRevision tables and Prisma refuses (rehearsed 16 Dec on a copy of live data, see
+# ops/migrations/2026-12-16-rehearse-rollback.sh), so the container would not start. The previous application itself runs
+# on the upgraded database (rehearsed: every page 200, no database errors). Use with:
+#   docker compose -f docker-compose.vps.yml -f ops/deploy/rollback-a79a354.yml up -d --no-build
+services:
+  parmsukh:
+    image: parmsukh-parmsukh:a79a354
+    entrypoint: ["sh", "-c", "mkdir -p /data/storage && exec ./node_modules/.bin/next start -p 3000 -H 0.0.0.0"]

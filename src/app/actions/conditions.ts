@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { audit } from "@/lib/audit";
-import { can } from "@/lib/rbac";
+import { can, canEditItem } from "@/lib/rbac";
 import { istNow, str } from "@/lib/format";
 import { ENTRY_ACTIONS, ENTRY_NOTE_REQUIRED, checkEntryAction, isEditable, reviewDueFrom, type EntryAction } from "@/lib/library";
 import { CONDITION_CATEGORIES, conditionProblems, groupProblem, isSubgroup, slugify, splitCsv } from "@/lib/conditions";
@@ -44,6 +44,7 @@ export async function saveCondition(_: FormState, fd: FormData): Promise<FormSta
     const c = await db.healthCondition.findUnique({ where: { id } });
     if (!c) return { error: tr("adminContent.conditions.notFound") };
     if (!isEditable(c.status)) return { error: tr("adminContent.conditions.onlyDrafts") };
+    if (!canEditItem(s.role, s.uid, c.authorId)) return { error: tr("adminCms.notYours") };
     await db.healthCondition.update({ where: { id }, data });
     await audit(s, "CONDITION_UPDATED", "HealthCondition", id);
     revalidatePath(`/admin/conditions/${id}`);
@@ -95,7 +96,7 @@ export async function conditionTransition(_: FormState, fd: FormData): Promise<F
  * never deleted.
  */
 export async function saveConditionGroup(_: FormState, fd: FormData): Promise<FormState> {
-  const s = await requirePermission("content:edit");
+  const s = await requirePermission("site:manage");
   const tr = await getT();
   const id = str(fd, "id");
   const names = { name: str(fd, "name").slice(0, 80), nameHi: str(fd, "nameHi").slice(0, 80), namePa: str(fd, "namePa").slice(0, 80) };

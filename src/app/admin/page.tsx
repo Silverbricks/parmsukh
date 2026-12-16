@@ -9,6 +9,8 @@ import { addDays, fmtDate, inr, istNow, label } from "@/lib/format";
 import { getLocale, getT } from "@/i18n/server";
 import { LOCALES } from "@/i18n/config";
 import { DashboardOverview } from "./dashboard-overview";
+import { DashboardSkeleton } from "./dashboard-skeleton";
+import { Suspense } from "react";
 
 export default async function AdminDashboard() {
   const s = await requirePermission("admin:access");
@@ -53,7 +55,7 @@ export default async function AdminDashboard() {
 
   return (
     <div className="space-y-6">
-      <DashboardOverview s={s} t={t} intl={intl} />
+      <Suspense fallback={<DashboardSkeleton />}><DashboardOverview s={s} t={t} intl={intl} /></Suspense>
       {clinic && <PageHeader title={t("adminCms.dash.clinicToday")} sub={fmtDate(today, intl)} />}
       {clinic && <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <Stat label={t("admin.dash.customers")} value={patients} href="/admin/patients" />

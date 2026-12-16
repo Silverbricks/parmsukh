@@ -82,7 +82,7 @@
  "problem": {
   "contraindicationsRequired": "Contraindications are required for herbal entries.",
   "interactionsRequired": "Interactions are required for herbal entries.",
-  "chooseLibrary": "Choose a library.", "titleRequired": "Title is required.", "summary40": "Write a summary of at least 40 characters.", "chooseEvidence": "Choose an evidence label.",
+  "notYours": "You can only change content you wrote.", "chooseLibrary": "Choose a library.", "titleRequired": "Title is required.", "summary40": "Write a summary of at least 40 characters.", "chooseEvidence": "Choose an evidence label.",
   "homoeoEstablished": "Homoeopathy entries cannot carry the “Established evidence” label.", "safetyRequired": "Safety information is required (warnings, interactions, who should avoid it).",
   "sourceRequired": "List at least one source.", "concernRequired": "Tag at least one concern category.", "nameRequired": "Name is required.", "chooseCategory": "Choose a category.",
   "chooseSubgroup": "Choose a group that belongs to the category.", "faqFormat": "Write each FAQ as a \"Q:\" line followed by an \"A:\" line.",

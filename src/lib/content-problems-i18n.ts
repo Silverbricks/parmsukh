@@ -11,6 +11,7 @@ import { APPOINTMENT_ACTIONS } from "./practitioners";
 const EXACT: Record<string, string> = {
   "Choose a library.": "chooseLibrary",
   "Title is required.": "titleRequired",
+  "You can only change content you wrote.": "notYours",
   "Write a summary of at least 40 characters.": "summary40",
   "Choose an evidence label.": "chooseEvidence",
   "Homoeopathy entries cannot carry the “Established evidence” label.": "homoeoEstablished",

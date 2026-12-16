@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
-import { can } from "@/lib/rbac";
+import { can, canEditItem } from "@/lib/rbac";
 import { PageHeader } from "@/components/ui";
 import { ArticleForm, Workflow } from "@/components/knowledge/admin-forms";
 import { ArticleBody } from "@/components/knowledge/article-body";
@@ -27,13 +27,13 @@ export default async function KnowledgeArticleAdmin({ params, searchParams }: { 
     can(s.role, "audit:view") || can(s.role, "content:review") ? db.auditLog.findMany({ where: { entity: "KnowledgeArticle", entityId: id }, orderBy: { createdAt: "desc" }, take: 20, include: { user: { select: { name: true } } } }) : [],
     helpCountries(intl),
   ]);
-  const editable = isKnowledgeEditable(a.status);
+  const editable = isKnowledgeEditable(a.status) && canEditItem(s.role, s.uid, a.authorId);
   return (
     <div className="space-y-6">
       <PageHeader title={a.title} sub={articleHref(a.system, a)} actions={a.status === "PUBLISHED" ? <Link href={articleHref(a.system, a)} className="btn-outline" target="_blank">{t("adminKnowledge.view")}</Link> : undefined} />
       {restored === "1" && <p className="rounded-lg bg-forest-50 p-4 text-sm text-forest-900" role="status" data-testid="revision-restored">{t("adminCms.rev.restored")}</p>}
       <Workflow t={t} kind="article" s={s} intl={intl} item={a} problems={articleProblems(a, { forPublish: true })} />
-      <AddressEditor entity="KnowledgeArticle" id={a.id} slug={a.slug} path={articleHref(a.system, a)} />
+      {can(s.role, "content:editAll") && <AddressEditor entity="KnowledgeArticle" id={a.id} slug={a.slug} path={articleHref(a.system, a)} />}
       {editable && <div className="card"><ArticleForm t={t} a={a} cats={cats} others={others} base={knowledgeHref(a.system)} /></div>}
       <section className="card" data-testid="article-preview">
         <h2 className="section-title mb-3">{t("adminKnowledge.preview")}</h2>

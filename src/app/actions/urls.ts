@@ -18,7 +18,8 @@ import type { FormState } from "./auth";
 export async function changeAddress(_: FormState, fd: FormData): Promise<FormState> {
   const entity = str(fd, "entity");
   if (!isAddressEntity(entity)) return { error: "Unknown item." };
-  const s = await requirePermission(entity === "Product" ? "products:manage" : "content:edit");
+  // A new address also adds a redirect on the live site, so Content Writers (no content:editAll) cannot change one.
+  const s = await requirePermission(entity === "Product" ? "products:manage" : "content:editAll");
   const t = await getT();
   const id = str(fd, "id");
   const slug = str(fd, "slug").toLowerCase();

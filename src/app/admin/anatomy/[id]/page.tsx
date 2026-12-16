@@ -1,4 +1,5 @@
 import { isKnowledgeEditable } from "@/lib/knowledge";
+import { canEditItem } from "@/lib/rbac";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -15,13 +16,13 @@ import { PageForm, TranslateLink, Workflow } from "../forms";
 type T = Awaited<ReturnType<typeof getT>>;
 
 /** Diagram form: image, text alternative and licence (Servier Medical Art CC BY 4.0 pre-filled for new diagrams). */
-function DiagramForm({ t, pageId, d }: { t: T; pageId: string; d?: AnatomyDiagram }) {
+function DiagramForm({ t, pageId, d, readOnly = false }: { t: T; pageId: string; d?: AnatomyDiagram; readOnly?: boolean }) {
   const v = d ?? { ...SERVIER, title: "", altText: "", description: "", adapted: false, sort: 0 };
   return (
     <ActionForm action={saveDiagram} submit={t("anatomy.admin.saveDiagram")} encType="multipart/form-data" resetOnSuccess={!d} className="space-y-3">
       <input type="hidden" name="pageId" value={pageId} />
       {d && <input type="hidden" name="id" value={d.id} />}
-      <fieldset disabled={!!d && !isKnowledgeEditable(d.status)} className="space-y-3">
+      <fieldset disabled={readOnly || (!!d && !isKnowledgeEditable(d.status))} className="space-y-3">
         <div className="grid gap-3 sm:grid-cols-3">
           <Field label={t("anatomy.admin.f.diagramTitle")} name="title" required defaultValue={v.title} className="sm:col-span-2" />
           <Field label={t("anatomy.admin.f.sort")} name="sort" type="number" defaultValue={String(v.sort)} />
@@ -61,7 +62,7 @@ export default async function AdminAnatomyPage({ params }: { params: Promise<{ i
         {publishProblem && isKnowledgeEditable(p.status) && <Notice tone="warn">{t(`anatomy.admin.problem.${publishProblem}`)}</Notice>}
         <TranslateLink t={t} entity="anatomy" id={p.id} />
       </section>
-      <section className="card"><PageForm t={t} p={p} /></section>
+      <section className="card"><PageForm t={t} p={p} readOnly={!canEditItem(s.role, s.uid, p.authorId)} /></section>
       <section className="space-y-4" data-testid="admin-diagrams">
         <h2 className="section-title">{t("anatomy.admin.diagrams")}</h2>
         {p.diagrams.map((d) => {
@@ -70,8 +71,8 @@ export default async function AdminAnatomyPage({ params }: { params: Promise<{ i
             <div key={d.id} className="card space-y-4" data-testid="admin-diagram">
               <Workflow t={t} what="diagram" item={d} s={s} />
               {problem && isKnowledgeEditable(d.status) && <Notice tone="warn">{t(`anatomy.admin.problem.${problem}`)}</Notice>}
-              {d.imageFile && <HotspotEditor diagramId={d.id} src={`/api/anatomy/diagrams/${d.id}`} initial={parseHotspots(d.hotspots)} editable={isKnowledgeEditable(d.status)} />}
-              <DiagramForm t={t} pageId={p.id} d={d} />
+              {d.imageFile && <HotspotEditor diagramId={d.id} src={`/api/anatomy/diagrams/${d.id}`} initial={parseHotspots(d.hotspots)} editable={isKnowledgeEditable(d.status) && canEditItem(s.role, s.uid, d.authorId)} />}
+              <DiagramForm t={t} pageId={p.id} d={d} readOnly={!canEditItem(s.role, s.uid, d.authorId)} />
               <TranslateLink t={t} entity="diagram" id={d.id} />
             </div>
           );

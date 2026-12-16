@@ -102,6 +102,7 @@ export function checkEntryAction(
   if (!actor.perms(t.perm)) return "You do not have permission for this action.";
   if (!t.from.includes(e.status)) return `This entry is ${e.status.toLowerCase().replace("_", " ")}; “${t.label}” is not possible.`;
   if (action === "APPROVE" && e.authorId === actor.id) return "The author of an entry cannot approve it. Another reviewer must.";
+  if ((action === "SUBMIT" || action === "REVISE") && !actor.perms("content:editAll") && e.authorId !== actor.id) return "You can only change content you wrote.";
   if ((action === "SUBMIT" || action === "APPROVE" || action === "PUBLISH" || action === "RESUME") && problems.length) return problems[0];
   return null;
 }

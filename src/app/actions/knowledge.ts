@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { audit } from "@/lib/audit";
-import { can } from "@/lib/rbac";
+import { can, canEditItem } from "@/lib/rbac";
 import { str } from "@/lib/format";
 import { getT } from "@/i18n/server";
 import { KNOWLEDGE_ACTIONS, MAX_BODY, articleProblems, isKnowledgeEditable, knowledgeActionProblem, nextReviewFrom, type KnowledgeAction } from "@/lib/knowledge";
@@ -81,6 +81,7 @@ export async function saveArticle(_: FormState, fd: FormData): Promise<FormState
     const a = await db.knowledgeArticle.findUnique({ where: { id } });
     if (!a) return { error: t("adminKnowledge.notFound") };
     if (!isKnowledgeEditable(a.status)) return { error: t("adminKnowledge.onlyDrafts") };
+    if (!canEditItem(s.role, s.uid, a.authorId)) return { error: t("adminCms.notYours") };
     const before = await articlePaths({ id });
     await saveRevision("KnowledgeArticle", a, s);
     const r = await db.knowledgeArticle.updateMany({ where: { id, status: a.status, updatedAt: a.updatedAt }, data: { ...data, categoryId, system, ...author } });
@@ -155,6 +156,7 @@ export async function saveFaq(_: FormState, fd: FormData): Promise<FormState> {
     const f = await db.knowledgeFaq.findUnique({ where: { id } });
     if (!f) return { error: t("adminKnowledge.notFound") };
     if (!isKnowledgeEditable(f.status)) return { error: t("adminKnowledge.onlyDrafts") };
+    if (!canEditItem(s.role, s.uid, f.authorId)) return { error: t("adminCms.notYours") };
     await saveRevision("KnowledgeFaq", f, s);
     await db.knowledgeFaq.update({ where: { id }, data: { ...data, ...author } });
     await audit(s, "KNOWLEDGE_FAQ_UPDATED", "KnowledgeFaq", id);
@@ -216,7 +218,8 @@ export async function restoreRevision(_: FormState, fd: FormData): Promise<FormS
     : await db.knowledgeFaq.findUnique({ where: { id: rev.entityId } });
   if (!item) return { error: t("adminKnowledge.notFound") };
   if (!isKnowledgeEditable(item.status)) return { error: t("adminCms.rev.onlyDrafts") };
-  await saveRevision(entity, item, s, "RESTORE");
+  if (!canEditItem(s.role, s.uid, item.authorId)) return { error: t("adminCms.notYours") };
+  await saveRevision(entity, item, s, "RESTORE", rev.id);
   const where = { id: item.id, status: item.status, updatedAt: item.updatedAt };
   const r = entity === "KnowledgeArticle"
     ? await db.knowledgeArticle.updateMany({ where, data: { ...data, sort: Number(data.sort) || 0, ...author } })

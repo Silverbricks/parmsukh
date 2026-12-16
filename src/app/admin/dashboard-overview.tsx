@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BookOpen, CheckCircle2, CircleAlert, Clock3, FilePlus2, HelpCircle, Megaphone, Package, PackagePlus, ShoppingCart, Stethoscope, UserPlus, Users, type LucideIcon } from "lucide-react";
 import { db } from "@/lib/db";
 import { can } from "@/lib/rbac";
+import { SELLABLE_PRODUCT } from "@/lib/catalog";
 import type { SessionPayload } from "@/lib/session";
 import type { T } from "@/i18n/format";
 import { fmtDateTime, label } from "@/lib/format";
@@ -12,7 +13,8 @@ import { fmtDateTime, label } from "@/lib/format";
  * actions appear only for people allowed to open them. Patient and clinical activity is never shown here.
  */
 const WORKFLOW = ["DRAFT", "IN_REVIEW", "CHANGES_REQUESTED", "APPROVED", "PUBLISHED"] as const;
-const ACTIVITY = /^(KNOWLEDGE_|PRODUCT_|BANNER|CONDITION_|LIBRARY_|ENTRY_|ANATOMY_|URL_|REDIRECT|COUPON|CONTENT_TRANSLATION|TRANSLATION_)/;
+// Audit actions shown as recent activity: content, site parts and the store (never patient or clinical actions).
+export const ACTIVITY_PREFIXES = ["KNOWLEDGE_", "PRODUCT_", "STOCK_", "BANNER", "CONDITION_", "LIBRARY_", "ENTRY_", "ANATOMY_", "URL_", "REDIRECT", "COUPON", "CONTENT_TRANSLATION", "TRANSLATION_"];
 
 export async function DashboardOverview({ s, t, intl }: { s: SessionPayload; t: T; intl: string }) {
   const content = can(s.role, "content:edit"), store = can(s.role, "products:manage"), orders = can(s.role, "orders:manage");
@@ -20,7 +22,7 @@ export async function DashboardOverview({ s, t, intl }: { s: SessionPayload; t: 
   const inReview = { status: "IN_REVIEW" };
   const weekAgo = new Date(Date.now() - 7 * 864e5);
   const [medicines, articles, orderCount, customers, pending, workflow, activity, seo, failedEmails, redirects, overdue] = await Promise.all([
-    store ? db.product.count({ where: { kind: "NATURAL", active: true } }) : null,
+    store ? db.product.count({ where: { ...SELLABLE_PRODUCT, kind: "NATURAL" } }) : null, // what the public store lists
     content ? db.knowledgeArticle.count({ where: { status: "PUBLISHED" } }) : null,
     orders ? db.order.count() : null,
     people ? db.patient.count() : null,
@@ -30,9 +32,9 @@ export async function DashboardOverview({ s, t, intl }: { s: SessionPayload; t: 
       db.product.count({ where: { status: { in: ["SUBMITTED", "UNDER_REVIEW"] } } }),
     ]).then((n) => n.reduce((a, b) => a + b, 0)) : null,
     content ? db.knowledgeArticle.groupBy({ by: ["status"], _count: true }) : [],
-    can(s.role, "audit:view") ? db.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 60, include: { user: { select: { name: true } } } }).then((r) => r.filter((a) => ACTIVITY.test(a.action)).slice(0, 6)) : [],
+    can(s.role, "audit:view") ? db.auditLog.findMany({ where: { OR: ACTIVITY_PREFIXES.map((p) => ({ action: { startsWith: p } })) }, orderBy: { createdAt: "desc" }, take: 6, include: { user: { select: { name: true } } } }) : [],
     content ? db.knowledgeArticle.findMany({ where: { status: "PUBLISHED" }, select: { seoTitle: true, seoDescription: true } }) : [],
-    can(s.role, "notifications:manage") ? db.emailDelivery.count({ where: { status: "FAILED", createdAt: { gte: weekAgo } } }) : null,
+    can(s.role, "notifications:manage") ? db.emailDelivery.count({ where: { status: { in: ["FAILED", "BOUNCED", "COMPLAINED"] }, createdAt: { gte: weekAgo } } }) : null,
     can(s.role, "urls:manage") ? db.urlRedirect.count() : null,
     content ? db.knowledgeArticle.count({ where: { status: "PUBLISHED", reviewDue: { lt: new Date().toISOString().slice(0, 10) } } }) : null,
   ]);
@@ -76,9 +78,9 @@ export async function DashboardOverview({ s, t, intl }: { s: SessionPayload; t: 
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5" data-testid="dash-tiles">
         {tiles.filter((x) => x.value !== null).map((x) => (
-          <Link key={x.href} href={x.href} className="card flex items-center gap-4 transition hover:shadow-md">
+          <Link key={x.href} href={x.href} className="card flex items-center gap-4 transition hover:shadow-md" data-testid={`tile-${x.href.split("/").pop()}`}>
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-forest-50 text-forest-700"><x.icon size={24} strokeWidth={1.75} aria-hidden="true" /></span>
-            <span><span className={`block font-serif text-2xl font-semibold ${x.tone && x.value ? x.tone : "text-forest-900"}`}>{x.value!.toLocaleString(intl)}</span><span className="text-sm text-charcoal-600">{x.label}</span></span>
+            <span><span data-testid="tile-value" className={`block font-serif text-2xl font-semibold ${x.tone && x.value ? x.tone : "text-forest-900"}`}>{x.value!.toLocaleString(intl)}</span><span className="text-sm text-charcoal-600">{x.label}</span></span>
           </Link>
         ))}
       </div>

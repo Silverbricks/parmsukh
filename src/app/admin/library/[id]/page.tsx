@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { ContentHistory } from "@/components/content-history";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
-import { can } from "@/lib/rbac";
+import { can, canEditItem } from "@/lib/rbac";
 import { ActionForm } from "@/components/action-form";
 import { Badge, Notice, PageHeader } from "@/components/ui";
 import { LibraryForm } from "@/components/library-form";
@@ -27,12 +27,12 @@ export default async function EntryPage({ params }: { params: Promise<{ id: stri
   const people = await db.user.findMany({ where: { id: { in: [e.authorId, e.reviewerId].filter((x): x is string => !!x) } }, select: { id: true, name: true } });
   const nameOf = (uid: string | null) => people.find((u) => u.id === uid)?.name ?? "—";
   const problems = entryProblems(e);
-  const allowed = (Object.keys(ENTRY_ACTIONS) as EntryAction[]).filter((a) => ENTRY_ACTIONS[a].from.includes(e.status) && can(s.role, ENTRY_ACTIONS[a].perm) && !(a === "APPROVE" && e.authorId === s.uid));
-  const editable = isEditable(e.status) && can(s.role, "content:edit");
+  const allowed = (Object.keys(ENTRY_ACTIONS) as EntryAction[]).filter((a) => ENTRY_ACTIONS[a].from.includes(e.status) && can(s.role, ENTRY_ACTIONS[a].perm) && !(a === "APPROVE" && e.authorId === s.uid) && !((a === "SUBMIT" || a === "REVISE") && !canEditItem(s.role, s.uid, e.authorId)));
+  const editable = isEditable(e.status) && canEditItem(s.role, s.uid, e.authorId);
   return (
     <div className="space-y-6">
       <PageHeader title={e.title} sub={e.reviewerId ? t("adminContent.common.versionAuthorReviewer", { version: e.version, author: nameOf(e.authorId), reviewer: nameOf(e.reviewerId) }) : t("adminContent.common.versionAuthor", { version: e.version, author: nameOf(e.authorId) })} />
-      <AddressEditor entity="LibraryEntry" id={e.id} slug={e.slug} path={`/knowledge/${e.slug}`} />
+      {can(s.role, "content:editAll") && <AddressEditor entity="LibraryEntry" id={e.id} slug={e.slug} path={`/knowledge/${e.slug}`} />}
       <div className="card space-y-3" data-testid="entry-workflow">
         <div className="flex flex-wrap items-center gap-3"><h2 className="section-title">{t("adminContent.common.review")}</h2><Badge s={STATUS_BADGE[e.status] ?? "PENDING"} text={t.label("adminContent.status", e.status, ENTRY_STATUS_LABELS[e.status] ?? e.status)} />
           {e.publishedAt && <span className="text-xs text-charcoal-500">{t("adminContent.common.published", { published: fmtDateTime(e.publishedAt, intl), due: fmtDate(e.reviewDue, intl) })}</span>}</div>

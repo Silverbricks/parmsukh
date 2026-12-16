@@ -1,5 +1,5 @@
 import { isKnowledgeEditable } from "@/lib/knowledge";
-import { can } from "@/lib/rbac";
+import { can, canEditItem } from "@/lib/rbac";
 import { ContentHistory } from "@/components/content-history";
 import { RevisionHistory } from "@/components/revision-history";
 import { notFound } from "next/navigation";
@@ -24,15 +24,16 @@ export default async function KnowledgeFaqAdmin({ params, searchParams }: { para
     db.knowledgeArticle.findMany({ where: { system: f.system }, orderBy: { title: "asc" }, select: { slug: true, title: true } }),
     helpCountries(intl),
   ]);
+  const editable = isKnowledgeEditable(f.status) && canEditItem(s.role, s.uid, f.authorId);
   const problems = [!f.question ? "titleRequired" : "", !f.answer ? "bodyTooShort" : ""].filter(Boolean);
   return (
     <div className="space-y-6">
       <PageHeader title={f.question} />
       {restored === "1" && <p className="rounded-lg bg-forest-50 p-4 text-sm text-forest-900" role="status" data-testid="revision-restored">{t("adminCms.rev.restored")}</p>}
       <Workflow t={t} kind="faq" s={s} intl={intl} item={f} problems={problems} />
-      {isKnowledgeEditable(f.status) && <div className="card"><FaqForm t={t} f={f} cats={cats} articles={articles} system={f.system} /></div>}
+      {editable && <div className="card"><FaqForm t={t} f={f} cats={cats} articles={articles} system={f.system} /></div>}
       <section className="card"><h2 className="section-title mb-2">{t("adminKnowledge.preview")}</h2><div className="font-semibold">{f.question}</div><div className="mt-2 text-sm"><ArticleBody body={f.answer} t={t} countries={countries} /></div></section>
-      <RevisionHistory t={t} intl={intl} entity="KnowledgeFaq" row={f} editable={isKnowledgeEditable(f.status)} />
+      <RevisionHistory t={t} intl={intl} entity="KnowledgeFaq" row={f} editable={editable} />
       <ContentHistory entity="KnowledgeFaq" id={id} show={can(s.role, "audit:view") || can(s.role, "content:review")} />
     </div>
   );

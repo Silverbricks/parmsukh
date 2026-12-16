@@ -88,24 +88,29 @@ export const KNOWLEDGE_ACTIONS: Record<KnowledgeAction, { from: KnowledgeStatus[
   REVISE: { from: ["APPROVED", "PUBLISHED"], to: "DRAFT", perm: null },
 };
 
+/** What the workflow checks ask of the person acting. */
+export type KnowledgeActor = { uid: string; can: (p: "content:review" | "content:publish" | "content:editAll") => boolean };
+
 /**
  * Who may do what. Publishing medical content needs the review permission, and the reviewer cannot be the
  * article's author (authorId null = drafted by the content team / AI-assisted seed, reviewable by any reviewer).
+ * CMS Phase 0 verification (16 Dec 2026): taking live content off the site (archive or "take down to edit" from Published)
+ * needs content:publish, and people without content:editAll (Content Writers) may move only their own work.
  */
-export function knowledgeActionProblem(
-  action: KnowledgeAction, item: { status: string; authorId: string | null }, actor: { uid: string; can: (p: "content:review" | "content:publish") => boolean },
-): string | null {
+export function knowledgeActionProblem(action: KnowledgeAction, item: { status: string; authorId: string | null }, actor: KnowledgeActor): string | null {
   const a = KNOWLEDGE_ACTIONS[action];
   if (!a) return "unknownAction";
   if (!a.from.includes(item.status as KnowledgeStatus)) return "wrongStatus";
   if (a.perm === "content:review" && !actor.can(a.perm)) return "reviewerOnly";
   if (a.perm === "content:publish" && !actor.can(a.perm)) return "publisherOnly";
+  if ((action === "ARCHIVE" || action === "REVISE") && item.status === "PUBLISHED" && !actor.can("content:publish")) return "publisherOnly";
+  if (a.perm === null && !actor.can("content:editAll") && (!item.authorId || item.authorId !== actor.uid)) return "notYours";
   if (action === "APPROVE" && item.authorId && item.authorId === actor.uid) return "ownWork";
   return null;
 }
 
 /** The workflow buttons one person may use on one item (the same rules as knowledgeActionProblem). */
-export function allowedKnowledgeActions(item: { status: string; authorId: string | null }, actor: { uid: string; can: (p: "content:review" | "content:publish") => boolean }) {
+export function allowedKnowledgeActions(item: { status: string; authorId: string | null }, actor: KnowledgeActor) {
   return (Object.keys(KNOWLEDGE_ACTIONS) as KnowledgeAction[]).filter((a) => knowledgeActionProblem(a, item, actor) === null);
 }
 

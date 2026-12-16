@@ -203,6 +203,7 @@ Copy `.env.example` and fill it in **on the server only**. Never commit real val
 | `APP_URL` | `https://www.parmsukh.com` – used to build links in emails. |
 | `RESEND_API_KEY` | Resend key with sending access only. Secret. |
 | `RESEND_FROM_EMAIL` | `Parmsukh <noreply@parmsukh.com>` (the domain must be verified in Resend). |
+| `RESEND_WEBHOOK_SECRET` | Optional. Signing secret of a Resend webhook pointing at `https://www.parmsukh.com/api/webhooks/resend` (events: sent, delivered, delivery delayed, bounced, complained, failed). Adds delivered/bounced results to Admin > Email delivery. Secret. |
 | `SEED_SUPERADMIN_EMAIL`, `SEED_SUPERADMIN_PASSWORD` | Create the first Super Admin. Remove the password after the first sign-in. |
 | `MSG91_AUTHKEY`, `MSG91_TEMPLATE_*` | Optional SMS (DLT-registered templates). |
 

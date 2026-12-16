@@ -84,69 +84,69 @@ model OtpVerification {
 // ───────────────────────── Doctors ─────────────────────────
 
 model Doctor {
-  id                  String               @id @default(cuid())
-  userId              String               @unique
-  user                User                 @relation(fields: [userId], references: [id])
-  code                String               @unique // DOC-001
-  slug                String               @unique
-  title               String               @default("Dr")
-  qualifications      String
-  registrationNo      String?
-  registrationBody    String?
-  specialisations     String // comma separated
-  systems             String // HOMOEOPATHY,AYURVEDA,GENERAL
-  experienceYears     Int                  @default(0)
-  languages           String               @default("English, Hindi, Punjabi")
-  fee                 Int // INR
-  followUpFee         Int                  @default(0)
-  slotMinutes         Int                  @default(20)
-  onlineAvailable     Boolean              @default(true)
-  inPersonAvailable   Boolean              @default(true)
-  phoneAvailable      Boolean              @default(true)
-  clinicLocation      String               @default("PARMSUKH, Bhatti Road, Bathinda")
-  bio                 String               @default("")
-  photoUrl            String?
-  verified            Boolean              @default(false)
-  active              Boolean              @default(true)
-  createdAt           DateTime             @default(now())
+  id                    String               @id @default(cuid())
+  userId                String               @unique
+  user                  User                 @relation(fields: [userId], references: [id])
+  code                  String               @unique // DOC-001
+  slug                  String               @unique
+  title                 String               @default("Dr")
+  qualifications        String
+  registrationNo        String?
+  registrationBody      String?
+  specialisations       String // comma separated
+  systems               String // HOMOEOPATHY,AYURVEDA,GENERAL
+  experienceYears       Int                  @default(0)
+  languages             String               @default("English, Hindi, Punjabi")
+  fee                   Int // INR
+  followUpFee           Int                  @default(0)
+  slotMinutes           Int                  @default(20)
+  onlineAvailable       Boolean              @default(true)
+  inPersonAvailable     Boolean              @default(true)
+  phoneAvailable        Boolean              @default(true)
+  clinicLocation        String               @default("PARMSUKH, Bhatti Road, Bathinda")
+  bio                   String               @default("")
+  photoUrl              String?
+  verified              Boolean              @default(false)
+  active                Boolean              @default(true)
+  createdAt             DateTime             @default(now())
   // SRS v1.3: two practitioner categories. Only APPROVED, verified and active practitioners can be booked.
-  practiceType        String               @default("NATURAL") // NATURAL | PHYSIOTHERAPY
-  status              String               @default("APPROVED") // DRAFT | SUBMITTED | APPROVED | REJECTED | SUSPENDED (admin-created practitioners stay as before)
-  selfRegistered      Boolean              @default(false)
-  statusNote          String               @default("")
+  practiceType          String               @default("NATURAL") // NATURAL | PHYSIOTHERAPY
+  status                String               @default("APPROVED") // DRAFT | SUBMITTED | APPROVED | REJECTED | SUSPENDED (admin-created practitioners stay as before)
+  selfRegistered        Boolean              @default(false)
+  statusNote            String               @default("")
   // Verification Team escalated a submitted application to a senior admin (doctors:manage); cleared by the decision.
-  verificationEscalated Boolean            @default(false)
-  submittedAt         DateTime?
-  reviewedById        String?
-  reviewedAt          DateTime?
-  bookingMode         String               @default("INSTANT") // INSTANT: confirmed at once | REQUEST: practitioner accepts or declines
-  countryCode         String               @default("IN")
+  verificationEscalated Boolean              @default(false)
+  submittedAt           DateTime?
+  reviewedById          String?
+  reviewedAt            DateTime?
+  bookingMode           String               @default("INSTANT") // INSTANT: confirmed at once | REQUEST: practitioner accepts or declines
+  countryCode           String               @default("IN")
   // Manage Practitioners SRS (2026-12-12). Qualification and experience are separate: experience is never proof of
   // qualification or registration. Creating an account or accepting an invitation never grants clinical access.
-  practitionerNo      String?              @unique // PAR-PR-00001
-  firstName           String               @default("")
-  middleName          String               @default("")
-  lastName            String               @default("")
-  displayName         String               @default("") // empty: title + first + last name
-  gender              String?
-  dob                 String?
-  category            String               @default("") // HOMOEOPATHIC | AYURVEDIC | HERBAL | NATUROPATH | PHYSIOTHERAPIST | NUTRITIONIST | YOGA | OTHER
-  categoryOther       String               @default("")
-  professionalStatus  String               @default("") // QUALIFIED | EXPERIENCED | BOTH
-  specialtyCodes      String               @default("") // comma list of SPECIALTIES codes
-  specialtyCustom     String               @default("")
-  experienceMonths    Int                  @default(0)
-  registrationExpiry  String? // YYYY-MM-DD
-  expiryAlertedAt     DateTime?
-  previousWorkplace   String               @default("")
-  onlineFee           Int                  @default(0) // 0: same as the in-person fee
-  officialEmail       String?
-  alternateMobile     String?
-  whatsapp            String?
-  homeAddressEnc      String               @default("") // encrypted JSON {street, city, state, country, postcode}
-  username            String?              @unique // dr.firstname.lastname
-  clinicalPermissions String? // comma list of PRACTITIONER_PERMISSIONS; null = the category's defaults
-  invites             PractitionerInvite[]
+  practitionerNo        String?              @unique // PAR-PR-00001
+  firstName             String               @default("")
+  middleName            String               @default("")
+  lastName              String               @default("")
+  displayName           String               @default("") // empty: title + first + last name
+  gender                String?
+  dob                   String?
+  category              String               @default("") // HOMOEOPATHIC | AYURVEDIC | HERBAL | NATUROPATH | PHYSIOTHERAPIST | NUTRITIONIST | YOGA | OTHER
+  categoryOther         String               @default("")
+  professionalStatus    String               @default("") // QUALIFIED | EXPERIENCED | BOTH
+  specialtyCodes        String               @default("") // comma list of SPECIALTIES codes
+  specialtyCustom       String               @default("")
+  experienceMonths      Int                  @default(0)
+  registrationExpiry    String? // YYYY-MM-DD
+  expiryAlertedAt       DateTime?
+  previousWorkplace     String               @default("")
+  onlineFee             Int                  @default(0) // 0: same as the in-person fee
+  officialEmail         String?
+  alternateMobile       String?
+  whatsapp              String?
+  homeAddressEnc        String               @default("") // encrypted JSON {street, city, state, country, postcode}
+  username              String?              @unique // dr.firstname.lastname
+  clinicalPermissions   String? // comma list of PRACTITIONER_PERMISSIONS; null = the category's defaults
+  invites               PractitionerInvite[]
 
   availability  DoctorAvailability[]
   locations     PractitionerLocation[]
@@ -855,35 +855,35 @@ model Country {
 // Homoeopathy, Ayurveda and Herbal & Natural education entries (SRS v4.1 §7).
 // Draft → In review → Published (approved by someone other than the author) → Withdrawn.
 model LibraryEntry {
-  id            String    @id @default(cuid())
-  slug          String    @unique
-  system        String // HOMOEOPATHY | AYURVEDA | HERBAL | WELLNESS
-  title         String
-  altNames      String    @default("") // alternative, scientific or Sanskrit names
-  summary       String // plain-language overview; never a dose
-  traditional   String    @default("") // traditional / historical description, kept apart from evidence
-  evidenceLabel String // ESTABLISHED | LIMITED | TRADITIONAL | INSUFFICIENT
-  evidenceNote  String    @default("")
-  safety        String    @default("") // warnings, contraindications, interactions, quality cautions
-  forms         String    @default("") // available forms
-  partsUsed     String    @default("") // herbs: parts of the plant used (Herbal Library SRS)
-  preparation   String    @default("") // how it is traditionally prepared (never a dose)
-  contraindications String @default("") // who should not use it
-  interactions  String    @default("") // known interactions with medicines, conditions or other herbs
-  sources       String    @default("") // one source per line
-  concerns      String    @default("") // comma-separated guidance concern keys
-  countries     String    @default("ALL") // ALL or comma-separated ISO codes where it may be shown
-  minAge        Int       @default(18) // youngest age the entry may be shown to in guidance
-  status        String    @default("DRAFT") // DRAFT | IN_REVIEW | PUBLISHED | PAUSED | WITHDRAWN (shown as Archived)
-  version       Int       @default(1)
-  authorId      String
-  reviewerId    String?
-  reviewNote    String    @default("")
-  submittedAt   DateTime?
-  publishedAt   DateTime?
-  reviewDue     String? // YYYY-MM-DD, at most 24 months after publication
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  id                String    @id @default(cuid())
+  slug              String    @unique
+  system            String // HOMOEOPATHY | AYURVEDA | HERBAL | WELLNESS
+  title             String
+  altNames          String    @default("") // alternative, scientific or Sanskrit names
+  summary           String // plain-language overview; never a dose
+  traditional       String    @default("") // traditional / historical description, kept apart from evidence
+  evidenceLabel     String // ESTABLISHED | LIMITED | TRADITIONAL | INSUFFICIENT
+  evidenceNote      String    @default("")
+  safety            String    @default("") // warnings, contraindications, interactions, quality cautions
+  forms             String    @default("") // available forms
+  partsUsed         String    @default("") // herbs: parts of the plant used (Herbal Library SRS)
+  preparation       String    @default("") // how it is traditionally prepared (never a dose)
+  contraindications String    @default("") // who should not use it
+  interactions      String    @default("") // known interactions with medicines, conditions or other herbs
+  sources           String    @default("") // one source per line
+  concerns          String    @default("") // comma-separated guidance concern keys
+  countries         String    @default("ALL") // ALL or comma-separated ISO codes where it may be shown
+  minAge            Int       @default(18) // youngest age the entry may be shown to in guidance
+  status            String    @default("DRAFT") // DRAFT | IN_REVIEW | PUBLISHED | PAUSED | WITHDRAWN (shown as Archived)
+  version           Int       @default(1)
+  authorId          String
+  reviewerId        String?
+  reviewNote        String    @default("")
+  submittedAt       DateTime?
+  publishedAt       DateTime?
+  reviewDue         String? // YYYY-MM-DD, at most 24 months after publication
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
 
   @@index([status, system])
 }
@@ -1469,19 +1469,19 @@ model CarePrescription {
 }
 
 model TreatmentPlan {
-  id              String   @id @default(cuid())
+  id              String    @id @default(cuid())
   patientId       String
   doctorId        String
   version         Int
-  previousId      String?  @unique
-  status          String   @default("ACTIVE") // ACTIVE | PAUSED | COMPLETED | DISCONTINUED | SUPERSEDED (replaced by a new version) | ENDED (before 13 Dec 2026)
+  previousId      String?   @unique
+  status          String    @default("ACTIVE") // ACTIVE | PAUSED | COMPLETED | DISCONTINUED | SUPERSEDED (replaced by a new version) | ENDED (before 13 Dec 2026)
   bodyEnc         String // goals, therapies, diet, lifestyle, review date (JSON)
-  changeReasonEnc String   @default("")
+  changeReasonEnc String    @default("")
   // Why the practitioner paused, resumed, completed or discontinued the plan (encrypted; shown to the patient).
-  statusReasonEnc String   @default("")
+  statusReasonEnc String    @default("")
   statusChangedAt DateTime?
   createdById     String
-  createdAt       DateTime @default(now())
+  createdAt       DateTime  @default(now())
 
   @@index([patientId])
 }
@@ -1539,33 +1539,40 @@ model ClinicalAccessGrant {
 /// CMS Phase 0 (15 Dec 2026): one row per email the site tried to send, so failures are visible in Admin → Email delivery.
 /// Never stores the message, links, codes or the full address: a masked address and a keyed hash (for "did X get it?").
 model EmailDelivery {
-  id                String   @id @default(cuid())
+  id                String    @id @default(cuid())
   tag               String // verify_email | reset_password | guest_code | welcome | security | notification | …
   toMasked          String
   toHash            String
-  status            String // SENT | FAILED
+  status            String // SENT | FAILED, then from the Resend webhook: DELIVERED | DELAYED | BOUNCED | COMPLAINED
   providerMessageId String?
-  error             String   @default("")
-  attempts          Int      @default(1)
-  createdAt         DateTime @default(now())
+  error             String    @default("") // the failure or bounce reason, never the message text
+  attempts          Int       @default(1) // tries made by sendEmail (it retries once on a temporary failure)
+  createdAt         DateTime  @default(now())
+  sentAt            DateTime? // accepted by Resend
+  lastEvent         String    @default("") // latest webhook event, e.g. email.delivered
+  lastEventAt       DateTime?
 
   @@index([createdAt])
   @@index([toHash])
+  @@index([providerMessageId])
 }
 
 /// CMS Phase 0 (15 Dec 2026): saved previous versions of content. A snapshot of the editable fields is kept before every
 /// save, so any earlier version can be compared and restored (restoring is itself a saved, audited edit).
 model ContentRevision {
-  id        String   @id @default(cuid())
-  entity    String // KnowledgeArticle | KnowledgeFaq | … (later phases: Product, Page, BlogPost)
-  entityId  String
-  version   Int
-  status    String
-  data      String // JSON of the editable fields
-  userId    String?
-  userName  String   @default("")
-  reason    String   @default("EDIT") // EDIT | RESTORE
-  createdAt DateTime @default(now())
+  id             String   @id @default(cuid())
+  entity         String // KnowledgeArticle | KnowledgeFaq | … (later phases: Product, Page, BlogPost)
+  entityId       String
+  version        Int
+  status         String
+  data           String // JSON of the editable fields
+  userId         String? // who wrote the text in this version (its author)
+  userName       String   @default("")
+  reason         String   @default("EDIT") // EDIT | RESTORE
+  savedById      String? // whose action kept this version: the person who saved over it or restored another version
+  savedByName    String   @default("")
+  restoredFromId String? // for RESTORE: the version that was put back
+  createdAt      DateTime @default(now())
 
   @@index([entity, entityId, createdAt])
 }

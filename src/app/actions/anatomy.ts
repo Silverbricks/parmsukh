@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { audit } from "@/lib/audit";
-import { can } from "@/lib/rbac";
+import { can, canEditItem } from "@/lib/rbac";
 import { str } from "@/lib/format";
 import { readUpload, removeUpload, storeImageUpload } from "@/lib/files";
 import { KNOWLEDGE_ACTIONS, isKnowledgeEditable, knowledgeActionProblem, type KnowledgeAction } from "@/lib/knowledge";
@@ -47,6 +47,7 @@ export async function saveAnatomyPage(_: FormState, fd: FormData): Promise<FormS
     const before = await db.anatomyPage.findUnique({ where: { id } });
     if (!before) return { error: t("anatomy.admin.notFound") };
     if (!isKnowledgeEditable(before.status)) return { error: t("anatomy.admin.problem.notDraft") };
+    if (!canEditItem(s.role, s.uid, before.authorId)) return { error: t("adminCms.notYours") };
     if (before.slug !== data.slug && before.publishedAt) return { error: t("anatomy.admin.problem.slugLocked") }; // a published address stays (URL SRS)
     await db.anatomyPage.update({ where: { id }, data });
     await audit(s, "ANATOMY_PAGE_UPDATE", "AnatomyPage", id, {
@@ -124,6 +125,7 @@ export async function saveDiagram(_: FormState, fd: FormData): Promise<FormState
     const before = await db.anatomyDiagram.findUnique({ where: { id } });
     if (!before || before.pageId !== pageId) { if (image) await removeUpload(image.imageFile); return { error: t("anatomy.admin.notFound") }; }
     if (!isKnowledgeEditable(before.status)) { if (image) await removeUpload(image.imageFile); return { error: t("anatomy.admin.problem.notDraft") }; }
+    if (!canEditItem(s.role, s.uid, before.authorId)) { if (image) await removeUpload(image.imageFile); return { error: t("adminCms.notYours") }; }
     await db.anatomyDiagram.update({ where: { id }, data: { ...data, ...(image ?? {}) } });
     if (image && before.imageFile) await removeUpload(before.imageFile);
     await audit(s, "ANATOMY_DIAGRAM_UPDATE", "AnatomyDiagram", id, { newImage: !!image, licence: data.licence });
@@ -142,6 +144,7 @@ export async function saveHotspots(_: FormState, fd: FormData): Promise<FormStat
   const d = await db.anatomyDiagram.findUnique({ where: { id: str(fd, "id") } });
   if (!d) return { error: t("anatomy.admin.notFound") };
   if (!isKnowledgeEditable(d.status)) return { error: t("anatomy.admin.problem.notDraft") };
+  if (!canEditItem(s.role, s.uid, d.authorId)) return { error: t("adminCms.notYours") };
   const spots = parseHotspots(String(fd.get("hotspots") ?? "[]"));
   await db.anatomyDiagram.update({ where: { id: d.id }, data: { hotspots: JSON.stringify(spots) } });
   await audit(s, "ANATOMY_HOTSPOTS_UPDATE", "AnatomyDiagram", d.id, { count: spots.length });

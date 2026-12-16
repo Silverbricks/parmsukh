@@ -3,7 +3,7 @@ import { ContentHistory } from "@/components/content-history";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
-import { can } from "@/lib/rbac";
+import { can, canEditItem } from "@/lib/rbac";
 import { ActionForm } from "@/components/action-form";
 import { Badge, Notice, PageHeader } from "@/components/ui";
 import { ConditionForm } from "@/components/condition-form";
@@ -29,13 +29,13 @@ export default async function ConditionAdmin({ params }: { params: Promise<{ id:
   const people = await db.user.findMany({ where: { id: { in: [c.authorId, c.reviewerId].filter((x): x is string => !!x) } }, select: { id: true, name: true } });
   const nameOf = (uid: string | null) => people.find((u) => u.id === uid)?.name ?? "—";
   const problems = conditionProblems({ ...c, groups: await groupRefs() });
-  const allowed = (Object.keys(ENTRY_ACTIONS) as EntryAction[]).filter((a) => ENTRY_ACTIONS[a].from.includes(c.status) && can(s.role, ENTRY_ACTIONS[a].perm) && !(a === "APPROVE" && c.authorId === s.uid));
-  const editable = isEditable(c.status) && can(s.role, "content:edit");
+  const allowed = (Object.keys(ENTRY_ACTIONS) as EntryAction[]).filter((a) => ENTRY_ACTIONS[a].from.includes(c.status) && can(s.role, ENTRY_ACTIONS[a].perm) && !(a === "APPROVE" && c.authorId === s.uid) && !((a === "SUBMIT" || a === "REVISE") && !canEditItem(s.role, s.uid, c.authorId)));
+  const editable = isEditable(c.status) && canEditItem(s.role, s.uid, c.authorId);
   return (
     <div className="space-y-6">
       <PageHeader title={c.name} sub={c.reviewerId ? t("adminContent.common.versionAuthorReviewer", { version: c.version, author: nameOf(c.authorId), reviewer: nameOf(c.reviewerId) }) : t("adminContent.common.versionAuthor", { version: c.version, author: nameOf(c.authorId) })}
         actions={c.status === "PUBLISHED" ? <Link href={`/conditions/${c.slug}`} className="btn-outline" target="_blank">{t("adminContent.conditions.viewPublic")}</Link> : undefined} />
-      <AddressEditor entity="HealthCondition" id={c.id} slug={c.slug} path={`/conditions/${c.slug}`} />
+      {can(s.role, "content:editAll") && <AddressEditor entity="HealthCondition" id={c.id} slug={c.slug} path={`/conditions/${c.slug}`} />}
       <div className="card space-y-3" data-testid="condition-workflow">
         <div className="flex flex-wrap items-center gap-3"><h2 className="section-title">{t("adminContent.common.review")}</h2><Badge s={ENTRY_STATUS_BADGE[c.status] ?? "PENDING"} text={t.label("adminContent.status", c.status, ENTRY_STATUS_LABELS[c.status] ?? c.status)} />
           {c.publishedAt && <span className="text-xs text-charcoal-500">{t("adminContent.common.published", { published: fmtDateTime(c.publishedAt, intl), due: fmtDate(c.reviewDue, intl) })}</span>}</div>

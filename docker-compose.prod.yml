@@ -21,6 +21,8 @@ services:
       # guest codes. Store RESEND_API_KEY as a secret in Coolify (sending access only). See README "Email (Resend)".
       - RESEND_API_KEY=${RESEND_API_KEY}
       - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-Parmsukh <noreply@parmsukh.com>}
+      # Optional: Resend webhook signing secret (whsec_…) for delivered/bounced results in Admin > Email delivery.
+      - RESEND_WEBHOOK_SECRET=${RESEND_WEBHOOK_SECRET:-}
       # Optional MSG91 text messages for booking/order updates (DLT-approved templates).
       - MSG91_AUTHKEY=${MSG91_AUTHKEY:-}
       - MSG91_TEMPLATE_BOOKING_CONFIRMED=${MSG91_TEMPLATE_BOOKING_CONFIRMED:-}

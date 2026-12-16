@@ -14,7 +14,7 @@ export async function generateMetadata() {
 
 /** Condition groups: add, rename (English, Hindi, Punjabi), reorder and switch off, without code changes. */
 export default async function ConditionGroups() {
-  await requirePermission("content:edit");
+  await requirePermission("site:manage");
   const t = await getT();
   const groups = await conditionGroups();
   const used = new Map((await db.healthCondition.groupBy({ by: ["category", "subgroup"], _count: true })).map((r) => [`${r.category}/${r.subgroup}`, r._count]));

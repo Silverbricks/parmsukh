@@ -2,10 +2,10 @@
  "dash": {
   "welcome": "Welcome, {name}",
   "control": "PARMSUKH – website and business control centre",
-  "medicines": "Medicines",
+  "medicines": "Medicines on sale",
   "articles": "Published health articles",
-  "orders": "Orders",
-  "customers": "Customers",
+  "orders": "Orders (all time)",
+  "customers": "Patients & customers",
   "pending": "Waiting for review",
   "quick": "Quick actions",
   "qMedicine": "Add medicine or product",
@@ -38,7 +38,7 @@
   "failedWeek": "Failed in the last 7 days",
   "search": "Find emails to one address",
   "searchPlaceholder": "name@example.com",
-  "onlyFailed": "Failed only",
+  "onlyFailed": "Show emails that did not arrive",
   "searchBtn": "Show",
   "clear": "Clear",
   "privacy": "The log keeps no message text, links or codes, and only a masked address. To check one person, type their full address above.",
@@ -46,7 +46,7 @@
   "type": "Email",
   "to": "To",
   "status": "Result",
-  "detail": "Delivery id or error",
+  "detail": "Reason or delivery id",
   "sent": "Sent",
   "failed": "Failed",
   "attempts": "{n} attempts",
@@ -62,7 +62,29 @@
    "practitioner_invite": "Practitioner invitation",
    "practitioner_reset": "Practitioner password link",
    "email": "Other"
-  }
+  },
+  "webhookOn": "Delivery updates from Resend are on (last update: {when}).",
+  "webhookOff": "Delivery updates from Resend are off: the log shows whether Resend accepted each email, not whether it arrived. To switch them on, add a Resend webhook for this site and set RESEND_WEBHOOK_SECRET.",
+  "never": "none yet",
+  "any": "Any",
+  "period": "Period",
+  "days": {
+   "7": "Last 7 days",
+   "30": "Last 30 days",
+   "90": "Last 90 days",
+   "all": "All"
+  },
+  "st": {
+   "SENT": "Accepted",
+   "DELIVERED": "Delivered",
+   "DELAYED": "Delayed",
+   "FAILED": "Failed",
+   "BOUNCED": "Bounced",
+   "COMPLAINED": "Marked as spam"
+  },
+  "tries": "Tries",
+  "sentAt": "Accepted {when}",
+  "latest100": "Showing the latest 100. Narrow the filters to see older emails."
  },
  "rev": {
   "title": "Previous versions",
@@ -91,6 +113,14 @@
    "question": "Question",
    "answer": "Answer",
    "articleSlug": "Linked article"
-  }
+  },
+  "restoredBy": "{name} restored the version saved {from} on {when}; the text it replaced is kept here."
+ },
+ "notYours": "You can only change content you wrote. Ask a Content Administrator to change this.",
+ "error": {
+  "title": "This page could not load",
+  "body": "Nothing was changed. Try again; if it keeps happening, tell the site administrator and give them the reference below.",
+  "ref": "Reference: {ref}",
+  "retry": "Try again"
  }
 }

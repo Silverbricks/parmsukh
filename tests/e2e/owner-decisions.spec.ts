@@ -123,7 +123,8 @@ test("Verification Team asks for more evidence and escalates; only a senior admi
   await doc.locator("input[name=note]").fill("Please upload the final-year mark sheet.");
   await doc.getByRole("button", { name: "Save review" }).click();
   await expect(doc).toContainText("More evidence requested");
-  expect((await db.practitionerDocument.findFirstOrThrow({ where: { doctorId: id } })).status).toBe("MORE_INFO");
+  // The words above are also the chosen option's label, so wait for the save itself rather than read too early.
+  await expect.poll(async () => (await db.practitionerDocument.findFirstOrThrow({ where: { doctorId: id } })).status).toBe("MORE_INFO");
 
   await page.goto(`/admin/practitioners/${id}`);
   const review = page.getByTestId("practitioner-review");

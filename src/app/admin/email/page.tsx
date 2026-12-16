@@ -12,24 +12,42 @@ import { LOCALES } from "@/i18n/config";
 
 export const dynamic = "force-dynamic";
 
+const STATUSES = ["SENT", "DELIVERED", "DELAYED", "FAILED", "BOUNCED", "COMPLAINED"] as const;
+const PROBLEM_STATUSES = ["FAILED", "BOUNCED", "COMPLAINED"];
+const DAYS = ["7", "30", "90", "all"] as const;
+const BADGE: Record<string, string> = { SENT: "COMPLETED", DELIVERED: "COMPLETED", DELAYED: "PENDING" };
+
 /**
- * /admin/email (CMS Phase 0, 15 Dec 2026): is email set up, how many emails went out or failed this week, and the latest
- * attempts. Search by full address uses the keyed hash, so the log never holds the address itself.
+ * /admin/email (CMS Phase 0, 15–16 Dec 2026): is email set up, are Resend delivery updates switched on, how many emails went
+ * out or failed this week, and the attempts filtered by address, result, type and period. Search by full address uses the
+ * keyed hash, so the log never holds the address itself.
  */
-export default async function EmailDeliveryPage({ searchParams }: { searchParams: Promise<{ q?: string; failed?: string }> }) {
+export default async function EmailDeliveryPage({ searchParams }: { searchParams: Promise<{ q?: string; failed?: string; status?: string; tag?: string; days?: string }> }) {
   const s = await requirePermission("notifications:manage");
   const [t, sp] = await Promise.all([getT(), searchParams]);
   const intl = LOCALES[await getLocale()].intl;
   const q = (sp.q ?? "").trim().slice(0, 200);
-  const failedOnly = sp.failed === "1";
+  // ?failed=1 (the alert banner link) means every email that did not arrive.
+  const status = sp.failed === "1" ? "PROBLEMS" : (STATUSES as readonly string[]).includes(sp.status ?? "") ? sp.status! : "";
+  const tag = (sp.tag ?? "").slice(0, 40);
+  const days = (DAYS as readonly string[]).includes(sp.days ?? "") ? sp.days! : "30";
   const since = new Date(Date.now() - 7 * 864e5);
-  const where = { ...(q ? { toHash: emailHash(q) } : {}), ...(failedOnly ? { status: "FAILED" } : {}) };
-  const [problems, sent, failed, rows] = await Promise.all([
+  const where = {
+    ...(q ? { toHash: emailHash(q) } : {}),
+    ...(status === "PROBLEMS" ? { status: { in: PROBLEM_STATUSES } } : status ? { status } : {}),
+    ...(tag ? { tag } : {}),
+    ...(days !== "all" ? { createdAt: { gte: new Date(Date.now() - Number(days) * 864e5) } } : {}),
+  };
+  const [problems, sent, failed, rows, tags, lastEvent] = await Promise.all([
     checkEmailConfig(),
-    db.emailDelivery.count({ where: { status: "SENT", createdAt: { gte: since } } }),
-    db.emailDelivery.count({ where: { status: "FAILED", createdAt: { gte: since } } }),
+    db.emailDelivery.count({ where: { status: { in: ["SENT", "DELIVERED", "DELAYED"] }, createdAt: { gte: since } } }),
+    db.emailDelivery.count({ where: { status: { in: PROBLEM_STATUSES }, createdAt: { gte: since } } }),
     db.emailDelivery.findMany({ where, orderBy: { createdAt: "desc" }, take: 100 }),
+    db.emailDelivery.findMany({ distinct: ["tag"], select: { tag: true }, orderBy: { tag: "asc" } }),
+    db.emailDelivery.findFirst({ where: { lastEventAt: { not: null } }, orderBy: { lastEventAt: "desc" }, select: { lastEventAt: true } }),
   ]);
+  const webhookOn = !!process.env.RESEND_WEBHOOK_SECRET?.trim();
+  const filtered = !!(q || status || tag || days !== "30");
   return (
     <div className="space-y-6">
       <PageHeader title={t("adminCms.email.title")} sub={t("adminCms.email.sub")} />
@@ -38,6 +56,11 @@ export default async function EmailDeliveryPage({ searchParams }: { searchParams
         {problems.length
           ? <ul className="list-disc rounded-lg bg-red-50 py-2 pl-8 pr-3 text-sm text-red-800">{problems.map((p) => <li key={p}>{p}</li>)}</ul>
           : <p className="rounded-lg bg-forest-50 px-3 py-2 text-sm text-forest-800">{t("adminCms.email.setupOk")}</p>}
+        <p className="text-sm text-charcoal-700" data-testid="email-webhook">
+          {webhookOn
+            ? t("adminCms.email.webhookOn", { when: lastEvent?.lastEventAt ? fmtDateTime(lastEvent.lastEventAt, intl) : t("adminCms.email.never") })
+            : t("adminCms.email.webhookOff")}
+        </p>
         {can(s.role, "clinic:manage") && <ActionForm action={sendTestEmail} submit={t("admin.settings.test")} pendingText={t("admin.settings.checking")} submitClass="btn-outline"><span /></ActionForm>}
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -45,31 +68,58 @@ export default async function EmailDeliveryPage({ searchParams }: { searchParams
         <Stat label={t("adminCms.email.failedWeek")} value={failed} tone={failed ? "red" : "forest"} href="/admin/email?failed=1" />
       </div>
       <div className="card space-y-4">
-        <form method="get" className="flex flex-wrap items-end gap-3" role="search">
-          <label className="block min-w-64 flex-1"><span className="label">{t("adminCms.email.search")}</span>
+        <form method="get" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5 lg:items-end" role="search">
+          <label className="block lg:col-span-2"><span className="label">{t("adminCms.email.search")}</span>
             <input className="input" type="email" name="q" defaultValue={q} placeholder={t("adminCms.email.searchPlaceholder")} /></label>
-          <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="failed" value="1" defaultChecked={failedOnly} /> {t("adminCms.email.onlyFailed")}</label>
-          <button className="btn-primary" type="submit">{t("adminCms.email.searchBtn")}</button>
-          {(q || failedOnly) && <Link href="/admin/email" className="text-sm underline">{t("adminCms.email.clear")}</Link>}
+          <label className="block"><span className="label">{t("adminCms.email.status")}</span>
+            <select className="input" name="status" defaultValue={status === "PROBLEMS" ? "" : status}>
+              <option value="">{t("adminCms.email.any")}</option>
+              {STATUSES.map((x) => <option key={x} value={x}>{t(`adminCms.email.st.${x}`)}</option>)}
+            </select></label>
+          <label className="block"><span className="label">{t("adminCms.email.type")}</span>
+            <select className="input" name="tag" defaultValue={tag}>
+              <option value="">{t("adminCms.email.any")}</option>
+              {tags.map((x) => <option key={x.tag} value={x.tag}>{t.label("adminCms.email.tag", x.tag, x.tag)}</option>)}
+            </select></label>
+          <label className="block"><span className="label">{t("adminCms.email.period")}</span>
+            <select className="input" name="days" defaultValue={days}>
+              {DAYS.map((d) => <option key={d} value={d}>{t(`adminCms.email.days.${d}`)}</option>)}
+            </select></label>
+          <div className="flex items-center gap-3 lg:col-span-5">
+            <button className="btn-primary" type="submit">{t("adminCms.email.searchBtn")}</button>
+            <Link href="/admin/email?failed=1" className="text-sm underline">{t("adminCms.email.onlyFailed")}</Link>
+            {(filtered || sp.failed === "1") && <Link href="/admin/email" className="text-sm underline">{t("adminCms.email.clear")}</Link>}
+          </div>
         </form>
         <Notice tone="info">{t("adminCms.email.privacy")}</Notice>
         <div className="overflow-x-auto">
           <table className="w-full text-sm" data-testid="email-log">
-            <thead><tr className="text-left text-charcoal-500"><th className="py-2 pr-3">{t("adminCms.email.when")}</th><th className="pr-3">{t("adminCms.email.type")}</th><th className="pr-3">{t("adminCms.email.to")}</th><th className="pr-3">{t("adminCms.email.status")}</th><th>{t("adminCms.email.detail")}</th></tr></thead>
+            <thead><tr className="text-left text-charcoal-500">
+              <th className="py-2 pr-3">{t("adminCms.email.when")}</th><th className="pr-3">{t("adminCms.email.type")}</th><th className="pr-3">{t("adminCms.email.to")}</th>
+              <th className="pr-3">{t("adminCms.email.status")}</th><th className="pr-3">{t("adminCms.email.tries")}</th><th>{t("adminCms.email.detail")}</th>
+            </tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id} className="border-t border-ivory-200 align-top">
                   <td className="py-2 pr-3 whitespace-nowrap">{fmtDateTime(r.createdAt, intl)}</td>
                   <td className="pr-3">{t.label("adminCms.email.tag", r.tag, r.tag)}</td>
                   <td className="pr-3">{r.toMasked}</td>
-                  <td className="pr-3"><Badge s={r.status === "SENT" ? "COMPLETED" : "CANCELLED"} text={t(`adminCms.email.${r.status === "SENT" ? "sent" : "failed"}`)} /></td>
-                  <td className="break-words text-charcoal-700">{r.status === "SENT" ? r.providerMessageId : r.error}{r.attempts > 1 && <span className="text-charcoal-500"> · {t("adminCms.email.attempts", { n: r.attempts })}</span>}</td>
+                  <td className="pr-3 whitespace-nowrap">
+                    <Badge s={BADGE[r.status] ?? "CANCELLED"} text={t.label("adminCms.email.st", r.status, r.status)} />
+                    {r.lastEventAt && <div className="mt-1 text-xs text-charcoal-500">{fmtDateTime(r.lastEventAt, intl)}</div>}
+                  </td>
+                  <td className="pr-3">{r.attempts}</td>
+                  <td className="break-words text-charcoal-700">
+                    {r.error || r.providerMessageId || "—"}
+                    {r.sentAt && <div className="text-xs text-charcoal-500">{t("adminCms.email.sentAt", { when: fmtDateTime(r.sentAt, intl) })}</div>}
+                  </td>
                 </tr>
               ))}
-              {!rows.length && <tr><td colSpan={5} className="py-3 text-charcoal-500">{t("adminCms.email.none")}</td></tr>}
+              {!rows.length && <tr><td colSpan={6} className="py-3 text-charcoal-500">{t("adminCms.email.none")}</td></tr>}
             </tbody>
           </table>
         </div>
+        {rows.length === 100 && <p className="text-xs text-charcoal-500">{t("adminCms.email.latest100")}</p>}
       </div>
     </div>
   );

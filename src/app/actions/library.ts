@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { audit } from "@/lib/audit";
-import { can } from "@/lib/rbac";
+import { can, canEditItem } from "@/lib/rbac";
 import { istNow, str } from "@/lib/format";
 import { CONCERNS, ENTRY_ACTIONS, ENTRY_NOTE_REQUIRED, EVIDENCE_LABELS, LIBRARY_SYSTEMS, checkEntryAction, entryProblems, isEditable, reviewDueFrom, splitList, type EntryAction } from "@/lib/library";
 import type { FormState } from "./auth";
@@ -46,6 +46,7 @@ export async function saveEntry(_: FormState, fd: FormData): Promise<FormState> 
     const e = await db.libraryEntry.findUnique({ where: { id } });
     if (!e) return { error: t("adminContent.library.notFound") };
     if (!isEditable(e.status)) return { error: t("adminContent.library.onlyDrafts") };
+    if (!canEditItem(s.role, s.uid, e.authorId)) return { error: t("adminCms.notYours") };
     await db.libraryEntry.updateMany({ where: { id, status: e.status }, data });
     await audit(s, "LIBRARY_ENTRY_UPDATED", "LibraryEntry", id);
     revalidatePath(`/admin/library/${id}`);
