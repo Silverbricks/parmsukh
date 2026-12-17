@@ -60,7 +60,8 @@ export function startFakeResend(port, onMail, onSms = () => {}) {
       json(res, 200, { id });
     });
   });
-  return new Promise((resolve) => server.listen(port, "127.0.0.1", () => resolve(server)));
+  // FAKE_RESEND_HOST=0.0.0.0 only for the staging sandbox container (reachable on its private Docker network only).
+  return new Promise((resolve) => server.listen(port, process.env.FAKE_RESEND_HOST || "127.0.0.1", () => resolve(server)));
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {

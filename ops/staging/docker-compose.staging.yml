@@ -1,0 +1,46 @@
+# PARMSUKH staging (owner-approved 17 Dec 2026). A separate copy of the site for testing releases before production.
+#   - own Docker project (parmsukh-staging), own database volume, own secrets (/opt/parmsukh-staging/.env.staging);
+#   - listens on 127.0.0.1:3160 only: reach it through an SSH tunnel (ssh -L 3160:127.0.0.1:3160 <server>,
+#     then http://localhost:3160). No nginx or DNS change; never indexed by search engines;
+#   - every email and SMS goes to the "sandbox" container below (a stand-in for Resend, Twilio and MSG91), never to a
+#     real person; ops/staging/inbox.sh lists what was "sent";
+#   - TEST data only (prisma/seed-staging.ts). Never copy the production database here.
+# Started by ops/staging/staging-up.sh.
+name: parmsukh-staging
+services:
+  app:
+    build: ../..
+    restart: unless-stopped
+    env_file: /opt/parmsukh-staging/.env.staging
+    environment:
+      PARMSUKH_ENV: staging
+      APP_URL: http://localhost:3160
+      DEV_SHOW_OTP: "false"
+      DATABASE_URL: file:/data/parmsukh.db
+      STORAGE_DIR: /data/storage
+      RESEND_API_KEY: re_test_0123456789abcdef
+      RESEND_API_BASE: http://sandbox:2632
+      RESEND_FROM_EMAIL: PARMSUKH STAGING <noreply@staging.parmsukh.test>
+      SMS_PROVIDER: twilio
+      TWILIO_ACCOUNT_SID: ACtest0000000000000000000000000000
+      TWILIO_AUTH_TOKEN: twilio-test-token
+      TWILIO_FROM: "+15005550006"
+      TWILIO_API_BASE: http://sandbox:2632
+    ports: ["127.0.0.1:3160:3000"]
+    volumes: ["staging-data:/data"]
+    depends_on: [sandbox]
+    mem_limit: 1g
+  sandbox:
+    image: node:22-bookworm-slim
+    restart: unless-stopped
+    working_dir: /h
+    command: ["node", "fake-resend.mjs", "2632", "/sandbox/mail"]
+    environment:
+      FAKE_RESEND_HOST: 0.0.0.0
+    volumes:
+      - ../../tests/helpers:/h:ro
+      - staging-sandbox:/sandbox
+    mem_limit: 128m
+volumes:
+  staging-data:
+  staging-sandbox:
