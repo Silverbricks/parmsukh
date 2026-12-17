@@ -37,7 +37,7 @@ Online payment for appointments is not built yet (appointments stay pay-at-clini
 ### Go-live runbook (owner approval needed at each ★)
 
 1. ★ Razorpay account KYC complete; in the Razorpay dashboard (Test mode) create API keys and a webhook to
-   `https://parmsukh.com/api/payments/webhook/razorpay` with events payment.captured, payment.failed, order.paid,
+   `https://www.parmsukh.com/api/payments/webhook/razorpay` (www: the bare domain redirects, and providers do not follow redirects) with events payment.captured, payment.failed, order.paid,
    refund.processed, refund.failed, and a webhook secret.
 2. Put the **test** keys in `/opt/parmsukh-staging/.env.staging` (replacing the stand-in lines), restart staging, and run a
    test payment, a failure, a refund and a duplicate-webhook check on staging (the webhook needs a public address: use the
@@ -45,7 +45,7 @@ Online payment for appointments is not built yet (appointments stay pay-at-clini
 3. ★ Owner approves live payments. Add the **live** keys and `PAYMENTS_LIVE=on` to production `.env` (on the server,
    by the owner or with the owner present), redeploy, then choose Razorpay for India in Admin › Countries.
 4. One real low-value payment by the owner, refunded from Admin, before announcing.
-5. Stripe: the same steps with `https://parmsukh.com/api/payments/webhook/stripe` and events checkout.session.completed,
+5. Stripe: the same steps with `https://www.parmsukh.com/api/payments/webhook/stripe` and events checkout.session.completed,
    checkout.session.async_payment_succeeded, checkout.session.async_payment_failed, checkout.session.expired, refund.updated.
 
 ## 2. AI features
