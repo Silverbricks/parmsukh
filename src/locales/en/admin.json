@@ -43,6 +43,7 @@
   "VERIFICATION_TEAM": "Verification Team",
   "CONTENT_WRITER": "Content Writer",
   "CONTENT_ADMIN": "Content Administrator",
+  "PRIVACY_OFFICER": "Privacy Officer",
   "SEO_MANAGER": "SEO Manager"
  },
  "dash": {
@@ -573,6 +574,7 @@
   "practitioners": "Practitioners",
   "seo": "SEO & marketing",
   "users": "Users & roles",
-  "settings": "Settings & compliance"
+  "settings": "Settings & compliance",
+  "privacy": "Privacy & stories"
  }
 }

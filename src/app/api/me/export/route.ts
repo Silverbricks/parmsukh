@@ -27,8 +27,9 @@ export async function GET() {
   });
   const orders = await db.order.findMany({ where: { userId: s.uid }, include: { items: true } });
   const care = p ? await careExport(p.id) : null;
+  const privacy = await privacyExport(s.uid);
   await audit(s, "DATA_EXPORT", "Patient", p?.id);
-  return new NextResponse(JSON.stringify({ exportedAt: new Date().toISOString(), patient: p, orders, care }, null, 2), {
+  return new NextResponse(JSON.stringify({ exportedAt: new Date().toISOString(), patient: p, orders, care, privacy }, null, 2), {
     headers: { "Content-Type": "application/json", "Content-Disposition": `attachment; filename="parmsukh-${p?.patientCode}.json"`, "Cache-Control": "no-store" },
   });
 }
@@ -51,5 +52,22 @@ async function careExport(patientId: string) {
     followUps: followUps.map((f) => ({ dueDate: f.dueDate, status: f.status, purpose: open(f.purposeEnc) })),
     improvement: entries.map((e) => ({ at: e.createdAt, level: ready ? unseal<{ level?: string }>(e.bodyEnc)?.level ?? null : null })),
     documents: docs.map((d) => ({ title: open(d.titleEnc), category: d.category, version: d.version, replaced: d.replaced, uploadedAt: d.createdAt })),
+  };
+}
+
+/** Privacy release P1: the patient's own privacy cases (with the notes shared with them), story consents and story submissions. */
+async function privacyExport(userId: string) {
+  const { openJson } = await import("@/lib/stories");
+  const [cases, consents, submissions] = await Promise.all([
+    db.privacyCase.findMany({ where: { userId }, include: { notes: { where: { visibleToCustomer: true } } } }),
+    db.storyConsent.findMany({ where: { userId } }),
+    db.storySubmission.findMany({ where: { userId } }),
+  ]);
+  return {
+    cases: cases.map((c) => ({ ref: c.ref, kind: c.kind, status: c.status, createdAt: c.createdAt, request: openJson(c.sealed), updates: c.notes.map((n) => ({ at: n.createdAt, text: openJson<{ text: string }>(n.sealed)?.text ?? null })) })),
+    storyConsents: consents.map((c) => ({ ref: c.ref, formVersion: c.formVersion, method: c.method, status: c.status, signedAt: c.createdAt, expiresAt: c.expiresAt, withdrawnAt: c.withdrawnAt, onBehalf: c.onBehalf,
+      answers: { condition: c.condition, treatment: c.treatment, outcomes: c.outcomes, website: c.website, articles: c.articles, social: c.social, marketing: c.marketing, photos: c.photos, videos: c.videos, documents: c.documents, attribution: c.attribution },
+      signer: openJson(c.sealedSigner) })),
+    storySubmissions: submissions.map((x) => ({ ref: x.ref, status: x.status, createdAt: x.createdAt, story: openJson(x.sealed) })),
   };
 }

@@ -10,6 +10,7 @@ import { concernChoices } from "@/lib/private-data";
 import { Breadcrumbs } from "@/components/knowledge/chrome";
 import { KnowledgeDisclaimer } from "@/components/knowledge/article-body";
 import { PrivateHelpForm } from "./form";
+import { PrivacyPromise } from "@/components/privacy-note";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata() {
@@ -43,6 +44,7 @@ export default async function PrivateHelp({ searchParams }: { searchParams: Prom
           : <PrivateHelpForm member={!!s} choices={choices} concern={concern} countries={countries} />}
         {!s && ready && <p className="mt-4 text-sm text-charcoal-600"><Link href="/login?next=/health/mens-health/private-help" className="underline">{t("mens.private.signIn")}</Link></p>}
       </div>
+      <div className="mt-6"><PrivacyPromise /></div>
       <div className="mt-6"><KnowledgeDisclaimer t={t} system="MENS_HEALTH" /></div>
     </div>
   );

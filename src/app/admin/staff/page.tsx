@@ -16,7 +16,7 @@ export default async function Staff() {
   const role = (r: string) => t.label("admin.role", r, ROLE_LABELS[r as Role]);
   const users = await db.user.findMany({ where: { role: { not: "PATIENT" } }, orderBy: [{ role: "asc" }, { name: "asc" }] });
   // Only roles this staff member may hand out (never more access than they hold themselves).
-  const roles = (["DOCTOR_ADMIN", "RECEPTIONIST", "STORE_MANAGER", "ORDER_MANAGER", "CONTENT_REVIEWER", "ENQUIRY_COORDINATOR", "PLATFORM_ADMIN", "VERIFICATION_TEAM", "CONTENT_WRITER", "CONTENT_ADMIN", "SEO_MANAGER", "SUPER_ADMIN"] as Role[]).filter((r) => canManageRole(s.role, r));
+  const roles = (["DOCTOR_ADMIN", "RECEPTIONIST", "STORE_MANAGER", "ORDER_MANAGER", "CONTENT_REVIEWER", "ENQUIRY_COORDINATOR", "PLATFORM_ADMIN", "VERIFICATION_TEAM", "CONTENT_WRITER", "CONTENT_ADMIN", "SEO_MANAGER", "PRIVACY_OFFICER", "SUPER_ADMIN"] as Role[]).filter((r) => canManageRole(s.role, r));
   const activity = await db.auditLog.groupBy({ by: ["userId"], _max: { createdAt: true }, _count: true, where: { userId: { in: users.map((u) => u.id) } } });
   return (
     <div className="space-y-6">

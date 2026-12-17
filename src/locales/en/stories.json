@@ -1,0 +1,216 @@
+{
+ "meta": {
+  "title": "Patient Stories – Real Experiences, Protected Privacy",
+  "description": "Health experiences shared with the patient's permission, reviewed for privacy and clinical accuracy, and clearly labelled."
+ },
+ "hero": {
+  "eyebrow": "Privacy protected",
+  "title": "Real Experiences, Protected Privacy",
+  "intro": "Learn from real-world health concerns and treatment experiences without revealing anyone's personal identity.",
+  "explore": "Explore Health Stories",
+  "share": "Share Your Experience",
+  "promise": "Our Privacy Promise",
+  "manage": "Correct or withdraw a story"
+ },
+ "statement": {
+  "title": "Our Patient Stories – Real Experiences, Protected Privacy",
+  "p1": "At PARMSUKH, we believe that genuine patient experiences can help educate, inform and inspire others.",
+  "p2": "We may share genuine patient experiences, treatment journeys and health-related stories for educational and informational purposes, but only with appropriate permission from the individuals concerned.",
+  "p3": "We respect every patient's privacy and dignity.",
+  "i1": "We will seek explicit permission before publishing genuine patient stories.",
+  "i2": "We will explain how the information will be used and where it may appear.",
+  "i3": "Patients may choose anonymous or fictional attribution.",
+  "i4": "We will take reasonable steps to remove identifying information.",
+  "i5": "Photographs, videos and other personal materials require separate permission.",
+  "i6": "Giving permission is voluntary and does not affect access to treatment or services.",
+  "i7": "Patients may withdraw their permission, subject to applicable legal requirements and the practical limitations of previously distributed material.",
+  "fictional": "Fictional and reconstructed educational examples will be clearly identified.",
+  "commit": "Our commitment is to share health knowledge responsibly, protect patient confidentiality and respect individual choices.",
+  "limits": "Changing a name or place does not on its own make a story anonymous, so our privacy reviewers also remove dates, occupations, family details, photographs and unusual circumstances that could identify someone."
+ },
+ "class": {
+  "GENUINE_REAL_NAME": "Genuine patient story",
+  "GENUINE_ANONYMOUS": "Genuine patient story – anonymous",
+  "GENUINE_FICTIONAL_NAME": "Genuine patient story – name and place changed",
+  "RECONSTRUCTED": "Reconstructed educational case",
+  "ILLUSTRATIVE": "Illustrative example – fictional"
+ },
+ "classHint": {
+  "GENUINE_REAL_NAME": "A real patient's experience, published with their written permission and the name they chose.",
+  "GENUINE_ANONYMOUS": "A real patient's experience, published with their written permission and without their name.",
+  "GENUINE_FICTIONAL_NAME": "A real patient's experience, published with their written permission; the name and place are invented to protect them.",
+  "RECONSTRUCTED": "An educational case built from verified clinical information. It is not one person's story.",
+  "ILLUSTRATIVE": "A fictional example written to explain a health topic. It is not a real patient."
+ },
+ "cat": {
+  "HEALTH_CONDITIONS": "Health conditions",
+  "HERBAL": "Herbal care",
+  "HOMOEOPATHY": "Homoeopathy",
+  "AYURVEDA": "Ayurveda",
+  "TREATMENT": "Treatment stories",
+  "EXPERIENCE": "Patient experiences"
+ },
+ "list": {
+  "title": "Stories",
+  "search": "Search stories",
+  "allCategories": "All categories",
+  "allTypes": "All story types",
+  "filter": "Show",
+  "emptyTitle": "Stories will appear here",
+  "empty": "No stories have been published yet. Each story is published only with the patient's permission and after privacy and clinical review.",
+  "noMatch": "No stories match your search.",
+  "read": "Read Full Story",
+  "prev": "Previous",
+  "next": "Next",
+  "page": "Page {page} of {pages}"
+ },
+ "detail": {
+  "published": "Published {date}",
+  "disclaimer": "Educational information only. Individual health outcomes vary. Stories do not replace professional medical advice.",
+  "back": "All stories",
+  "real": "Shared by {name}",
+  "fictional": "Name and place changed: “{name}”, {place}",
+  "anonymous": "Shared anonymously",
+  "correct": "Request a correction or removal",
+  "media": "Materials shared with permission"
+ },
+ "submit": {
+  "title": "Share Your Experience",
+  "intro": "Your story can help others. Tell us about your health concern and your experience. Nothing is published without your separate permission and our privacy and clinical review.",
+  "warning": "Please do not include details we do not need: full names of other people, addresses, dates of birth, your employer, or photos of faces.",
+  "you": "About you (kept private, never published)",
+  "name": "Your full name",
+  "email": "Email",
+  "mobile": "Mobile (optional)",
+  "place": "Your town or city (kept private)",
+  "placeHint": "Used only to make sure an invented place is different from yours.",
+  "story": "Your experience",
+  "category": "Topic",
+  "concern": "Health concern",
+  "symptoms": "Symptoms and relevant history",
+  "treatment": "Treatment you received",
+  "outcome": "Outcome so far (if known)",
+  "attachment": "Supporting file (optional)",
+  "attachmentHint": "PDF, JPG, PNG or WEBP, up to 9 MB. Photo location data is removed. It is not published unless you give permission below and our reviewers approve it.",
+  "send": "Send my story",
+  "sending": "Sending…",
+  "sent": "Thank you. Your reference is {ref}. We have emailed you a link to confirm your email address, see your consent and withdraw it at any time.",
+  "notReady": "Story submissions are not available at the moment. Please try again later.",
+  "err": {
+   "name": "Please enter your full name.",
+   "email": "Please enter a valid email address.",
+   "concern": "Please describe your health concern.",
+   "answer": "Please answer every question in the consent form.",
+   "signature": "Please type your full name exactly as the signature.",
+   "editorial": "Please agree to the editorial review so that we can read your story.",
+   "refusal": "Please confirm that you understand you may say no.",
+   "representative": "Please give the name of the person and your relationship to them.",
+   "file": "That file could not be accepted."
+  }
+ },
+ "consent": {
+  "title": "Patient story consent",
+  "intro": "This consent is separate from our Terms, your registration and any treatment consent. Each permission below is a separate choice. You can withdraw it at any time.",
+  "version": "Consent form version {version}",
+  "editorial": "I agree that PARMSUKH's privacy and clinical reviewers may read my submission to prepare and check a story. My contact details are kept separately and are never published.",
+  "required": "Your permissions",
+  "optional": "Optional permissions",
+  "yes": "Yes",
+  "no": "No",
+  "q": {
+   "condition": "May we describe your real health condition and personal experience?",
+   "treatment": "May we describe the treatment you received?",
+   "outcomes": "May we describe your progress and outcome?",
+   "website": "May we publish your story on parmsukh.com?",
+   "articles": "May we use your story in educational articles on parmsukh.com?",
+   "social": "May we share your story on PARMSUKH social media?",
+   "marketing": "May we use your story in promotional or marketing material, including videos?",
+   "photos": "May we publish photographs you provide?",
+   "videos": "May we publish videos you provide?",
+   "documents": "May we publish medical documents or other materials you provide?"
+  },
+  "attribution": "How should your story be credited?",
+  "attr": {
+   "REAL": "With my real name",
+   "ANONYMOUS": "Anonymously",
+   "FICTIONAL": "With an invented name and place"
+  },
+  "onBehalf": "I am completing this form",
+  "behalf": {
+   "SELF": "about myself, and I am 18 or older",
+   "PARENT_GUARDIAN": "as the parent or guardian of the person",
+   "AUTHORISED_REPRESENTATIVE": "as the person's authorised representative"
+  },
+  "behalfName": "Name of the person the story is about",
+  "relationship": "Your relationship to them",
+  "behalfNote": "We will check your authority before anything is published.",
+  "expiry": "How long may we use the story?",
+  "exp": {
+   "1": "1 year",
+   "2": "2 years",
+   "5": "5 years",
+   "NONE": "Until I withdraw permission"
+  },
+  "refusal": "I understand that saying no, or withdrawing later, will not affect my treatment or my access to PARMSUKH services.",
+  "withdrawInfo": "You can withdraw this permission at any time with the link in your email or from your account. We remove the story from parmsukh.com promptly. We cannot recall copies others have already made or shared, and we keep a record of this consent where the law requires it.",
+  "signature": "Type your full name as your electronic signature",
+  "signatureHint": "If you complete this for someone else, type your own name.",
+  "receiptTitle": "Your story consent",
+  "ref": "Reference",
+  "signedOn": "Signed",
+  "status": "Status",
+  "method": "How it was given",
+  "st": {
+   "ACTIVE": "Active",
+   "WITHDRAWN": "Withdrawn",
+   "EXPIRED": "Expired",
+   "REJECTED": "Not accepted"
+  },
+  "m": {
+   "E_SIGNATURE": "Electronic signature",
+   "PAPER": "Signed paper form"
+  },
+  "confirmEmail": "Confirm my email address",
+  "confirmed": "Your email address is confirmed.",
+  "download": "Download consent receipt",
+  "withdrawTitle": "Withdraw permission",
+  "withdrawReason": "Reason (optional)",
+  "withdrawBtn": "Withdraw my permission",
+  "withdrawn": "Your permission is withdrawn. Any story using it has been taken off the website.",
+  "lostTitle": "Lost your link?",
+  "lostIntro": "Enter your reference and email address. If they match, we will email the link again.",
+  "lostRef": "Consent or submission reference",
+  "lostSend": "Email me the link",
+  "lostSent": "If the details match a consent, we have emailed the link.",
+  "badLink": "This link is not valid. Ask for a new one below."
+ },
+ "privacy": {
+  "title": "Story privacy and your choices",
+  "request": "Request a correction or removal",
+  "requestIntro": "Tell us which story you mean and what should change. If it is about you, we will verify that before acting.",
+  "kind": "Request",
+  "kCorrection": "Correct a story",
+  "kRemoval": "Remove a story",
+  "story": "Story address or title (optional)",
+  "details": "What should change",
+  "send": "Send request",
+  "sent": "Thank you. Your reference is {ref}. We have emailed you a link to follow your request."
+ },
+ "account": {
+  "title": "My story consents",
+  "none": "You have not given any story consents.",
+  "withdraw": "Withdraw",
+  "view": "View"
+ },
+ "email": {
+  "receivedSubject": "We received your story ({ref})",
+  "received": "PARMSUKH: thank you for sharing your experience (reference {ref}). Please confirm your email address, see your consent and withdraw it at any time here: {link}",
+  "linkSubject": "Your story consent link",
+  "link": "PARMSUKH: here is the link to your story consent {ref}: {link}",
+  "withdrawnSubject": "Your story permission is withdrawn",
+  "withdrawn": "PARMSUKH: your permission {ref} is withdrawn and any story using it has been taken off parmsukh.com.",
+  "publishedSubject": "Your story is now on parmsukh.com",
+  "published": "PARMSUKH: the story you gave consent for ({ref}) is now published. You can see your consent or withdraw it at any time: {link}"
+ },
+ "footer": "Patient stories"
+}

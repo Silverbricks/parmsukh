@@ -25,3 +25,28 @@ export async function PrivacyNote({ compact = false }: { compact?: boolean }) {
     </aside>
   );
 }
+
+/**
+ * The Privacy & Confidentiality Promise (Phase 16; Master Development Command §9). Wording is in locales privacy.promise.*
+ * and avoids absolute claims ("subject to the law", "reasonable safeguards"); the owner approves any change of meaning.
+ * Shown on registration, the patient dashboard, enquiries, story submission, feedback/contact forms, the Privacy Centre
+ * and (compact) in the footer.
+ */
+export async function PrivacyPromise({ compact = false, tone = "light" }: { compact?: boolean; tone?: "light" | "dark" }) {
+  const t = await getT();
+  if (compact) {
+    return (
+      <p className={`flex items-start gap-1.5 text-xs ${tone === "dark" ? "text-ivory-100/90" : "text-charcoal-600"}`} data-testid="privacy-promise-compact">
+        <ShieldCheck size={14} aria-hidden="true" className="mt-0.5 shrink-0" />
+        <span><b>{t("privacy.promise.title")}</b> <Link href="/privacy#promise" className="underline">{t("privacy.promise.short")}</Link></span>
+      </p>
+    );
+  }
+  return (
+    <aside className="rounded-xl border border-forest-200 bg-forest-50 p-4 text-sm text-charcoal-700" data-testid="privacy-promise" aria-label={t("privacy.promise.short")}>
+      <div className="flex items-center gap-2 font-semibold text-forest-800"><ShieldCheck size={20} aria-hidden="true" />{t("privacy.promise.title")}</div>
+      <p className="mt-2">{t("privacy.promise.text")}</p>
+      <Link href="/privacy/policy" className="mt-2 inline-block text-forest-700 underline">{t("privacy.promise.link")}</Link>
+    </aside>
+  );
+}

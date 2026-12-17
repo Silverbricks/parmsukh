@@ -43,6 +43,7 @@
   "VERIFICATION_TEAM": "ਤਸਦੀਕ ਟੀਮ",
   "CONTENT_WRITER": "ਸਮੱਗਰੀ ਲੇਖਕ",
   "CONTENT_ADMIN": "ਸਮੱਗਰੀ ਪ੍ਰਸ਼ਾਸਕ",
+  "PRIVACY_OFFICER": "ਪਰਦੇਦਾਰੀ ਅਧਿਕਾਰੀ",
   "SEO_MANAGER": "SEO ਮੈਨੇਜਰ"
  },
  "dash": {
@@ -573,6 +574,7 @@
   "practitioners": "ਪ੍ਰੈਕਟੀਸ਼ਨਰ",
   "seo": "SEO ਅਤੇ ਮਾਰਕੀਟਿੰਗ",
   "users": "ਵਰਤੋਂਕਾਰ ਅਤੇ ਭੂਮਿਕਾਵਾਂ",
-  "settings": "ਸੈਟਿੰਗਾਂ ਅਤੇ ਪਾਲਣਾ"
+  "settings": "ਸੈਟਿੰਗਾਂ ਅਤੇ ਪਾਲਣਾ",
+  "privacy": "ਪਰਦੇਦਾਰੀ ਅਤੇ ਕਹਾਣੀਆਂ"
  }
 }

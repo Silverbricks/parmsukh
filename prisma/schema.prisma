@@ -1671,3 +1671,208 @@ model ContentRevision {
   @@index([entity, entityId, createdAt])
 }
 
+// ───────────── Privacy release P1 (Phase 16 + addendum, 17 Dec 2026) ─────────────
+// Patient stories: the public version (Story) is kept apart from its restricted source (StorySubmission, sealed) and its
+// consent (StoryConsent). Nothing here is ever read by a public page except Story rows that are PUBLISHED and whose
+// consent still allows publication (src/lib/stories.ts enforces this on the server).
+model Story {
+  id                String       @id @default(cuid())
+  ref               String       @unique // STY-XXXXXX
+  slug              String       @unique
+  // GENUINE_REAL_NAME | GENUINE_ANONYMOUS | GENUINE_FICTIONAL_NAME | RECONSTRUCTED | ILLUSTRATIVE (permanent once published)
+  classification    String
+  // DRAFT | CONSENT_CHECK | PRIVACY_REVIEW | CLINICAL_REVIEW | EDITORIAL_REVIEW | FINAL_APPROVAL | APPROVED | SCHEDULED
+  // | PUBLISHED | WITHDRAWN | ARCHIVED | REJECTED
+  status            String       @default("DRAFT")
+  category          String       @default("GENERAL")
+  title             String
+  summary           String       @default("")
+  body              String       @default("")
+  displayName       String       @default("") // real (with consent), fictional, or empty for anonymous
+  displayPlace      String       @default("")
+  seoTitle          String       @default("")
+  seoDescription    String       @default("")
+  submissionId      String?
+  consentId         String?
+  // Channels this story is meant for (CSV of WEBSITE, ARTICLES, SOCIAL, MARKETING); each needs its own consent answer.
+  channels          String       @default("WEBSITE")
+  mentionsTreatment Boolean      @default(true)
+  mentionsOutcomes  Boolean      @default(true)
+  caseStudyRef      String       @default("") // reference to the restricted clinical case study, never published
+  identityRisk      String       @default("") // JSON checklist answers
+  clinicalSource    String       @default("") // how the clinical facts were verified (reconstructed / genuine)
+  createdById       String
+  privacyById       String?
+  privacyAt         DateTime?
+  clinicalById      String?
+  clinicalAt        DateTime?
+  editorialById     String?
+  editorialAt       DateTime?
+  finalById         String?
+  finalAt           DateTime?
+  // What the public sees: a frozen copy made at each approved publication. Edits change the working fields above and go
+  // back through review; the public keeps the last approved copy until the correction is approved (or the story is withdrawn).
+  live              Boolean      @default(false)
+  publishedJson     String       @default("")
+  scheduledAt       DateTime?
+  publishedAt       DateTime?
+  unpublishedAt     DateTime?
+  unpublishReason   String       @default("")
+  version           Int          @default(1)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  media             StoryMedia[]
+  events            StoryEvent[]
+
+  @@index([live, publishedAt])
+  @@index([consentId])
+}
+
+// Append-only history of every story change: workflow steps, publication, withdrawal, corrections.
+model StoryEvent {
+  id         String   @id @default(cuid())
+  storyId    String
+  story      Story    @relation(fields: [storyId], references: [id])
+  action     String
+  fromStatus String   @default("")
+  toStatus   String   @default("")
+  userId     String?
+  note       String   @default("")
+  createdAt  DateTime @default(now())
+
+  @@index([storyId, createdAt])
+}
+
+// Photos, videos and documents of a story. Stored encrypted; served only for a published story whose consent covers the kind.
+model StoryMedia {
+  id              String    @id @default(cuid())
+  storyId         String
+  story           Story     @relation(fields: [storyId], references: [id])
+  kind            String // PHOTO | VIDEO | DOCUMENT
+  storedName      String
+  mime            String
+  caption         String    @default("")
+  metadataChecked Boolean   @default(false) // staff confirmed no identifying metadata / faces / names
+  removedAt       DateTime?
+  createdAt       DateTime  @default(now())
+}
+
+// What a patient sent through "Share your experience". Every personal and clinical field is sealed (encrypted JSON).
+model StorySubmission {
+  id               String   @id @default(cuid())
+  ref              String   @unique // SUB-XXXXXX
+  userId           String?
+  sealed           String // JSON {name, email, mobile, concern, symptoms, treatment, outcome, attribution}
+  category         String   @default("GENERAL")
+  attachments      String   @default("[]") // JSON [{storedName, mime}] sealed uploads
+  editorialConsent Boolean
+  publishConsent   Boolean
+  status           String   @default("NEW") // NEW | IN_REVIEW | CONVERTED | DECLINED
+  handledById      String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+// Patient Story Consent Register: one row per signed consent form version. Never edited after signing except to record
+// withdrawal or expiry. General Terms, registration or treatment consent never create one.
+model StoryConsent {
+  id                String    @id @default(cuid())
+  ref               String    @unique // CON-XXXXXX
+  formVersion       String
+  submissionId      String?
+  userId            String?
+  sealedSigner      String // JSON {name, email, mobile, typedSignature, onBehalfName, relationship}
+  method            String // E_SIGNATURE | PAPER
+  paperDoc          String? // sealed upload of the signed paper form
+  onBehalf          String    @default("SELF") // SELF | PARENT_GUARDIAN | AUTHORISED_REPRESENTATIVE
+  authorityChecked  Boolean   @default(false)
+  identityVerified  Boolean   @default(false)
+  emailConfirmedAt  DateTime? // the signer opened the emailed link and confirmed (evidence for identity checks)
+  identityMethod    String    @default("")
+  verifiedById      String?
+  recordedById      String?
+  condition         Boolean
+  treatment         Boolean
+  outcomes          Boolean
+  website           Boolean
+  articles          Boolean
+  social            Boolean   @default(false)
+  marketing         Boolean   @default(false)
+  photos            Boolean   @default(false)
+  videos            Boolean   @default(false)
+  documents         Boolean   @default(false)
+  attribution       String // REAL | ANONYMOUS | FICTIONAL
+  refusalUnderstood Boolean
+  status            String    @default("ACTIVE") // ACTIVE | WITHDRAWN | EXPIRED | REJECTED
+  expiresAt         DateTime?
+  withdrawnAt       DateTime?
+  withdrawReason    String    @default("")
+  receiptToken      String    @unique
+  createdAt         DateTime  @default(now())
+}
+
+// Privacy Centre cases: complaints, questions, access/correction/deletion/export requests, confidential enquiries,
+// consent withdrawals, story correction/removal requests and incident reports from the public. Contents sealed.
+model PrivacyCase {
+  id           String            @id @default(cuid())
+  ref          String            @unique // PRV-XXXXXX
+  kind         String
+  userId       String?
+  storyId      String?
+  sealed       String // JSON {name, email, details}
+  attachments  String            @default("[]")
+  status       String            @default("OPEN") // OPEN | IN_PROGRESS | AWAITING_CUSTOMER | RESOLVED | CLOSED
+  assignedToId String?
+  dueAt        DateTime?
+  closedAt     DateTime?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  notes        PrivacyCaseNote[]
+
+  @@index([status, createdAt])
+}
+
+model PrivacyCaseNote {
+  id                String      @id @default(cuid())
+  caseId            String
+  case              PrivacyCase @relation(fields: [caseId], references: [id])
+  userId            String?
+  visibleToCustomer Boolean     @default(false)
+  sealed            String
+  status            String      @default("")
+  createdAt         DateTime    @default(now())
+}
+
+// Privacy Incident Centre (data breaches and suspected breaches). Entries are append-only; closure needs a second person.
+model PrivacyIncident {
+  id                    String                 @id @default(cuid())
+  ref                   String                 @unique // INC-XXXXXX
+  title                 String
+  category              String // UNAUTHORISED_ACCESS | UNAUTHORISED_DISCLOSURE | LOSS | MISDIRECTED_COMMUNICATION | CYBER | OTHER
+  severity              String // LOW | MEDIUM | HIGH | CRITICAL
+  status                String                 @default("OPEN") // OPEN | CONTAINED | ASSESSED | NOTIFIED | CLOSURE_REQUESTED | CLOSED
+  discoveredAt          DateTime
+  reportedById          String
+  ownerId               String?
+  sealedDetail          String // JSON {description, affected}
+  ndbLikelyHarm         String                 @default("UNDETERMINED") // YES | NO | UNDETERMINED
+  ndbDecision           String                 @default("") // NOTIFY | NOT_REQUIRED | ...
+  oaicNotifiedAt        DateTime?
+  individualsNotifiedAt DateTime?
+  assessDueAt           DateTime // 30 days from discovery (NDB scheme assessment period)
+  closureRequestedById  String?
+  closedById            String?
+  closedAt              DateTime?
+  createdAt             DateTime               @default(now())
+  entries               PrivacyIncidentEntry[]
+}
+
+model PrivacyIncidentEntry {
+  id         String          @id @default(cuid())
+  incidentId String
+  incident   PrivacyIncident @relation(fields: [incidentId], references: [id])
+  userId     String
+  kind       String // NOTE | CONTAINMENT | INVESTIGATION | ASSESSMENT | NOTIFICATION | STATUS | CLOSURE
+  sealed     String
+  createdAt  DateTime        @default(now())
+}

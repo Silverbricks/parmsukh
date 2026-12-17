@@ -9,6 +9,7 @@ import { articleHref, knowledgeCategoryHref } from "@/lib/knowledge-systems";
 import { PUBLIC_FIXED_PATHS } from "@/lib/public-pages";
 import { publishedAnatomyHrefs } from "@/lib/anatomy";
 import { publishedPolicies } from "@/lib/policies";
+import { publicStories, storiesPublic } from "@/lib/stories";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,7 @@ export const dynamic = "force-dynamic";
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
-  const [conditions, entries, practitioners, products, locales, articles, kcats, anatomy, policies] = await Promise.all([
+  const [conditions, entries, practitioners, products, locales, articles, kcats, anatomy, policies, storiesOn, stories] = await Promise.all([
     db.healthCondition.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, updatedAt: true } }),
     db.libraryEntry.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, updatedAt: true } }),
     db.doctor.findMany({ where: bookableWhere(), select: { slug: true } }),
@@ -29,6 +30,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     db.knowledgeCategory.findMany({ where: { active: true, system: { in: ["WELLNESS", "MENS_HEALTH"] } }, select: { slug: true, system: true, section: true } }),
     publishedAnatomyHrefs(),
     publishedPolicies(),
+    // Health Stories: only while the section is public, and only stories that pass every consent and review rule now.
+    storiesPublic(),
+    publicStories(),
   ]);
   // Only languages switched on for the public are listed; English is always on.
   const alternates = (p: string) => ({
@@ -48,5 +52,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...anatomy.map((a) => entry(a.href, { lastModified: a.updatedAt, priority: 0.6 })),
     ...products.map((p) => entry(`/shop/products/${p.slug}`, { lastModified: p.updatedAt, priority: 0.5 })),
     ...policies.map((p) => entry(`/policies/${p}`, { changeFrequency: "monthly" as const, priority: 0.3 })),
+    ...(storiesOn ? [entry("/health-stories", { changeFrequency: "weekly" as const, priority: 0.5 }), ...stories.map((x) => entry(`/health-stories/${x.slug}`, { lastModified: x.updatedAt, priority: 0.5 }))] : []),
   ];
 }

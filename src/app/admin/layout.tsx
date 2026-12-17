@@ -10,8 +10,9 @@ export const dynamic = "force-dynamic";
 
 // Menu grouped like the Super Admin dashboard reference (owner, 15 Dec 2026). Groups only list pages that exist; Pages,
 // Homepage, Menus, Blog, Media, Social media and the SEO manager join their groups as the CMS phases deliver them.
-const GROUPS = ["overview", "website", "store", "knowledge", "customers", "practitioners", "seo", "users", "settings"] as const;
-const NAV: (NavItem & { perm: Permission; key?: string; group: (typeof GROUPS)[number] })[] = [
+const GROUPS = ["overview", "website", "store", "knowledge", "customers", "privacy", "practitioners", "seo", "users", "settings"] as const;
+// perms: shown when the role holds any of them (perm alone otherwise).
+const NAV: (NavItem & { perm: Permission; perms?: Permission[]; key?: string; group: (typeof GROUPS)[number] })[] = [
   { href: "/admin", label: "Dashboard", exact: true, perm: "admin:access", group: "overview" },
   { href: "/admin/approvals", label: "Review queue", perm: "products:approve", group: "overview" },
   { href: "/admin/reports", label: "Reports & analytics", perm: "reports:view", group: "overview" },
@@ -30,6 +31,10 @@ const NAV: (NavItem & { perm: Permission; key?: string; group: (typeof GROUPS)[n
   { href: "/admin/appointments", label: "Appointments", perm: "appointments:manage", group: "customers" },
   { href: "/admin/enquiries", label: "Enquiries", perm: "appointments:manage", group: "customers" },
   { href: "/admin/private-enquiries", label: "Private enquiries", perm: "private:manage", group: "customers" },
+  // Privacy release P1: patient stories (writers, reviewers, privacy officer), Privacy Centre cases and incidents.
+  { href: "/admin/stories", label: "Patient stories", perm: "stories:edit", perms: ["stories:edit", "stories:source", "stories:privacy", "stories:clinical", "stories:publish"], group: "privacy" },
+  { href: "/admin/privacy", label: "Privacy Centre cases", perm: "privacy:cases", group: "privacy" },
+  { href: "/admin/privacy/incidents", label: "Privacy incidents", perm: "privacy:incidents", group: "privacy" },
   { href: "/admin/practitioners", label: "Practitioners", perm: "doctors:manage", group: "practitioners" },
   { href: "/admin/practitioners?status=SUBMITTED", label: "Practitioner verification", perm: "practitioners:verify", key: "verification", group: "practitioners" },
   { href: "/admin/redirects", label: "Web addresses & redirects", perm: "urls:manage", group: "seo" },
@@ -49,7 +54,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // Email delivery monitoring (release readiness 13 Dec 2026): failed emails in the last 7 days, for those who manage delivery.
   const failedEmails = can(s.role, "notifications:manage") || can(s.role, "clinic:manage")
     ? await db.emailDelivery.count({ where: { status: { in: ["FAILED", "BOUNCED", "COMPLAINED"] }, createdAt: { gte: new Date(Date.now() - 7 * 864e5) } } }) : 0;
-  const nav = NAV.filter((n) => can(s.role, n.perm)).map((n) => ({ ...n, label: t.label("admin.nav", n.key ?? n.href.split("/").pop()!, n.label) }));
+  const nav = NAV.filter((n) => (n.perms ?? [n.perm]).some((p) => can(s.role, p))).map((n) => ({ ...n, label: t.label("admin.nav", n.key ?? n.href.split("/").pop()!, n.label) }));
   return (
     <PanelShell portal={t("admin.portal")} nav={nav} groups={GROUPS.map((key) => ({ key, label: t(`admin.navGroup.${key}`) }))} user={{ name: s.name, sub: t.label("admin.role", s.role, ROLE_LABELS[s.role]) }}>
       {!staffMfaEnabled() && (

@@ -80,6 +80,16 @@ need = {
     "Payment": {"kind,refId", "providerOrderId", "providerPaymentId"},
     "Refund": {"providerRefundId", "paymentId", "orderId"},
     "PaymentEvent": {"provider,eventId"},
+    # Privacy release P1 (17 Dec 2026): patient stories, story consents, Privacy Centre cases and incidents.
+    "Story": {"ref", "slug", "live,publishedAt", "consentId"},
+    "StoryEvent": {"storyId,createdAt"},
+    "StoryMedia": set(),
+    "StorySubmission": {"ref"},
+    "StoryConsent": {"ref", "receiptToken"},
+    "PrivacyCase": {"ref", "status,createdAt"},
+    "PrivacyCaseNote": set(),
+    "PrivacyIncident": {"ref"},
+    "PrivacyIncidentEntry": set(),
 }
 # Account codes and mobile confirmation (16 Dec 2026): new columns on existing tables.
 columns = {"AuthToken": {"attempts"}, "User": {"mobileVerifiedAt"},

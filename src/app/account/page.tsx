@@ -6,6 +6,7 @@ import { fmtDate, fmtDateTime, inr, istNow } from "@/lib/format";
 import { MODES, SYSTEM_LABELS } from "@/lib/constants";
 import { getLocale, getT } from "@/i18n/server";
 import { Rich } from "@/i18n/rich";
+import { PrivacyPromise } from "@/components/privacy-note";
 import { LOCALES } from "@/i18n/config";
 
 /** Fixed record texts stored in English (no link or token is ever stored), shown in the patient's language. */
@@ -69,6 +70,7 @@ export default async function PatientHome({ searchParams }: { searchParams: Prom
           {!notifications.length && <li className="text-charcoal-500">{t("dashboard.home.noNotifications")}</li>}
         </ul>
       </section>
+      <PrivacyPromise />
     </div>
   );
 }

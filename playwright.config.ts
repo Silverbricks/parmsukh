@@ -45,6 +45,7 @@ export default defineConfig({
         PAYPAL_API_BASE: `http://127.0.0.1:${RESEND_PORT}/pp`,
         DEV_SHOW_OTP: "false",
         REMINDER_INTERVAL_MINUTES: "0",
+        STORY_ENFORCE_INTERVAL_MINUTES: "0",
         STORAGE_DIR: path.join(root, "storage"),
         // Every test visitor shares one address; per-IP limits stay on but 100x looser (unit tests cover the limiter).
         RATE_LIMIT_MULTIPLIER: "100",

@@ -6,7 +6,7 @@ test("health check: 200 with ok status, no data or secrets, never cached or inde
   const res = await request.get("/api/health");
   expect(res.status()).toBe(200);
   expect(res.headers()["cache-control"]).toBe("no-store");
-  expect(res.headers()["x-robots-tag"]).toBe("noindex");
+  expect(res.headers()["x-robots-tag"]).toContain("noindex"); // "noindex, nofollow" since P1 (all of /api)
   const body = await res.json();
   expect(body).toMatchObject({ status: "ok", database: "ok", storage: "ok" });
   expect(Object.keys(body).sort()).toEqual(["database", "status", "storage", "time", "uptimeSeconds"]);

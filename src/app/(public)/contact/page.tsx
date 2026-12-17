@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { CLINIC } from "@/lib/constants";
 import { getLocale, getT } from "@/i18n/server";
 import { Rich } from "@/i18n/rich";
+import { PrivacyPromise } from "@/components/privacy-note";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata() {
@@ -25,6 +26,7 @@ export default async function Contact() {
         {settings.opening_hours?.trim() && <div>{t("contact.hours", { hours: settings.opening_hours })}</div>}
       </div>
       <p className="mt-6 text-sm"><Rich text={t("contact.ask")} tags={{ link: (s) => <a href="/ask-parmsukh" className="font-medium text-forest-700 underline">{s}</a> }} /></p>
+      <div className="mt-6"><PrivacyPromise /></div>
       <p className="mt-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
         <Rich text={t("contact.emergency")} tags={{ b: (s) => <b>{s}</b> }} />
       </p>

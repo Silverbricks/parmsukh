@@ -133,3 +133,17 @@ export async function readSealedUpload(storedName: string) {
   const { openBytes } = await import("./secure-data");
   return openBytes(await readFile(path.join(DIR, storedName)));
 }
+
+/** Story videos (P1, 17 Dec 2026): MP4 only (checked by its "ftyp" header), at most 9 MB (server-action limit), encrypted. */
+export const MAX_VIDEO = 9 * 1024 * 1024;
+export async function storeSealedVideo(file: File | null) {
+  if (!file || file.size === 0) return { error: "chooseFile" } as const;
+  if (file.size > MAX_VIDEO) return { error: "tooLarge" } as const;
+  const raw = Buffer.from(await file.arrayBuffer());
+  if (raw.subarray(4, 8).toString("latin1") !== "ftyp") return { error: "badType" } as const;
+  const { sealBytes } = await import("./secure-data");
+  await mkdir(DIR, { recursive: true });
+  const storedName = `${randomBytes(16).toString("hex")}.enc`;
+  await writeFile(path.join(DIR, storedName), sealBytes(raw));
+  return { storedName, mime: "video/mp4", size: raw.length, fileName: "video.mp4" } as const;
+}

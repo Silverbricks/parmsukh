@@ -1,0 +1,65 @@
+{
+ "promise": {
+  "title": "Your Privacy. Your Identity. Your Trust.",
+  "text": "Your personal information, health details, identity and private concerns are treated confidentially. We do not publicly disclose your identity or personal issues without your consent or another lawful basis, such as a legal requirement or a serious risk to someone's safety. Your information is protected through access controls and security safeguards.",
+  "link": "Read our Privacy Policy",
+  "short": "Our Privacy Promise"
+ },
+ "version": "Privacy Policy version {version}, effective {date}",
+ "request": {
+  "title": "Privacy requests and complaints",
+  "intro": "Ask a privacy question, make a complaint, or ask to see, correct, export or delete your information. Each request gets a reference and only our privacy team can read it.",
+  "kind": "What do you need?",
+  "k": {
+   "QUESTION": "A privacy question",
+   "COMPLAINT": "A privacy complaint",
+   "CONFIDENTIAL_ENQUIRY": "A confidential enquiry",
+   "ACCESS": "See the information you hold about me",
+   "CORRECTION": "Correct my information",
+   "DELETION": "Delete my account and information",
+   "EXPORT": "A copy of my information",
+   "CONSENT_WITHDRAWAL": "Withdraw a consent",
+   "INCIDENT_REPORT": "Report a possible privacy breach",
+   "STORY_CORRECTION": "Correct a patient story",
+   "STORY_REMOVAL": "Remove a patient story",
+   "STORY_WITHDRAWAL": "Withdraw my story permission"
+  },
+  "name": "Your name",
+  "email": "Email",
+  "details": "Details",
+  "detailsHint": "Please include only what we need to help you.",
+  "attachment": "Attachment (optional)",
+  "send": "Send request",
+  "sent": "Thank you. Your reference is {ref}. We have emailed you a link to follow it.",
+  "deletionNote": "We delete what we can and keep only records the law requires (for example invoices). We will tell you what is kept and why.",
+  "err": {
+   "kind": "Please choose a request type.",
+   "name": "Please enter your name.",
+   "email": "Please enter a valid email address.",
+   "details": "Please describe your request."
+  }
+ },
+ "case": {
+  "title": "Privacy request {ref}",
+  "status": "Status",
+  "opened": "Opened",
+  "updated": "Last update",
+  "updates": "Updates from our privacy team",
+  "none": "No updates yet.",
+  "st": {
+   "OPEN": "Received",
+   "IN_PROGRESS": "In progress",
+   "AWAITING_CUSTOMER": "Waiting for your reply",
+   "RESOLVED": "Resolved",
+   "CLOSED": "Closed"
+  },
+  "mine": "My privacy requests",
+  "mineNone": "You have no privacy requests."
+ },
+ "email": {
+  "caseSubject": "Privacy request received ({ref})",
+  "case": "PARMSUKH: we received your privacy request {ref}. Follow it here: {link}",
+  "updateSubject": "Update on your privacy request ({ref})",
+  "update": "PARMSUKH: there is an update on your privacy request {ref}: {link}"
+ }
+}

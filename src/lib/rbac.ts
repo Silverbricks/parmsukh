@@ -31,7 +31,12 @@ export type Permission =
   | "content:publish" | "site:manage" | "seo:manage"
   // CMS Phase 0 verification (16 Dec 2026): editing content someone else wrote. Content Writers lack it, so they can edit
   // and submit only their own drafts.
-  | "content:editAll";
+  | "content:editAll"
+  // Privacy release P1 (Phase 16 + addendum, 17 Dec 2026). Patient stories: drafting and editorial work; the restricted
+  // source record and consent register (identity); privacy / identity-risk review; clinical review; final approval and
+  // publishing. Privacy Centre cases and the Privacy Incident Centre. Marketing, SEO and content writers never see sources.
+  | "stories:edit" | "stories:source" | "stories:privacy" | "stories:clinical" | "stories:publish"
+  | "privacy:cases" | "privacy:incidents";
 
 const ADMIN_ALL: Permission[] = [
   "admin:access", "doctors:manage", "staff:manage", "clinic:manage", "products:manage",
@@ -39,17 +44,18 @@ const ADMIN_ALL: Permission[] = [
   "reports:view", "audit:view", "products:approve", "content:edit", "content:review", "countries:manage",
   "translations:edit", "languages:manage", "private:manage", "private:identity", "urls:manage",
   "notifications:manage", "practitioners:verify", "audit:export", "content:publish", "site:manage", "seo:manage", "content:editAll",
+  "stories:edit", "stories:source", "stories:privacy", "stories:clinical", "stories:publish", "privacy:cases", "privacy:incidents",
 ];
 
 export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   SUPER_ADMIN: ADMIN_ALL,
   // Private enquiries are limited to the Super Admin and Enquiry Coordinators (least privilege, SRS §7).
-  DOCTOR_ADMIN: ADMIN_ALL.filter((p) => p !== "audit:view" && p !== "audit:export" && p !== "countries:manage" && p !== "languages:manage" && p !== "urls:manage" && p !== "seo:manage" && p !== "notifications:manage" && !p.startsWith("private:")),
+  DOCTOR_ADMIN: ADMIN_ALL.filter((p) => p !== "audit:view" && p !== "audit:export" && p !== "countries:manage" && p !== "languages:manage" && p !== "urls:manage" && p !== "seo:manage" && p !== "notifications:manage" && !p.startsWith("private:") && !p.startsWith("privacy:") && p !== "stories:source" && p !== "stories:privacy" && p !== "stories:publish"),
   DOCTOR: ["doctor:panel"],
   RECEPTIONIST: ["admin:access", "appointments:manage", "patients:read", "patients:create"],
   STORE_MANAGER: ["admin:access", "products:manage"],
   ORDER_MANAGER: ["admin:access", "orders:manage"],
-  CONTENT_REVIEWER: ["admin:access", "content:edit", "content:editAll", "content:review", "content:publish", "site:manage", "products:approve", "translations:edit"],
+  CONTENT_REVIEWER: ["admin:access", "content:edit", "content:editAll", "content:review", "content:publish", "site:manage", "products:approve", "translations:edit", "stories:edit", "stories:clinical"],
   ENQUIRY_COORDINATOR: ["admin:access", "private:manage", "private:identity"],
   PATIENT: ["patient:portal"],
   // Owner decision 13 Dec 2026: platform-wide administration (configuration, staff accounts and permissions, practitioners,
@@ -61,11 +67,15 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   // verification decision (approve, send back, escalate). No patients, clinical records, prescriptions or finance.
   VERIFICATION_TEAM: ["admin:access", "practitioners:verify"],
   // CMS Phase 0 (15 Dec 2026). Content Writer: drafts and submits for review; cannot approve, publish or change live site parts.
+  // No patient stories: drafts are built from patients' (de-identified) accounts, so drafting stays with reviewers and content administrators.
   CONTENT_WRITER: ["admin:access", "content:edit"],
   // Content Administrator: runs content and site parts, publishes approved content; clinical approval stays with reviewers.
-  CONTENT_ADMIN: ["admin:access", "content:edit", "content:editAll", "content:publish", "site:manage", "translations:edit", "reports:view"],
+  CONTENT_ADMIN: ["admin:access", "content:edit", "content:editAll", "content:publish", "site:manage", "translations:edit", "reports:view", "stories:edit", "stories:publish"],
   // SEO Manager: web addresses, redirects and (Phase 4) the SEO manager; no content editing.
   SEO_MANAGER: ["admin:access", "urls:manage", "seo:manage", "reports:view"],
+  // Privacy Officer (Phase 16): privacy cases and incidents, the story consent register and source records, privacy and
+  // identity-risk review. No clinical approval, publishing, patient registry, orders or content editing.
+  PRIVACY_OFFICER: ["admin:access", "privacy:cases", "privacy:incidents", "stories:source", "stories:privacy", "audit:view"],
 };
 
 export function can(role: Role | undefined | null, perm: Permission) {
@@ -88,7 +98,7 @@ export const ROLE_LABELS: Record<Role, string> = {
   RECEPTIONIST: "Receptionist", STORE_MANAGER: "Store Manager",
   ORDER_MANAGER: "Order Manager", CONTENT_REVIEWER: "Clinical / Content Reviewer", ENQUIRY_COORDINATOR: "Enquiry Coordinator", PATIENT: "Patient",
   PLATFORM_ADMIN: "Platform Admin", VERIFICATION_TEAM: "Verification Team",
-  CONTENT_WRITER: "Content Writer", CONTENT_ADMIN: "Content Administrator", SEO_MANAGER: "SEO Manager",
+  CONTENT_WRITER: "Content Writer", CONTENT_ADMIN: "Content Administrator", SEO_MANAGER: "SEO Manager", PRIVACY_OFFICER: "Privacy Officer",
 };
 
 /**

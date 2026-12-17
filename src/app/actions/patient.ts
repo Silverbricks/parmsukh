@@ -4,7 +4,6 @@ import { db } from "@/lib/db";
 import { requirePatient } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { CONSENT_TYPES } from "@/lib/constants";
-import { notify } from "@/lib/notify";
 import { optStr, str } from "@/lib/format";
 import type { FormState } from "./auth";
 import { getT } from "@/i18n/server";
@@ -59,25 +58,7 @@ export async function updateConsents(_: FormState, fd: FormData): Promise<FormSt
   return { message: (await getT())("account.consentUpdated") };
 }
 
-export async function requestCorrection(_: FormState, fd: FormData): Promise<FormState> {
-  const { session, patient } = await requirePatient();
-  const t = await getT();
-  const details = str(fd, "details");
-  if (!details) return { error: t("account.correctionMissing") };
-  await notify({ channel: "IN_APP", subject: `Data correction request – ${patient.patientCode}`, message: details.slice(0, 1000) });
-  await audit(session, "DATA_CORRECTION_REQUEST", "Patient", patient.id);
-  return { message: t("account.correctionSent") };
-}
-
-/** Account deletion request: staff are told by reference only (no reason text is required), and the request is audited. */
-export async function requestDeletion(_: FormState, fd: FormData): Promise<FormState> {
-  const { session, patient } = await requirePatient();
-  const t = await getT();
-  if (fd.get("confirm") !== "on") return { error: t("account.deletionConfirm") };
-  await notify({ channel: "IN_APP", subject: `Account deletion request – ${patient.patientCode}`, message: "The patient asked for their account and personal data to be deleted. Check for records that must be kept by law (for example invoices), then delete the rest and reply." });
-  await audit(session, "DATA_DELETION_REQUEST", "Patient", patient.id);
-  return { message: t("account.deletionSent") };
-}
+// Correction and deletion requests open Privacy Centre cases: see requestCorrectionCase / requestDeletionCase in ./privacy.ts.
 
 export async function saveAddress(fd: FormData) {
   const { session } = await requirePatient();

@@ -68,3 +68,16 @@ const practitionerJobs = () => import("./lib/practitioner-admin").then(async (m)
 }).catch((e) => console.error(`[practitioners] Run failed: ${(e as Error).name}`));
 setTimeout(practitionerJobs, 30_000).unref?.();
 setInterval(practitionerJobs, 6 * 3600_000).unref?.();
+
+// Patient stories (Privacy release P1): every hour, expire lapsed story consents, take down any published story whose
+// consent or approvals no longer allow it, and publish scheduled stories whose time has come (after re-checking every
+// rule). Public pages re-check on every read as well, so nothing waits for this run to disappear. Logs counts only.
+const storyMinutes = Number(process.env.STORY_ENFORCE_INTERVAL_MINUTES?.trim() || 60);
+if (Number.isFinite(storyMinutes) && storyMinutes > 0) {
+  const enforce = () => import("./lib/stories").then((m) => m.enforceStoryConsents()).then(
+    (r) => { if (r.expired || r.removed || r.published) console.log(`[stories] ${r.expired} consent(s) expired, ${r.removed} story(ies) taken down, ${r.published} scheduled story(ies) published.`); },
+    (e) => console.error(`[stories] Consent enforcement failed: ${(e as Error).name}`),
+  );
+  setTimeout(enforce, 120_000).unref?.();
+  setInterval(enforce, storyMinutes * 60_000).unref?.();
+}

@@ -23,7 +23,7 @@ const STAFF: [string, string][] = [
   ["DOCTOR_ADMIN", "Clinic Admin"], ["RECEPTIONIST", "Front Desk"], ["STORE_MANAGER", "Store Manager"],
   ["ORDER_MANAGER", "Order Manager"], ["CONTENT_REVIEWER", "Content Reviewer"], ["ENQUIRY_COORDINATOR", "Enquiry Coordinator"],
   ["PLATFORM_ADMIN", "Platform Admin"], ["VERIFICATION_TEAM", "Verification Team"], ["CONTENT_WRITER", "Content Writer"],
-  ["CONTENT_ADMIN", "Content Admin"], ["SEO_MANAGER", "SEO Manager"],
+  ["CONTENT_ADMIN", "Content Admin"], ["SEO_MANAGER", "SEO Manager"], ["PRIVACY_OFFICER", "Privacy Officer"],
 ];
 
 type TestProduct = { sku: string; name: string; cat: string; system: string; kind?: string; mrp: number; price: number; batches: [string, number, number][]; prescription?: boolean };

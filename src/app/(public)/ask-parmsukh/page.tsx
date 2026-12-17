@@ -2,7 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { AskForm } from "./form";
-import { PrivacyNote } from "@/components/privacy-note";
+import { PrivacyNote, PrivacyPromise } from "@/components/privacy-note";
 import { getT } from "@/i18n/server";
 import { Rich } from "@/i18n/rich";
 
@@ -23,6 +23,7 @@ export default async function Ask({ searchParams }: { searchParams: Promise<{ to
       <p className="mt-2 text-sm text-charcoal-600">{t("ask.intro")}</p>
       <p className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800"><Rich text={t("ask.notEmergency")} tags={{ b: (c) => <b>{c}</b>, link: (c) => <Link href="/appointments/book" className="underline">{c}</Link> }} /></p>
       <div className="card mt-6"><AskForm name={p ? `${p.firstName} ${p.lastName}`.trim() : undefined} email={p?.email ?? undefined} topic={sp.topic} /></div>
+      <div className="mt-4"><PrivacyPromise /></div>
       <div className="mt-4"><PrivacyNote /></div>
     </div>
   );

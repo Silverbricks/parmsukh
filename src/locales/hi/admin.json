@@ -43,6 +43,7 @@
   "VERIFICATION_TEAM": "सत्यापन टीम",
   "CONTENT_WRITER": "सामग्री लेखक",
   "CONTENT_ADMIN": "सामग्री प्रशासक",
+  "PRIVACY_OFFICER": "गोपनीयता अधिकारी",
   "SEO_MANAGER": "SEO प्रबंधक"
  },
  "dash": {
@@ -573,6 +574,7 @@
   "practitioners": "प्रैक्टिशनर",
   "seo": "SEO और मार्केटिंग",
   "users": "उपयोगकर्ता और भूमिकाएँ",
-  "settings": "सेटिंग्स और अनुपालन"
+  "settings": "सेटिंग्स और अनुपालन",
+  "privacy": "गोपनीयता और कहानियाँ"
  }
 }

@@ -2,7 +2,10 @@ import { db } from "@/lib/db";
 import { requirePatient } from "@/lib/auth";
 import { ActionForm } from "@/components/action-form";
 import { Area, PageHeader } from "@/components/ui";
-import { requestCorrection, requestDeletion, updateConsents } from "@/app/actions/patient";
+import { updateConsents } from "@/app/actions/patient";
+import { requestCorrectionCase, requestDeletionCase } from "@/app/actions/privacy";
+import { withdrawMyConsent } from "@/app/actions/stories";
+import Link from "next/link";
 import { CONSENT_TYPES } from "@/lib/constants";
 import { fmtDateTime, label } from "@/lib/format";
 import { getLocale, getT } from "@/i18n/server";
@@ -10,12 +13,14 @@ import { LOCALES } from "@/i18n/config";
 import { ClinicalConsents } from "@/components/clinical-consents";
 
 export default async function PrivacyConsent() {
-  const { patient } = await requirePatient();
+  const { patient, session } = await requirePatient();
   const [t, locale] = await Promise.all([getT(), getLocale()]);
   const intl = LOCALES[locale].intl;
-  const [history, files] = await Promise.all([
+  const [history, files, cases, storyConsents] = await Promise.all([
     db.consent.findMany({ where: { patientId: patient.id }, orderBy: { createdAt: "desc" } }),
     db.patientDocument.findMany({ where: { patientId: patient.id }, select: { id: true, title: true, createdAt: true }, orderBy: { createdAt: "desc" } }),
+    db.privacyCase.findMany({ where: { userId: session.uid }, select: { ref: true, kind: true, status: true, createdAt: true }, orderBy: { createdAt: "desc" } }),
+    db.storyConsent.findMany({ where: { userId: session.uid }, select: { id: true, ref: true, status: true, createdAt: true, receiptToken: true }, orderBy: { createdAt: "desc" } }),
   ]);
   const current = (type: string) => history.find((c) => c.type === type)?.granted ?? false;
   return (
@@ -38,7 +43,7 @@ export default async function PrivacyConsent() {
         </div>
         <div className="card">
           <h2 className="section-title">{t("dashboard.privacy.correctionTitle")}</h2>
-          <ActionForm action={requestCorrection} submit={t("dashboard.privacy.sendRequest")} resetOnSuccess>
+          <ActionForm action={requestCorrectionCase} submit={t("dashboard.privacy.sendRequest")} resetOnSuccess>
             <Area label={t("dashboard.privacy.whatCorrect")} name="details" />
           </ActionForm>
         </div>
@@ -46,9 +51,29 @@ export default async function PrivacyConsent() {
       <div className="card" data-testid="delete-account">
         <h2 className="section-title">{t("dashboard.privacy.deleteTitle")}</h2>
         <p className="mt-1 text-sm text-charcoal-700">{t("dashboard.privacy.deleteText")}</p>
-        <ActionForm action={requestDeletion} submit={t("dashboard.privacy.requestDeletion")}>
+        <ActionForm action={requestDeletionCase} submit={t("dashboard.privacy.requestDeletion")}>
           <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="confirm" className="mt-1" /> {t("dashboard.privacy.deleteConfirm")}</label>
         </ActionForm>
+      </div>
+      <div className="card" data-testid="my-privacy-cases">
+        <h2 className="section-title">{t("privacy.case.mine")}</h2>
+        {cases.length ? (
+          <ul className="mt-2 divide-y divide-ivory-100 text-sm">{cases.map((c) => <li key={c.ref} className="flex flex-wrap justify-between gap-2 py-2"><Link href={`/privacy/case?ref=${c.ref}`} className="text-forest-700 underline">{c.ref}</Link><span>{t(`privacy.request.k.${c.kind}`)}</span><span>{t(`privacy.case.st.${c.status}`)}</span><span className="text-xs text-charcoal-500">{fmtDateTime(c.createdAt, intl)}</span></li>)}</ul>
+        ) : <p className="mt-1 text-sm text-charcoal-600">{t("privacy.case.mineNone")}</p>}
+        <Link href="/privacy#request" className="btn-outline btn-sm mt-3">{t("privacy.request.title")}</Link>
+      </div>
+      <div className="card" data-testid="my-story-consents">
+        <h2 className="section-title">{t("stories.account.title")}</h2>
+        {storyConsents.length ? (
+          <ul className="mt-2 divide-y divide-ivory-100 text-sm">{storyConsents.map((c) => (
+            <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+              <span>{c.ref} · {t(`stories.consent.st.${c.status}`)} · <span className="text-xs text-charcoal-500">{fmtDateTime(c.createdAt, intl)}</span></span>
+              <span className="flex items-center gap-2">
+                <a href={`/health-stories/consent?r=${c.receiptToken}`} className="text-forest-700 underline">{t("stories.account.view")}</a>
+                {c.status !== "WITHDRAWN" && <ActionForm action={withdrawMyConsent} submit={t("stories.account.withdraw")} submitClass="btn-outline btn-sm" className="flex items-center gap-2"><input type="hidden" name="id" value={c.id} /></ActionForm>}
+              </span>
+            </li>))}</ul>
+        ) : <p className="mt-1 text-sm text-charcoal-600">{t("stories.account.none")}</p>}
       </div>
       {files.length > 0 && (
         <div className="card">

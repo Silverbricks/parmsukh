@@ -66,6 +66,8 @@ fi
 
 $COMPOSE build -q app
 $COMPOSE up -d
+# The payment and mail stand-ins read tests/helpers from a mounted folder: restart so they run the new code.
+$COMPOSE restart sandbox >/dev/null
 log "waiting for health"
 i=0
 until [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3160/)" = "200" ]; do

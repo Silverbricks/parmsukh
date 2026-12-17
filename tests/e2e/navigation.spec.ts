@@ -183,9 +183,14 @@ test.describe("privacy first", () => {
     await box.locator("input[name=confirm]").check();
     await box.getByRole("button", { name: "Request deletion" }).click();
     await expect(box).toContainText("deletion request has been sent");
-    const n = await db.notification.findFirst({ where: { subject: { contains: "Account deletion request" } }, orderBy: { createdAt: "desc" } });
-    expect(n?.subject).toContain("PAR-BOOK01");
-    expect(n?.message).not.toContain("booker@example.com");
+    // Since P1 the request opens a sealed Privacy Centre case; staff are alerted with the case reference only.
+    const booker = await db.user.findUniqueOrThrow({ where: { email: "booker@example.com" } });
+    const c = await db.privacyCase.findFirstOrThrow({ where: { userId: booker.id, kind: "DELETION" }, orderBy: { createdAt: "desc" } });
+    expect(c.sealed).not.toContain("PAR-BOOK01");
+    const n = await db.notification.findFirst({ where: { category: "STAFF", subject: { contains: c.ref } }, orderBy: { createdAt: "desc" } });
+    expect(n?.subject).toContain("deletion");
+    expect(`${n?.subject} ${n?.message}`).not.toContain("booker@example.com");
+    expect(`${n?.subject} ${n?.message}`).not.toContain("PAR-BOOK01");
     expect(await db.auditLog.count({ where: { action: "DATA_DELETION_REQUEST" } })).toBeGreaterThan(0);
   });
 
