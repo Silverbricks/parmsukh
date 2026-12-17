@@ -43,9 +43,14 @@ async function main() {
     const email = `test-${role.toLowerCase().replace(/_/g, "-")}@example.com`;
     await db.user.upsert({ where: { email }, update: {}, create: { role, name: `TEST ${name}`, email, passwordHash: hash, emailVerifiedAt: new Date() } });
   }
-  await db.user.upsert({
+  const customer = await db.user.upsert({
     where: { email: "test-customer@example.com" }, update: {},
     create: { role: "PATIENT", name: "TEST Customer", email: "test-customer@example.com", mobile: "9000000001", passwordHash: hash, emailVerifiedAt: new Date() },
+  });
+  // A customer account needs its registry entry (registration details only, no clinical record).
+  await db.patient.upsert({
+    where: { patientCode: "PAR-TEST01" }, update: {},
+    create: { patientCode: "PAR-TEST01", userId: customer.id, firstName: "TEST", lastName: "Customer", mobile: "9000000001", email: "test-customer@example.com", city: "Bathinda", state: "Punjab" },
   });
 
   const equipmentCat = await db.category.findFirst({ where: { kind: "EQUIPMENT" }, orderBy: { sort: "asc" } });
