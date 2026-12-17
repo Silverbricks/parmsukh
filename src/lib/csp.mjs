@@ -26,6 +26,11 @@ const base = (isProd, extra = {}) => [
 
 export const siteCsp = (isProd) => base(isProd);
 
+/** No page needs the camera, microphone, location or payment features; checkout lets Razorpay's window offer
+ * browser payment methods (Payment Request API: UPI apps, Google Pay). */
+export const SITE_PERMISSIONS = "camera=(), microphone=(), geolocation=(), payment=(), usb=()";
+export const CHECKOUT_PERMISSIONS = 'camera=(), microphone=(), geolocation=(), payment=(self "https://api.razorpay.com" "https://checkout.razorpay.com"), usb=()';
+
 /** Paths that get the checkout policy instead (kept in one place for next.config.mjs and middleware). */
 export const CHECKOUT_PATH = /^\/(?:(?:hi|pa)\/)?checkout(?:\/|$)/;
 

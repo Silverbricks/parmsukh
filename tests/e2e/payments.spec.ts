@@ -50,6 +50,19 @@ test("Admin › Online payments shows both providers in TEST mode with their web
   await expect(page.locator("body")).not.toContainText("rzp-fake-key-secret"); // secrets never shown
 });
 
+test("only checkout allows the payment window: its script, frames and browser payment methods", async ({ request }) => {
+  const checkout = (await request.get("/checkout")).headers();
+  expect(checkout["content-security-policy"]).toContain("https://checkout.razorpay.com");
+  expect(checkout["permissions-policy"]).toContain('payment=(self "https://api.razorpay.com" "https://checkout.razorpay.com")');
+  expect(checkout["cross-origin-opener-policy"]).toBe("same-origin-allow-popups");
+  for (const p of ["/", "/shop", "/hi/shop"]) {
+    const h = (await request.get(p)).headers();
+    expect(h["content-security-policy"]).not.toContain("razorpay");
+    expect(h["permissions-policy"]).toContain("payment=()");
+    expect(h["cross-origin-opener-policy"]).toBe("same-origin");
+  }
+});
+
 test("no provider chosen for the country: checkout offers cash on delivery only", async ({ page }) => {
   await setProvider("");
   const p = await db.product.findUniqueOrThrow({ where: { slug: "published-herbal" } });

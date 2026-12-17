@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, verifySession, ADMIN_PORTAL_ROLES } from "@/lib/session";
 import { LOCALE_COOKIE, LOCALE_HEADER, PATH_HEADER, localePath, splitLocalePath, type Locale } from "@/i18n/config";
 import { countHit, resolveRedirect } from "@/lib/redirects";
-import { CHECKOUT_PATH, checkoutCsp } from "@/lib/csp.mjs";
+import { CHECKOUT_PATH, CHECKOUT_PERMISSIONS, checkoutCsp } from "@/lib/csp.mjs";
 
 // URL standardisation (URL SRS): every old public address answers with one permanent (301) redirect to its
 // canonical address: the fixed migration map in url-map.ts plus redirects managed in the CMS (slug changes, Super
@@ -19,6 +19,7 @@ export async function middleware(req: NextRequest) {
   if (CHECKOUT_PATH.test(req.nextUrl.pathname)) {
     res.headers.set("Content-Security-Policy", checkoutCsp(process.env.NODE_ENV === "production", { RAZORPAY_CHECKOUT_JS: process.env.RAZORPAY_CHECKOUT_JS }));
     res.headers.set("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
+    res.headers.set("Permissions-Policy", CHECKOUT_PERMISSIONS);
   }
   if (locale && req.cookies.get(LOCALE_COOKIE)?.value !== locale) res.cookies.set(LOCALE_COOKIE, locale, { path: "/", maxAge: 365 * 86400, sameSite: "lax" });
   return res;
