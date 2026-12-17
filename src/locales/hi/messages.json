@@ -115,7 +115,11 @@
   "orderCancelledSubject": "ऑर्डर रद्द",
   "orderCancelled": "PARMSUKH: ऑर्डर {number} रद्द कर दिया गया है। यदि आपने ऑनलाइन भुगतान किया था, तो रिफंड प्रक्रिया में है।",
   "refundSubject": "रिफंड पूरा",
-  "refund": "PARMSUKH: ऑर्डर {number} के लिए {amount} का रिफंड पूरा हुआ। आपके खाते में आने में 5–7 कार्य दिवस लग सकते हैं।"
+  "refund": "PARMSUKH: ऑर्डर {number} के लिए {amount} का रिफंड पूरा हुआ। आपके खाते में आने में 5–7 कार्य दिवस लग सकते हैं।",
+  "paymentReceiptSubject": "भुगतान प्राप्त",
+  "paymentReceipt": "PARMSUKH: ऑर्डर {number} के लिए {method} से {amount} प्राप्त हुए, और आपका ऑर्डर पुष्ट हो गया है। संदर्भ: {reference}। धन्यवाद।",
+  "payInstructionsSubject": "ऑर्डर {number} का भुगतान कैसे करें",
+  "payInstructions": "PARMSUKH: कृपया ऑर्डर {number} के लिए {amount} का भुगतान {method} से {due} तक करें, संदर्भ {number} लिखें। भुगतान विवरण और रसीद अपलोड करने की जगह: {link}। भुगतान हमारे खाते में पहुँचने पर ऑर्डर पुष्ट होता है।"
  },
  "notice": {
   "accountLink": "खाता लिंक ईमेल (लिंक सहेजा नहीं जाता)।",

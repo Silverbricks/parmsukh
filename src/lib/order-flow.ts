@@ -13,7 +13,7 @@ const NEXT: Record<string, string[]> = {
   RETURNED: [],
   CANCELLED: [],
 };
-const ONLINE = ["RAZORPAY", "STRIPE"];
+const ONLINE = ["RAZORPAY", "STRIPE", "PAYPAL", "BANK_TRANSFER", "PAYID"]; // confirmed by payment, never by hand
 
 export function allowedNextStatuses(o: { status: string; paymentMethod: string; paymentStatus: string }): string[] {
   const next = NEXT[o.status] ?? [];

@@ -82,6 +82,7 @@ export const LIMITS = {
   guidance: { max: 30, windowMs: 15 * 60_000 },
   booking: { max: 20, windowMs: 60 * 60_000 },
   order: { max: 20, windowMs: 60 * 60_000 },
+  upload: { max: 10, windowMs: 15 * 60_000 },
 } as const;
 export type LimitName = keyof typeof LIMITS;
 

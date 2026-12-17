@@ -12,7 +12,11 @@ import { inr, istNow, str } from "@/lib/format";
 import { getLocale, getT } from "@/i18n/server";
 import { translateMessage } from "@/lib/messages-i18n";
 import { codAvailable } from "@/lib/payment-options";
-import { confirmRazorpay, resumeStripe, expireUnpaidOrders, onlineProviderFor, PAYMENT_HOLD_MIN, startPayment, type PayStart } from "@/lib/payments/service";
+import { attachProof, confirmRazorpay, resumePaypal, resumeStripe, expireUnpaidOrders, methodLabel, methodReady, onlineProviderFor, PAYMENT_HOLD_MIN, proofTokenOk, startManual, manualPayLink, startPayment, type PayStart } from "@/lib/payments/service";
+import { isManual, PAY_METHODS, type ManualMethod } from "@/lib/payments/methods";
+import type { ProviderName } from "@/lib/payments/providers";
+import { staffAlert } from "@/lib/staff-alerts";
+import { storeSealedUpload } from "@/lib/files";
 import { cancelOrderAndRestock } from "@/lib/orders";
 
 function parseLines(raw: string): CartLine[] {
@@ -76,16 +80,24 @@ export async function placeOrder(_: CheckoutState, fd: FormData): Promise<Checko
     const v = await verifyOtp(email, "GUEST_ORDER", str(fd, "otp"));
     if (!v.ok) return { error: translateMessage(await getT(), v.error) };
   }
-  // Payment: cash on delivery (per-country switch and limit, Admin › Countries) or online through the country's
-  // provider – offered only when that provider is set up and allowed on this server (src/lib/payments/providers.ts).
-  const wantsOnline = str(fd, "paymentMethod") === "ONLINE";
-  const online = wantsOnline ? await onlineProviderFor() : null;
-  if (wantsOnline && !online) return { error: t("cart.err.onlineUnavailable") };
-  if (!online) {
+  // Payment: cash on delivery (per-country switch and limit, Admin › Countries) or one of the methods switched on for
+  // the country and ready on this server (src/lib/payments/methods.ts). "ONLINE" = the first ready card gateway.
+  const chosen = str(fd, "paymentMethod") || "COD";
+  let paymentMethod = "COD";
+  let gatewayMode: "TEST" | "LIVE" | null = null;
+  if (chosen === "COD") {
     const cod = await codAvailable(q.total);
     if (!cod.ok) return { error: cod.reason === "off" ? t("cart.err.codOff") : t("cart.err.codLimit", { limit: inr(cod.limit ?? 0) }) };
+  } else {
+    const want = chosen === "ONLINE" ? (await onlineProviderFor())?.provider : (PAY_METHODS as readonly string[]).includes(chosen) ? chosen : undefined;
+    const ready = want ? await methodReady(want) : null;
+    if (!want || !ready) return { error: t("cart.err.onlineUnavailable") };
+    paymentMethod = want;
+    gatewayMode = ready.mode === "MANUAL" ? null : ready.mode;
   }
-  const paymentMethod = online ? online.provider : "COD";
+  const online = gatewayMode ? { provider: paymentMethod as ProviderName, mode: gatewayMode } : null;
+  const manual = isManual(paymentMethod) ? (paymentMethod as ManualMethod) : null;
+  const waiting = !!online || !!manual;
   // Stock held by unpaid online orders whose time ran out is released first.
   await expireUnpaidOrders().catch(() => undefined);
   const number = await nextOrderNo();
@@ -97,9 +109,10 @@ export async function placeOrder(_: CheckoutState, fd: FormData): Promise<Checko
           number, userId: isPatient ? s!.uid : null, patientId: patient?.id ?? null, isGuest: !isPatient,
           name, mobile: mobile!, email, emailVerified: !isPatient, line1, line2: str(fd, "line2") || null, city, state, pinCode,
           subtotal: q.subtotal, discount: q.discount, shipping: q.shipping, tax: q.tax, total: q.total, couponCode: q.coupon,
-          paymentMethod, paymentStatus: "PENDING", status: online ? "PENDING" : "CONFIRMED",
-          paymentDueAt: online ? new Date(Date.now() + PAYMENT_HOLD_MIN * 60_000) : null,
-          events: { create: [online ? { status: "PENDING", note: `Order placed – awaiting online payment (${online.provider}${online.mode === "TEST" ? ", TEST" : ""})` } : { status: "CONFIRMED", note: "Order placed" }] },
+          paymentMethod, paymentStatus: "PENDING", status: waiting ? "PENDING" : "CONFIRMED",
+          paymentDueAt: online ? new Date(Date.now() + PAYMENT_HOLD_MIN * 60_000) : null, // manual methods: set by startManual()
+          events: { create: [online ? { status: "PENDING", note: `Order placed – awaiting online payment (${online.provider}${online.mode === "TEST" ? ", TEST" : ""})` }
+            : manual ? { status: "PENDING", note: `Order placed – awaiting ${methodLabel(manual)} with reference ${number}` } : { status: "CONFIRMED", note: "Order placed" }] },
         },
       });
       // Allocate stock first-expiry-first-out from non-expired batches.
@@ -129,6 +142,14 @@ export async function placeOrder(_: CheckoutState, fd: FormData): Promise<Checko
       }
       return { pay: started.pay, orderId: order.id, number, total: q.total, guest: !isPatient };
     }
+    if (manual) {
+      const pay = await startManual(order, manual);
+      const due = new Date(pay.dueAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+      if (email) await notify({ category: "RECEIPTS", email, channel: "EMAIL", subject: t("messages.email.payInstructionsSubject", { number }), message: t("messages.email.payInstructions", { number, amount: inr(q.total), method: methodLabel(manual), due, link: manualPayLink(order.id) }), locale: await getLocale() });
+      await staffAlert(`New order – ${number} (awaiting ${methodLabel(manual)})`, `Order ${number}, ${inr(q.total)}, waiting for ${methodLabel(manual)} with reference ${number} until ${due}.`);
+      return { pay, orderId: order.id, number, total: q.total, guest: !isPatient };
+    }
+    await staffAlert(`New order – ${number} (cash on delivery)`, `Order ${number}, ${inr(q.total)}, cash on delivery.`);
     await notify({ category: "ORDERS", mobile: mobile!, email: email ?? undefined, channel: "SMS", subject: t("messages.email.orderPlacedSubject"), message: t("messages.email.orderPlaced", { number }), template: "ORDER_PLACED", vars: { number }, locale: await getLocale() });
     return { ok: true, number, total: q.total, guest: !isPatient };
   } catch (e) {
@@ -152,10 +173,32 @@ export async function confirmOnlinePayment(orderId: string, reply: { razorpay_or
   return { ok: r.ok && !r.lateForCancelled, late: r.ok && r.lateForCancelled };
 }
 
+/**
+ * Bank transfer / PayID: the customer uploads proof of the transfer (PDF or photo, checked and encrypted). Allowed to the
+ * signed-in owner of the order or to whoever has the order's proof token (shown on the confirmation page). The proof
+ * never marks the order paid; staff do that after checking the bank statement.
+ */
+export async function uploadPaymentProof(_: { error?: string; message?: string } | null, fd: FormData): Promise<{ error?: string; message?: string }> {
+  const t = await getT();
+  if (await limited("upload")) return { error: t("messages.slowDown", { minutes: 1 }) };
+  const orderId = str(fd, "orderId").slice(0, 40);
+  const s = await getSession();
+  const o = await db.order.findUnique({ where: { id: orderId }, select: { id: true, userId: true } });
+  const allowed = !!o && ((s?.role === "PATIENT" && o.userId === s.uid) || proofTokenOk(orderId, str(fd, "token")));
+  if (!allowed) return { error: t("cart.proof.notAllowed") };
+  const stored = await storeSealedUpload(fd.get("proof") as File | null);
+  if ("error" in stored) return { error: t(`cart.proof.${stored.error}`) };
+  const r = await attachProof(orderId, stored);
+  if (!r.ok) { const { removeUpload } = await import("@/lib/files"); await removeUpload(stored.storedName); return { error: t("cart.proof.closed") }; }
+  if (r.replaced) { const { removeUpload } = await import("@/lib/files"); await removeUpload(r.replaced); }
+  return { message: t("cart.proof.received") };
+}
+
 /** Stripe: back to the provider's page for an order still waiting for payment. */
 export async function resumeStripePayment(orderId: string) {
   if (await limited("codeCheck")) return { url: null };
-  return { url: await resumeStripe(String(orderId).slice(0, 40)) };
+  const id = String(orderId).slice(0, 40);
+  return { url: (await resumeStripe(id)) ?? (await resumePaypal(id)) };
 }
 
 // Order tracking for guests: order number + a code sent to the email on the order.

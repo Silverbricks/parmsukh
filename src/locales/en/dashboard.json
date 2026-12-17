@@ -103,7 +103,8 @@
   "date": "Date",
   "amount": "Amount",
   "method": "Method",
-  "status": "Status"
+  "status": "Status",
+  "howToPay": "How to pay"
  },
  "privacy": {
   "title": "Privacy & Consent",

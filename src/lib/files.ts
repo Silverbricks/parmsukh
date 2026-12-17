@@ -105,7 +105,7 @@ export async function storeImageUpload(file: File) {
 
 /** Deletes a stored upload (for example when its enquiry is deleted). Unknown names are ignored. */
 export async function removeUpload(storedName: string | null | undefined) {
-  if (!storedName || !/^[a-f0-9]{32}\.(pdf|jpg|png|webp)$/.test(storedName)) return;
+  if (!storedName || !/^[a-f0-9]{32}\.(pdf|jpg|png|webp|enc)$/.test(storedName)) return;
   const { unlink } = await import("fs/promises");
   await unlink(path.join(DIR, storedName)).catch(() => {});
 }

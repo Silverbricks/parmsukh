@@ -85,7 +85,11 @@ need = {
 columns = {"AuthToken": {"attempts"}, "User": {"mobileVerifiedAt"},
     # COD per country (17 Dec 2026) and online payments.
     "Country": {"codEnabled", "codMaxOrder"}, "Order": {"paymentDueAt"},
-    "Payment": {"provider", "mode", "currency", "providerOrderId", "providerPaymentId", "error", "paidAt", "updatedAt"}}
+    "Payment": {"provider", "mode", "currency", "providerOrderId", "providerPaymentId", "error", "paidAt", "updatedAt",
+                # Bank transfer / PayID (Release 3, 17 Dec 2026).
+                "reference", "proofName", "proofMime", "proofAt", "verifiedById", "verifiedAt", "verifyNote"},
+    "Refund": {"method", "reference"}}
+columns["Country"] |= {"paymentMethods"}
 bad = False
 for table, wanted in columns.items():
     have = {r[1] for r in db.execute(f'pragma table_info("{table}")')}

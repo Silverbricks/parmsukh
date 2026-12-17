@@ -115,7 +115,11 @@
   "orderCancelledSubject": "ਆਰਡਰ ਰੱਦ",
   "orderCancelled": "PARMSUKH: ਆਰਡਰ {number} ਰੱਦ ਕਰ ਦਿੱਤਾ ਗਿਆ ਹੈ। ਜੇ ਤੁਸੀਂ ਆਨਲਾਈਨ ਭੁਗਤਾਨ ਕੀਤਾ ਸੀ, ਤਾਂ ਰਿਫੰਡ ਪ੍ਰਕਿਰਿਆ ਵਿੱਚ ਹੈ।",
   "refundSubject": "ਰਿਫੰਡ ਪੂਰਾ",
-  "refund": "PARMSUKH: ਆਰਡਰ {number} ਲਈ {amount} ਦਾ ਰਿਫੰਡ ਪੂਰਾ ਹੋਇਆ। ਤੁਹਾਡੇ ਖਾਤੇ ਵਿੱਚ ਆਉਣ ਲਈ 5–7 ਕੰਮਕਾਜੀ ਦਿਨ ਲੱਗ ਸਕਦੇ ਹਨ।"
+  "refund": "PARMSUKH: ਆਰਡਰ {number} ਲਈ {amount} ਦਾ ਰਿਫੰਡ ਪੂਰਾ ਹੋਇਆ। ਤੁਹਾਡੇ ਖਾਤੇ ਵਿੱਚ ਆਉਣ ਲਈ 5–7 ਕੰਮਕਾਜੀ ਦਿਨ ਲੱਗ ਸਕਦੇ ਹਨ।",
+  "paymentReceiptSubject": "ਭੁਗਤਾਨ ਪ੍ਰਾਪਤ",
+  "paymentReceipt": "PARMSUKH: ਆਰਡਰ {number} ਲਈ {method} ਰਾਹੀਂ {amount} ਪ੍ਰਾਪਤ ਹੋਏ, ਅਤੇ ਤੁਹਾਡਾ ਆਰਡਰ ਪੁਸ਼ਟ ਹੋ ਗਿਆ ਹੈ। ਹਵਾਲਾ: {reference}। ਧੰਨਵਾਦ।",
+  "payInstructionsSubject": "ਆਰਡਰ {number} ਦਾ ਭੁਗਤਾਨ ਕਿਵੇਂ ਕਰਨਾ ਹੈ",
+  "payInstructions": "PARMSUKH: ਕਿਰਪਾ ਕਰਕੇ ਆਰਡਰ {number} ਲਈ {amount} ਦਾ ਭੁਗਤਾਨ {method} ਰਾਹੀਂ {due} ਤੱਕ ਕਰੋ, ਹਵਾਲਾ {number} ਲਿਖੋ। ਭੁਗਤਾਨ ਵੇਰਵੇ ਅਤੇ ਰਸੀਦ ਅੱਪਲੋਡ ਕਰਨ ਦੀ ਥਾਂ: {link}। ਭੁਗਤਾਨ ਸਾਡੇ ਖਾਤੇ ਵਿੱਚ ਪਹੁੰਚਣ ਤੇ ਆਰਡਰ ਪੁਸ਼ਟ ਹੁੰਦਾ ਹੈ।"
  },
  "notice": {
   "accountLink": "ਖਾਤਾ ਲਿੰਕ ਈਮੇਲ (ਲਿੰਕ ਸੇਵ ਨਹੀਂ ਕੀਤਾ ਜਾਂਦਾ)।",

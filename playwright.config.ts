@@ -41,6 +41,8 @@ export default defineConfig({
         RAZORPAY_KEY_ID: FAKE_PAY.rzpKeyId, RAZORPAY_KEY_SECRET: FAKE_PAY.rzpSecret, RAZORPAY_WEBHOOK_SECRET: FAKE_PAY.rzpWebhookSecret,
         RAZORPAY_API_BASE: `http://127.0.0.1:${RESEND_PORT}`, RAZORPAY_CHECKOUT_JS: `http://127.0.0.1:${RESEND_PORT}/rzp/checkout.js`,
         STRIPE_SECRET_KEY: FAKE_PAY.stripeKey, STRIPE_WEBHOOK_SECRET: FAKE_PAY.stripeWebhookSecret, STRIPE_API_BASE: `http://127.0.0.1:${RESEND_PORT}`,
+        PAYPAL_CLIENT_ID: FAKE_PAY.ppClientId, PAYPAL_CLIENT_SECRET: FAKE_PAY.ppSecret, PAYPAL_WEBHOOK_ID: FAKE_PAY.ppWebhookId, PAYPAL_ENV: "sandbox",
+        PAYPAL_API_BASE: `http://127.0.0.1:${RESEND_PORT}/pp`,
         DEV_SHOW_OTP: "false",
         REMINDER_INTERVAL_MINUTES: "0",
         STORAGE_DIR: path.join(root, "storage"),

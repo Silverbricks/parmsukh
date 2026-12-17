@@ -5,7 +5,28 @@ local Razorpay/Stripe stand-ins with TEST keys. **No real provider account is co
 production has no payment keys, and live keys work only with `PAYMENTS_LIVE=on`. AI features remain design only (§2).
 Online payment for appointments is not built yet (appointments stay pay-at-clinic).
 
-## 1. Payments (Razorpay for India, Stripe for other countries)
+## 1. Payments (Razorpay, Stripe, PayPal, bank transfer, PayID; chosen per country)
+
+**Release 3 (17 Dec 2026):** each country switches on any of RAZORPAY, STRIPE, PAYPAL, BANK_TRANSFER, PAYID
+(`Country.paymentMethods`, Admin › Countries; the older `paymentProvider` is still read when the list is empty). A method is
+offered at checkout only when it is on for the country **and** ready here (`src/lib/payments/methods.ts`): gateway settings
+present and allowed in their mode, bank/PayID details entered, and for PayID an AUD-priced store (the store prices in INR,
+so PayID stays unavailable until the owner decides on Australian pricing).
+
+- **PayPal** (Orders v2, `intent CAPTURE`): the customer approves on PayPal's page; back on `/checkout/return?provider=paypal`
+  the server fetches the PayPal order, checks `custom_id` = our order id and the amount/currency, **captures it on the server**,
+  and marks paid only when the capture is COMPLETED. Webhooks are verified by PayPal (`verify-webhook-signature` with
+  `PAYPAL_WEBHOOK_ID`) before anything is read. Refunds go through `/v2/payments/captures/{id}/refund`.
+- **Bank transfer / PayID:** the order is placed PENDING with its stock held for 1–14 days (Admin › Online payments, default 3);
+  the customer sees the details with the order number as the required reference, gets them by email with a signed link
+  (`/checkout/pay?order=…&t=…`, also on Account › Orders) and may upload a receipt (PDF/JPG/PNG/WEBP, 10 MB, encrypted at
+  rest, viewable by orders staff only, audited). **A receipt never marks anything paid.** Staff mark the order paid only from
+  Admin › Orders after finding the money on the bank statement, entering the exact amount, the bank's transaction reference and
+  the date (audited `MANUAL_PAYMENT_VERIFIED`). Orders with a receipt are not auto-cancelled at the end of the hold.
+  Refunds are paid back by bank transfer outside the site and recorded with their reference.
+- **Bank and PayID details** can be changed by a **Super Admin only**; each change is audited (fingerprints, not values) and
+  raises a security alert. An optional store-alerts email receives new orders, payments, receipts to check and refunds.
+- **One email per payment:** a receipt that also confirms the order (the order-placed text goes by SMS).
 
 ### How it works
 
@@ -32,6 +53,7 @@ Online payment for appointments is not built yet (appointments stay pay-at-clini
 ### Settings (server `.env` only; never in GitHub, never logged)
 
 `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`,
+`PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_WEBHOOK_ID`, `PAYPAL_ENV` (sandbox | live),
 `PAYMENTS_LIVE` (on = live keys may take money), `PAYMENTS_ALLOW_TEST` (staging only), `PAYMENT_EXPIRY_INTERVAL_MINUTES` (default 5).
 
 ### Go-live runbook (owner approval needed at each ★)
@@ -47,6 +69,14 @@ Online payment for appointments is not built yet (appointments stay pay-at-clini
 4. One real low-value payment by the owner, refunded from Admin, before announcing.
 5. Stripe: the same steps with `https://www.parmsukh.com/api/payments/webhook/stripe` and events checkout.session.completed,
    checkout.session.async_payment_succeeded, checkout.session.async_payment_failed, checkout.session.expired, refund.updated.
+6. PayPal: ★ business account verified; in the PayPal developer dashboard create a **sandbox** REST app, add a webhook to
+   `https://www.parmsukh.com/api/payments/webhook/paypal` with CHECKOUT.ORDER.APPROVED, PAYMENT.CAPTURE.COMPLETED,
+   PAYMENT.CAPTURE.DENIED, PAYMENT.CAPTURE.REFUNDED, and set `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_WEBHOOK_ID`
+   and `PAYPAL_ENV=sandbox` on staging. Test, then ★ live app + `PAYPAL_ENV=live` + `PAYMENTS_LIVE=on` on production.
+   Note: PayPal does not support INR for every account type; check the account's currency before switching it on for India.
+7. Bank transfer: ★ Super Admin enters the account details in Admin › Online payments (owner confirms them against the bank's
+   own documents), then ticks Bank transfer for the country. No keys and no live switch are involved; staff must check the
+   bank statement before every "Mark payment received". PayID: needs AUD pricing first (owner decision).
 
 ## 2. AI features
 

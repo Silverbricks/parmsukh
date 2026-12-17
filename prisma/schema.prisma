@@ -790,6 +790,15 @@ model Payment {
   error             String    @default("")
   paidAt            DateTime?
   updatedAt         DateTime? @updatedAt
+  // Bank transfer / PayID (Release 3): the reference the customer must quote, optional proof uploaded by the customer
+  // (encrypted; never enough on its own) and the staff verification against the bank statement.
+  reference         String    @default("")
+  proofName         String?
+  proofMime         String?
+  proofAt           DateTime?
+  verifiedById      String?
+  verifiedAt        DateTime?
+  verifyNote        String    @default("")
   refunds           Refund[]
 
   @@index([kind, refId])
@@ -813,6 +822,9 @@ model Refund {
   createdById      String?
   createdAt        DateTime  @default(now())
   processedAt      DateTime?
+  // PROVIDER = through the payment provider; MANUAL = paid back by bank transfer, recorded by staff with its reference.
+  method           String    @default("PROVIDER")
+  reference        String    @default("")
 
   @@index([paymentId])
   @@index([orderId])
@@ -898,6 +910,9 @@ model Country {
   physioEnabled    Boolean  @default(true)
   libraryEnabled   Boolean  @default(true)
   paymentProvider  String   @default("") // empty until a provider is configured and tested for this country
+  // Payment methods offered in the country (Release 3): comma list of RAZORPAY, STRIPE, PAYPAL, BANK_TRANSFER, PAYID.
+  // Empty = the older single paymentProvider above. Cash on delivery has its own switch (codEnabled).
+  paymentMethods   String   @default("")
   // Cash on delivery per country (owner decision 16 Dec 2026). On by default so existing orders keep working;
   // codMaxOrder = highest order total for COD in the country's currency, 0 = no limit.
   codEnabled       Boolean  @default(true)
@@ -1655,3 +1670,4 @@ model ContentRevision {
 
   @@index([entity, entityId, createdAt])
 }
+

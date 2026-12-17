@@ -1,9 +1,10 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { PAY_METHODS } from "@/lib/payments/methods";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { audit } from "@/lib/audit";
-import { COUNTRY_FEATURES, PAYMENT_PROVIDERS } from "@/lib/countries";
+import { COUNTRY_FEATURES } from "@/lib/countries";
 import { str } from "@/lib/format";
 import type { FormState } from "./auth";
 import { getT } from "@/i18n/server";
@@ -19,13 +20,15 @@ export async function saveCountry(_: FormState, fd: FormData): Promise<FormState
   if (!c) return { error: await say("countryNotFound") };
   const emergencyNumber = str(fd, "emergencyNumber");
   if (!/^[0-9]{2,4}$/.test(emergencyNumber)) return { error: await say("emergencyDigits") };
-  const currency = str(fd, "currency").toUpperCase(), paymentProvider = str(fd, "paymentProvider");
+  const currency = str(fd, "currency").toUpperCase();
+  // Payment methods (Release 3): any of the gateways and manual methods; paymentProvider keeps the first gateway for older code.
+  const methods = PAY_METHODS.filter((m) => fd.get(`pm_${m}`) === "on");
+  const paymentMethods = methods.join(","), paymentProvider = methods.find((m) => m === "RAZORPAY" || m === "STRIPE") ?? "";
   if (!/^[A-Z]{3}$/.test(currency)) return { error: await say("currencyCode") };
-  if (!(paymentProvider in PAYMENT_PROVIDERS)) return { error: await say("chooseProvider") };
   const codMaxRaw = str(fd, "codMaxOrder") || "0";
   if (!/^\d{1,9}$/.test(codMaxRaw)) return { error: await say("codMaxNumber") };
   const data = {
-    enabled: fd.get("enabled") === "on", emergencyNumber, urgentNumber: str(fd, "urgentNumber").slice(0, 20), crisisLine: str(fd, "crisisLine").slice(0, 80), currency, paymentProvider,
+    enabled: fd.get("enabled") === "on", emergencyNumber, urgentNumber: str(fd, "urgentNumber").slice(0, 20), crisisLine: str(fd, "crisisLine").slice(0, 80), currency, paymentProvider, paymentMethods,
     codEnabled: fd.get("codEnabled") === "on", codMaxOrder: Number(codMaxRaw),
     ...Object.fromEntries(COUNTRY_FEATURES.map((f) => [f, fd.get(f) === "on"])),
   };

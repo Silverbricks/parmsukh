@@ -50,7 +50,17 @@ if ! grep -q '^RAZORPAY_KEY_ID=' "$ENVF" && ! grep -q '^STRIPE_SECRET_KEY=' "$EN
   } >> "$ENVF"
   log "online payments on staging: TEST stand-ins (no real provider, no real money)"
 fi
-if grep -qE '^(RAZORPAY_KEY_ID=rzp_live_|STRIPE_SECRET_KEY=(sk|rk)_live_)' "$ENVF"; then
+if ! grep -q '^PAYPAL_CLIENT_ID=' "$ENVF"; then
+  {
+    echo "PAYPAL_CLIENT_ID=FAKE-paypal-client-id-tests-only"
+    echo "PAYPAL_CLIENT_SECRET=FAKE-paypal-client-secret-tests-only"
+    echo "PAYPAL_WEBHOOK_ID=FAKE-PAYPAL-WEBHOOK-ID-0001"
+    echo "PAYPAL_ENV=sandbox"
+    echo "PAYPAL_API_BASE=http://sandbox:2632/pp"
+  } >> "$ENVF"
+  log "PayPal on staging: TEST stand-in (no real provider, no real money)"
+fi
+if grep -qE '^(RAZORPAY_KEY_ID=rzp_live_|STRIPE_SECRET_KEY=(sk|rk)_live_|PAYPAL_ENV=live)' "$ENVF"; then
   log "FAIL: live payment keys in $ENVF; staging takes TEST keys only"; exit 1
 fi
 

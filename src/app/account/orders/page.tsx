@@ -6,6 +6,8 @@ import { requestOrderAction } from "@/app/actions/patient";
 import { fmtDate, fmtDateTime, inr, label } from "@/lib/format";
 import { getLocale, getT } from "@/i18n/server";
 import { LOCALES } from "@/i18n/config";
+import { isManual } from "@/lib/payments/methods";
+import { proofToken } from "@/lib/payments/service";
 
 export default async function MyOrders() {
   const { session, patient } = await requirePatient();
@@ -25,6 +27,7 @@ export default async function MyOrders() {
             <div><div className="font-serif text-xl font-semibold">{o.number}</div><div className="text-xs text-charcoal-500">{fmtDateTime(o.createdAt, intl)} · {label(o.paymentMethod)} · <Badge s={o.paymentStatus} /></div></div>
             <div className="flex items-center gap-2">
               <Badge s={o.status} />
+              {o.status === "PENDING" && isManual(o.paymentMethod) && o.paymentStatus === "PENDING" && <Link href={`/checkout/pay?order=${o.id}&t=${proofToken(o.id)}`} className="btn-primary btn-sm" data-testid="how-to-pay">{t("dashboard.orders.howToPay")}</Link>}
               {["PENDING", "CONFIRMED"].includes(o.status) && <form action={requestOrderAction}><input type="hidden" name="id" value={o.id} /><input type="hidden" name="kind" value="cancel" /><button className="btn-ghost btn-sm text-red-700">{t("dashboard.orders.cancelOrder")}</button></form>}
               {o.status === "DELIVERED" && <form action={requestOrderAction}><input type="hidden" name="id" value={o.id} /><input type="hidden" name="kind" value="return" /><button className="btn-ghost btn-sm">{t("dashboard.orders.requestReturn")}</button></form>}
             </div>

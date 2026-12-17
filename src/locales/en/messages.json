@@ -115,7 +115,11 @@
   "orderCancelledSubject": "Order cancelled",
   "orderCancelled": "PARMSUKH: order {number} has been cancelled. If you paid online, the refund is on its way.",
   "refundSubject": "Refund processed",
-  "refund": "PARMSUKH: a refund of {amount} for order {number} has been processed. It can take 5–7 working days to reach your account."
+  "refund": "PARMSUKH: a refund of {amount} for order {number} has been processed. It can take 5–7 working days to reach your account.",
+  "paymentReceiptSubject": "Payment received",
+  "paymentReceipt": "PARMSUKH: we have received {amount} for order {number} by {method}, and your order is confirmed. Reference: {reference}. Thank you.",
+  "payInstructionsSubject": "How to pay for order {number}",
+  "payInstructions": "PARMSUKH: please pay {amount} for order {number} by {method} by {due}, quoting the reference {number}. Payment details, and a place to upload your receipt: {link}. Your order is confirmed when the payment reaches our account."
  },
  "notice": {
   "accountLink": "Account link email (link not stored).",

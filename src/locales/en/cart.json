@@ -105,5 +105,57 @@
   "testMode": "TEST MODE – no real money is taken",
   "testBadge": "TEST",
   "late": "Your payment for order {number} arrived after the order had been cancelled (items are held for 30 minutes). The full amount will be refunded to your original payment method; you do not need to do anything."
+ },
+ "method": {
+  "RAZORPAY": "Razorpay",
+  "STRIPE": "Stripe",
+  "PAYPAL": "PayPal",
+  "BANK_TRANSFER": "Bank transfer",
+  "PAYID": "PayID"
+ },
+ "methodHint": {
+  "RAZORPAY": "UPI, cards, net banking and wallets on Razorpay's secure page.",
+  "STRIPE": "Cards and supported wallets on Stripe's secure page.",
+  "PAYPAL": "Pay with your PayPal account or a card through PayPal.",
+  "BANK_TRANSFER": "Transfer from your bank using the order number as reference. We confirm the order when the money arrives.",
+  "PAYID": "Pay to our PayID from your Australian bank using the order number as reference."
+ },
+ "manual": {
+  "placed": "Order placed – waiting for your payment",
+  "intro": {
+   "BANK_TRANSFER": "Please transfer {total} by {due}, quoting the reference below. Your items are held until then.",
+   "PAYID": "Please pay {total} to our PayID by {due}, quoting the reference below. Your items are held until then."
+  },
+  "amount": "Amount",
+  "reference": "Reference (must be quoted)",
+  "due": "Pay by",
+  "howVerified": "We confirm the order only when the payment shows on our bank statement. You will get an email when it is confirmed.",
+  "field": {
+   "accountName": "Account name",
+   "bankName": "Bank",
+   "accountNumber": "Account number",
+   "ifsc": "IFSC",
+   "bsb": "BSB",
+   "swift": "SWIFT / BIC",
+   "branch": "Branch",
+   "note": "Note for customers",
+   "payId": "PayID (email, mobile or ABN)",
+   "payIdName": "Name shown for the PayID"
+  },
+  "waiting": "Waiting for your payment",
+  "gone": "This order is no longer waiting for a bank transfer or PayID payment.",
+  "goneHint": "If you have already paid, we will confirm the order once the money shows on our bank statement. For anything else, contact us with your order number."
+ },
+ "proof": {
+  "label": "Payment receipt (optional)",
+  "hint": "PDF, JPG, PNG or WEBP, up to 10 MB. It helps us find your payment faster; the order is confirmed when the money arrives.",
+  "send": "Send receipt",
+  "sending": "Sending…",
+  "received": "Thank you – your receipt has been received. We will confirm the order once the payment shows on our bank statement.",
+  "notAllowed": "This upload link is not valid for this order.",
+  "closed": "This order is no longer waiting for a payment.",
+  "chooseFile": "Please choose a file.",
+  "tooLarge": "The file is larger than 10 MB.",
+  "badType": "Only PDF, JPG, PNG or WEBP files are allowed."
  }
 }

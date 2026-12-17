@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
-import { confirmStripeSession } from "@/lib/payments/service";
+import { confirmPaypal, confirmStripeSession } from "@/lib/payments/service";
 import { getT } from "@/i18n/server";
 import { inr } from "@/lib/format";
 import { ClearCart, ResumeStripe } from "./client";
@@ -11,18 +11,22 @@ export const dynamic = "force-dynamic";
 export const metadata = { robots: { index: false } };
 
 /**
- * Stripe sends the customer back here. Arriving proves nothing: the session is fetched from Stripe on the server and
- * the order is marked paid only if Stripe says it is paid for the right order and amount (the webhook does the same).
+ * Stripe and PayPal send the customer back here. Arriving proves nothing: the Stripe session or PayPal order is fetched
+ * from the provider on the server (and a PayPal order captured once approved), and the order is marked paid only if the
+ * provider says it is paid for the right order and amount. The webhooks do the same independently.
  */
-export default async function CheckoutReturn({ searchParams }: { searchParams: Promise<{ order?: string; session_id?: string; cancelled?: string }> }) {
-  const { order: orderId = "", session_id: sessionId = "", cancelled } = await searchParams;
+export default async function CheckoutReturn({ searchParams }: { searchParams: Promise<{ order?: string; session_id?: string; token?: string; cancelled?: string }> }) {
+  const { order: orderId = "", session_id: sessionId = "", token = "", cancelled } = await searchParams;
   const t = await getT();
   const o = await db.order.findUnique({ where: { id: orderId.slice(0, 40) }, select: { id: true, number: true, total: true, userId: true, status: true, paymentStatus: true, paymentMethod: true } });
-  if (!o || o.paymentMethod !== "STRIPE") notFound();
+  if (!o || (o.paymentMethod !== "STRIPE" && o.paymentMethod !== "PAYPAL")) notFound();
   const s = await getSession();
   const guest = !(s?.role === "PATIENT" && s.uid === o.userId);
   let paid = o.paymentStatus === "PAID";
-  const r = !paid && sessionId ? await confirmStripeSession(o.id, sessionId.slice(0, 200)) : null;
+  const r = paid || cancelled ? null
+    : o.paymentMethod === "STRIPE" && sessionId ? await confirmStripeSession(o.id, sessionId.slice(0, 200))
+    : o.paymentMethod === "PAYPAL" && token ? await confirmPaypal(o.id, token.slice(0, 60))
+    : null;
   if (r?.ok && !r.lateForCancelled) paid = true;
   // Paid after the order had been cancelled (hold ran out): recorded and flagged for a full refund.
   const late = (r?.ok && r.lateForCancelled) || (o.status === "CANCELLED" && o.paymentStatus === "REFUND_REQUESTED");

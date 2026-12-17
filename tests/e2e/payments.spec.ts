@@ -24,7 +24,7 @@ async function checkoutAsGuest(page: Page, email: string, qty = 1) {
   await page.goto("/checkout");
   await expect(page.getByText(p.name).first()).toBeVisible();
   await expect(page.getByTestId("test-mode-badge")).toBeVisible();
-  await expect(page.getByLabel(/Pay online/)).toBeChecked();
+  await expect(page.locator("[data-testid^=method-] input").first()).toBeChecked(); // the country's gateway, chosen first
   await page.fill("input[name=name]", "TEST Online Buyer");
   await page.fill("input[name=mobile]", "9811100088");
   await page.fill("input[name=line1]", "1 Test Road");
@@ -70,7 +70,7 @@ test("no provider chosen for the country: checkout offers cash on delivery only"
   await page.evaluate(([item]) => localStorage.setItem("parmsukh_cart_v1", JSON.stringify([item])), [{ productId: p.id, quantity: 1, name: p.name, price: p.price, mrp: p.mrp, slug: p.slug }] as const);
   await page.goto("/checkout");
   await expect(page.getByText(p.name).first()).toBeVisible();
-  await expect(page.getByLabel(/Pay online/)).toHaveCount(0);
+  await expect(page.locator("[data-testid^=method-]")).toHaveCount(0);
   await expect(page.getByLabel("Cash on delivery")).toBeChecked();
 });
 

@@ -5,7 +5,9 @@ import { ActionForm } from "@/components/action-form";
 import { Area, Badge, Field, PageHeader, Select } from "@/components/ui";
 import { PrintButton } from "@/components/print-button";
 import { markRefunded, updateOrder } from "@/app/actions/admin";
-import { reconcileAction, refundOrderAction } from "@/app/actions/payments";
+import { reconcileAction, refundOrderAction, verifyManualPaymentAction } from "@/app/actions/payments";
+import { isManual, NON_COD_METHODS } from "@/lib/payments/methods";
+import { istNow } from "@/lib/format";
 import { allowedNextStatuses } from "@/lib/order-flow";
 import { CLINIC, ORDER_STATUSES } from "@/lib/constants";
 import { fmtDateTime, inr, label } from "@/lib/format";
@@ -19,11 +21,13 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
   const intl = LOCALES[await getLocale()].intl;
   const o = await db.order.findUnique({ where: { id }, include: { items: true, events: { orderBy: { createdAt: "asc" } } } });
   if (!o) notFound();
-  const payments = await db.payment.findMany({ where: { kind: "ORDER", refId: o.id, provider: { in: ["RAZORPAY", "STRIPE"] } }, include: { refunds: { orderBy: { createdAt: "asc" } } }, orderBy: { createdAt: "asc" } });
+  const payments = await db.payment.findMany({ where: { kind: "ORDER", refId: o.id, method: { in: [...NON_COD_METHODS] } }, include: { refunds: { orderBy: { createdAt: "asc" } } }, orderBy: { createdAt: "asc" } });
   const paid = payments.find((p) => p.status === "PAID");
   const refundedOrPending = paid ? paid.refunds.filter((r) => r.status !== "FAILED").reduce((n, r) => n + r.amount, 0) : 0;
   const refundable = paid ? paid.amount - refundedOrPending : 0;
   const nextStatuses = allowedNextStatuses(o);
+  const manualOpen = payments.find((p) => isManual(p.method) && p.status !== "PAID");
+  const paidManual = !!paid && isManual(paid.method);
   const gstin = (await db.clinicSetting.findUnique({ where: { key: "gstin" } }))?.value;
   return (
     <div className="space-y-6">
@@ -60,20 +64,34 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
               <div className="mt-3 space-y-2 border-t border-ivory-200 pt-3" data-testid="order-payments">
                 {payments.map((p) => (
                   <div key={p.id} className="text-xs">
-                    <div className="flex flex-wrap items-center gap-1"><b>{p.provider}</b>{p.mode === "TEST" && <span className="rounded bg-amber-100 px-1 font-semibold text-amber-900" data-testid="payment-test">TEST</span>}
+                    <div className="flex flex-wrap items-center gap-1"><b>{t(`payments.method.${p.method}`)}</b>{p.mode === "TEST" && <span className="rounded bg-amber-100 px-1 font-semibold text-amber-900" data-testid="payment-test">TEST</span>}
                       <Badge s={p.status} text={t.label("admin.status", p.status, p.status)} /> {inr(p.amount)}</div>
                     {p.providerPaymentId && <div className="break-all text-charcoal-500">{p.providerPaymentId}</div>}
+                    {isManual(p.method) && <div className="text-charcoal-600">{t("payments.admin.reference")}: <b className="font-mono">{p.reference}</b></div>}
+                    {p.proofAt && <div data-testid="proof-link"><a className="underline" href={`/api/admin/payment-proof/${p.id}`} target="_blank" rel="noopener">{t("payments.admin.viewProof")}</a> · {fmtDateTime(p.proofAt, intl)}</div>}
+                    {p.verifiedAt && <div className="text-forest-700" data-testid="verified-note">{t("payments.admin.verifiedOn", { when: fmtDateTime(p.verifiedAt, intl) })} {p.verifyNote}</div>}
                     {p.error && <div className="text-red-700">{p.error}</div>}
                     {p.refunds.map((rf) => <div key={rf.id} data-testid="refund-row">{t("payments.admin.refundRow", { amount: inr(rf.amount), status: t.label("admin.status", rf.status, rf.status), when: fmtDateTime(rf.createdAt, intl) })}{rf.error ? ` – ${rf.error}` : ""}</div>)}
-                    <ActionForm action={reconcileAction} submit={t("payments.admin.check")} submitClass="btn-ghost btn-sm" className="mt-1"><input type="hidden" name="paymentId" value={p.id} /></ActionForm>
+                    {!isManual(p.method) && <ActionForm action={reconcileAction} submit={t("payments.admin.check")} submitClass="btn-ghost btn-sm" className="mt-1"><input type="hidden" name="paymentId" value={p.id} /></ActionForm>}
                   </div>
                 ))}
+                {manualOpen && (<div data-testid="verify-form">
+                  <ActionForm action={verifyManualPaymentAction} submit={t("payments.admin.verifyBtn")} submitClass="btn-primary w-full" className="space-y-2 border-t border-ivory-200 pt-2">
+                    <input type="hidden" name="orderId" value={o.id} />
+                    <p className="text-xs text-charcoal-600">{t("payments.admin.verifyHelp", { reference: manualOpen.reference, amount: inr(manualOpen.amount) })}</p>
+                    <Field label={t("payments.admin.verifyAmount")} name="amount" type="number" required />
+                    <Field label={t("payments.admin.bankReference")} name="bankReference" required maxLength={80} />
+                    <Field label={t("payments.admin.receivedOn")} name="receivedOn" type="date" required max={istNow().date} />
+                    <Field label={t("payments.admin.verifyNote")} name="note" maxLength={200} />
+                  </ActionForm>
+                </div>)}
                 {paid && refundable > 0 && (
-                  <ActionForm action={refundOrderAction} submit={t("payments.admin.refundBtn")} submitClass="btn-outline w-full" className="space-y-2 border-t border-ivory-200 pt-2">
+                  <ActionForm action={refundOrderAction} submit={paidManual ? t("payments.admin.refundRecordBtn") : t("payments.admin.refundBtn")} submitClass="btn-outline w-full" className="space-y-2 border-t border-ivory-200 pt-2">
                     <input type="hidden" name="orderId" value={o.id} />
                     <Field label={t("payments.admin.refundAmount", { max: inr(refundable) })} name="amount" type="number" min={1} max={refundable} required defaultValue={String(refundable)} />
                     <Field label={t("payments.admin.refundReason")} name="reason" required maxLength={300} />
-                    <p className="text-xs text-charcoal-500">{t("payments.admin.refundHelp")}</p>
+                    {paidManual && <Field label={t("payments.admin.refundReference")} name="reference" required maxLength={80} />}
+                    <p className="text-xs text-charcoal-500">{paidManual ? t("payments.admin.refundHelpManual") : t("payments.admin.refundHelp")}</p>
                   </ActionForm>
                 )}
               </div>
