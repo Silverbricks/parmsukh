@@ -9,6 +9,7 @@ import { Rich } from "@/i18n/rich";
 import { LanguageMenu, LanguageSuggestion } from "./language-switcher";
 import { BrandBlock, Logo } from "./brand";
 import { CartCount } from "./cart";
+import { publishedPolicies } from "@/lib/policies";
 import { DesktopNav, MobileNav } from "./main-nav";
 
 export async function PublicHeader() {
@@ -50,6 +51,7 @@ export async function PublicHeader() {
 
 export async function PublicFooter() {
   const t = await getT();
+  const policies = await publishedPolicies();
   const col1: [string, string][] = [["/health-guidance", "healthGuidance"], ["/knowledge/health-library", "healthLibrary"], ["/find-care/practitioners", "findPractitioner"], ["/treatments/physiotherapy", "physioAppointments"],
     ["/appointments/book", "bookAppointment"], ["/shop/natural-products", "naturalProducts"], ["/shop/health-equipment", "equipmentStore"], ["/orders/track", "trackOrder"], ["/register", "createAccount"]];
   const col2: [string, string][] = [["/practitioners/join", "joinPractitioner"], ["/staff-login", "staffLogin"], ["/about", "about"], ["/contact", "contact"],
@@ -76,6 +78,7 @@ export async function PublicFooter() {
             <li><Link href="/privacy/policy">{t("nav.footer.privacyPolicy")}</Link></li>
             <li><Link href="/terms">{t("knowledge.pages.termsTitle")}</Link></li>
             <li><Link href="/medical-disclaimer">{t("knowledge.pages.disclaimerTitle")}</Link></li>
+            {policies.map((p) => <li key={p}><Link href={`/policies/${p}`} data-testid={`footer-policy-${p}`}>{t(`policies.title.${p}`)}</Link></li>)}
             <li><Link href="/knowledge/homoeopathy">{t("nav.homoeopathy-knowledge-centre")}</Link></li>
           </ul>
         </div>

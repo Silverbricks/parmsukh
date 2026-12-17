@@ -81,6 +81,9 @@
   "mobile": "Enter a valid mobile number.",
   "stockChanged": "Stock changed while you were checking out. Please review your cart.",
   "invalidEmail": "Invalid email address.",
-  "notFound": "Order not found for this email address."
- }
+  "notFound": "Order not found for this email address.",
+  "codOff": "Cash on delivery is not available for this country yet, and online payment is not switched on. Your order cannot be placed online at the moment.",
+  "codLimit": "Cash on delivery is available for orders up to {limit}. Please reduce the order to place it."
+ },
+ "policiesAgree": "Please read our"
 }

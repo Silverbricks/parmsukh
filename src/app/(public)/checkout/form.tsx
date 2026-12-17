@@ -11,7 +11,7 @@ import { Rich, useT } from "@/i18n/client";
 type Profile = { name: string; mobile: string; email: string; line1: string; line2: string; city: string; state: string; pinCode: string } | null;
 const inr = (n: number) => "₹" + n.toLocaleString("en-IN");
 
-export function CheckoutForm({ profile, coupon }: { profile: Profile; coupon: string }) {
+export function CheckoutForm({ profile, coupon, cod, policies }: { profile: Profile; coupon: string; cod: { enabled: boolean; maxOrder: number }; policies: string[] }) {
   const t = useT();
   const cart = useCart();
   const [q, setQ] = useState<Awaited<ReturnType<typeof quoteCart>> | null>(null);
@@ -36,6 +36,8 @@ export function CheckoutForm({ profile, coupon }: { profile: Profile; coupon: st
   if (!cart.items.length) return <p className="text-sm">{t("cart.empty")}. <Link href="/shop" className="underline">{t("cart.browse")}</Link></p>;
 
   const blocked = !!q && !q.loggedIn && q.hasRestricted;
+  // Cash on delivery is the only payment method until online payments are switched on (Admin › Countries).
+  const codBlock = !cod.enabled ? t("cart.err.codOff") : q && cod.maxOrder > 0 && q.total > cod.maxOrder ? t("cart.err.codLimit", { limit: inr(cod.maxOrder) }) : null;
   return (
     <form action={action} className="grid gap-6 lg:grid-cols-[1fr_340px]">
       <input type="hidden" name="lines" value={JSON.stringify(cart.items.map((i) => ({ productId: i.productId, quantity: i.quantity })))} />
@@ -61,7 +63,9 @@ export function CheckoutForm({ profile, coupon }: { profile: Profile; coupon: st
         </section>
         <section className="card space-y-2 text-sm">
           <h2 className="section-title">{t("cart.payment")}</h2>
-          <label className="flex items-center gap-2"><input type="radio" name="paymentMethod" value="COD" defaultChecked /> {t("cart.cod")}</label>
+          {cod.enabled
+            ? <label className="flex items-center gap-2"><input type="radio" name="paymentMethod" value="COD" defaultChecked /> {t("cart.cod")}</label>
+            : <p className="rounded bg-amber-50 px-3 py-2 text-amber-900" data-testid="cod-unavailable">{t("cart.err.codOff")}</p>}
           <p className="text-xs text-charcoal-500">{t("cart.noOnline")}</p>
         </section>
       </div>
@@ -78,8 +82,14 @@ export function CheckoutForm({ profile, coupon }: { profile: Profile; coupon: st
           </>
         )}
         {blocked && <p className="rounded bg-red-50 px-3 py-2 text-xs text-red-800"><Rich text={t("cart.blocked")} tags={{ login: (c) => <Link href="/login?next=/checkout" className="underline">{c}</Link> }} /></p>}
+        {codBlock && <p className="rounded bg-amber-50 px-3 py-2 text-xs text-amber-900" data-testid="cod-block">{codBlock}</p>}
+        {policies.length > 0 && (
+          <p className="text-xs text-charcoal-600" data-testid="checkout-policies">{t("cart.policiesAgree")}{" "}
+            {policies.map((p, i) => <span key={p}>{i > 0 && " · "}<Link href={`/policies/${p}`} target="_blank" className="underline">{t(`policies.title.${p}`)}</Link></span>)}
+          </p>
+        )}
         <FormMessage state={state && "error" in state ? state : null} />
-        <Submit className="btn-primary w-full" pendingText={t("cart.placing")}>{t("cart.place")}</Submit>
+        {!codBlock && <Submit className="btn-primary w-full" pendingText={t("cart.placing")}>{t("cart.place")}</Submit>}
       </aside>
     </form>
   );

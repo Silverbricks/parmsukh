@@ -8,6 +8,7 @@ import { activeLocales } from "@/i18n/server";
 import { articleHref, knowledgeCategoryHref } from "@/lib/knowledge-systems";
 import { PUBLIC_FIXED_PATHS } from "@/lib/public-pages";
 import { publishedAnatomyHrefs } from "@/lib/anatomy";
+import { publishedPolicies } from "@/lib/policies";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,7 @@ export const dynamic = "force-dynamic";
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
-  const [conditions, entries, practitioners, products, locales, articles, kcats, anatomy] = await Promise.all([
+  const [conditions, entries, practitioners, products, locales, articles, kcats, anatomy, policies] = await Promise.all([
     db.healthCondition.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, updatedAt: true } }),
     db.libraryEntry.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, updatedAt: true } }),
     db.doctor.findMany({ where: bookableWhere(), select: { slug: true } }),
@@ -27,6 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Category pages exist for Natural Wellness and Men's Health (the others list categories on a hub or section page).
     db.knowledgeCategory.findMany({ where: { active: true, system: { in: ["WELLNESS", "MENS_HEALTH"] } }, select: { slug: true, system: true, section: true } }),
     publishedAnatomyHrefs(),
+    publishedPolicies(),
   ]);
   // Only languages switched on for the public are listed; English is always on.
   const alternates = (p: string) => ({
@@ -45,5 +47,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...kcats.map((c) => entry(knowledgeCategoryHref(c.system, c.slug, c.section), { changeFrequency: "weekly" as const, priority: 0.6 })),
     ...anatomy.map((a) => entry(a.href, { lastModified: a.updatedAt, priority: 0.6 })),
     ...products.map((p) => entry(`/shop/products/${p.slug}`, { lastModified: p.updatedAt, priority: 0.5 })),
+    ...policies.map((p) => entry(`/policies/${p}`, { changeFrequency: "monthly" as const, priority: 0.3 })),
   ];
 }

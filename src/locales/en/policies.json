@@ -1,0 +1,28 @@
+{
+ "title": {
+  "refunds": "Refund and returns policy",
+  "shipping": "Shipping and delivery policy",
+  "cancellation": "Cancellation policy"
+ },
+ "updated": "Last updated {date}",
+ "admin": {
+  "title": "Store policies",
+  "sub": "Refund and returns, shipping and delivery, and cancellation – in your own words.",
+  "legal": "Enter the wording you (or your legal adviser) approved. PARMSUKH does not write policy text. A policy is shown on the website, in the footer, at checkout and in the sitemap only after you publish it.",
+  "text": "Policy text",
+  "format": "Leave a blank line between paragraphs. Start a line with \"## \" for a heading.",
+  "publish": "Publish on the website",
+  "save": "Save policy",
+  "published": "Published",
+  "notPublished": "Not published",
+  "lastSaved": "Last saved {when} by {who}",
+  "history": "Earlier versions ({count})",
+  "unknown": "Unknown policy.",
+  "savedPublished": "{title} saved and published.",
+  "savedDraft": "{title} saved (not published).",
+  "err": {
+   "tooLong": "The text is too long (30,000 characters at most).",
+   "emptyPublish": "Add the policy text before publishing it."
+  }
+ }
+}

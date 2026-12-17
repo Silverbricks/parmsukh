@@ -8,9 +8,10 @@ import { normaliseEmail, normaliseMobile, sendOtp, verifyOtp } from "@/lib/otp";
 import { nextOrderNo } from "@/lib/ids";
 import { notify } from "@/lib/notify";
 import { audit } from "@/lib/audit";
-import { istNow, str } from "@/lib/format";
+import { inr, istNow, str } from "@/lib/format";
 import { getLocale, getT } from "@/i18n/server";
 import { translateMessage } from "@/lib/messages-i18n";
+import { codAvailable } from "@/lib/payment-options";
 
 function parseLines(raw: string): CartLine[] {
   try {
@@ -74,6 +75,9 @@ export async function placeOrder(_: CheckoutState, fd: FormData): Promise<Checko
   }
   // No online payment provider is active until one has been tested end to end (SRS v1.3 §11): cash on delivery only.
   const paymentMethod = "COD";
+  // Cash on delivery must be switched on for the country, and the order within its COD limit (Admin › Countries).
+  const cod = await codAvailable(q.total);
+  if (!cod.ok) return { error: cod.reason === "off" ? t("cart.err.codOff") : t("cart.err.codLimit", { limit: inr(cod.limit ?? 0) }) };
   const number = await nextOrderNo();
 
   try {

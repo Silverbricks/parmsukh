@@ -25,7 +25,8 @@
   "private-enquiries": "Private enquiries",
   "redirects": "Web addresses & redirects",
   "verification": "Practitioner verification",
-  "email": "Email delivery"
+  "email": "Email delivery",
+  "policies": "Store policies"
  },
  "role": {
   "SUPER_ADMIN": "Super Admin",
@@ -411,7 +412,10 @@
   "on": "On",
   "off": "Off",
   "countryOn": "Country on",
-  "crisis": "Mental-health crisis line"
+  "crisis": "Mental-health crisis line",
+  "cod": "Cash on delivery",
+  "codMax": "Highest order for cash on delivery ({currency})",
+  "codMaxHint": "0 = no limit"
  },
  "msg": {
   "chooseRole": "Choose a role.",
@@ -501,7 +505,8 @@
   "signedOutEverywhere": "{name} has been signed out on every device.",
   "notOwnAuthenticator": "You cannot reset your own authenticator. Use a recovery code, or ask another Super Admin.",
   "needReason": "Give a reason (at least 10 characters).",
-  "totpReset": "The authenticator of {name} was reset. They will set it up again at their next sign-in."
+  "totpReset": "The authenticator of {name} was reset. They will set it up again at their next sign-in.",
+  "codMaxNumber": "The cash on delivery limit must be a whole number (0 for no limit)."
  },
  "status": {
   "REQUESTED": "Requested",

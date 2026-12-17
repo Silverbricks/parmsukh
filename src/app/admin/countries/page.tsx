@@ -28,10 +28,12 @@ export default async function Countries() {
                 <Field label={t("admin.countries.urgent")} name="urgentNumber" defaultValue={c.urgentNumber} />
                 <Field label={t("admin.countries.crisis")} name="crisisLine" defaultValue={c.crisisLine} hint={t("admin.countries.checkOfficial")} className="sm:col-span-2" />
                 <Field label={t("admin.countries.currency")} name="currency" required maxLength={3} defaultValue={c.currency} />
-                <Select label={t("admin.countries.provider")} required name="paymentProvider" options={Object.entries(PAYMENT_PROVIDERS).map(([k, v]) => [k, t.label("admin.paymentProvider", k || "NONE", v)] as [string, string])} defaultValue={c.paymentProvider} />
+                <Select label={t("admin.countries.provider")} name="paymentProvider" options={Object.entries(PAYMENT_PROVIDERS).map(([k, v]) => [k, t.label("admin.paymentProvider", k || "NONE", v)] as [string, string])} defaultValue={c.paymentProvider} />
+                <Field label={t("admin.countries.codMax", { currency: c.currency })} name="codMaxOrder" inputMode="numeric" defaultValue={String(c.codMaxOrder)} hint={t("admin.countries.codMaxHint")} />
               </div>
               <div className="flex flex-wrap gap-4 text-sm">
                 <label className="flex items-center gap-2 font-medium"><input type="checkbox" name="enabled" defaultChecked={c.enabled} /> {t("admin.countries.countryOn")}</label>
+                <label className="flex items-center gap-2"><input type="checkbox" name="codEnabled" defaultChecked={c.codEnabled} data-testid={`cod-${c.code}`} /> {t("admin.countries.cod")}</label>
                 {COUNTRY_FEATURES.map((f) => <label key={f} className="flex items-center gap-2"><input type="checkbox" name={f} defaultChecked={c[f]} /> {t.label("admin.feature", f, FEATURE_LABELS[f])}</label>)}
               </div>
             </ActionForm>

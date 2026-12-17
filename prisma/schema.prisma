@@ -845,6 +845,10 @@ model Country {
   physioEnabled    Boolean  @default(true)
   libraryEnabled   Boolean  @default(true)
   paymentProvider  String   @default("") // empty until a provider is configured and tested for this country
+  // Cash on delivery per country (owner decision 16 Dec 2026). On by default so existing orders keep working;
+  // codMaxOrder = highest order total for COD in the country's currency, 0 = no limit.
+  codEnabled       Boolean  @default(true)
+  codMaxOrder      Int      @default(0)
   // Address master data. emergencyActive (original column name, kept to avoid a data migration) = the country is
   // listed in registration and address forms, independently of whether PARMSUKH services are live there.
   emergencyActive  Boolean  @default(false)

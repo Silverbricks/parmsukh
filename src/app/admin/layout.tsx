@@ -35,6 +35,7 @@ const NAV: (NavItem & { perm: Permission; key?: string; group: (typeof GROUPS)[n
   { href: "/admin/staff", label: "Staff & permissions", perm: "staff:manage", group: "users" },
   { href: "/admin/audit", label: "Audit logs", perm: "audit:view", group: "users" },
   { href: "/admin/settings", label: "Clinic settings", perm: "clinic:manage", group: "settings" },
+  { href: "/admin/policies", label: "Store policies", perm: "clinic:manage", group: "settings" },
   { href: "/admin/email", label: "Email delivery", perm: "notifications:manage", group: "settings" },
   { href: "/admin/countries", label: "Countries", perm: "countries:manage", group: "settings" },
   { href: "/admin/translations", label: "Languages & translations", perm: "translations:edit", group: "settings" },

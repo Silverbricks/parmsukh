@@ -2,6 +2,8 @@ import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { CheckoutForm } from "./form";
 import { getT } from "@/i18n/server";
+import { codRules } from "@/lib/payment-options";
+import { publishedPolicies } from "@/lib/policies";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata() {
@@ -21,11 +23,12 @@ export default async function Checkout({ searchParams }: { searchParams: Promise
       line1: addr?.line1 ?? p.address ?? "", line2: addr?.line2 ?? "", city: addr?.city ?? p.city ?? "", state: addr?.state ?? p.state ?? "", pinCode: addr?.pinCode ?? p.pinCode ?? "",
     };
   }
+  const [cod, policies] = await Promise.all([codRules(), publishedPolicies()]);
   return (
     <div className="container-p max-w-5xl py-10">
       <h1 className="text-4xl font-semibold">{t("cart.checkout")}</h1>
       <p className="mt-1 text-sm text-charcoal-500">{profile ? t("cart.signedIn") : t("cart.guest")}</p>
-      <div className="mt-6"><CheckoutForm profile={profile} coupon={coupon ?? ""} /></div>
+      <div className="mt-6"><CheckoutForm profile={profile} coupon={coupon ?? ""} cod={cod} policies={policies} /></div>
     </div>
   );
 }
