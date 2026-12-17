@@ -83,7 +83,27 @@
   "invalidEmail": "Invalid email address.",
   "notFound": "Order not found for this email address.",
   "codOff": "Cash on delivery is not available for this country yet, and online payment is not switched on. Your order cannot be placed online at the moment.",
-  "codLimit": "Cash on delivery is available for orders up to {limit}. Please reduce the order to place it."
+  "codLimit": "Cash on delivery is available for orders up to {limit}. Please reduce the order to place it.",
+  "onlineUnavailable": "Online payment is not available at the moment. Please choose another way to pay.",
+  "payStartFailed": "The payment could not be started. Nothing was charged and your items were released. Please try again in a few minutes."
  },
- "policiesAgree": "Please read our"
+ "policiesAgree": "Please read our",
+ "payOnline": "Pay online (UPI, cards, net banking, wallets)",
+ "payOnlineHint": "You pay on the provider's secure page. PARMSUKH never sees your card or bank details.",
+ "placePay": "Place order and pay",
+ "codNotAvailable": "Cash on delivery is not available for this order.",
+ "pay": {
+  "opening": "Opening the secure payment window…",
+  "open": "Complete the payment in the payment window.",
+  "confirming": "Confirming your payment with the payment provider…",
+  "unconfirmed": "We have not yet received confirmation of the payment for order {number}. If money was taken, the order will be confirmed automatically and you will get an email; otherwise you can try again.",
+  "dismissed": "The payment was not completed. Your items are held for 30 minutes.",
+  "failed": "The payment did not go through. You have not been charged; you can try again.",
+  "loadError": "The payment window could not be opened. Check your connection and try again.",
+  "retry": "Pay {total}",
+  "expired": "This order was cancelled because the payment was not completed in time. Nothing was charged.",
+  "testMode": "TEST MODE – no real money is taken",
+  "testBadge": "TEST",
+  "late": "Your payment for order {number} arrived after the order had been cancelled (items are held for 30 minutes). The full amount will be refunded to your original payment method; you do not need to do anything."
+ }
 }

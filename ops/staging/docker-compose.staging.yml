@@ -4,6 +4,8 @@
 #     then http://localhost:3160). No nginx or DNS change; never indexed by search engines;
 #   - every email and SMS goes to the "sandbox" container below (a stand-in for Resend, Twilio and MSG91), never to a
 #     real person; ops/staging/inbox.sh lists what was "sent";
+#   - online payments go to the sandbox's Razorpay/Stripe stand-ins (TEST keys; never live) unless the owner adds the
+#     providers' own TEST keys to .env.staging;
 #   - TEST data only (prisma/seed-staging.ts). Never copy the production database here.
 # Started by ops/staging/staging-up.sh.
 name: parmsukh-staging
@@ -26,6 +28,8 @@ services:
       TWILIO_AUTH_TOKEN: twilio-test-token
       TWILIO_FROM: "+15005550006"
       TWILIO_API_BASE: http://sandbox:2632
+      # Never live payments on staging (TEST keys only; see staging-up.sh).
+      PAYMENTS_LIVE: "off"
     ports: ["127.0.0.1:3160:3000"]
     volumes: ["staging-data:/data"]
     depends_on: [sandbox]
@@ -37,6 +41,9 @@ services:
     command: ["node", "fake-resend.mjs", "2632", "/sandbox/mail"]
     environment:
       FAKE_RESEND_HOST: 0.0.0.0
+      # The Razorpay/Stripe stand-in pages are opened by the tester's browser through an SSH tunnel to this port.
+      FAKE_PAY_PUBLIC_BASE: http://localhost:3162
+    ports: ["127.0.0.1:3162:2632"]
     volumes:
       - ../../tests/helpers:/h:ro
       - staging-sandbox:/sandbox

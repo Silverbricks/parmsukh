@@ -5,6 +5,8 @@ import { ActionForm } from "@/components/action-form";
 import { Area, Badge, Field, PageHeader, Select } from "@/components/ui";
 import { PrintButton } from "@/components/print-button";
 import { markRefunded, updateOrder } from "@/app/actions/admin";
+import { reconcileAction, refundOrderAction } from "@/app/actions/payments";
+import { allowedNextStatuses } from "@/lib/order-flow";
 import { CLINIC, ORDER_STATUSES } from "@/lib/constants";
 import { fmtDateTime, inr, label } from "@/lib/format";
 import { getLocale, getT } from "@/i18n/server";
@@ -17,6 +19,11 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
   const intl = LOCALES[await getLocale()].intl;
   const o = await db.order.findUnique({ where: { id }, include: { items: true, events: { orderBy: { createdAt: "asc" } } } });
   if (!o) notFound();
+  const payments = await db.payment.findMany({ where: { kind: "ORDER", refId: o.id, provider: { in: ["RAZORPAY", "STRIPE"] } }, include: { refunds: { orderBy: { createdAt: "asc" } } }, orderBy: { createdAt: "asc" } });
+  const paid = payments.find((p) => p.status === "PAID");
+  const refundedOrPending = paid ? paid.refunds.filter((r) => r.status !== "FAILED").reduce((n, r) => n + r.amount, 0) : 0;
+  const refundable = paid ? paid.amount - refundedOrPending : 0;
+  const nextStatuses = allowedNextStatuses(o);
   const gstin = (await db.clinicSetting.findUnique({ where: { key: "gstin" } }))?.value;
   return (
     <div className="space-y-6">
@@ -49,13 +56,35 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
           <div className="card text-sm">
             <div className="flex justify-between"><span>{t("admin.order.status")}</span><Badge s={o.status} text={t.label("admin.status", o.status, label(o.status))} /></div>
             <div className="mt-2 flex justify-between"><span>{t("admin.order.payment")}</span><span>{t.label("admin.payMethod", o.paymentMethod, label(o.paymentMethod))} <Badge s={o.paymentStatus} text={t.label("admin.status", o.paymentStatus, label(o.paymentStatus))} /></span></div>
-            {o.paymentStatus === "REFUND_REQUESTED" && <form action={markRefunded} className="mt-3"><input type="hidden" name="id" value={o.id} /><button className="btn-outline w-full">{t("admin.order.markRefund")}</button></form>}
+            {payments.length > 0 && (
+              <div className="mt-3 space-y-2 border-t border-ivory-200 pt-3" data-testid="order-payments">
+                {payments.map((p) => (
+                  <div key={p.id} className="text-xs">
+                    <div className="flex flex-wrap items-center gap-1"><b>{p.provider}</b>{p.mode === "TEST" && <span className="rounded bg-amber-100 px-1 font-semibold text-amber-900" data-testid="payment-test">TEST</span>}
+                      <Badge s={p.status} text={t.label("admin.status", p.status, p.status)} /> {inr(p.amount)}</div>
+                    {p.providerPaymentId && <div className="break-all text-charcoal-500">{p.providerPaymentId}</div>}
+                    {p.error && <div className="text-red-700">{p.error}</div>}
+                    {p.refunds.map((rf) => <div key={rf.id} data-testid="refund-row">{t("payments.admin.refundRow", { amount: inr(rf.amount), status: t.label("admin.status", rf.status, rf.status), when: fmtDateTime(rf.createdAt, intl) })}{rf.error ? ` – ${rf.error}` : ""}</div>)}
+                    <ActionForm action={reconcileAction} submit={t("payments.admin.check")} submitClass="btn-ghost btn-sm" className="mt-1"><input type="hidden" name="paymentId" value={p.id} /></ActionForm>
+                  </div>
+                ))}
+                {paid && refundable > 0 && (
+                  <ActionForm action={refundOrderAction} submit={t("payments.admin.refundBtn")} submitClass="btn-outline w-full" className="space-y-2 border-t border-ivory-200 pt-2">
+                    <input type="hidden" name="orderId" value={o.id} />
+                    <Field label={t("payments.admin.refundAmount", { max: inr(refundable) })} name="amount" type="number" min={1} max={refundable} required defaultValue={String(refundable)} />
+                    <Field label={t("payments.admin.refundReason")} name="reason" required maxLength={300} />
+                    <p className="text-xs text-charcoal-500">{t("payments.admin.refundHelp")}</p>
+                  </ActionForm>
+                )}
+              </div>
+            )}
+            {o.paymentStatus === "REFUND_REQUESTED" && !paid && <form action={markRefunded} className="mt-3"><input type="hidden" name="id" value={o.id} /><button className="btn-outline w-full">{t("admin.order.markRefund")}</button></form>}
           </div>
           <div className="card">
             <h2 className="section-title">{t("admin.order.update")}</h2>
             <ActionForm action={updateOrder} submit={t("admin.order.updateBtn")} className="mt-3 space-y-3">
               <input type="hidden" name="id" value={o.id} />
-              <Select label={t("admin.order.status")} name="status" required options={ORDER_STATUSES.map((s) => [s, t.label("admin.status", s, label(s))] as [string, string])} defaultValue={o.status} />
+              <Select label={t("admin.order.status")} name="status" required options={ORDER_STATUSES.filter((s) => s === o.status || nextStatuses.includes(s)).map((s) => [s, t.label("admin.status", s, label(s))] as [string, string])} defaultValue={o.status} />
               <Field label={t("admin.order.courier")} name="courier" defaultValue={o.courier} />
               <Field label={t("admin.order.tracking")} name="trackingNo" defaultValue={o.trackingNo} />
               <Area label={t("admin.order.note")} name="note" rows={2} />

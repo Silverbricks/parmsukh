@@ -1,38 +1,52 @@
-# PARMSUKH – payments and AI: architecture only
+# PARMSUKH – payments and AI
 
-Status: design for two separate future releases. Nothing here is built or switched on.
-**Owner decision, 13 Dec 2026:** payment gateway and AI account integrations are explicitly deferred to the next release.
-The release being prepared now adds no payment or AI dependency, package, setting or code path. Checked: `package.json`
-and `package-lock.json` are unchanged since 722bd3a.
-Both need Dr Parmsukh's written approval, the provider accounts and credentials, and a test run before go-live.
-Credentials are added last: no keys exist in the code, the repository or `.env.example` values.
+Status, 17 Dec 2026: **online payments for store orders are built** (Commercial Launch SRS, Release 2) and tested against
+local Razorpay/Stripe stand-ins with TEST keys. **No real provider account is connected and no live payment is possible**:
+production has no payment keys, and live keys work only with `PAYMENTS_LIVE=on`. AI features remain design only (§2).
+Online payment for appointments is not built yet (appointments stay pay-at-clinic).
 
-## 1. Payments (Razorpay first, then Stripe)
+## 1. Payments (Razorpay for India, Stripe for other countries)
 
-### What exists today
+### How it works
 
-- Appointments: `paymentMethod` defaults to `PAY_AT_CLINIC`; `paymentStatus` is PENDING | PAID | REFUND_REQUESTED | REFUNDED.
-- Orders: `paymentMethod` is COD (cash on delivery) or ONLINE_MOCK (test only); same `paymentStatus` values. Cancelling a paid order sets REFUND_REQUESTED (`src/lib/orders.ts`).
-- Each country has a `paymentProvider` field, empty until a provider is configured and tested for that country.
+- **Code:** `src/lib/payments/providers.ts` (REST calls, signatures, no SDK), `src/lib/payments/service.ts` (rules),
+  `/api/payments/webhook/razorpay|stripe`, checkout (`src/app/(public)/checkout`), Admin › Online payments, Admin › Orders.
+- **Provider per country** from `Country.paymentProvider` (Admin › Countries). Empty = cash on delivery only.
+- **Amounts come from the database** order total; providers get paise. The browser never sends an amount.
+- **Paid only after server-side confirmation:** Razorpay — checkout signature checked, then the payment fetched from Razorpay
+  (order id, amount, currency must match; an authorised payment is captured); Stripe — the Checkout Session fetched from Stripe.
+  Signed webhooks do the same. A browser redirect or reply alone never marks an order paid.
+- **Duplicates:** each webhook delivery is stored once (`PaymentEvent`, unique provider + event id); marking paid is a single
+  conditional update, so one customer notification. A delivery that fails is forgotten so the provider's retry is processed.
+- **Stock:** taken when the order is placed, held 30 minutes (`Order.paymentDueAt`). Every 5 minutes unpaid orders past the hold
+  are checked with the provider once more, then cancelled and restocked (Stripe page expired too). A payment that still arrives
+  later is recorded and the order flagged REFUND_REQUESTED; the customer is told it will be refunded.
+- **Refunds:** Admin › Orders › order (Order Manager, Super Admin), full or partial, through the provider, audited, stored in
+  `Refund`; the order shows PARTLY_REFUNDED / REFUNDED only when the provider confirms (immediately, by webhook or by "Check").
+- **Reconciliation:** "Check with provider" per payment and "Check open payments with the provider" (last 14 days) in Admin.
+- **Order workflow:** an unpaid online order can only be cancelled by staff; it is confirmed by its payment, never by hand.
+- **TEST vs LIVE:** the mode comes from the key (`rzp_test_`/`sk_test_` vs `_live_`), is stored on every payment and shown as TEST
+  at checkout and in Admin. Test keys need `PAYMENTS_ALLOW_TEST=on` (staging and tests only — never set it on production).
+- **Privacy:** only the order number goes to the provider; no product, condition or remedy name. No card data is stored.
 
-### Design
+### Settings (server `.env` only; never in GitHub, never logged)
 
-1. **One provider interface** (`src/lib/payments/provider.ts`): `createIntent(amount, currency, reference)`, `verifyWebhook(rawBody, signature)`, `refund(paymentId, amount)`. Razorpay and Stripe each implement it, so pages and actions never call a provider directly.
-2. **Provider chosen per country** from `Country.paymentProvider` (India: Razorpay; UK, Canada, Australia, New Zealand: Stripe). When it is empty, only pay-at-clinic and cash on delivery are offered.
-3. **New table `Payment`** (additive): id, kind (APPOINTMENT | ORDER), referenceId, provider, providerPaymentId, amount (paise or cents, integer), currency, status (CREATED | AUTHORISED | CAPTURED | FAILED | REFUNDED), createdAt, updatedAt. Appointment and order rows keep their own `paymentStatus` as today, updated only from verified events.
-4. **The webhook is the source of truth**: `/api/payments/webhook/[provider]` reads the raw body, checks the provider's signature, ignores duplicates (unique providerPaymentId plus event id), then updates `Payment` and the appointment or order in one transaction. A browser redirect alone never marks anything as paid.
-5. **Amounts come from the server**: the server reads the fee or order total from the database when it creates the intent. A client-sent amount is never trusted.
-6. **Refunds**: Order Manager or Super Admin only, audited. The provider's refund is requested first; the row changes only when the refund webhook arrives.
-7. **No card data is stored**: the provider's hosted checkout keeps PARMSUKH outside card-data (PCI DSS) scope. Only provider ids and statuses are stored.
-8. **Medical privacy**: payment descriptions sent to a provider carry only the booking or order number. They never include a condition, remedy or practitioner category.
+`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`,
+`PAYMENTS_LIVE` (on = live keys may take money), `PAYMENTS_ALLOW_TEST` (staging only), `PAYMENT_EXPIRY_INTERVAL_MINUTES` (default 5).
 
-### Credentials and settings (added last, server `.env` only)
+### Go-live runbook (owner approval needed at each ★)
 
-`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`. These are never logged and never sent to the browser, except the publishable or key id that the checkout needs.
-
-### Release checklist
-
-Provider accounts (KYC) → test-mode keys on a staging copy → webhook signature and duplicate tests → refund test → owner approval → live keys → switch on one country at a time.
+1. ★ Razorpay account KYC complete; in the Razorpay dashboard (Test mode) create API keys and a webhook to
+   `https://parmsukh.com/api/payments/webhook/razorpay` with events payment.captured, payment.failed, order.paid,
+   refund.processed, refund.failed, and a webhook secret.
+2. Put the **test** keys in `/opt/parmsukh-staging/.env.staging` (replacing the stand-in lines), restart staging, and run a
+   test payment, a failure, a refund and a duplicate-webhook check on staging (the webhook needs a public address: use the
+   provider's "test webhook" tool or check reconciliation instead).
+3. ★ Owner approves live payments. Add the **live** keys and `PAYMENTS_LIVE=on` to production `.env` (on the server,
+   by the owner or with the owner present), redeploy, then choose Razorpay for India in Admin › Countries.
+4. One real low-value payment by the owner, refunded from Admin, before announcing.
+5. Stripe: the same steps with `https://parmsukh.com/api/payments/webhook/stripe` and events checkout.session.completed,
+   checkout.session.async_payment_succeeded, checkout.session.async_payment_failed, checkout.session.expired, refund.updated.
 
 ## 2. AI features
 

@@ -1,0 +1,48 @@
+{
+ "admin": {
+  "title": "Online payments",
+  "sub": "Razorpay and Stripe: set-up, payments, refunds and checks with the provider.",
+  "keys": "Keys",
+  "notSet": "not set",
+  "countries": "Used for",
+  "webhook": "Webhook address to enter at the provider",
+  "eventsRAZORPAY": "Razorpay events: payment.captured, payment.failed, order.paid, refund.processed, refund.failed.",
+  "eventsSTRIPE": "Stripe events: checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed, checkout.session.expired, refund.updated.",
+  "state": {
+   "onTEST": "On – TEST mode",
+   "onLIVE": "On – LIVE",
+   "notConfigured": "Not set up",
+   "liveNotEnabled": "Live keys present – live payments not switched on",
+   "testNotAllowed": "Test keys – test payments not allowed on this server"
+  },
+  "liveRule": "Live payments need the provider's live keys and PAYMENTS_LIVE=on in the server settings. Switch them on only after the sandbox tests have passed and the owner has approved. Test payments are always marked TEST.",
+  "list": "Payments",
+  "all": "All",
+  "pendingRefunds": "Refunds waiting for the provider: {count}",
+  "reconcileAll": "Check open payments with the provider",
+  "when": "Created",
+  "order": "Order",
+  "provider": "Provider",
+  "amount": "Amount",
+  "status": "Status",
+  "refunded": "Refunded",
+  "pending": "refund pending",
+  "none": "No online payments yet.",
+  "check": "Check with provider",
+  "checked": "Checked with the provider: {outcome}.",
+  "reconciled": "{checked} payment(s) checked, {changed} updated, {cancelled} unpaid order(s) released.",
+  "refundRow": "Refund {amount} – {status} – {when}",
+  "refundBtn": "Refund through the provider",
+  "refundAmount": "Amount to refund in ₹ (at most {max})",
+  "refundReason": "Reason (kept in the order history)",
+  "refundHelp": "The money goes back to the customer's original payment method. The order shows the refund once the provider confirms it.",
+  "refundDone": "Refund of ₹{amount} processed by the provider.",
+  "refundPending": "Refund of ₹{amount} sent to the provider; it will show as processed once confirmed.",
+  "err": {
+   "reason": "Give a reason for the refund.",
+   "amount": "Enter a whole amount from ₹1 to ₹{left}.",
+   "noPayment": "This order has no paid online payment to refund.",
+   "provider": "The provider refused the refund: {detail}"
+  }
+ }
+}

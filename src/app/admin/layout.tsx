@@ -21,6 +21,7 @@ const NAV: (NavItem & { perm: Permission; key?: string; group: (typeof GROUPS)[n
   { href: "/admin/inventory", label: "Inventory & expiry", perm: "products:manage", group: "store" },
   { href: "/admin/coupons", label: "Coupons", perm: "products:manage", group: "store" },
   { href: "/admin/orders", label: "Orders & payments", perm: "orders:manage", group: "store" },
+  { href: "/admin/payments", label: "Online payments", perm: "orders:manage", group: "store" },
   { href: "/admin/knowledge", label: "Knowledge Centre", perm: "content:edit", group: "knowledge" },
   { href: "/admin/library", label: "Knowledge library", perm: "content:edit", group: "knowledge" },
   { href: "/admin/conditions", label: "Health conditions", perm: "content:edit", group: "knowledge" },

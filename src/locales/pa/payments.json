@@ -1,0 +1,48 @@
+{
+ "admin": {
+  "title": "ਆਨਲਾਈਨ ਭੁਗਤਾਨ",
+  "sub": "Razorpay ਅਤੇ Stripe: ਸੈੱਟਅੱਪ, ਭੁਗਤਾਨ, ਰਿਫੰਡ ਅਤੇ ਪ੍ਰਦਾਤਾ ਨਾਲ ਜਾਂਚ।",
+  "keys": "ਕੁੰਜੀਆਂ",
+  "notSet": "ਸੈੱਟ ਨਹੀਂ",
+  "countries": "ਕਿਸ ਲਈ",
+  "webhook": "ਪ੍ਰਦਾਤਾ ਤੇ ਦਰਜ ਕਰਨ ਲਈ ਵੈੱਬਹੁੱਕ ਪਤਾ",
+  "eventsRAZORPAY": "Razorpay ਇਵੈਂਟ: payment.captured, payment.failed, order.paid, refund.processed, refund.failed.",
+  "eventsSTRIPE": "Stripe ਇਵੈਂਟ: checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed, checkout.session.expired, refund.updated.",
+  "state": {
+   "onTEST": "ਚਾਲੂ – ਟੈਸਟ ਮੋਡ",
+   "onLIVE": "ਚਾਲੂ – ਲਾਈਵ",
+   "notConfigured": "ਸੈੱਟ ਨਹੀਂ",
+   "liveNotEnabled": "ਲਾਈਵ ਕੁੰਜੀਆਂ ਮੌਜੂਦ – ਲਾਈਵ ਭੁਗਤਾਨ ਚਾਲੂ ਨਹੀਂ",
+   "testNotAllowed": "ਟੈਸਟ ਕੁੰਜੀਆਂ – ਇਸ ਸਰਵਰ ਤੇ ਟੈਸਟ ਭੁਗਤਾਨ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ"
+  },
+  "liveRule": "ਲਾਈਵ ਭੁਗਤਾਨ ਲਈ ਪ੍ਰਦਾਤਾ ਦੀਆਂ ਲਾਈਵ ਕੁੰਜੀਆਂ ਅਤੇ ਸਰਵਰ ਸੈਟਿੰਗ ਵਿੱਚ PAYMENTS_LIVE=on ਚਾਹੀਦਾ ਹੈ। ਸੈਂਡਬਾਕਸ ਟੈਸਟ ਪਾਸ ਹੋਣ ਅਤੇ ਮਾਲਕ ਦੀ ਮਨਜ਼ੂਰੀ ਤੋਂ ਬਾਅਦ ਹੀ ਚਾਲੂ ਕਰੋ। ਟੈਸਟ ਭੁਗਤਾਨ ਹਮੇਸ਼ਾ TEST ਨਿਸ਼ਾਨਬੱਧ ਹੁੰਦੇ ਹਨ।",
+  "list": "ਭੁਗਤਾਨ",
+  "all": "ਸਾਰੇ",
+  "pendingRefunds": "ਪ੍ਰਦਾਤਾ ਤੋਂ ਉਡੀਕ ਵਿੱਚ ਰਿਫੰਡ: {count}",
+  "reconcileAll": "ਖੁੱਲ੍ਹੇ ਭੁਗਤਾਨ ਪ੍ਰਦਾਤਾ ਨਾਲ ਜਾਂਚੋ",
+  "when": "ਬਣਾਇਆ",
+  "order": "ਆਰਡਰ",
+  "provider": "ਪ੍ਰਦਾਤਾ",
+  "amount": "ਰਕਮ",
+  "status": "ਸਥਿਤੀ",
+  "refunded": "ਰਿਫੰਡ",
+  "pending": "ਰਿਫੰਡ ਬਕਾਇਆ",
+  "none": "ਅਜੇ ਕੋਈ ਆਨਲਾਈਨ ਭੁਗਤਾਨ ਨਹੀਂ।",
+  "check": "ਪ੍ਰਦਾਤਾ ਨਾਲ ਜਾਂਚੋ",
+  "checked": "ਪ੍ਰਦਾਤਾ ਨਾਲ ਜਾਂਚਿਆ: {outcome}।",
+  "reconciled": "{checked} ਭੁਗਤਾਨ ਜਾਂਚੇ, {changed} ਅੱਪਡੇਟ ਹੋਏ, {cancelled} ਬਿਨਾਂ ਭੁਗਤਾਨ ਵਾਲੇ ਆਰਡਰ ਛੱਡੇ ਗਏ।",
+  "refundRow": "ਰਿਫੰਡ {amount} – {status} – {when}",
+  "refundBtn": "ਪ੍ਰਦਾਤਾ ਰਾਹੀਂ ਰਿਫੰਡ ਕਰੋ",
+  "refundAmount": "ਰਿਫੰਡ ਰਕਮ ₹ ਵਿੱਚ (ਵੱਧ ਤੋਂ ਵੱਧ {max})",
+  "refundReason": "ਕਾਰਨ (ਆਰਡਰ ਇਤਿਹਾਸ ਵਿੱਚ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ)",
+  "refundHelp": "ਪੈਸਾ ਗਾਹਕ ਦੇ ਮੂਲ ਭੁਗਤਾਨ ਤਰੀਕੇ ਵਿੱਚ ਵਾਪਸ ਜਾਂਦਾ ਹੈ। ਪ੍ਰਦਾਤਾ ਦੀ ਪੁਸ਼ਟੀ ਤੋਂ ਬਾਅਦ ਆਰਡਰ ਵਿੱਚ ਰਿਫੰਡ ਦਿਖਦਾ ਹੈ।",
+  "refundDone": "₹{amount} ਦਾ ਰਿਫੰਡ ਪ੍ਰਦਾਤਾ ਨੇ ਪੂਰਾ ਕੀਤਾ।",
+  "refundPending": "₹{amount} ਦਾ ਰਿਫੰਡ ਪ੍ਰਦਾਤਾ ਨੂੰ ਭੇਜਿਆ; ਪੁਸ਼ਟੀ ਹੋਣ ਤੇ ਪੂਰਾ ਦਿਖੇਗਾ।",
+  "err": {
+   "reason": "ਰਿਫੰਡ ਦਾ ਕਾਰਨ ਦਿਓ।",
+   "amount": "₹1 ਤੋਂ ₹{left} ਤੱਕ ਪੂਰੀ ਰਕਮ ਦਰਜ ਕਰੋ।",
+   "noPayment": "ਇਸ ਆਰਡਰ ਦਾ ਕੋਈ ਭੁਗਤਾਨ ਕੀਤਾ ਆਨਲਾਈਨ ਭੁਗਤਾਨ ਨਹੀਂ ਹੈ।",
+   "provider": "ਪ੍ਰਦਾਤਾ ਨੇ ਰਿਫੰਡ ਰੱਦ ਕੀਤਾ: {detail}"
+  }
+ }
+}

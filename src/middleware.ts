@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, verifySession, ADMIN_PORTAL_ROLES } from "@/lib/session";
 import { LOCALE_COOKIE, LOCALE_HEADER, PATH_HEADER, localePath, splitLocalePath, type Locale } from "@/i18n/config";
 import { countHit, resolveRedirect } from "@/lib/redirects";
+import { CHECKOUT_PATH, checkoutCsp } from "@/lib/csp.mjs";
 
 // URL standardisation (URL SRS): every old public address answers with one permanent (301) redirect to its
 // canonical address: the fixed migration map in url-map.ts plus redirects managed in the CMS (slug changes, Super
@@ -14,6 +15,11 @@ export async function middleware(req: NextRequest) {
   // here, the language travels in a request header, and visiting such an address also remembers the choice.
   const { locale, path } = splitLocalePath(req.nextUrl.pathname);
   const res = await route(req, path, locale);
+  // Checkout has its own security policy (Razorpay Checkout), set here at request time; see src/lib/csp.mjs.
+  if (CHECKOUT_PATH.test(req.nextUrl.pathname)) {
+    res.headers.set("Content-Security-Policy", checkoutCsp(process.env.NODE_ENV === "production", { RAZORPAY_CHECKOUT_JS: process.env.RAZORPAY_CHECKOUT_JS }));
+    res.headers.set("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
+  }
   if (locale && req.cookies.get(LOCALE_COOKIE)?.value !== locale) res.cookies.set(LOCALE_COOKIE, locale, { path: "/", maxAge: 365 * 86400, sameSite: "lax" });
   return res;
 }

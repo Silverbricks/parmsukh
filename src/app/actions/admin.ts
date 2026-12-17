@@ -9,6 +9,7 @@ import { audit } from "@/lib/audit";
 import { nextPatientCode, bookingRef } from "@/lib/ids";
 import { normaliseMobile } from "@/lib/otp";
 import { availableSlots, slotKey } from "@/lib/slots";
+import { allowedNextStatuses } from "@/lib/order-flow";
 import { cancelOrderAndRestock } from "@/lib/orders";
 import { notify } from "@/lib/notify";
 import { APPT_INCLUDE, bookingLive, sendAppointmentEmail } from "@/lib/appointments";
@@ -323,8 +324,12 @@ export async function updateOrder(_: FormState, fd: FormData): Promise<FormState
   if (!o) return { error: await msg("orderNotFound") };
   const status = str(fd, "status");
   if (!(ORDER_STATUSES as readonly string[]).includes(status)) return { error: await msg("invalidStatus") };
+  // Order workflow: only the next steps that make sense (src/lib/order-flow.ts); an online order moves on only once paid.
+  if (status !== o.status && !allowedNextStatuses(o).includes(status)) return { error: await msg("statusNotAllowed") };
   if (status === "CANCELLED") {
     await cancelOrderAndRestock(o.id, s.uid, str(fd, "note") || "Cancelled by store");
+    const tr = await getTFor(o.user?.locale);
+    await notify({ category: "ORDERS", mobile: o.mobile, email: o.email ?? undefined, channel: "SMS", subject: tr("messages.email.orderCancelledSubject"), message: tr("messages.email.orderCancelled", { number: o.number }), template: "ORDER_STATUS", vars: { number: o.number, status: "cancelled" }, locale: o.user?.locale });
   } else {
     await db.order.update({
       where: { id: o.id },

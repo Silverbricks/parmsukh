@@ -37,6 +37,18 @@ if (Number.isFinite(minutes) && minutes > 0) {
   setInterval(run, minutes * 60_000).unref?.();
 }
 
+// Online payments (Release 2): every 5 minutes, unpaid online orders past their 30-minute hold are checked with the
+// provider one last time, then cancelled and their stock returned. PAYMENT_EXPIRY_INTERVAL_MINUTES=0 turns it off
+// (the browser tests run it on demand). Only counts are logged.
+const payMinutes = Number(process.env.PAYMENT_EXPIRY_INTERVAL_MINUTES?.trim() || 5); // empty = default
+if (Number.isFinite(payMinutes) && payMinutes > 0) {
+  const expire = () => import("./lib/payments/service").then((m) => m.expireUnpaidOrders()).then(
+    (r) => { if (r.cancelled) console.log(`[payments] Released ${r.cancelled} unpaid order(s).`); },
+    (e) => console.error(`[payments] Expiry run failed: ${(e as Error).name}`),
+  );
+  setInterval(expire, payMinutes * 60_000).unref?.();
+}
+
 // Guest health-guidance answers are not linked to anyone and are kept for at most a day (promised on /privacy).
 // Guidance also clears them when it is used; this hourly run makes sure it happens even on quiet days. Logs counts only.
 const purgeGuests = () => import("./lib/db").then(({ db }) =>

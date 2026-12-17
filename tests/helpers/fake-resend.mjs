@@ -5,13 +5,14 @@
 //   ok | fail500 | fail429 | reject403 | drop   (drop = accept the email but cut the connection before replying)
 // Usage as a script: node tests/helpers/fake-resend.mjs <port> <outDir>   (one JSON file per accepted email)
 // It also stands in for the SMS providers (16 Dec 2026): Twilio POST /2010-04-01/Accounts/<sid>/Messages.json and
-// MSG91 POST /flow. Accepted texts are written as JSON files to <outDir>/../sms ({ provider, to, body | vars }).
+// MSG91 POST /flow. And Razorpay/Stripe (17 Dec 2026): see fake-pay.mjs. Accepted texts are written as JSON files to <outDir>/../sms ({ provider, to, body | vars }).
 export const FAKE_TWILIO = { sid: "ACtest0000000000000000000000000000", token: "twilio-test-token" };
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { pathToFileURL } from "node:url";
+import { handlePay } from "./fake-pay.mjs";
 
 export const FAKE_KEY = "re_test_0123456789abcdef";
 
@@ -24,6 +25,7 @@ export function startFakeResend(port, onMail, onSms = () => {}) {
     req.on("data", (d) => (raw += d));
     req.on("end", () => {
       if (req.method === "POST" && req.url === "/__mode") { Object.assign(state, JSON.parse(raw), { requests: 0 }); return json(res, 200, state); }
+      if (handlePay(req, res, raw)) return; // Razorpay and Stripe stand-ins (tests/helpers/fake-pay.mjs)
       if (req.method === "GET" && req.url === "/__state") return json(res, 200, { ...state, accepted: byKey.size });
       if (req.method === "POST" && req.url === `/2010-04-01/Accounts/${FAKE_TWILIO.sid}/Messages.json`) {
         if (req.headers.authorization !== `Basic ${Buffer.from(`${FAKE_TWILIO.sid}:${FAKE_TWILIO.token}`).toString("base64")}`) return json(res, 401, { code: 20003, message: "Authenticate" });

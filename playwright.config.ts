@@ -1,5 +1,6 @@
 import { defineConfig } from "@playwright/test";
 import path from "node:path";
+import { FAKE_PAY } from "./tests/helpers/fake-pay.mjs";
 
 // Browser tests run the production build against an isolated database and a local fake Resend API.
 // Prepare with `node tests/e2e/prepare.mjs` (the `test:e2e` script does this) after `next build`.
@@ -35,6 +36,11 @@ export default defineConfig({
         // Text messages go to the same local stand-in (tests/helpers/fake-resend.mjs), as Twilio.
         SMS_PROVIDER: "twilio", TWILIO_ACCOUNT_SID: "ACtest0000000000000000000000000000", TWILIO_AUTH_TOKEN: "twilio-test-token",
         TWILIO_FROM: "+15005550006", TWILIO_API_BASE: `http://127.0.0.1:${RESEND_PORT}`,
+        // Online payments: TEST keys against the local Razorpay/Stripe stand-ins (tests/helpers/fake-pay.mjs).
+        PAYMENTS_ALLOW_TEST: "on", PAYMENT_EXPIRY_INTERVAL_MINUTES: "0",
+        RAZORPAY_KEY_ID: FAKE_PAY.rzpKeyId, RAZORPAY_KEY_SECRET: FAKE_PAY.rzpSecret, RAZORPAY_WEBHOOK_SECRET: FAKE_PAY.rzpWebhookSecret,
+        RAZORPAY_API_BASE: `http://127.0.0.1:${RESEND_PORT}`, RAZORPAY_CHECKOUT_JS: `http://127.0.0.1:${RESEND_PORT}/rzp/checkout.js`,
+        STRIPE_SECRET_KEY: FAKE_PAY.stripeKey, STRIPE_WEBHOOK_SECRET: FAKE_PAY.stripeWebhookSecret, STRIPE_API_BASE: `http://127.0.0.1:${RESEND_PORT}`,
         DEV_SHOW_OTP: "false",
         REMINDER_INTERVAL_MINUTES: "0",
         STORAGE_DIR: path.join(root, "storage"),

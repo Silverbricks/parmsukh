@@ -111,7 +111,11 @@
   "enquiryUpdateSubject": "Your PARMSUKH enquiry {ref}",
   "enquiryUpdate": "Hello {name}, the status of your enquiry {ref} is now: {status}. Reply to this email if you need anything else. – PARMSUKH",
   "practitionerMoreInfoSubject": "PARMSUKH: more information needed for your practitioner verification",
-  "practitionerMoreInfo": "PARMSUKH: to finish verifying your practitioner registration we need more information about \"{document}\": {note}. Sign in and upload the document from your profile."
+  "practitionerMoreInfo": "PARMSUKH: to finish verifying your practitioner registration we need more information about \"{document}\": {note}. Sign in and upload the document from your profile.",
+  "orderCancelledSubject": "Order cancelled",
+  "orderCancelled": "PARMSUKH: order {number} has been cancelled. If you paid online, the refund is on its way.",
+  "refundSubject": "Refund processed",
+  "refund": "PARMSUKH: a refund of {amount} for order {number} has been processed. It can take 5–7 working days to reach your account."
  },
  "notice": {
   "accountLink": "Account link email (link not stored).",

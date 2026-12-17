@@ -10,7 +10,7 @@
 #   2. fresh backup + restore test of that backup (both status files must say OK);
 #   3. the current image is tagged parmsukh-parmsukh:<live commit> for rollback (ops/deploy/rollback-*.yml);
 #   4. schema and row counts recorded BEFORE (copy of the live database, read-only);
-#   5. upgrade rehearsed on a copy (ops/migrations/2026-12-16-rehearse-upgrade.sh, or REHEARSE_PATH): must print OK;
+#   5. upgrade rehearsed on a copy (ops/migrations/2026-12-17-rehearse-upgrade.sh, or REHEARSE_PATH): must print OK;
 #   6. git checkout of the approved commit, build, start (the entrypoint applies the schema; Prisma refuses data loss);
 #   7. health: /api/health and key pages must answer 200 within 3 minutes;
 #   8. AFTER: integrity check, schema comparison and row counts (no table lost, no row count lower);
@@ -87,7 +87,7 @@ log "before: $(wc -l < "$WORK/before.counts") tables, $(awk '{s+=$2} END {print 
 
 log "== 5. rehearse the upgrade on a copy"
 if [ -n "${NEW_SCHEMA:-}" ]; then cp "$NEW_SCHEMA" "$WORK/new-schema.prisma"; cp "${REHEARSE:?REHEARSE too}" "$WORK/rehearse.sh"
-else git show "$COMMIT:prisma/schema.prisma" > "$WORK/new-schema.prisma"; git show "$COMMIT:${REHEARSE_PATH:-ops/migrations/2026-12-16-rehearse-upgrade.sh}" > "$WORK/rehearse.sh"; fi
+else git show "$COMMIT:prisma/schema.prisma" > "$WORK/new-schema.prisma"; git show "$COMMIT:${REHEARSE_PATH:-ops/migrations/2026-12-17-rehearse-upgrade.sh}" > "$WORK/rehearse.sh"; fi
 sh "$WORK/rehearse.sh" "$WORK/new-schema.prisma" >> "$LOG" 2>&1 || fail "upgrade rehearsal (see log)"
 grep -q "OK: upgrade is additive" "$LOG" || fail "upgrade rehearsal did not print OK"
 log "ok: rehearsal passed"

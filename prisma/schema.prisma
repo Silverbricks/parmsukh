@@ -736,7 +736,9 @@ model Order {
   prescription   Prescription? @relation(fields: [prescriptionId], references: [id])
   status         String        @default("PENDING") // PENDING | CONFIRMED | PROCESSING | DISPATCHED | DELIVERED | CANCELLED | RETURN_REQUESTED | RETURNED
   paymentMethod  String        @default("COD") // COD | ONLINE_MOCK
-  paymentStatus  String        @default("PENDING") // PENDING | PAID | REFUND_REQUESTED | REFUNDED
+  paymentStatus  String        @default("PENDING") // PENDING | PAID | FAILED | REFUND_REQUESTED | PARTLY_REFUNDED | REFUNDED
+  // Online payment (Release 2, 17 Dec 2026): stock is held until this time; unpaid orders are then cancelled and restocked.
+  paymentDueAt   DateTime?
   trackingNo     String?
   courier        String?
   notes          String?
@@ -771,14 +773,65 @@ model OrderEvent {
 }
 
 model Payment {
+  id                String    @id @default(cuid())
+  kind              String // ORDER | APPOINTMENT
+  refId             String
+  amount            Int // rupees (whole), negative for older manual refund rows
+  method            String // COD | CLINIC_COUNTER | RAZORPAY | STRIPE
+  status            String // CREATED | PAID | FAILED | EXPIRED | REFUNDED (older manual rows)
+  gatewayRef        String?
+  createdAt         DateTime  @default(now())
+  // Online payments (Release 2). Only provider ids and statuses are stored – never card or bank details.
+  provider          String    @default("") // RAZORPAY | STRIPE
+  mode              String    @default("") // TEST | LIVE (from the key in use) – test payments are always marked
+  currency          String    @default("INR")
+  providerOrderId   String? // Razorpay order id or Stripe Checkout Session id
+  providerPaymentId String? // Razorpay payment id or Stripe PaymentIntent id
+  error             String    @default("")
+  paidAt            DateTime?
+  updatedAt         DateTime? @updatedAt
+  refunds           Refund[]
+
+  @@index([kind, refId])
+  @@index([providerOrderId])
+  @@index([providerPaymentId])
+}
+
+/**
+ * Refunds through the payment provider. A refund is final only when the provider confirms it (API reply or webhook).
+ */
+model Refund {
+  id               String    @id @default(cuid())
+  paymentId        String
+  payment          Payment   @relation(fields: [paymentId], references: [id])
+  orderId          String
+  amount           Int // rupees
+  status           String // PENDING | PROCESSED | FAILED
+  providerRefundId String?   @unique
+  reason           String    @default("")
+  error            String    @default("")
+  createdById      String?
+  createdAt        DateTime  @default(now())
+  processedAt      DateTime?
+
+  @@index([paymentId])
+  @@index([orderId])
+}
+
+/**
+ * Webhook deliveries already handled (provider + its event id): a repeated delivery changes nothing. No payloads are kept.
+ */
+model PaymentEvent {
   id         String   @id @default(cuid())
-  kind       String // ORDER | APPOINTMENT
-  refId      String
-  amount     Int
-  method     String
-  status     String // PAID | REFUNDED | FAILED
-  gatewayRef String?
-  createdAt  DateTime @default(now())
+  provider   String
+  eventId    String
+  type       String
+  paymentId  String?
+  outcome    String   @default("")
+  receivedAt DateTime @default(now())
+
+  @@unique([provider, eventId])
+  @@index([receivedAt])
 }
 
 // ───────────────────────── Platform ─────────────────────────

@@ -1,0 +1,48 @@
+{
+ "admin": {
+  "title": "ऑनलाइन भुगतान",
+  "sub": "Razorpay और Stripe: सेटअप, भुगतान, रिफंड और प्रदाता से जाँच।",
+  "keys": "कुंजियाँ",
+  "notSet": "सेट नहीं",
+  "countries": "किसके लिए",
+  "webhook": "प्रदाता पर दर्ज करने के लिए वेबहुक पता",
+  "eventsRAZORPAY": "Razorpay इवेंट: payment.captured, payment.failed, order.paid, refund.processed, refund.failed.",
+  "eventsSTRIPE": "Stripe इवेंट: checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed, checkout.session.expired, refund.updated.",
+  "state": {
+   "onTEST": "चालू – टेस्ट मोड",
+   "onLIVE": "चालू – लाइव",
+   "notConfigured": "सेट नहीं",
+   "liveNotEnabled": "लाइव कुंजियाँ मौजूद – लाइव भुगतान चालू नहीं",
+   "testNotAllowed": "टेस्ट कुंजियाँ – इस सर्वर पर टेस्ट भुगतान की अनुमति नहीं"
+  },
+  "liveRule": "लाइव भुगतान के लिए प्रदाता की लाइव कुंजियाँ और सर्वर सेटिंग में PAYMENTS_LIVE=on चाहिए। सैंडबॉक्स परीक्षण पास होने और मालिक की स्वीकृति के बाद ही चालू करें। टेस्ट भुगतान हमेशा TEST चिह्नित होते हैं।",
+  "list": "भुगतान",
+  "all": "सभी",
+  "pendingRefunds": "प्रदाता से प्रतीक्षित रिफंड: {count}",
+  "reconcileAll": "खुले भुगतान प्रदाता से जाँचें",
+  "when": "बनाया गया",
+  "order": "ऑर्डर",
+  "provider": "प्रदाता",
+  "amount": "राशि",
+  "status": "स्थिति",
+  "refunded": "रिफंड",
+  "pending": "रिफंड लंबित",
+  "none": "अभी कोई ऑनलाइन भुगतान नहीं।",
+  "check": "प्रदाता से जाँचें",
+  "checked": "प्रदाता से जाँचा गया: {outcome}।",
+  "reconciled": "{checked} भुगतान जाँचे गए, {changed} अपडेट हुए, {cancelled} बिना भुगतान वाले ऑर्डर छोड़े गए।",
+  "refundRow": "रिफंड {amount} – {status} – {when}",
+  "refundBtn": "प्रदाता के माध्यम से रिफंड करें",
+  "refundAmount": "रिफंड राशि ₹ में (अधिकतम {max})",
+  "refundReason": "कारण (ऑर्डर इतिहास में रखा जाता है)",
+  "refundHelp": "पैसा ग्राहक के मूल भुगतान माध्यम में वापस जाता है। प्रदाता की पुष्टि के बाद ऑर्डर में रिफंड दिखता है।",
+  "refundDone": "₹{amount} का रिफंड प्रदाता ने पूरा किया।",
+  "refundPending": "₹{amount} का रिफंड प्रदाता को भेजा गया; पुष्टि होने पर पूरा दिखेगा।",
+  "err": {
+   "reason": "रिफंड का कारण दें।",
+   "amount": "₹1 से ₹{left} तक पूरी राशि दर्ज करें।",
+   "noPayment": "इस ऑर्डर का कोई भुगतान किया हुआ ऑनलाइन भुगतान नहीं है।",
+   "provider": "प्रदाता ने रिफंड अस्वीकार किया: {detail}"
+  }
+ }
+}

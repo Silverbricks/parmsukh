@@ -12,6 +12,8 @@ import { inr, istNow, str } from "@/lib/format";
 import { getLocale, getT } from "@/i18n/server";
 import { translateMessage } from "@/lib/messages-i18n";
 import { codAvailable } from "@/lib/payment-options";
+import { confirmRazorpay, resumeStripe, expireUnpaidOrders, onlineProviderFor, PAYMENT_HOLD_MIN, startPayment, type PayStart } from "@/lib/payments/service";
+import { cancelOrderAndRestock } from "@/lib/orders";
 
 function parseLines(raw: string): CartLine[] {
   try {
@@ -38,7 +40,8 @@ export async function quoteCart(lines: CartLine[], coupon?: string) {
   };
 }
 
-export type CheckoutState = null | { error: string } | { ok: true; number: string; total: number; guest: boolean };
+export type CheckoutState = null | { error: string } | { ok: true; number: string; total: number; guest: boolean }
+  | { pay: PayStart; orderId: string; number: string; total: number; guest: boolean };
 
 export async function placeOrder(_: CheckoutState, fd: FormData): Promise<CheckoutState> {
   const s = await getSession();
@@ -73,11 +76,18 @@ export async function placeOrder(_: CheckoutState, fd: FormData): Promise<Checko
     const v = await verifyOtp(email, "GUEST_ORDER", str(fd, "otp"));
     if (!v.ok) return { error: translateMessage(await getT(), v.error) };
   }
-  // No online payment provider is active until one has been tested end to end (SRS v1.3 §11): cash on delivery only.
-  const paymentMethod = "COD";
-  // Cash on delivery must be switched on for the country, and the order within its COD limit (Admin › Countries).
-  const cod = await codAvailable(q.total);
-  if (!cod.ok) return { error: cod.reason === "off" ? t("cart.err.codOff") : t("cart.err.codLimit", { limit: inr(cod.limit ?? 0) }) };
+  // Payment: cash on delivery (per-country switch and limit, Admin › Countries) or online through the country's
+  // provider – offered only when that provider is set up and allowed on this server (src/lib/payments/providers.ts).
+  const wantsOnline = str(fd, "paymentMethod") === "ONLINE";
+  const online = wantsOnline ? await onlineProviderFor() : null;
+  if (wantsOnline && !online) return { error: t("cart.err.onlineUnavailable") };
+  if (!online) {
+    const cod = await codAvailable(q.total);
+    if (!cod.ok) return { error: cod.reason === "off" ? t("cart.err.codOff") : t("cart.err.codLimit", { limit: inr(cod.limit ?? 0) }) };
+  }
+  const paymentMethod = online ? online.provider : "COD";
+  // Stock held by unpaid online orders whose time ran out is released first.
+  await expireUnpaidOrders().catch(() => undefined);
   const number = await nextOrderNo();
 
   try {
@@ -87,8 +97,9 @@ export async function placeOrder(_: CheckoutState, fd: FormData): Promise<Checko
           number, userId: isPatient ? s!.uid : null, patientId: patient?.id ?? null, isGuest: !isPatient,
           name, mobile: mobile!, email, emailVerified: !isPatient, line1, line2: str(fd, "line2") || null, city, state, pinCode,
           subtotal: q.subtotal, discount: q.discount, shipping: q.shipping, tax: q.tax, total: q.total, couponCode: q.coupon,
-          paymentMethod, paymentStatus: "PENDING", status: "CONFIRMED",
-          events: { create: [{ status: "CONFIRMED", note: "Order placed" }] },
+          paymentMethod, paymentStatus: "PENDING", status: online ? "PENDING" : "CONFIRMED",
+          paymentDueAt: online ? new Date(Date.now() + PAYMENT_HOLD_MIN * 60_000) : null,
+          events: { create: [online ? { status: "PENDING", note: `Order placed – awaiting online payment (${online.provider}${online.mode === "TEST" ? ", TEST" : ""})` } : { status: "CONFIRMED", note: "Order placed" }] },
         },
       });
       // Allocate stock first-expiry-first-out from non-expired batches.
@@ -108,13 +119,43 @@ export async function placeOrder(_: CheckoutState, fd: FormData): Promise<Checko
       }
       return o;
     });
+    await audit(s, "ORDER_PLACED", "Order", order.id, { guest: !isPatient, payment: paymentMethod });
+    if (online) {
+      // The confirmation is sent only once the provider confirms the payment (src/lib/payments/service.ts).
+      const started = await startPayment(order, online.provider, online.mode);
+      if (!started.ok) {
+        await cancelOrderAndRestock(order.id, null, "Online payment could not be started – stock released");
+        return { error: t("cart.err.payStartFailed") };
+      }
+      return { pay: started.pay, orderId: order.id, number, total: q.total, guest: !isPatient };
+    }
     await notify({ category: "ORDERS", mobile: mobile!, email: email ?? undefined, channel: "SMS", subject: t("messages.email.orderPlacedSubject"), message: t("messages.email.orderPlaced", { number }), template: "ORDER_PLACED", vars: { number }, locale: await getLocale() });
-    await audit(s, "ORDER_PLACED", "Order", order.id, { guest: !isPatient });
     return { ok: true, number, total: q.total, guest: !isPatient };
   } catch (e) {
     if (e instanceof Error && e.message === "STOCK") return { error: t("cart.err.stockChanged") };
     throw e;
   }
+}
+
+/**
+ * Razorpay Checkout finished in the browser: the reply is checked here (signature, then the payment fetched from
+ * Razorpay). The webhook confirms the same payment independently, whichever arrives first.
+ */
+export async function confirmOnlinePayment(orderId: string, reply: { razorpay_order_id?: string; razorpay_payment_id?: string; razorpay_signature?: string }) {
+  if (await limited("codeCheck")) return { ok: false as const };
+  const r = await confirmRazorpay(String(orderId).slice(0, 40), {
+    razorpay_order_id: String(reply?.razorpay_order_id ?? "").slice(0, 60),
+    razorpay_payment_id: String(reply?.razorpay_payment_id ?? "").slice(0, 60),
+    razorpay_signature: String(reply?.razorpay_signature ?? "").slice(0, 200),
+  });
+  // Paid after the order was already cancelled (hold ran out): not a confirmed order; staff refund it.
+  return { ok: r.ok && !r.lateForCancelled, late: r.ok && r.lateForCancelled };
+}
+
+/** Stripe: back to the provider's page for an order still waiting for payment. */
+export async function resumeStripePayment(orderId: string) {
+  if (await limited("codeCheck")) return { url: null };
+  return { url: await resumeStripe(String(orderId).slice(0, 40)) };
 }
 
 // Order tracking for guests: order number + a code sent to the email on the order.

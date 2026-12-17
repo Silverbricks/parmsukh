@@ -26,7 +26,8 @@
   "redirects": "Web addresses & redirects",
   "verification": "Practitioner verification",
   "email": "Email delivery",
-  "policies": "Store policies"
+  "policies": "Store policies",
+  "payments": "Online payments"
  },
  "role": {
   "SUPER_ADMIN": "Super Admin",
@@ -506,7 +507,8 @@
   "notOwnAuthenticator": "You cannot reset your own authenticator. Use a recovery code, or ask another Super Admin.",
   "needReason": "Give a reason (at least 10 characters).",
   "totpReset": "The authenticator of {name} was reset. They will set it up again at their next sign-in.",
-  "codMaxNumber": "The cash on delivery limit must be a whole number (0 for no limit)."
+  "codMaxNumber": "The cash on delivery limit must be a whole number (0 for no limit).",
+  "statusNotAllowed": "That status change is not allowed for this order."
  },
  "status": {
   "REQUESTED": "Requested",

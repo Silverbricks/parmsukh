@@ -111,7 +111,11 @@
   "enquiryUpdateSubject": "आपकी PARMSUKH पूछताछ {ref}",
   "enquiryUpdate": "नमस्ते {name}, आपकी पूछताछ {ref} की स्थिति अब है: {status}। अगर आपको और कुछ चाहिए तो इस ईमेल का जवाब दें। – PARMSUKH",
   "practitionerMoreInfoSubject": "PARMSUKH: आपके प्रैक्टिशनर सत्यापन के लिए और जानकारी चाहिए",
-  "practitionerMoreInfo": "PARMSUKH: आपके प्रैक्टिशनर पंजीकरण का सत्यापन पूरा करने के लिए हमें \"{document}\" के बारे में और जानकारी चाहिए: {note}। साइन इन करें और अपनी प्रोफ़ाइल से दस्तावेज़ अपलोड करें।"
+  "practitionerMoreInfo": "PARMSUKH: आपके प्रैक्टिशनर पंजीकरण का सत्यापन पूरा करने के लिए हमें \"{document}\" के बारे में और जानकारी चाहिए: {note}। साइन इन करें और अपनी प्रोफ़ाइल से दस्तावेज़ अपलोड करें।",
+  "orderCancelledSubject": "ऑर्डर रद्द",
+  "orderCancelled": "PARMSUKH: ऑर्डर {number} रद्द कर दिया गया है। यदि आपने ऑनलाइन भुगतान किया था, तो रिफंड प्रक्रिया में है।",
+  "refundSubject": "रिफंड पूरा",
+  "refund": "PARMSUKH: ऑर्डर {number} के लिए {amount} का रिफंड पूरा हुआ। आपके खाते में आने में 5–7 कार्य दिवस लग सकते हैं।"
  },
  "notice": {
   "accountLink": "खाता लिंक ईमेल (लिंक सहेजा नहीं जाता)।",

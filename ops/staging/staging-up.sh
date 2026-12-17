@@ -33,6 +33,27 @@ if [ ! -f "$ENVF" ]; then
   log "created $ENVF with fresh staging-only secrets (not printed; read it on the server when you need to sign in)"
 fi
 
+# Online payments (17 Dec 2026): unless the owner has put the providers' own TEST keys in .env.staging, staging uses the
+# sandbox's Razorpay and Stripe stand-ins (tests/helpers/fake-pay.mjs; published on 127.0.0.1:3162 for the browser,
+# tunnel it with -L 3162:127.0.0.1:3162). Live keys are refused here, whatever the file says.
+if ! grep -q '^RAZORPAY_KEY_ID=' "$ENVF" && ! grep -q '^STRIPE_SECRET_KEY=' "$ENVF"; then
+  {
+    echo "PAYMENTS_ALLOW_TEST=on"
+    echo "RAZORPAY_KEY_ID=rzp_test_FAKE00000000001"
+    echo "RAZORPAY_KEY_SECRET=rzp-fake-key-secret-for-tests-only"
+    echo "RAZORPAY_WEBHOOK_SECRET=rzp-fake-webhook-secret-for-tests-only"
+    echo "RAZORPAY_API_BASE=http://sandbox:2632"
+    echo "RAZORPAY_CHECKOUT_JS=http://localhost:3162/rzp/checkout.js"
+    echo "STRIPE_SECRET_KEY=sk_test_FAKE0000000000000000000001"
+    echo "STRIPE_WEBHOOK_SECRET=whsec_FAKEtestsonly0000000000000001"
+    echo "STRIPE_API_BASE=http://sandbox:2632"
+  } >> "$ENVF"
+  log "online payments on staging: TEST stand-ins (no real provider, no real money)"
+fi
+if grep -qE '^(RAZORPAY_KEY_ID=rzp_live_|STRIPE_SECRET_KEY=(sk|rk)_live_)' "$ENVF"; then
+  log "FAIL: live payment keys in $ENVF; staging takes TEST keys only"; exit 1
+fi
+
 $COMPOSE build -q app
 $COMPOSE up -d
 log "waiting for health"

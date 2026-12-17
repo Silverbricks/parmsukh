@@ -76,6 +76,8 @@ async function main() {
     }
     products++;
   }
+  // Online payments on staging: India uses Razorpay (TEST keys only on staging) unless a provider was already chosen.
+  await db.country.updateMany({ where: { code: "IN", paymentProvider: "" }, data: { paymentProvider: "RAZORPAY" } });
   await db.coupon.upsert({ where: { code: "TEST10" }, update: {}, create: { code: "TEST10", percentOff: 10, maxOff: 100, appliesTo: "STORE" } });
   console.log(`seed-staging: ${STAFF.length} TEST staff, 1 TEST customer, ${products} TEST products, coupon TEST10. Passwords: STAGING_TEST_PASSWORD.`);
 }
