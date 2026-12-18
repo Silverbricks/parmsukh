@@ -17,6 +17,7 @@ const NAV: (NavItem & { perm: Permission; perms?: Permission[]; key?: string; gr
   { href: "/admin/approvals", label: "Review queue", perm: "products:approve", group: "overview" },
   { href: "/admin/reports", label: "Reports & analytics", perm: "reports:view", group: "overview" },
   { href: "/admin/notifications", label: "Notifications", perm: "notifications:manage", group: "overview" },
+  { href: "/admin/homepage", label: "Homepage", perm: "site:manage", group: "website" },
   { href: "/admin/banners", label: "Banners & posters", perm: "site:manage", group: "website" },
   { href: "/admin/media", label: "Media library", perm: "media:manage", group: "website" },
   { href: "/admin/products", label: "Products & equipment", perm: "products:manage", group: "store" },

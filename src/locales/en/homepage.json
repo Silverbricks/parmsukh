@@ -1,0 +1,39 @@
+{
+  "title": "Homepage",
+  "sub": "Choose the order of the homepage sections, which are shown, and the main picture. Changes go live as soon as they are saved.",
+  "view": "View the homepage",
+  "save": "Save homepage",
+  "f": {
+    "position": "Position",
+    "section": "Section",
+    "shown": "Shown",
+    "heroImage": "Main picture (optional)"
+  },
+  "section": {
+    "hero": "Welcome and booking",
+    "cards": "Ways to get started",
+    "hub": "Health hub and condition finder",
+    "what": "What PARMSUKH offers",
+    "daily": "Daily wellness",
+    "team": "Our practitioners",
+    "shop": "From the store"
+  },
+  "sectionHelp": {
+    "cards": "Create an account, log in, or book as a guest.",
+    "hub": "Find a condition and browse health topics.",
+    "what": "Links to the main areas of the site.",
+    "daily": "The latest published wellness education entries (hidden when there are none).",
+    "team": "Up to three bookable practitioners (hidden when there are none).",
+    "shop": "Four products (hidden when there are none)."
+  },
+  "heroFixed": "Always shown first: it holds the main heading and the booking button.",
+  "heroImageHelp": "Pictures come from the media library. Without one, the PARMSUKH lotus is shown.",
+  "openMedia": "Open the media library",
+  "wordingNote": "The words in every section are edited in Languages & translations, in English, Hindi and Punjabi.",
+  "editWording": "Edit the homepage wording",
+  "msg": {
+    "saved": "Saved. The homepage shows the new layout.",
+    "noChanges": "Nothing changed.",
+    "imageMissing": "That picture is no longer in the media library."
+  }
+}

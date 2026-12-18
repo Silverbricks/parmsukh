@@ -11,6 +11,10 @@ import { ConditionFinder } from "@/components/condition-finder";
 import { HealthHubGrid } from "@/components/health-hub-grid";
 import { getT } from "@/i18n/server";
 import { Rich } from "@/i18n/rich";
+import { getHomeLayout } from "@/lib/homepage";
+import { mediaPicture } from "@/lib/media";
+import { mediaPath } from "@/lib/media-rules";
+import type { HomeSection } from "@/lib/homepage-rules";
 
 export const dynamic = "force-dynamic";
 
@@ -21,15 +25,19 @@ const WHAT = [
 ] as const;
 
 export default async function Home() {
-  const [t, doctors, products, tips] = await Promise.all([
+  // Layout (Admin › Homepage): section order, which are shown, and the hero picture. Data is loaded only for shown sections.
+  const layout = await getHomeLayout();
+  const on = (x: HomeSection) => !layout.hidden.includes(x);
+  const [t, doctors, products, tips, hero] = await Promise.all([
     getT(),
-    db.doctor.findMany({ where: bookableWhere(), include: { user: true }, take: 3 }),
-    listProducts(),
+    on("team") ? db.doctor.findMany({ where: bookableWhere(), include: { user: true }, take: 3 }) : [],
+    on("shop") ? listProducts() : [],
     // Daily wellness: the latest published General Wellness Education entries.
-    db.libraryEntry.findMany({ where: { status: "PUBLISHED", system: "EDUCATION" }, orderBy: { publishedAt: "desc" }, take: 3, select: contentSelect("library", { slug: true }) }).then((r) => localizeRows("library", r)),
+    on("daily") ? db.libraryEntry.findMany({ where: { status: "PUBLISHED", system: "EDUCATION" }, orderBy: { publishedAt: "desc" }, take: 3, select: contentSelect("library", { slug: true }) }).then((r) => localizeRows("library", r)) : [],
+    mediaPicture(layout.heroImage),
   ]);
-  return (
-    <>
+  const sections: Record<HomeSection, React.ReactNode> = {
+    hero: (
       <section className="relative overflow-hidden bg-gradient-to-br from-forest-800 via-forest-700 to-forest-900 text-ivory-50">
         <div className="container-p grid items-center gap-10 py-16 md:grid-cols-2 md:py-24">
           <div>
@@ -44,11 +52,16 @@ export default async function Home() {
             </div>
             <p className="mt-4 text-xs text-ivory-100/90">{t("home.guestNote")}</p>
           </div>
-          <div className="hidden justify-center md:flex"><LotusMark className="h-72 w-72 opacity-90" /></div>
+          <div className="hidden justify-center md:flex">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {hero ? <img src={`${mediaPath(hero.id)}?v=${hero.version}`} alt={hero.alt} className="max-h-96 w-full rounded-2xl object-cover shadow-lg" data-testid="home-hero-image" /> : <LotusMark className="h-72 w-72 opacity-90" />}
+          </div>
         </div>
       </section>
+    ),
+    cards: (
 
-      <section className="container-p -mt-8 grid gap-4 md:grid-cols-3">
+      <section className="container-p -mt-8 grid gap-4 md:grid-cols-3" data-testid="home-cards">
         {CARDS.map(([k, h]) => (
           <div key={k} className="card relative z-10">
             <h3 className="text-xl font-semibold">{t(`home.cards.${k}.title`)}</h3>
@@ -57,7 +70,8 @@ export default async function Home() {
           </div>
         ))}
       </section>
-
+    ),
+    hub: (
       <section className="container-p mt-12">
         <div className="card space-y-6 bg-forest-800 p-6 text-ivory-50 sm:p-8" data-testid="home-health-hub">
           <div>
@@ -68,7 +82,8 @@ export default async function Home() {
           <HealthHubGrid dark withAll />
         </div>
       </section>
-
+    ),
+    what: (
       <section className="container-p mt-16">
         <h2 className="text-3xl font-semibold">{t("home.whatTitle")}</h2>
         <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-testid="home-what">
@@ -81,8 +96,8 @@ export default async function Home() {
           ))}
         </div>
       </section>
-
-      {tips.length > 0 && (
+    ),
+    daily: tips.length > 0 && (
         <section className="container-p mt-16" data-testid="daily-wellness">
           <div className="flex items-end justify-between">
             <h2 className="text-3xl font-semibold">{t("home.daily.title")}</h2>
@@ -97,9 +112,8 @@ export default async function Home() {
             ))}
           </div>
         </section>
-      )}
-
-      {doctors.length > 0 && <section className="container-p mt-16" data-testid="home-team">
+      ),
+    team: doctors.length > 0 && (<section className="container-p mt-16" data-testid="home-team">
         <div className="flex items-end justify-between">
           <h2 className="text-3xl font-semibold">{t("home.team.title")}</h2>
           <Link href="/find-care/practitioners" className="text-sm text-forest-700 hover:underline">{t("home.team.all")}</Link>
@@ -118,9 +132,8 @@ export default async function Home() {
             </Link>
           ))}
         </div>
-      </section>}
-
-      {products.length > 0 && <section className="container-p mt-16" data-testid="home-shop">
+      </section>),
+    shop: products.length > 0 && (<section className="container-p mt-16" data-testid="home-shop">
         <div className="flex items-end justify-between">
           <h2 className="text-3xl font-semibold">{t("home.shop.title")}</h2>
           <Link href="/shop" className="text-sm text-forest-700 hover:underline">{t("home.shop.visit")}</Link>
@@ -128,7 +141,7 @@ export default async function Home() {
         <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
           {products.slice(0, 4).map((p) => <ProductCard key={p.id} p={p} inStock={p.stock > 0} />)}
         </div>
-      </section>}
-    </>
-  );
+      </section>),
+  };
+  return <>{layout.order.filter((x) => on(x) && sections[x]).map((x) => <div key={x} data-home-section={x}>{sections[x]}</div>)}</>;
 }

@@ -48,7 +48,7 @@ export type MediaUse = { kind: string; label: string; href: string | null };
 export async function mediaUsage(id: string): Promise<MediaUse[]> {
   const ref = mediaPath(id);
   const has = { contains: ref };
-  const [articles, faqs, anatomy, products, banners, translations, templates, versions, messages, revisions] = await Promise.all([
+  const [articles, faqs, anatomy, products, banners, translations, templates, versions, messages, revisions, settings] = await Promise.all([
     db.knowledgeArticle.findMany({ where: { OR: [{ imageName: id }, { body: has }] }, select: { id: true, title: true } }),
     db.knowledgeFaq.findMany({ where: { answer: has }, select: { id: true, question: true } }),
     db.anatomyPage.findMany({ where: { body: has }, select: { id: true, title: true } }),
@@ -59,6 +59,7 @@ export async function mediaUsage(id: string): Promise<MediaUse[]> {
     db.messageTemplateVersion.findMany({ where: { body: has }, select: { templateId: true, version: true } }),
     db.commMessage.count({ where: { body: has } }),
     db.contentRevision.findMany({ where: { data: { contains: id } }, select: { entity: true, entityId: true, version: true } }),
+    db.clinicSetting.findMany({ where: { value: { contains: id } }, select: { key: true } }),
   ]);
   return [
     ...articles.map((a) => ({ kind: "article", label: a.title, href: `/admin/knowledge/${a.id}` })),
@@ -71,6 +72,7 @@ export async function mediaUsage(id: string): Promise<MediaUse[]> {
     ...versions.map((v) => ({ kind: "templateVersion", label: `v${v.version}`, href: `/admin/marketing/templates/${v.templateId}` })),
     ...(messages ? [{ kind: "message", label: String(messages), href: null }] : []),
     ...revisions.map((r) => ({ kind: "revision", label: `${r.entity} v${r.version}`, href: null })),
+    ...settings.map((x) => ({ kind: x.key === "homepage.layout" ? "homepage" : "setting", label: x.key, href: x.key === "homepage.layout" ? "/admin/homepage" : null })),
   ];
 }
 
@@ -82,5 +84,5 @@ export async function mediaOptions(): Promise<[string, string][]> {
 
 /** A picture to show publicly, only if it still exists (an older reference never renders a broken image). */
 export async function mediaPicture(id: string | null | undefined) {
-  return id ? db.mediaAsset.findUnique({ where: { id }, select: { id: true, version: true } }) : null;
+  return id ? db.mediaAsset.findUnique({ where: { id }, select: { id: true, version: true, alt: true } }) : null;
 }

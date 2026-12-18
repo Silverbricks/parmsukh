@@ -32,7 +32,8 @@
     "marketing": "Marketing Centre",
     "roles": "Roles & permissions",
     "media": "Media library",
-    "service-emails": "Service emails"
+    "service-emails": "Service emails",
+    "homepage": "Homepage"
   },
   "role": {
     "SUPER_ADMIN": "Super Admin",

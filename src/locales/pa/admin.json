@@ -32,7 +32,8 @@
     "marketing": "ਮਾਰਕੀਟਿੰਗ ਕੇਂਦਰ",
     "roles": "ਭੂਮਿਕਾਵਾਂ ਅਤੇ ਇਜਾਜ਼ਤਾਂ",
     "media": "ਮੀਡੀਆ ਲਾਇਬ੍ਰੇਰੀ",
-    "service-emails": "ਸੇਵਾ ਈਮੇਲਾਂ"
+    "service-emails": "ਸੇਵਾ ਈਮੇਲਾਂ",
+    "homepage": "ਹੋਮਪੇਜ"
   },
   "role": {
     "SUPER_ADMIN": "ਸੁਪਰ ਐਡਮਿਨ",

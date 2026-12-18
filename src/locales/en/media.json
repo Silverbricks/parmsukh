@@ -46,7 +46,9 @@
     "template": "Message template",
     "templateVersion": "Saved template version",
     "message": "Messages already sent",
-    "revision": "Earlier saved version"
+    "revision": "Earlier saved version",
+    "homepage": "Homepage",
+    "setting": "Site setting"
   },
   "edit": "Title, description and tags",
   "save": "Save",

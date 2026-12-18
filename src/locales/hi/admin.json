@@ -32,7 +32,8 @@
     "marketing": "मार्केटिंग केंद्र",
     "roles": "भूमिकाएँ और अनुमतियाँ",
     "media": "मीडिया लाइब्रेरी",
-    "service-emails": "सेवा ईमेल"
+    "service-emails": "सेवा ईमेल",
+    "homepage": "होमपेज"
   },
   "role": {
     "SUPER_ADMIN": "सुपर एडमिन",
