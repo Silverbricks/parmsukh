@@ -2064,3 +2064,33 @@ model Campaign {
 
   @@index([status, scheduledAt])
 }
+
+// ───────────────────────── Roles and permissions editor (owner decision 18 Dec 2026) ─────────────────────────
+// Hybrid: locked permissions stay exactly as the code defines them (patient records, privacy, clinical approval, audit,
+// staff management, portals); the Super Admin can add or remove the other permissions on any role except Super Admin,
+// Practitioner and Patient, create new roles (key CUSTOM_…) and delete a custom role nobody holds, or retire a built-in one.
+// A built-in role without a row here keeps its code defaults.
+model RoleDefinition {
+  key         String   @id
+  label       String
+  description String   @default("")
+  builtIn     Boolean  @default(false)
+  retired     Boolean  @default(false)
+  permissions String   @default("[]") // JSON: the editable (non-locked) permissions only
+  updatedById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Every change to a role, append-only: what it was and what it became.
+model RoleChange {
+  id        String   @id @default(cuid())
+  roleKey   String
+  action    String // CREATED | UPDATED | RETIRED | RESTORED | DELETED
+  before    String   @default("") // JSON
+  after     String   @default("") // JSON
+  byId      String
+  createdAt DateTime @default(now())
+
+  @@index([roleKey, createdAt])
+}

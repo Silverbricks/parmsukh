@@ -1,4 +1,4 @@
-import type { Role } from "./session";
+import { isCustomRole, type BuiltInRole, type Role } from "./session";
 
 // SRS v1.3: PARMSUKH keeps no clinical records. Practitioners (role DOCTOR, shown as "Practitioner") manage
 // their own bookings, availability and profile only. The former clinical permissions no longer exist.
@@ -40,7 +40,9 @@ export type Permission =
   // Platform enhancement P2/P3 (18 Dec 2026). comms:send: the Communication Centre (individual and group messages that are
   // not marketing). marketing:manage: templates, campaigns and promotions (drafts; aggregate numbers only, never patient
   // lists). marketing:approve: approving a campaign or promotion before it is sent or shown (never the person who wrote it).
-  | "comms:send" | "marketing:manage" | "marketing:approve";
+  | "comms:send" | "marketing:manage" | "marketing:approve"
+  // Roles editor (owner decision 18 Dec 2026): changing what roles may do, creating and removing roles. Super Admin only.
+  | "roles:manage";
 
 const ADMIN_ALL: Permission[] = [
   "admin:access", "doctors:manage", "staff:manage", "clinic:manage", "products:manage",
@@ -52,8 +54,8 @@ const ADMIN_ALL: Permission[] = [
   "comms:send", "marketing:manage", "marketing:approve",
 ];
 
-export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
-  SUPER_ADMIN: ADMIN_ALL,
+export const ROLE_PERMISSIONS: Record<BuiltInRole, Permission[]> = {
+  SUPER_ADMIN: [...ADMIN_ALL, "roles:manage"],
   // Private enquiries are limited to the Super Admin and Enquiry Coordinators (least privilege, SRS §7).
   DOCTOR_ADMIN: ADMIN_ALL.filter((p) => p !== "audit:view" && p !== "audit:export" && p !== "countries:manage" && p !== "languages:manage" && p !== "urls:manage" && p !== "seo:manage" && p !== "notifications:manage" && !p.startsWith("private:") && !p.startsWith("privacy:") && p !== "stories:source" && p !== "stories:privacy" && p !== "stories:publish"),
   DOCTOR: ["doctor:panel"],
@@ -89,8 +91,83 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   MARKETING_MANAGER: ["admin:access", "marketing:manage"],
 };
 
+// ───────────── Roles editor (owner decision 18 Dec 2026: some permissions fixed, the rest editable, roles added or removed) ─────────────
+
+/** Every permission, in the order the editor lists them. */
+export const ALL_PERMISSIONS: Permission[] = [...ADMIN_ALL, "doctor:panel", "patient:portal", "roles:manage"];
+
+/**
+ * Locked: never added to or removed from any role in the editor, and never held by a custom role. They stay exactly as the
+ * code defines them: patient records and identity, privacy cases and incidents, story sources and privacy/clinical review,
+ * clinical content approval, the audit log, staff accounts, the roles editor itself, payment switches per country, clinic
+ * settings (including where security alerts go) and the two portals.
+ */
+export const LOCKED_PERMISSIONS: readonly Permission[] = [
+  "patients:read", "patients:create", "patients:manage", "private:manage", "private:identity", "privacy:cases", "privacy:incidents",
+  "stories:source", "stories:privacy", "stories:clinical", "content:review", "audit:view", "audit:export", "staff:manage", "roles:manage",
+  "countries:manage", "clinic:manage", "doctor:panel", "patient:portal",
+];
+export const EDITABLE_PERMISSIONS: Permission[] = ALL_PERMISSIONS.filter((p) => !LOCKED_PERMISSIONS.includes(p));
+/** Roles nobody edits: the Super Admin always holds everything; Practitioner and Patient are the two portals. */
+export const LOCKED_ROLES: readonly string[] = ["SUPER_ADMIN", "DOCTOR", "PATIENT"];
+export const isLockedPermission = (p: string) => (LOCKED_PERMISSIONS as readonly string[]).includes(p);
+
+export const isBuiltInRole = (k: string): k is BuiltInRole => Object.prototype.hasOwnProperty.call(ROLE_PERMISSIONS, k);
+export type RoleRow = { key: string; label: string; builtIn: boolean; retired: boolean; permissions: string };
+type RoleState = { perms: Map<string, Permission[]>; labels: Map<string, string>; retired: Set<string>; custom: string[] };
+
+/** Effective permissions from the code defaults and the saved roles (pure; the editor's rules are enforced here too). */
+export function buildRoleState(rows: RoleRow[]): RoleState {
+  const perms = new Map<string, Permission[]>(Object.entries(ROLE_PERMISSIONS));
+  const labels = new Map<string, string>(), retired = new Set<string>(), custom: string[] = [];
+  for (const r of rows) {
+    if (LOCKED_ROLES.includes(r.key)) continue;
+    const builtIn = isBuiltInRole(r.key);
+    if (!builtIn && !isCustomRole(r.key)) continue;
+    let saved: unknown = [];
+    try { saved = JSON.parse(r.permissions || "[]"); } catch { saved = []; }
+    const editable = (Array.isArray(saved) ? saved : []).filter((p): p is Permission => typeof p === "string" && (EDITABLE_PERMISSIONS as string[]).includes(p));
+    const locked = builtIn ? ROLE_PERMISSIONS[r.key as BuiltInRole].filter(isLockedPermission) : [];
+    // Every staff role reaches the admin portal; a role without it would be a dead end.
+    perms.set(r.key, [...new Set<Permission>(["admin:access", ...locked, ...editable])]);
+    // A built-in role keeps its translated name unless the editor gave it a different one.
+    const name = r.label.trim();
+    if (name && !(builtIn && name === ROLE_LABELS[r.key as BuiltInRole])) labels.set(r.key, name);
+    if (r.retired) retired.add(r.key);
+    if (!builtIn) custom.push(r.key);
+  }
+  return { perms, labels, retired, custom };
+}
+
+// One copy per server process, shared by every part of the app (globalThis: the app is bundled in several layers).
+const G = globalThis as unknown as { __parmsukhRoles?: RoleState };
+export const roleState = (): RoleState => (G.__parmsukhRoles ??= buildRoleState([]));
+export function setRoleRows(rows: RoleRow[]) { G.__parmsukhRoles = buildRoleState(rows); }
+
+export function permissionsOf(role: Role | string | undefined | null): Permission[] {
+  return role ? roleState().perms.get(role) ?? [] : [];
+}
+
 export function can(role: Role | undefined | null, perm: Permission) {
-  return !!role && ROLE_PERMISSIONS[role].includes(perm);
+  return permissionsOf(role).includes(perm);
+}
+
+/** Staff roles in the order lists show them (the Super Admin last). */
+export const BUILT_IN_STAFF_ROLES: BuiltInRole[] = ["DOCTOR_ADMIN", "RECEPTIONIST", "STORE_MANAGER", "ORDER_MANAGER", "CONTENT_REVIEWER", "ENQUIRY_COORDINATOR", "PLATFORM_ADMIN", "VERIFICATION_TEAM", "CONTENT_WRITER", "CONTENT_ADMIN", "SEO_MANAGER", "PRIVACY_OFFICER", "CUSTOMER_SUPPORT", "MARKETING_MANAGER", "SUPER_ADMIN"];
+/** Roles that can be given to a staff account now: built-in staff roles not retired, then the custom roles not retired. */
+export function assignableRoles(): Role[] {
+  const st = roleState();
+  return [...BUILT_IN_STAFF_ROLES.filter((r) => !st.retired.has(r)), ...(st.custom.filter((r) => !st.retired.has(r)) as Role[])];
+}
+export const isAssignableRole = (r: string): r is Role => (assignableRoles() as string[]).includes(r);
+/** A role's name in the person's language: a name set in the editor wins, else the translated built-in name. */
+export function roleName(t: { label: (ns: string, key: string, fallback: string) => string }, r: string) {
+  return roleState().labels.has(r) ? roleLabel(r) : t.label("admin.role", r, roleLabel(r));
+}
+
+/** The name shown for a role: the editor's name if one was given, else the built-in name. */
+export function roleLabel(role: Role | string): string {
+  return roleState().labels.get(role) ?? (ROLE_LABELS as Record<string, string>)[role] ?? role;
 }
 
 /**
@@ -101,10 +178,11 @@ export function canManageRole(actor: Role | undefined | null, target: Role) {
   if (!actor || target === "PATIENT") return false;
   if (actor === "SUPER_ADMIN") return true; // already sees everything any staff role can
   if (target === "SUPER_ADMIN") return false;
-  return ROLE_PERMISSIONS[target].every((p) => ROLE_PERMISSIONS[actor].includes(p));
+  const mine = permissionsOf(actor);
+  return permissionsOf(target).every((p) => mine.includes(p));
 }
 
-export const ROLE_LABELS: Record<Role, string> = {
+export const ROLE_LABELS: Record<BuiltInRole, string> = {
   SUPER_ADMIN: "Super Admin", DOCTOR_ADMIN: "Clinic Admin", DOCTOR: "Practitioner",
   RECEPTIONIST: "Receptionist", STORE_MANAGER: "Store Manager",
   ORDER_MANAGER: "Order Manager", CONTENT_REVIEWER: "Clinical / Content Reviewer", ENQUIRY_COORDINATOR: "Enquiry Coordinator", PATIENT: "Patient",

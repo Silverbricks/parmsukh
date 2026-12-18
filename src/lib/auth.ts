@@ -4,9 +4,10 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "./db";
-import { SESSION_COOKIE, SESSION_HOURS, signSession, verifySession, type Role, type SessionPayload } from "./session";
+import { SESSION_COOKIE, sessionHours, signSession, verifySession, type Role, type SessionPayload } from "./session";
 import { can, type Permission } from "./rbac";
 import { totpRequired } from "./staff-mfa";
+import { freshRoles } from "./roles";
 
 /**
  * The signed cookie is only trusted together with the database: the account must still exist and be
@@ -17,6 +18,8 @@ export const getSession = cache(async (): Promise<SessionPayload | null> => {
   const c = await cookies();
   const s = await verifySession(c.get(SESSION_COOKIE)?.value);
   if (!s) return null;
+  // The roles editor's current rules (re-read when the copy is old): what this role may do is decided per request.
+  await freshRoles();
   const u = await db.user.findUnique({ where: { id: s.uid }, select: { active: true, role: true, sessionVersion: true, emailVerifiedAt: true, totpEnabledAt: true } });
   if (!u || !u.active || u.role !== s.role || u.sessionVersion !== (s.sv ?? 0)) return null;
   if (u.role === "PATIENT" && !u.emailVerifiedAt) return null;
@@ -32,7 +35,7 @@ export async function startSession(user: { id: string; role: string; name: strin
   const c = await cookies();
   c.set(SESSION_COOKIE, token, {
     httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production",
-    path: "/", maxAge: SESSION_HOURS[role] * 3600,
+    path: "/", maxAge: sessionHours(role) * 3600,
   });
   // Language (SRS "Language Preference & Default Settings" §5): the account's saved language wins at sign-in and
   // follows the user across devices; an account with none saved yet is English. A switch in the header changes only

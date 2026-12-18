@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getT } from "@/i18n/server";
 import { findInvite } from "@/lib/invitations";
-import { ROLE_LABELS } from "@/lib/rbac";
+import { roleName } from "@/lib/rbac";
 import type { Role } from "@/lib/session";
 import { AcceptInviteForm } from "../../activate/[token]/form";
 
@@ -26,7 +26,7 @@ export default async function StaffInvite({ params }: { params: Promise<{ token:
           </>
         ) : (
           <>
-            <p className="text-sm text-charcoal-700">{t("users.link.staffIntro", { email: found.inv.email, role: t.label("admin.role", found.inv.role ?? "", ROLE_LABELS[found.inv.role as Role] ?? "") })}</p>
+            <p className="text-sm text-charcoal-700">{t("users.link.staffIntro", { email: found.inv.email, role: roleName(t, found.inv.role ?? "") })}</p>
             <AcceptInviteForm token={token} kind="STAFF" />
             <p className="text-xs text-charcoal-500">{t("users.link.staffMfa")}</p>
           </>

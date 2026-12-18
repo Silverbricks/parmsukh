@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { audit } from "@/lib/audit";
-import { can } from "@/lib/rbac";
+import { can, isAssignableRole } from "@/lib/rbac";
 import { str } from "@/lib/format";
 import { normaliseEmail } from "@/lib/otp";
 import { COMM_CATEGORIES, canEditMessage, variableProblems } from "@/lib/comm-rules";
@@ -22,7 +22,7 @@ const m = async (key: string, vars?: Record<string, string | number>) => (await 
 
 /** The merge fields available for these messages (order, appointment, blog and unsubscribe values come with campaigns). */
 const ALLOWED_VARS = ["first_name", "last_name", "patient_id", "website_url", "support_email"];
-const STAFF_ROLES = ["ALL", "SUPER_ADMIN", "DOCTOR_ADMIN", "RECEPTIONIST", "STORE_MANAGER", "ORDER_MANAGER", "CONTENT_REVIEWER", "ENQUIRY_COORDINATOR", "PLATFORM_ADMIN", "VERIFICATION_TEAM", "CONTENT_WRITER", "CONTENT_ADMIN", "SEO_MANAGER", "PRIVACY_OFFICER", "CUSTOMER_SUPPORT", "MARKETING_MANAGER"];
+// Group messages to staff: every staff role (from the roles editor) or all staff.
 
 async function readAudience(s: { role: Role }, fd: FormData) {
   const to = str(fd, "to");
@@ -41,7 +41,7 @@ async function readAudience(s: { role: Role }, fd: FormData) {
   }
   if (to === "STAFF") {
     const role = str(fd, "staffRole") || "ALL";
-    if (!STAFF_ROLES.includes(role)) return { problem: "audience" };
+    if (role !== "ALL" && !isAssignableRole(role)) return { problem: "audience" };
     return { audience: { type: "STAFF", role }, kind: "BULK" };
   }
   if (to === "PATIENTS") {

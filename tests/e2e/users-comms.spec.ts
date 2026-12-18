@@ -192,7 +192,7 @@ test("staff detail page: role change is audited and signs the person out; login 
   const u = await db.user.findUniqueOrThrow({ where: { email: "new.support@example.com" } });
   await page.goto(`/admin/staff/${u.id}`);
   await expect(page.getByTestId("login-history")).toContainText(/Signed in|Invitation accepted/);
-  await expect(page.getByTestId("staff-permissions")).toContainText("comms:send");
+  await expect(page.getByTestId("staff-permissions")).toContainText("Send messages (Communication Centre)");
   await page.getByTestId("staff-edit").getByLabel("Role").selectOption("RECEPTIONIST");
   await page.getByTestId("staff-edit").getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Saved.")).toBeVisible();

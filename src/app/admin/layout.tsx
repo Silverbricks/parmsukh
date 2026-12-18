@@ -2,7 +2,7 @@ import { db } from "@/lib/db";
 import Link from "next/link";
 import { requirePermission } from "@/lib/auth";
 import { PanelShell, type NavItem } from "@/components/panel";
-import { can, ROLE_LABELS, type Permission } from "@/lib/rbac";
+import { can, roleName, type Permission } from "@/lib/rbac";
 import { getT } from "@/i18n/server";
 import { staffMfaEnabled } from "@/lib/staff-mfa";
 
@@ -42,6 +42,7 @@ const NAV: (NavItem & { perm: Permission; perms?: Permission[]; key?: string; gr
   { href: "/admin/redirects", label: "Web addresses & redirects", perm: "urls:manage", group: "seo" },
   { href: "/admin/marketing", label: "Marketing Centre", perm: "marketing:manage", group: "seo" },
   { href: "/admin/staff", label: "Staff & permissions", perm: "staff:manage", group: "users" },
+  { href: "/admin/roles", label: "Roles & permissions", perm: "roles:manage", group: "users" },
   { href: "/admin/audit", label: "Audit logs", perm: "audit:view", group: "users" },
   { href: "/admin/settings", label: "Clinic settings", perm: "clinic:manage", group: "settings" },
   { href: "/admin/policies", label: "Store policies", perm: "clinic:manage", group: "settings" },
@@ -59,7 +60,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     ? await db.emailDelivery.count({ where: { status: { in: ["FAILED", "BOUNCED", "COMPLAINED"] }, createdAt: { gte: new Date(Date.now() - 7 * 864e5) } } }) : 0;
   const nav = NAV.filter((n) => (n.perms ?? [n.perm]).some((p) => can(s.role, p))).map((n) => ({ ...n, label: t.label("admin.nav", n.key ?? n.href.split("/").pop()!, n.label) }));
   return (
-    <PanelShell portal={t("admin.portal")} nav={nav} groups={GROUPS.map((key) => ({ key, label: t(`admin.navGroup.${key}`) }))} user={{ name: s.name, sub: t.label("admin.role", s.role, ROLE_LABELS[s.role]) }}>
+    <PanelShell portal={t("admin.portal")} nav={nav} groups={GROUPS.map((key) => ({ key, label: t(`admin.navGroup.${key}`) }))} user={{ name: s.name, sub: roleName(t, s.role) }}>
       {!staffMfaEnabled() && (
         <p role="alert" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950" data-testid="mfa-off">{t("auth.staff.mfaOff")}</p>
       )}

@@ -2,10 +2,11 @@ import { ActionForm } from "@/components/action-form";
 import { Field, Select } from "@/components/ui";
 import { saveMessage } from "@/app/actions/comms";
 import { COMM_CATEGORIES } from "@/lib/comm-rules";
+import { assignableRoles, roleName } from "@/lib/rbac";
 import type { T } from "@/i18n/format";
 
 type Draft = { id: string; category: string; subject: string; body: string; audience: string } | null;
-const STAFF_ROLES = ["ALL", "SUPER_ADMIN", "DOCTOR_ADMIN", "RECEPTIONIST", "STORE_MANAGER", "ORDER_MANAGER", "CONTENT_REVIEWER", "ENQUIRY_COORDINATOR", "PLATFORM_ADMIN", "VERIFICATION_TEAM", "CONTENT_WRITER", "CONTENT_ADMIN", "SEO_MANAGER", "PRIVACY_OFFICER", "CUSTOMER_SUPPORT", "MARKETING_MANAGER"];
+
 
 /** Compose or edit a draft. Two buttons: save as draft, or send now (each recipient gets their own email). */
 export function Compose({ t, draft, recipient, canPatients, canAllPatients, emailOn, whatsappOn }: { t: T; draft: Draft; recipient?: string; canPatients: boolean; canAllPatients: boolean; emailOn: boolean; whatsappOn: boolean }) {
@@ -26,7 +27,7 @@ export function Compose({ t, draft, recipient, canPatients, canAllPatients, emai
         <label className="flex items-center gap-2 text-sm"><input type="radio" name="to" value="ONE" defaultChecked={to === "ONE"} /> {t(canPatients ? "comms.to.one" : "comms.to.oneStaff")}</label>
         <div className="ml-6"><Field label={t(canPatients ? "comms.f.recipient" : "comms.f.recipientStaff")} name="recipient" maxLength={120} defaultValue={recipient} placeholder={canPatients ? "PAR-000123 / name@example.com" : "name@example.com"} /></div>
         <label className="flex items-center gap-2 text-sm"><input type="radio" name="to" value="STAFF" defaultChecked={to === "STAFF"} /> {t("comms.to.staff")}</label>
-        <div className="ml-6"><Select label={t("comms.f.staffRole")} name="staffRole" defaultValue={a.role ?? "ALL"} options={STAFF_ROLES.map((r) => [r, r === "ALL" ? t("comms.to.allStaff") : t.label("admin.role", r, r)] as [string, string])} /></div>
+        <div className="ml-6"><Select label={t("comms.f.staffRole")} name="staffRole" defaultValue={a.role ?? "ALL"} options={["ALL", ...assignableRoles()].map((r) => [r, r === "ALL" ? t("comms.to.allStaff") : roleName(t, r)] as [string, string])} /></div>
         {canAllPatients && <label className="flex items-center gap-2 text-sm"><input type="radio" name="to" value="PATIENTS" defaultChecked={to === "PATIENTS"} /> {t("comms.to.patients")}</label>}
       </fieldset>
       <Field label={t("comms.f.subject")} name="subject" required maxLength={150} defaultValue={draft?.subject} />

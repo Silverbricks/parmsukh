@@ -6,7 +6,7 @@ import Link from "next/link";
 import { createStaff, resetStaffPassword, staffSecurity, toggleUser } from "@/app/actions/admin";
 import { bulkInviteStaff, inviteAction, inviteStaff } from "@/app/actions/users";
 import { INVITED_PASSWORD, inviteState } from "@/lib/comm-rules";
-import { ROLE_LABELS, ROLE_PERMISSIONS, canManageRole } from "@/lib/rbac";
+import { assignableRoles, canManageRole, permissionsOf, roleName } from "@/lib/rbac";
 import type { Role } from "@/lib/session";
 import { fmtDateTime } from "@/lib/format";
 import { getLocale, getT } from "@/i18n/server";
@@ -16,10 +16,10 @@ export default async function Staff() {
   const s = await requirePermission("staff:manage");
   const t = await getT();
   const intl = LOCALES[await getLocale()].intl;
-  const role = (r: string) => t.label("admin.role", r, ROLE_LABELS[r as Role]);
+  const role = (r: string) => roleName(t, r);
   const users = await db.user.findMany({ where: { role: { not: "PATIENT" } }, orderBy: [{ role: "asc" }, { name: "asc" }] });
   // Only roles this staff member may hand out (never more access than they hold themselves).
-  const roles = (["DOCTOR_ADMIN", "RECEPTIONIST", "STORE_MANAGER", "ORDER_MANAGER", "CONTENT_REVIEWER", "ENQUIRY_COORDINATOR", "PLATFORM_ADMIN", "VERIFICATION_TEAM", "CONTENT_WRITER", "CONTENT_ADMIN", "SEO_MANAGER", "PRIVACY_OFFICER", "CUSTOMER_SUPPORT", "MARKETING_MANAGER", "SUPER_ADMIN"] as Role[]).filter((r) => canManageRole(s.role, r));
+  const roles = assignableRoles().filter((r) => canManageRole(s.role, r));
   const invites = await db.accountInvite.findMany({ where: { kind: "STAFF", acceptedAt: null }, orderBy: { createdAt: "desc" }, take: 50 });
   const openInvites = invites.filter((i) => inviteState(i) !== "ACCEPTED" && users.some((u) => u.id === i.userId && u.passwordHash === INVITED_PASSWORD));
   // One row per waiting account: its latest invitation.
@@ -107,7 +107,7 @@ export default async function Staff() {
           </ActionForm></div>
           <h3 className="mt-6 font-semibold">{t("admin.staff.permissions")}</h3>
           <ul className="mt-2 space-y-1 text-xs">
-            {(Object.keys(ROLE_PERMISSIONS) as Role[]).filter((r) => r !== "PATIENT").map((r) => <li key={r}><b>{role(r)}:</b> {ROLE_PERMISSIONS[r].join(", ")}</li>)}
+            {[...assignableRoles(), "DOCTOR"].map((r) => <li key={r}><b>{role(r)}:</b> {permissionsOf(r).join(", ")}</li>)}
           </ul>
         </div>
       </div>

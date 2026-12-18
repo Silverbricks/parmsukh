@@ -1,14 +1,14 @@
 // Regenerates the matrix in ops/ROLES-AND-PERMISSIONS.md from src/lib/rbac.ts (the code is what runs).
 // Usage: npx tsx ops/roles-matrix.mts
 import fs from "node:fs";
-import { ROLE_LABELS, ROLE_PERMISSIONS } from "../src/lib/rbac.ts";
+import { ROLE_LABELS, ROLE_PERMISSIONS, isLockedPermission } from "../src/lib/rbac.ts";
 
 const roles = Object.keys(ROLE_PERMISSIONS) as (keyof typeof ROLE_PERMISSIONS)[];
 const perms = [...new Set(roles.flatMap((r) => ROLE_PERMISSIONS[r]))];
 const lines = [
   `| Permission | ${roles.map((r) => ROLE_LABELS[r]).join(" | ")} |`,
   `|---|${roles.map(() => ":-:").join("|")}|`,
-  ...perms.map((p) => `| \`${p}\` | ${roles.map((r) => (ROLE_PERMISSIONS[r].includes(p) ? "✓" : "")).join(" | ")} |`),
+  ...perms.map((p) => `| \`${p}\`${isLockedPermission(p) ? " 🔒" : ""} | ${roles.map((r) => (ROLE_PERMISSIONS[r].includes(p) ? "✓" : "")).join(" | ")} |`),
 ];
 const f = "ops/ROLES-AND-PERMISSIONS.md";
 const doc = fs.readFileSync(f, "utf8");

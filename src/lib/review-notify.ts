@@ -2,8 +2,7 @@ import "server-only";
 import { db } from "./db";
 import { notify } from "./notify";
 import { emailLang } from "./email";
-import { ROLE_PERMISSIONS } from "./rbac";
-import type { Role } from "./session";
+import { roleState } from "./rbac";
 
 /**
  * Clinical review notifications (release readiness 13 Dec 2026). When content is sent for review, every active
@@ -15,7 +14,7 @@ export type ReviewEvent = "SUBMIT" | "APPROVE" | "REJECT";
 
 export async function notifyReview(event: string, item: { title: string; authorId?: string | null }, actor: { uid: string; name: string }) {
   if (event !== "SUBMIT" && event !== "APPROVE" && event !== "REJECT") return;
-  const reviewerRoles = (Object.keys(ROLE_PERMISSIONS) as Role[]).filter((r) => ROLE_PERMISSIONS[r].includes("content:review"));
+  const reviewerRoles = [...roleState().perms].filter(([, p]) => p.includes("content:review")).map(([r]) => r);
   const to = event === "SUBMIT"
     ? await db.user.findMany({ where: { role: { in: reviewerRoles }, active: true, id: { not: actor.uid } }, select: { id: true, email: true, locale: true } })
     : item.authorId && item.authorId !== actor.uid

@@ -85,10 +85,37 @@ export async function submitStaffLogin(page: Page, email: string, expectUrl: Reg
   await expect(page).toHaveURL(expectUrl);
 }
 
+// ---- Signed-in session reuse (18 Dec 2026) ----
+// The site accepts each authenticator step once (replay protection), so a second full sign-in of the same account within
+// a 30-second step has to wait for the next step: measured at about 30 s per sign-in after the first two, which pushed a
+// test past its 60 s limit in the full run. A test only needs to be signed in, so the helper reuses that account's last
+// session when the server still accepts it. The server re-checks every request (account active, same role, same session
+// version), so a session ended by a role change, suspension or sign-out is refused and a full two-step sign-in follows.
+// Tests of the sign-in itself use submitStaffLogin or their own steps, which never reuse anything.
+const SESSION_DIR = path.resolve("tmp-e2e/sessions");
+type Cookie = Awaited<ReturnType<ReturnType<Page["context"]>["cookies"]>>[number];
+const sessionFile = (email: string) => path.join(SESSION_DIR, `${email.toLowerCase().replace(/[^a-z0-9.@-]/g, "_")}.json`);
+
+async function reuseSession(page: Page, email: string, expectUrl: RegExp): Promise<boolean> {
+  if (!fs.existsSync(sessionFile(email))) return false;
+  await page.context().addCookies(JSON.parse(fs.readFileSync(sessionFile(email), "utf8")) as Cookie[]);
+  // A valid session opens the portal; a refused one is sent to the sign-in page (or does not match expectUrl).
+  for (const landing of ["/admin", "/practitioner"]) {
+    await page.goto(landing);
+    if (!/\/staff-login/.test(page.url()) && expectUrl.test(page.url())) return true;
+  }
+  await page.context().clearCookies();
+  fs.rmSync(sessionFile(email), { force: true });
+  return false;
+}
+
 export async function staffLogin(page: Page, email: string, role: string, expectUrl: RegExp = /\/(admin|practitioner)/) {
   await page.context().clearCookies();
+  if (await reuseSession(page, email, expectUrl)) return;
   await page.goto("/staff-login");
   await page.fill("input[name=email]", email);
   await page.fill("input[name=password]", `${role.toLowerCase()} test passphrase`);
   await submitStaffLogin(page, email, expectUrl);
+  fs.mkdirSync(SESSION_DIR, { recursive: true });
+  fs.writeFileSync(sessionFile(email), JSON.stringify(await page.context().cookies()));
 }

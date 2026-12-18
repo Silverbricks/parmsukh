@@ -100,6 +100,9 @@ need = {
     "MarketingContact": {"email", "emailHash", "userId", "confirmToken", "consentAt"},
     "MarketingSuppression": {"emailHash"},
     "Campaign": {"ref", "messageId", "status,scheduledAt"},
+    # Roles editor (18 Dec 2026): saved role permissions and their append-only history.
+    "RoleDefinition": set(),
+    "RoleChange": {"roleKey,createdAt"},
 }
 # Account codes and mobile confirmation (16 Dec 2026): new columns on existing tables.
 columns = {"AuthToken": {"attempts"}, "User": {"mobileVerifiedAt"},

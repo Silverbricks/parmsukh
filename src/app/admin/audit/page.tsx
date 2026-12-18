@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/ui";
 import { fmtDateTime, label } from "@/lib/format";
 import { getLocale, getT } from "@/i18n/server";
 import { LOCALES } from "@/i18n/config";
-import { can, ROLE_LABELS } from "@/lib/rbac";
+import { can, ROLE_LABELS, roleName, roleState } from "@/lib/rbac";
 import type { Role } from "@/lib/session";
 import { auditFilters, auditQuery, auditWhere } from "@/lib/audit-query";
 
@@ -26,14 +26,14 @@ export default async function Audit({ searchParams }: { searchParams: Promise<Re
     db.auditLog.count({ where }),
     db.auditLog.groupBy({ by: ["action"], _count: true, orderBy: { action: "asc" } }),
   ]);
-  const roles = Object.keys(ROLE_LABELS) as Role[];
+  const roles = [...Object.keys(ROLE_LABELS), ...roleState().custom];
   return (
     <div className="space-y-6">
       <PageHeader title={t("admin.nav.audit")} sub={t("admin.audit.sub")} />
       <form className="card grid gap-2 sm:grid-cols-2 lg:grid-cols-4" data-testid="audit-filters">
         <select className="input" name="action" defaultValue={f.action ?? ""} aria-label={t("admin.audit.action")}><option value="">{t("admin.audit.allActions")}</option>{actions.map((a) => <option key={a.action} value={a.action}>{label(a.action)} ({a._count})</option>)}</select>
         <input className="input" name="user" defaultValue={f.user} placeholder={t("admin.audit.userSearch")} aria-label={t("admin.audit.userSearch")} />
-        <select className="input" name="role" defaultValue={f.role ?? ""} aria-label={t("admin.audit.role")}><option value="">{t("admin.audit.allRoles")}</option>{roles.map((r) => <option key={r} value={r}>{t.label("admin.role", r, ROLE_LABELS[r])}</option>)}</select>
+        <select className="input" name="role" defaultValue={f.role ?? ""} aria-label={t("admin.audit.role")}><option value="">{t("admin.audit.allRoles")}</option>{roles.map((r) => <option key={r} value={r}>{roleName(t, r)}</option>)}</select>
         <input className="input" name="q" defaultValue={f.q} placeholder={t("admin.audit.textSearch")} aria-label={t("admin.audit.textSearch")} />
         <label className="text-xs text-charcoal-600">{t("admin.audit.from")}<input className="input" type="date" name="from" defaultValue={f.from} /></label>
         <label className="text-xs text-charcoal-600">{t("admin.audit.to")}<input className="input" type="date" name="to" defaultValue={f.to} /></label>

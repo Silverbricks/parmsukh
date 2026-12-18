@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { SESSION_COOKIE, verifySession, ADMIN_PORTAL_ROLES } from "@/lib/session";
+import { SESSION_COOKIE, verifySession, isAdminPortalRole } from "@/lib/session";
 import { LOCALE_COOKIE, LOCALE_HEADER, PATH_HEADER, localePath, splitLocalePath, type Locale } from "@/i18n/config";
 import { countHit, resolveRedirect } from "@/lib/redirects";
 import { CHECKOUT_PATH, CHECKOUT_PERMISSIONS, checkoutCsp } from "@/lib/csp.mjs";
@@ -61,7 +61,7 @@ async function route(req: NextRequest, path: string, locale: Locale | null) {
 
   const under = (root: string) => p === root || p.startsWith(root + "/");
   if (under("/practitioner") && s?.role !== "DOCTOR") return deny("/staff-login");
-  if (under("/admin") && !(s && ADMIN_PORTAL_ROLES.includes(s.role))) return deny("/staff-login");
+  if (under("/admin") && !isAdminPortalRole(s?.role)) return deny("/staff-login");
   if (under("/account") && s?.role !== "PATIENT") return deny("/login");
   return pass();
 }

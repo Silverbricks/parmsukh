@@ -58,7 +58,7 @@ The "Evidence" column names the browser (e2e) and unit tests.
 | 6 | **P2: patient invitation** (single and bulk, email, single-use 7-day link, resend, revoke; no login until accepted; separate marketing choice) | Complete and verified (test database) | Done (18 Dec) | users-comms e2e (scenarios B and C, bulk, revoke), users-comms unit tests | Not deployed | Staging check; production needs approval. WhatsApp invitations wait for credentials and an approved template |
 | 7 | **P2: staff invitation** (single and bulk, account off until accepted, resend, revoke, own password, two-step sign-in at first login) | Complete and verified (test database) | Done (18 Dec) | users-comms e2e | Not deployed | as row 6 |
 | 8 | Staff management: create, suspend and reactivate, password reset, sign out everywhere, authenticator reset, **P2 staff detail page (edit name/role, login history, activity, messages, invitations)** | Complete and verified | Done | admin-roles, release-security, users-comms | Live, except P2 parts | — |
-| 9 | Roles and permissions (17 roles incl. **P2 Customer Support and Marketing Team**) | Complete and verified | Done | admin-roles, cms-phase0, stories and users-comms unit tests; users-comms scenario K | Live, except new roles | Owner to confirm the new role scopes (ops/ROLES-AND-PERMISSIONS.md) |
+| 9 | Roles and permissions (17 roles incl. **P2 Customer Support and Marketing Team**); **roles editor (18 Dec, owner decision "some fixed, some editable, add or remove roles"):** 19 locked permissions, editable permissions per built-in role, new `CUSTOM_` roles, retire/restore, delete when unused, live enforcement, audit + per-role history + security alert | Complete and verified (test database) | Done (editor 18 Dec) | admin-roles, cms-phase0, stories and users-comms unit tests; users-comms scenario K; **roles-editor unit (12) and e2e (6: create, tampered locked permission refused, assign, live removal on next page, retire/delete refused with members, Platform Admin denied)** | Live, except new roles and the editor | Owner to confirm the new role scopes and the locked list (ops/ROLES-AND-PERMISSIONS.md) |
 | 10 | **P3: Communication Centre** (individual and group email, drafts, send, cancel, statuses Draft → Queued → Sending → Sent / Partly failed / Failed / Cancelled, per-recipient Delivered from Resend webhook, masked addresses, preference opt-outs, merge-field validation) | Complete and verified (email) | Done (18 Dec) | users-comms e2e and unit tests | Not deployed | Delivered status needs RESEND_WEBHOOK_SECRET in production |
 | 11 | WhatsApp channel | Blocked by external dependency | Provider layer written (Meta Cloud API, templates only); off without credentials | Not tested against Meta | Off | WhatsApp Business account, token, phone number ID, approved templates |
 | 12 | Notifications centre and preferences, member announcements | Complete and verified | Done | navigation, address-notifications unit tests | Live | — |
@@ -99,9 +99,32 @@ These were found by the inventory. Each will get a browser test or be confirmed 
 - **Practitioner portal:** /practitioner/availability, /practitioner/locations.
 - **Restricted APIs:** /api/banners/[id], /api/documents/[id], /api/practitioner-documents/[id].
 
+## Super Admin management audit (18 Dec 2026, owner's Master Backend Management command, Phase 1)
+
+What a Super Admin can change without a developer today. "No" means the change needs code or a locale-file edit.
+
+| Area | Managed in admin? | Where it lives now | Gap to close |
+|---|---|---|---|
+| Homepage sections, featured items | No | src/app/(public)/page.tsx (fixed card lists; featured chosen automatically) | Homepage manager: sections, order, featured picks, preview, approval |
+| English page text (about, terms, privacy, disclaimer, footer address) | No | Code and src/locales/en/*.json; /admin/translations edits Hindi and Punjabi only | Page manager for English with draft, review, publish and history |
+| Header menu, footer links | No | src/lib/navigation.ts, src/components/public-chrome.tsx | Menu manager |
+| Banners | Partly | /admin/banners; placements fixed to Lifestyle and Men's Health; live at once | Homepage and site-wide placements, preview, approval, history (P6) |
+| Knowledge articles, FAQs | Yes | Six-state workflow, revisions, preview | — |
+| Library, conditions, anatomy | Yes, without history | Review workflow; no revisions or preview | Revisions and preview |
+| SEO fields | Partly | Articles, conditions and stories only; the seo:manage permission is unused; structured data in code | SEO manager across products, library, anatomy and pages |
+| Media | **No** | Per-feature uploads only. **Bug: article images point to /api/knowledge/image, which does not exist (no article sets an image yet, so nothing is broken on the live site). Product images and practitioner photos are stored nowhere.** | Central media library with usage tracking; product, article and practitioner images |
+| Store categories, coupons, shipping | Partly | Category create-only, not audited; coupons create and on/off only; **shipping fee 60 and free-shipping threshold 999 are constants** in src/lib/pricing.ts | Category edit and sort, coupon edit with usage rules, shipping settings |
+| Patients import/export | No | Bulk invite of registry records only | CSV import with validation; export restricted to permitted roles, audited |
+| Role permissions | **Yes (18 Dec)**: Admin › Roles & permissions | src/lib/rbac.ts, src/lib/roles.ts, src/app/admin/roles | Done: hybrid per owner decision; locked list in ops/ROLES-AND-PERMISSIONS.md |
+| Service email wording | English: No | src/lib/email-templates.ts + emails.json | Template library covering service emails (approved version overrides the built-in one) |
+| Integrations and switches | Env only; read-only status for email, SMS, payments | .env | Integrations page: status and health for every provider; secrets stay in server environment variables |
+| Reports | Partly | Fixed charts, no filters, no export | Date filters, exports by permission, campaign, content and delivery reports |
+| Audit log | View and export; no update or delete path in code | /admin/audit | Database-level protection not possible in SQLite (noted) |
+| Social media | **Not implemented** | — | Social Media Centre with official OAuth APIs; blocked on the owner's developer apps |
+
 ## Open test issues
 
-- **Intermittent: staff two-step sign-in helper (18 Dec full run).** In the full browser run (316 tests: 310 passed, 1 failed, 5 not run after it) the cms-phase0 "Email delivery page" test timed out waiting for the "Verify and sign in" button inside the shared test helper tests/e2e/staff.ts. The same file run alone passed 8/8. Not caused by P2–P4 code as far as the evidence shows, but not yet explained: to investigate (likely authenticator-code timing in the helper), not to be skipped.
+- **Resolved: staff two-step sign-in timeout (18 Dec).** Cause, reproduced: the site accepts each authenticator step (30 s) once, which is correct replay protection, and the test helper did a full sign-in every time. After the second sign-in of the same account, each one waited about 30 s for a new step (measured 20 sign-ins: 3 s, 1 s, then 17 s and about 30 s each), which pushed the cms-phase0 test past 60 s. No server request took over 2 s. Fix in tests/e2e/staff.ts only: reuse the account's session while the server still accepts it (the server re-checks active, role and session version on every request). Checked: repeat sign-ins take 0.2 s; a session ended on the server falls back to a full two-step sign-in; a suspended account's saved session is refused. The server rule and the test timeouts are unchanged. Affected test alone: cms-phase0 8/8. **Full suite with the fix: 316 passed, 0 failed, 0 not run (16.1 min, 18 Dec)**; before the fix: 310 passed, 1 failed, 5 not run.
 
 ## Waiting on the owner or outside providers
 

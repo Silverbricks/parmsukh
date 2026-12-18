@@ -4,6 +4,9 @@ This is the matrix the server enforces, generated from `src/lib/rbac.ts` (13 Dec
 action checks these permissions on the server. Hiding a button is never the only control. If this table and the code
 ever differ, the code is what runs: regenerate the table.
 
+The matrix shows the **built-in defaults**. Since 18 Dec 2026 the Super Admin can change them in **Admin › Roles & permissions**
+(see "Roles editor" below), so a live role can differ from this table; the editor and each role's history show what is in force.
+
 ## Matrix
 
 Regenerated 2026-12-18 with `npx tsx ops/roles-matrix.mts`.
@@ -12,44 +15,45 @@ Regenerated 2026-12-18 with `npx tsx ops/roles-matrix.mts`.
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | `admin:access` | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `doctors:manage` | ✓ | ✓ |  |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |
-| `staff:manage` | ✓ | ✓ |  |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |
-| `clinic:manage` | ✓ | ✓ |  |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |
+| `staff:manage` 🔒 | ✓ | ✓ |  |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |
+| `clinic:manage` 🔒 | ✓ | ✓ |  |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |
 | `products:manage` | ✓ | ✓ |  |  | ✓ |  |  |  |  | ✓ |  |  |  |  |  |  |  |
 | `orders:manage` | ✓ | ✓ |  |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |
 | `appointments:manage` | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `patients:read` | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |  |  |  |  |  | ✓ |  |
-| `patients:create` | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `patients:manage` | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `patients:read` 🔒 | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |  |  |  |  |  | ✓ |  |
+| `patients:create` 🔒 | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `patients:manage` 🔒 | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `reports:view` | ✓ | ✓ |  |  |  |  |  |  |  | ✓ |  |  | ✓ | ✓ |  |  |  |
-| `audit:view` | ✓ |  |  |  |  |  |  |  |  | ✓ |  |  |  |  | ✓ |  |  |
+| `audit:view` 🔒 | ✓ |  |  |  |  |  |  |  |  | ✓ |  |  |  |  | ✓ |  |  |
 | `products:approve` | ✓ | ✓ |  |  |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |
 | `content:edit` | ✓ | ✓ |  |  |  |  | ✓ |  |  | ✓ |  | ✓ | ✓ |  |  |  |  |
-| `content:review` | ✓ | ✓ |  |  |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |
-| `countries:manage` | ✓ |  |  |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |
+| `content:review` 🔒 | ✓ | ✓ |  |  |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |
+| `countries:manage` 🔒 | ✓ |  |  |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |
 | `translations:edit` | ✓ | ✓ |  |  |  |  | ✓ |  |  | ✓ |  |  | ✓ |  |  |  |  |
 | `languages:manage` | ✓ |  |  |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |
-| `private:manage` | ✓ |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |  |  |
-| `private:identity` | ✓ |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |  |  |
+| `private:manage` 🔒 | ✓ |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |  |  |
+| `private:identity` 🔒 | ✓ |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |  |  |
 | `urls:manage` | ✓ |  |  |  |  |  |  |  |  | ✓ |  |  |  | ✓ |  |  |  |
 | `notifications:manage` | ✓ |  |  |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |
 | `practitioners:verify` | ✓ | ✓ |  |  |  |  |  |  |  | ✓ | ✓ |  |  |  |  |  |  |
-| `audit:export` | ✓ |  |  |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |
+| `audit:export` 🔒 | ✓ |  |  |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |
 | `content:publish` | ✓ | ✓ |  |  |  |  | ✓ |  |  |  |  |  | ✓ |  |  |  |  |
 | `site:manage` | ✓ | ✓ |  |  |  |  | ✓ |  |  | ✓ |  |  | ✓ |  |  |  |  |
 | `seo:manage` | ✓ |  |  |  |  |  |  |  |  | ✓ |  |  |  | ✓ |  |  |  |
 | `content:editAll` | ✓ | ✓ |  |  |  |  | ✓ |  |  | ✓ |  |  | ✓ |  |  |  |  |
 | `stories:edit` | ✓ | ✓ |  |  |  |  | ✓ |  |  |  |  |  | ✓ |  |  |  |  |
-| `stories:source` | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  | ✓ |  |  |
-| `stories:privacy` | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  | ✓ |  |  |
-| `stories:clinical` | ✓ | ✓ |  |  |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |
+| `stories:source` 🔒 | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  | ✓ |  |  |
+| `stories:privacy` 🔒 | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  | ✓ |  |  |
+| `stories:clinical` 🔒 | ✓ | ✓ |  |  |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |
 | `stories:publish` | ✓ |  |  |  |  |  |  |  |  |  |  |  | ✓ |  |  |  |  |
-| `privacy:cases` | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  | ✓ |  |  |
-| `privacy:incidents` | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  | ✓ |  |  |
+| `privacy:cases` 🔒 | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  | ✓ |  |  |
+| `privacy:incidents` 🔒 | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  | ✓ |  |  |
 | `comms:send` | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |  |  |  |  |  | ✓ |  |
 | `marketing:manage` | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ✓ |
 | `marketing:approve` | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `doctor:panel` |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `patient:portal` |  |  |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |  |
+| `roles:manage` 🔒 | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `doctor:panel` 🔒 |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `patient:portal` 🔒 |  |  |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |  |
 
 ## The two roles approved on 13 Dec 2026
 
@@ -79,6 +83,27 @@ Clinical governance limits:
 
 There is no separate business or organisation onboarding in this release. Clinic settings are a single organisation, so
 "business applications" have nothing to verify yet.
+
+## Roles editor (owner decision 18 Dec 2026)
+
+The owner chose a hybrid: "some permissions fixed, some editable per role, able to add more or fewer roles".
+
+- **Who:** only the Super Admin (`roles:manage`, itself locked).
+- **Locked permissions (🔒 in the matrix)** cannot be given or taken away in the editor, by any role, even by a changed form
+  (the server refuses the whole save). They cover patient data, private enquiries, the Privacy Centre, story sources and
+  reviews, clinical approval of content, the audit log, staff accounts, roles, countries and payment switches, clinic
+  settings and the two portals. A built-in role keeps its locked permissions whatever is saved; a new role never has any.
+- **Fixed roles:** Super Admin (always every permission), Practitioner and Patient cannot be edited, retired or deleted.
+- **Built-in roles:** editable permissions and name can be changed; they can be retired (not offered for accounts, open
+  invitations withdrawn) only when no active account holds them; never deleted.
+- **New roles** (key `CUSTOM_…`): built from the editable permissions; always reach the admin area; 8-hour sessions.
+  Deleted only when no account (active or switched off) holds them and nobody is invited to them; their history stays.
+- **Effect:** live. The change applies on the next page or action of everyone in the role; every process reloads saved
+  roles at least every 15 s (`ROLE_REFRESH_MS`).
+- **Record:** every change is written to the audit log (`ROLE_CREATED`, `ROLE_UPDATED`, `ROLE_RETIRED`, `ROLE_RESTORED`,
+  `ROLE_DELETED`, with permissions added and removed), to the role's own append-only history (`RoleChange`), and sent
+  as a security alert.
+- **Managing accounts:** a staff member can give someone a role only if they hold every permission of that role.
 
 ## Other rules enforced in code
 

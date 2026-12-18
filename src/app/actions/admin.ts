@@ -17,7 +17,7 @@ import { isBookable } from "@/lib/practitioners";
 import { feeFor } from "@/lib/practitioner-rules";
 import { ORDER_STATUSES, SERVICES, SYSTEMS, MODES, MIN_PASSWORD } from "@/lib/constants";
 import { AGE_SUITABILITY, HANDLE_TYPES, PRODUCT_ACTIONS, REVIEWED_FIELDS, SUPPORT_LEVELS, checkProductAction, productProblems, type ProductAction } from "@/lib/catalog";
-import { can, canManageRole } from "@/lib/rbac";
+import { can, canManageRole, isAssignableRole } from "@/lib/rbac";
 import { INVITED_PASSWORD } from "@/lib/comm-rules";
 import { fmtDate, num, optStr, str } from "@/lib/format";
 import type { Role } from "@/lib/session";
@@ -35,12 +35,12 @@ const isUnique = (e: unknown) => e instanceof Prisma.PrismaClientKnownRequestErr
 
 // ───────────── Staff ─────────────
 
-const STAFF_ROLES: Role[] = ["DOCTOR_ADMIN", "RECEPTIONIST", "STORE_MANAGER", "ORDER_MANAGER", "CONTENT_REVIEWER", "ENQUIRY_COORDINATOR", "PLATFORM_ADMIN", "VERIFICATION_TEAM", "CONTENT_WRITER", "CONTENT_ADMIN", "SEO_MANAGER", "PRIVACY_OFFICER", "CUSTOMER_SUPPORT", "MARKETING_MANAGER", "SUPER_ADMIN"];
+// Staff roles come from the roles editor (built-in roles not retired, plus custom roles): see assignableRoles in rbac.
 
 export async function createStaff(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("staff:manage");
   const role = str(fd, "role") as Role;
-  if (!STAFF_ROLES.includes(role)) return { error: await msg("chooseRole") };
+  if (!isAssignableRole(role)) return { error: await msg("chooseRole") };
   if (!canManageRole(s.role, role)) return { error: await msg(role === "SUPER_ADMIN" ? "superOnly" : "notAllowed") };
   const password = String(fd.get("password") ?? "");
   if (password.length < MIN_PASSWORD) return { error: await msg("initialPasswordMin", { min: MIN_PASSWORD }) };

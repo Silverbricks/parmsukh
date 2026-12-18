@@ -6,7 +6,7 @@ import { audit } from "@/lib/audit";
 import { ActionForm } from "@/components/action-form";
 import { Badge, Field, PageHeader, Select } from "@/components/ui";
 import { updateStaff } from "@/app/actions/users";
-import { ROLE_LABELS, ROLE_PERMISSIONS, canManageRole } from "@/lib/rbac";
+import { assignableRoles, canManageRole, permissionsOf, roleName } from "@/lib/rbac";
 import { INVITED_PASSWORD, inviteState } from "@/lib/comm-rules";
 import type { Role } from "@/lib/session";
 import { fmtDateTime } from "@/lib/format";
@@ -26,7 +26,7 @@ export default async function StaffMember({ params }: { params: Promise<{ id: st
   const intl = LOCALES[await getLocale()].intl;
   const u = await db.user.findUnique({ where: { id } });
   if (!u || u.role === "PATIENT") notFound();
-  const role = (r: string) => t.label("admin.role", r, ROLE_LABELS[r as Role]);
+  const role = (r: string) => roleName(t, r);
   const [logins, activity, comms, invites] = await Promise.all([
     db.auditLog.findMany({ where: { OR: [{ userId: u.id }, { entity: "User", entityId: u.id }], action: { in: LOGIN_ACTIONS } }, orderBy: { createdAt: "desc" }, take: 20 }),
     db.auditLog.findMany({ where: { userId: u.id, action: { notIn: LOGIN_ACTIONS } }, select: { id: true, action: true, entity: true, createdAt: true }, orderBy: { createdAt: "desc" }, take: 30 }),
@@ -36,7 +36,7 @@ export default async function StaffMember({ params }: { params: Promise<{ id: st
   await audit(s, "STAFF_PROFILE_VIEW", "User", u.id);
   const invited = u.passwordHash === INVITED_PASSWORD;
   const manageable = u.id !== s.uid && canManageRole(s.role, u.role as Role);
-  const roles = (Object.keys(ROLE_PERMISSIONS) as Role[]).filter((r) => r !== "PATIENT" && r !== "DOCTOR" && canManageRole(s.role, r));
+  const roles = assignableRoles().filter((r) => canManageRole(s.role, r));
   return (
     <div className="space-y-6">
       <p className="text-sm"><Link href="/admin/staff" className="text-forest-700 hover:underline">← {t("admin.nav.staff")}</Link></p>
@@ -64,7 +64,7 @@ export default async function StaffMember({ params }: { params: Promise<{ id: st
       )}
       <div className="card">
         <h2 className="section-title">{t("admin.staff.permissions")}</h2>
-        <ul className="mt-2 flex flex-wrap gap-2 text-xs" data-testid="staff-permissions">{ROLE_PERMISSIONS[u.role as Role].map((p) => <li key={p} className="rounded bg-ivory-100 px-2 py-1 font-mono">{p}</li>)}</ul>
+        <ul className="mt-2 flex flex-wrap gap-2 text-xs" data-testid="staff-permissions">{permissionsOf(u.role).map((p) => <li key={p} title={p} className="rounded bg-ivory-100 px-2 py-1">{t(`roles.perm.${p}`)}</li>)}</ul>
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="card overflow-x-auto" data-testid="login-history">

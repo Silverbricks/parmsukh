@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { audit } from "@/lib/audit";
-import { canManageRole } from "@/lib/rbac";
+import { canManageRole, isAssignableRole } from "@/lib/rbac";
 import { str } from "@/lib/format";
 import { normaliseEmail } from "@/lib/otp";
 import { INVITED_PASSWORD, parseInviteLines } from "@/lib/comm-rules";
@@ -19,7 +19,7 @@ import { getT } from "@/i18n/server";
  */
 const m = async (key: string, vars?: Record<string, string | number>) => (await getT())(`users.msg.${key}`, vars);
 
-const STAFF_ROLES: Role[] = ["DOCTOR_ADMIN", "RECEPTIONIST", "STORE_MANAGER", "ORDER_MANAGER", "CONTENT_REVIEWER", "ENQUIRY_COORDINATOR", "PLATFORM_ADMIN", "VERIFICATION_TEAM", "CONTENT_WRITER", "CONTENT_ADMIN", "SEO_MANAGER", "PRIVACY_OFFICER", "CUSTOMER_SUPPORT", "MARKETING_MANAGER", "SUPER_ADMIN"];
+// Staff roles come from the roles editor: see assignableRoles in rbac.
 const MAX_BULK = 100;
 
 /** Why this patient cannot be invited now, or null. */
@@ -113,7 +113,7 @@ async function inviteStaffPerson(s: Actor, name: string, email: string, role: Ro
 
 function readRole(s: { role: Role }, v: string) {
   const role = v as Role;
-  if (!STAFF_ROLES.includes(role)) return { problem: "chooseRole" };
+  if (!isAssignableRole(role)) return { problem: "chooseRole" };
   if (!canManageRole(s.role, role)) return { problem: role === "SUPER_ADMIN" ? "superOnly" : "notAllowed" };
   return { role };
 }
