@@ -33,3 +33,19 @@ test("the admin form sets positions and shown sections; ties keep the current or
   assert.equal(tampered.order[0], "hero");
   assert.ok(!tampered.hidden.includes("hero"));
 });
+
+const H = await import("../../src/lib/homepage-rules.ts");
+test("homepage history: newest first, at most ten, damaged entries dropped, each layout cleaned", () => {
+  let h = H.parseHistory(null);
+  assert.deepEqual(h, []);
+  for (let i = 0; i < 12; i++) h = H.pushHistory(h, H.DEFAULT_LAYOUT, new Date(Date.UTC(2026, 11, 1, 0, i)), `Admin ${i}`);
+  assert.equal(h.length, H.HOME_HISTORY_MAX);
+  assert.equal(h[0].by, "Admin 11");
+  const parsed = H.parseHistory(JSON.stringify([...h, { at: "not a date" }, null, 5, { at: "2026-12-01T00:00:00Z", layout: { order: ["shop", "zzz"], hidden: ["hero"] } }]));
+  assert.equal(parsed.length, H.HOME_HISTORY_MAX);
+  const odd = H.parseHistory(JSON.stringify([{ at: "2026-12-01T00:00:00Z", layout: { order: ["shop", "zzz"], hidden: ["hero"] } }]));
+  assert.equal(odd[0].layout.order[0], "hero");
+  assert.deepEqual(odd[0].layout.hidden, []);
+  assert.equal(H.parseHistory("{broken").length, 0);
+  assert.ok(H.sameLayout(H.parseLayout(null), H.DEFAULT_LAYOUT));
+});

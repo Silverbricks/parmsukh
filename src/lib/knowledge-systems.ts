@@ -33,6 +33,8 @@ export const KNOWLEDGE_SYSTEMS = {
   LIFESTYLE: { base: "/wellness", sections: LIFESTYLE_SECTIONS, ns: "lifestyle", levelSections: ["exercise"] },
   MENS_HEALTH: { base: "/health/mens-health", sections: [] },
   AYURVEDA: { base: "/treatments/ayurveda", sections: AYURVEDA_SECTIONS, ns: "ayurveda" },
+  // P5 (18 Dec 2026): blog posts. Same review workflow as every health article; their own address /blogs/{slug}.
+  BLOG: { base: "/blogs", sections: [] },
 } as const satisfies Record<string, SystemConfig>;
 
 export type KnowledgeSystem = keyof typeof KNOWLEDGE_SYSTEMS;
@@ -59,6 +61,7 @@ export function knowledgeHref(system: string, slug?: string, section?: string, c
   const base = isKnowledgeSystem(system) ? KNOWLEDGE_SYSTEMS[system].base : KNOWLEDGE_SYSTEMS.HOMOEOPATHY.base;
   if (!slug) return base;
   if (system === "PHYSIOTHERAPY" && section === "exercises") return `/knowledge/exercises/${slug}`;
+  if (system === "BLOG") return `/blogs/${slug}`;
   if (system === "MENS_HEALTH" && category !== MENS_LIFESTYLE_CATEGORY) return `/conditions/${slug}`;
   return `/knowledge/${slug}`;
 }
@@ -77,6 +80,8 @@ export const faqHref = (system: string) => `${knowledgeHref(system)}/faq`;
 /** Category listing address. The Homoeopathy hub lists categories on its own page; sectioned systems on the section page. */
 export function knowledgeCategoryHref(system: string, slug: string, section?: string) {
   if (system === "HOMOEOPATHY") return `${knowledgeHref(system)}#topic-${slug}`;
+  // Blog categories are a filter of the blog list (P5).
+  if (system === "BLOG") return `/blogs?category=${encodeURIComponent(slug)}`;
   if (systemSections(system).length) return section && systemSections(system).includes(section) ? `${sectionHref(system, section)}#cat-${slug}` : knowledgeHref(system);
   if (system === "MENS_HEALTH") return `${knowledgeHref(system)}/category/${mensTopic(slug)}`;
   return `${knowledgeHref(system)}/category/${slug}`;

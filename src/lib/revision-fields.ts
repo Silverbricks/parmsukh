@@ -5,7 +5,7 @@
  * redirect rules, so a restore never moves anything.
  */
 export const REVISION_FIELDS = {
-  KnowledgeArticle: ["title", "summary", "body", "seoTitle", "seoDescription", "references", "imageAlt", "facts", "related", "sort"],
+  KnowledgeArticle: ["title", "summary", "body", "seoTitle", "seoDescription", "references", "imageAlt", "facts", "related", "sort", "tags", "correctionNote"],
   KnowledgeFaq: ["question", "answer", "references", "articleSlug", "sort"],
 } as const;
 

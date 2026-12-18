@@ -11,7 +11,7 @@ const visibleWhere = () => ({ status: "PUBLISHED", OR: [{ publishAt: null }, { p
 
 const ARTICLE_LIST = {
   id: true, slug: true, title: true, summary: true, body: true, seoTitle: true, seoDescription: true, imageAlt: true,
-  imageName: true, sort: true, related: true, updatedAt: true, publishedAt: true, facts: true,
+  imageName: true, sort: true, related: true, updatedAt: true, publishedAt: true, facts: true, tags: true, featured: true, modifiedAt: true, correctionNote: true,
   category: { select: { id: true, slug: true, name: true, description: true, sort: true, section: true, bodyParts: true } },
 } as const;
 
@@ -79,6 +79,14 @@ export async function locateKnowledgeArticle(slug: string) {
   const row = await db.knowledgeArticle.findFirst({ where: { slug, ...visibleWhere(), category: { active: true } }, select: { system: true, slug: true, category: { select: { slug: true, section: true } } } });
   if (!row || !isKnowledgeSystem(row.system)) return null;
   return { system: row.system, href: articleHref(row.system, row) };
+}
+
+/**
+ * A blog post that was withdrawn (P5 correction and withdrawal process): its title, the reason and the date, so readers
+ * who follow an old link learn that it was withdrawn and why. The text itself is never shown again.
+ */
+export async function getWithdrawnBlogPost(slug: string) {
+  return db.knowledgeArticle.findFirst({ where: { slug, system: "BLOG", status: { not: "PUBLISHED" }, withdrawnAt: { not: null } }, select: { title: true, withdrawnNote: true, withdrawnAt: true } });
 }
 
 /** Countries for the Find Medical Help panel, with names in the reader's language. */

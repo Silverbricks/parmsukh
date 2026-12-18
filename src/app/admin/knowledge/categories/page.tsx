@@ -3,7 +3,7 @@ import { requirePermission } from "@/lib/auth";
 import { ActionForm } from "@/components/action-form";
 import { Field, PageHeader } from "@/components/ui";
 import { KnowledgeTabs, adminSystem } from "@/components/knowledge/admin-tabs";
-import { saveKnowledgeCategory } from "@/app/actions/knowledge";
+import { deleteKnowledgeCategory, saveKnowledgeCategory } from "@/app/actions/knowledge";
 import { getT } from "@/i18n/server";
 import { ALL_BODY_PARTS, knowledgeCategoryHref, sectionKey, systemSections, usesBodyParts } from "@/lib/knowledge-systems";
 import { AddressEditor } from "@/components/address-editor";
@@ -34,7 +34,7 @@ function Placement({ t, system, section = "", bodyParts = "" }: { t: T; system: 
 export default async function KnowledgeCategories({ searchParams }: { searchParams: Promise<{ system?: string }> }) {
   await requirePermission("site:manage");
   const system = adminSystem((await searchParams).system);
-  const [t, cats] = await Promise.all([getT(), db.knowledgeCategory.findMany({ where: { system }, orderBy: { sort: "asc" }, include: { _count: { select: { articles: true } } } })]);
+  const [t, cats] = await Promise.all([getT(), db.knowledgeCategory.findMany({ where: { system }, orderBy: { sort: "asc" }, include: { _count: { select: { articles: true, faqs: true } } } })]);
   return (
     <div className="space-y-6">
       <PageHeader title={t("adminKnowledge.title")} sub={t("adminKnowledge.categoriesSub")} />
@@ -54,6 +54,13 @@ export default async function KnowledgeCategories({ searchParams }: { searchPara
               </div>
             </ActionForm>
             <div className="mt-3"><AddressEditor entity="KnowledgeCategory" id={c.id} slug={c.slug} path={knowledgeCategoryHref(c.system, c.slug, c.section)} /></div>
+            {/* Delete only an unused category; one with articles or FAQs must be emptied first (nothing is deleted with it). */}
+            {c._count.articles + c._count.faqs === 0 ? (
+              <ActionForm action={deleteKnowledgeCategory} submit={t("adminKnowledge.deleteCategory")} submitClass="btn-outline text-red-700" className="mt-3 flex flex-wrap items-center gap-3 border-t border-ivory-200 pt-3">
+                <input type="hidden" name="id" value={c.id} />
+                <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="confirm" required /> {t("adminKnowledge.deleteConfirm", { name: c.name })}</label>
+              </ActionForm>
+            ) : <p className="mt-3 border-t border-ivory-200 pt-3 text-xs text-charcoal-500">{t("adminKnowledge.cannotDelete")}</p>}
           </div>
         ))}
         <div className="card">

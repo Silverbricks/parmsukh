@@ -15,14 +15,31 @@ import { mediaPath } from "@/lib/media-rules";
 import { PrintButton } from "@/components/print-button";
 import { articleHref, knowledgeCategoryHref, parseFacts, type KnowledgeSystem } from "@/lib/knowledge-systems";
 import { localEmergency, systemChrome, PrivateHelpCard } from "./system-chrome";
+import { readingMinutes, shareLinks, tagList } from "@/lib/blog";
+import { BlogViewBeacon } from "@/components/blog-view-beacon";
 
 /** Metadata for an article page of any knowledge system. */
 export async function knowledgeArticleMetadata(system: KnowledgeSystem, slug: string): Promise<Metadata> {
   const a = await getKnowledgeArticle(slug, system);
   if (!a) return {};
+  const description = a.seoDescription || a.summary.slice(0, 160);
+  if (system === "BLOG") {
+    // Blog posts (P5): canonical address, Open Graph article data with dates, author, section, tags and picture.
+    const picture = await mediaPicture(a.imageName);
+    const url = articleHref(system, a);
+    return {
+      title: a.seoTitle || a.title, description, alternates: { canonical: url },
+      openGraph: {
+        type: "article", title: a.seoTitle || a.title, description, url, publishedTime: a.publishedAt?.toISOString(), modifiedTime: (a.modifiedAt ?? a.publishedAt)?.toISOString(),
+        authors: a.authorName ? [a.authorName] : undefined, section: a.category.name, tags: tagList(a.tags),
+        ...(picture ? { images: [{ url: `${mediaPath(picture.id)}?v=${picture.version}`, alt: a.imageAlt || picture.alt }] } : {}),
+      },
+      twitter: { card: picture ? "summary_large_image" : "summary", title: a.seoTitle || a.title, description },
+    };
+  }
   return {
-    title: a.seoTitle || a.title, description: a.seoDescription || a.summary.slice(0, 160),
-    openGraph: { type: "article", title: a.seoTitle || a.title, description: a.seoDescription || a.summary.slice(0, 160) },
+    title: a.seoTitle || a.title, description,
+    openGraph: { type: "article", title: a.seoTitle || a.title, description },
   };
 }
 
@@ -46,7 +63,22 @@ export async function KnowledgeArticleView({ system, slug }: { system: Knowledge
   const base = siteUrl();
   const emergency = localEmergency(t);
   const facts = parseFacts(a.facts ?? "");
-  const jsonLd = {
+  const blog = system === "BLOG";
+  const modified = blog ? a.modifiedAt ?? a.publishedAt ?? a.updatedAt : a.updatedAt;
+  const pageUrl = `${base}${articleHref(system, a)}`;
+  const tags = blog ? tagList(a.tags) : [];
+  const jsonLd = blog ? {
+    // Blog posts: Article structured data (BlogPosting) with the named author and the clinical reviewer.
+    "@context": "https://schema.org", "@type": "BlogPosting", headline: a.title, description: a.seoDescription || a.summary,
+    url: pageUrl, mainEntityOfPage: pageUrl, inLanguage: LOCALES[a.translated ? locale : "en"].hreflang,
+    datePublished: a.publishedAt?.toISOString(), dateModified: modified.toISOString(), articleSection: a.category.name,
+    ...(tags.length ? { keywords: tags.join(", ") } : {}), wordCount: a.body.split(/\s+/).filter(Boolean).length,
+    ...(picture ? { image: `${base}${mediaPath(picture.id)}?v=${picture.version}` } : {}),
+    author: a.authorName ? { "@type": "Person", name: a.authorName } : { "@type": "Organization", name: "PARMSUKH Natural Cure Centre" },
+    ...(a.reviewerName ? { reviewedBy: { "@type": "Person", name: a.reviewerName } } : {}),
+    publisher: { "@type": "Organization", name: "PARMSUKH Natural Cure Centre", url: base },
+    citation: refs.map((r) => r.text),
+  } : {
     "@context": "https://schema.org", "@type": "MedicalWebPage", headline: a.title, name: a.title, description: a.seoDescription || a.summary,
     url: `${base}${articleHref(system, a)}`, inLanguage: LOCALES[a.translated ? locale : "en"].hreflang,
     datePublished: a.publishedAt?.toISOString(), dateModified: a.updatedAt.toISOString(), lastReviewed: a.reviewedAt?.toISOString(),
@@ -70,10 +102,17 @@ export async function KnowledgeArticleView({ system, slug }: { system: Knowledge
             <div><dt className="inline">{t("knowledge.article.writtenBy")}: </dt><dd className="inline font-medium">{a.authorName || "PARMSUKH"}</dd></div>
             <div><dt className="inline">{t("knowledge.article.reviewedBy")}: </dt><dd className="inline font-medium">{a.reviewerName || t("knowledge.article.notReviewed")}</dd></div>
             {a.publishedAt && <div><dt className="inline">{t("knowledge.article.published")}: </dt><dd className="inline">{date(a.publishedAt)}</dd></div>}
-            <div><dt className="inline">{t("knowledge.article.updated")}: </dt><dd className="inline">{date(a.updatedAt)}</dd></div>
+            <div><dt className="inline">{t("knowledge.article.updated")}: </dt><dd className="inline">{date(modified)}</dd></div>
+            {blog && <div data-testid="blog-reading-time">{t("blog.minutes", { n: readingMinutes(a.body) })}</div>}
             {a.reviewDue && <div><dt className="inline">{t("knowledge.article.nextReview")}: </dt><dd className="inline">{date(new Date(`${a.reviewDue}T12:00:00Z`))}</dd></div>}
           </dl>
           <div className="mt-4"><SafetyBanner t={t} number={emergency} textKey={chrome.safetyKey} /></div>
+          {blog && a.correctionNote && (
+            <aside className="mt-4 rounded-xl border border-gold-300 bg-gold-50 p-4 text-sm" data-testid="blog-correction" aria-label={t("blog.correction")}>
+              <b>{t("blog.correction")}</b>{a.modifiedAt && <> · {t("blog.correctionOn", { date: date(a.modifiedAt) ?? "" })}</>}
+              <p className="mt-1 whitespace-pre-line">{a.correctionNote}</p>
+            </aside>
+          )}
           {picture && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={`${mediaPath(picture.id)}?v=${picture.version}`} alt={a.imageAlt} className="mt-6 w-full rounded-xl object-cover" loading="lazy" />
@@ -101,6 +140,21 @@ export async function KnowledgeArticleView({ system, slug }: { system: Knowledge
                 {refs.map((r, i) => <li key={i} className="break-words">{r.text}{r.url && <> <a href={r.url} target="_blank" rel="noopener noreferrer" className="text-forest-700 underline">{r.url}</a></>}</li>)}
               </ol>
             </section>
+          )}
+          {blog && tags.length > 0 && (
+            <nav className="no-print mt-8 flex flex-wrap items-center gap-2 text-sm" aria-label={t("blog.tags")} data-testid="blog-tags">
+              <span className="font-medium">{t("blog.tags")}:</span>
+              {tags.map((x) => <Link key={x} href={`/blogs?tag=${encodeURIComponent(x)}`} className="rounded-full bg-ivory-100 px-3 py-1 text-forest-800 hover:underline">{x}</Link>)}
+            </nav>
+          )}
+          {blog && (
+            <div className="no-print mt-6" data-testid="blog-share">
+              <BlogViewBeacon slug={a.slug} />
+              <div className="text-sm font-medium">{t("blog.share")}</div>
+              <ul className="mt-2 flex flex-wrap gap-2">
+                {shareLinks(pageUrl, a.title).map((l) => <li key={l.key}><a href={l.href} target="_blank" rel="noopener noreferrer" className="btn-outline btn-sm">{t(`blog.shareTo.${l.key}`)}</a></li>)}
+              </ul>
+            </div>
           )}
           <div className="no-print mt-8 flex flex-wrap gap-2">
             <PrintButton label={t("knowledge.article.print")} />

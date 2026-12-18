@@ -52,6 +52,7 @@ Regenerated 2026-12-18 with `npx tsx ops/roles-matrix.mts`.
 | `marketing:manage` | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ✓ |
 | `marketing:approve` | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `media:manage` | ✓ | ✓ |  |  |  |  | ✓ |  |  | ✓ |  |  | ✓ |  |  |  | ✓ |
+| `content:editorial` | ✓ | ✓ |  |  |  |  | ✓ |  |  |  |  |  | ✓ |  |  |  |  |
 | `roles:manage` 🔒 | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `doctor:panel` 🔒 |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `patient:portal` 🔒 |  |  |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |  |

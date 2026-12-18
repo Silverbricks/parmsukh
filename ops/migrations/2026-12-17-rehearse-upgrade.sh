@@ -115,6 +115,9 @@ columns = {"AuthToken": {"attempts"}, "User": {"mobileVerifiedAt"},
                 "reference", "proofName", "proofMime", "proofAt", "verifiedById", "verifiedAt", "verifyNote"},
     "Refund": {"method", "reference"}}
 columns["Country"] |= {"paymentMethods"}
+# P5 Blogs (18 Dec 2026): new columns on KnowledgeArticle (all with defaults; no new tables).
+columns["KnowledgeArticle"] = {"tags", "featured", "aiAssisted", "editorialById", "editorialByName", "editorialAt", "correctionNote",
+                               "withdrawnNote", "withdrawnAt", "modifiedAt", "views"}
 bad = False
 for table, wanted in columns.items():
     have = {r[1] for r in db.execute(f'pragma table_info("{table}")')}

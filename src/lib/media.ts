@@ -59,7 +59,8 @@ export async function mediaUsage(id: string): Promise<MediaUse[]> {
     db.messageTemplateVersion.findMany({ where: { body: has }, select: { templateId: true, version: true } }),
     db.commMessage.count({ where: { body: has } }),
     db.contentRevision.findMany({ where: { data: { contains: id } }, select: { entity: true, entityId: true, version: true } }),
-    db.clinicSetting.findMany({ where: { value: { contains: id } }, select: { key: true } }),
+    // The live homepage and its draft use a picture; the roll-back history does not (a missing picture is simply not shown).
+    db.clinicSetting.findMany({ where: { value: { contains: id }, key: { not: "homepage.layout.history" } }, select: { key: true } }),
   ]);
   return [
     ...articles.map((a) => ({ kind: "article", label: a.title, href: `/admin/knowledge/${a.id}` })),
@@ -72,7 +73,7 @@ export async function mediaUsage(id: string): Promise<MediaUse[]> {
     ...versions.map((v) => ({ kind: "templateVersion", label: `v${v.version}`, href: `/admin/marketing/templates/${v.templateId}` })),
     ...(messages ? [{ kind: "message", label: String(messages), href: null }] : []),
     ...revisions.map((r) => ({ kind: "revision", label: `${r.entity} v${r.version}`, href: null })),
-    ...settings.map((x) => ({ kind: x.key === "homepage.layout" ? "homepage" : "setting", label: x.key, href: x.key === "homepage.layout" ? "/admin/homepage" : null })),
+    ...settings.map((x) => ({ kind: x.key.startsWith("homepage.") ? "homepage" : "setting", label: x.key, href: x.key.startsWith("homepage.") ? "/admin/homepage" : null })),
   ];
 }
 

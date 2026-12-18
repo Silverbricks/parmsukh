@@ -39,7 +39,7 @@ export default async function KnowledgeArticleAdmin({ params, searchParams }: { 
       {editable && <div className="card"><ArticleForm t={t} a={a} cats={cats} others={others} base={knowledgeHref(a.system)} media={media} /></div>}
       <section className="card" data-testid="article-preview">
         <h2 className="section-title mb-3">{t("adminKnowledge.preview")}</h2>
-        <h1 className="text-3xl font-semibold">{a.title}</h1>
+        <h2 className="text-3xl font-semibold" data-testid="article-preview-title">{a.title}</h2>
         <p className="mt-2 text-charcoal-700">{a.summary}</p>
         <div className="mt-4"><ArticleBody body={a.body} t={t} countries={countries} /></div>
       </section>

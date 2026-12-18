@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { listKnowledgeArticles } from "@/lib/knowledge-data";
 import { PrivacyPromise } from "./privacy-note";
 import { storiesPublic } from "@/lib/stories";
 import { CalendarDays, Search, ShieldCheck, ShoppingCart, User } from "lucide-react";
@@ -53,7 +54,8 @@ export async function PublicHeader() {
 
 export async function PublicFooter() {
   const t = await getT();
-  const [policies, storiesOn] = await Promise.all([publishedPolicies(), storiesPublic()]);
+  // The blog link appears once a post is published (no empty page is advertised).
+  const [policies, storiesOn, blogPosts] = await Promise.all([publishedPolicies(), storiesPublic(), listKnowledgeArticles({ system: "BLOG" }).then((r) => r.length).catch(() => 0)]);
   const col1: [string, string][] = [["/health-guidance", "healthGuidance"], ["/knowledge/health-library", "healthLibrary"], ["/find-care/practitioners", "findPractitioner"], ["/treatments/physiotherapy", "physioAppointments"],
     ["/appointments/book", "bookAppointment"], ["/shop/natural-products", "naturalProducts"], ["/shop/health-equipment", "equipmentStore"], ["/orders/track", "trackOrder"], ["/register", "createAccount"]];
   const col2: [string, string][] = [["/practitioners/join", "joinPractitioner"], ["/staff-login", "staffLogin"], ["/about", "about"], ["/contact", "contact"],
@@ -80,6 +82,7 @@ export async function PublicFooter() {
             <li><Link href="/privacy" className="inline-flex items-center gap-1.5"><ShieldCheck size={14} aria-hidden="true" /> {t("nav.footer.privacyCentre")}</Link></li>
             <li><Link href="/privacy/policy">{t("nav.footer.privacyPolicy")}</Link></li>
             <li><Link href="/newsletter" data-testid="footer-newsletter">{t("marketing.public.nlTitle")}</Link></li>
+            {blogPosts > 0 && <li><Link href="/blogs" data-testid="footer-blog">{t("blog.title")}</Link></li>}
             {storiesOn && <li><Link href="/health-stories" data-testid="footer-stories">{t("stories.footer")}</Link></li>}
             <li><Link href="/terms">{t("knowledge.pages.termsTitle")}</Link></li>
             <li><Link href="/medical-disclaimer">{t("knowledge.pages.disclaimerTitle")}</Link></li>

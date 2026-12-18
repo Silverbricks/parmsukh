@@ -1191,6 +1191,20 @@ model KnowledgeArticle {
   reviewedAt     DateTime?
   reviewDue      String? // YYYY-MM-DD
   reviewNote     String            @default("")
+  // P5 Blogs (18 Dec 2026). Tags ",a,b,"; featured on /blogs; internal AI-assisted flag (never shown publicly); the
+  // editorial review before the clinical one; a public correction note; a withdrawal notice; the last republication;
+  // page views (raised with raw SQL so updatedAt, the edit lock, is not touched).
+  tags            String           @default("")
+  featured        Boolean          @default(false)
+  aiAssisted      Boolean          @default(false)
+  editorialById   String?
+  editorialByName String           @default("")
+  editorialAt     DateTime?
+  correctionNote  String           @default("")
+  withdrawnNote   String           @default("")
+  withdrawnAt     DateTime?
+  modifiedAt      DateTime?
+  views           Int              @default(0)
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
 

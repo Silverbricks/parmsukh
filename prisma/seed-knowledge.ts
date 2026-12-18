@@ -13,6 +13,7 @@ import { MENS_ARCHIVED } from "./knowledge/mens-scope";
 import { LIFESTYLE_CATEGORIES, LIFESTYLE_CATEGORIES_HI, LIFESTYLE_CATEGORIES_PA } from "./knowledge/lifestyle-categories";
 import { WELLNESS_CATEGORIES, WELLNESS_CATEGORIES_HI, WELLNESS_CATEGORIES_PA } from "./knowledge/wellness-categories";
 import { AYURVEDA_CATEGORIES, AYURVEDA_CATEGORIES_HI, AYURVEDA_CATEGORIES_PA } from "./knowledge/ayurveda-categories";
+import { BLOG_CATEGORIES, BLOG_CATEGORIES_HI, BLOG_CATEGORIES_PA } from "./knowledge/blog-categories";
 
 /**
  * Loads the starter content of every knowledge system (Homoeopathy Knowledge Centre, Natural Wellness, Physiotherapy, Lifestyle Guidance, Men's Health). Idempotent: an item that already exists is never
@@ -99,6 +100,11 @@ async function packs(): Promise<Pack[]> {
       system: "AYURVEDA", faqKey: "ayurveda-faq", categories: AYURVEDA_CATEGORIES,
       articles: await list<SeedArticle<string>>([["ayurveda-en.ts", "AYURVEDA_ARTICLES"]]), faqs: [],
       translations: [["hi", mergeTr([AYURVEDA_CATEGORIES_HI])], ["pa", mergeTr([AYURVEDA_CATEGORIES_PA])]],
+    },
+    {
+      // P5 Blogs (owner decision 18 Dec 2026): the twelve approved categories only. No posts are ever seeded.
+      system: "BLOG", faqKey: "blog-faq", categories: BLOG_CATEGORIES, articles: [], faqs: [],
+      translations: [["hi", mergeTr([BLOG_CATEGORIES_HI])], ["pa", mergeTr([BLOG_CATEGORIES_PA])]],
     },
   ];
 }

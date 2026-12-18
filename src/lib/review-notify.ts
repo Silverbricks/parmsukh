@@ -12,14 +12,26 @@ import { roleState } from "./rbac";
  */
 export type ReviewEvent = "SUBMIT" | "APPROVE" | "REJECT";
 
-export async function notifyReview(event: string, item: { title: string; authorId?: string | null }, actor: { uid: string; name: string }) {
+export async function notifyReview(event: string, item: { title: string; authorId?: string | null }, actor: { uid: string; name: string }, opts: { editorial?: boolean } = {}) {
+  // Blog posts (P5): a submitted post goes to the editorial reviewers first; once it passes the editorial review
+  // (EDITORIAL) the clinical reviewers are told, exactly as for a submission elsewhere.
+  if (event === "EDITORIAL") event = "SUBMIT";
+  else if (event === "SUBMIT" && opts.editorial) return notifyHolders("content:editorial", item, actor);
   if (event !== "SUBMIT" && event !== "APPROVE" && event !== "REJECT") return;
-  const reviewerRoles = [...roleState().perms].filter(([, p]) => p.includes("content:review")).map(([r]) => r);
-  const to = event === "SUBMIT"
-    ? await db.user.findMany({ where: { role: { in: reviewerRoles }, active: true, id: { not: actor.uid } }, select: { id: true, email: true, locale: true } })
-    : item.authorId && item.authorId !== actor.uid
-      ? await db.user.findMany({ where: { id: item.authorId, active: true }, select: { id: true, email: true, locale: true } })
-      : [];
+  if (event === "SUBMIT") return notifyHolders("content:review", item, actor);
+  const to = item.authorId && item.authorId !== actor.uid
+    ? await db.user.findMany({ where: { id: item.authorId, active: true }, select: { id: true, email: true, locale: true } })
+    : [];
+  await send(to, event, item, actor);
+}
+
+async function notifyHolders(perm: "content:review" | "content:editorial", item: { title: string }, actor: { uid: string; name: string }) {
+  const roles = [...roleState().perms].filter(([, p]) => p.includes(perm)).map(([r]) => r);
+  const to = await db.user.findMany({ where: { role: { in: roles }, active: true, id: { not: actor.uid } }, select: { id: true, email: true, locale: true } });
+  await send(to, "SUBMIT", item, actor);
+}
+
+async function send(to: { id: string; email: string | null; locale: string | null }[], event: string, item: { title: string }, actor: { name: string }) {
   for (const u of to) {
     const l = await emailLang(u.locale);
     const vars = { title: item.title.slice(0, 120), name: actor.name };

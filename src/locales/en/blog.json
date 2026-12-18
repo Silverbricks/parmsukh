@@ -1,0 +1,42 @@
+{
+  "title": "PARMSUKH blog",
+  "sub": "Articles from the PARMSUKH team on natural healthcare, wellbeing and healthy living. Every post is checked by a clinical reviewer before it is published. For education only: not a diagnosis or treatment plan.",
+  "safetyBanner": "This post is general education, not personal medical advice. If you have severe or sudden symptoms, call {number} or go to the nearest emergency department.",
+  "categories": "Blog categories",
+  "allCategories": "All posts",
+  "empty": "No posts have been published yet.",
+  "readMore": "Read the post",
+  "pages": "Pages",
+  "newer": "Newer posts",
+  "older": "Older posts",
+  "pageOf": "Page {page} of {pages}",
+  "search": "Search the blog",
+  "searchButton": "Search",
+  "clear": "Clear",
+  "featured": "Featured",
+  "latest": "Latest posts",
+  "results": "{n} matching posts",
+  "noResults": "No posts match your search.",
+  "taggedWith": "Posts tagged “{tag}”",
+  "minutes": "{n} min read",
+  "tags": "Topics",
+  "share": "Share this post",
+  "updated": "Updated",
+  "shareTo": {
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "x": "X",
+    "linkedin": "LinkedIn",
+    "email": "Email"
+  },
+  "correction": "Correction",
+  "correctionOn": "Corrected on {date}",
+  "withdrawnTitle": "This post has been withdrawn",
+  "withdrawnText": "PARMSUKH withdrew “{title}” on {date}.",
+  "withdrawnReason": "Reason: {reason}",
+  "withdrawnBack": "See the current posts",
+  "disclaimer": {
+    "p1": "Blog posts on PARMSUKH are general education about natural healthcare and wellbeing. They are not medical advice, a diagnosis or a treatment plan for you, and they do not replace a consultation with a qualified healthcare professional.",
+    "p2": "Never stop or change a prescribed medicine because of something you read here, and never use this blog instead of emergency care. If you have severe or sudden symptoms, contact your local emergency number at once."
+  }
+}

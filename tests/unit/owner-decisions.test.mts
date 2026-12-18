@@ -49,8 +49,13 @@ test("only drafts and pages with requested changes can be edited", () => {
 });
 
 test("Knowledge Centre articles (Homoeopathy, Ayurveda, Herbal) use the same six states", () => {
-  assert.deepEqual([...knowledge.KNOWLEDGE_STATUSES], ["DRAFT", "IN_REVIEW", "CHANGES_REQUESTED", "APPROVED", "PUBLISHED", "ARCHIVED"]);
+  // Owner decision 18 Dec 2026 (P5 Blogs) adds one state, CLINICAL_REVIEW, reachable only through the blog's editorial
+  // review (EDITORIAL); every other system keeps these six states and its single review.
+  assert.deepEqual([...knowledge.KNOWLEDGE_STATUSES].filter((s) => s !== "CLINICAL_REVIEW"), ["DRAFT", "IN_REVIEW", "CHANGES_REQUESTED", "APPROVED", "PUBLISHED", "ARCHIVED"]);
   const K = knowledge.KNOWLEDGE_ACTIONS;
+  assert.deepEqual(Object.entries(K).filter(([, a]) => a.to === "CLINICAL_REVIEW").map(([k]) => k), ["EDITORIAL"]);
+  for (const system of ["HOMOEOPATHY", "AYURVEDA", "WELLNESS", "PHYSIOTHERAPY", "LIFESTYLE", "MENS_HEALTH"])
+    assert.equal(knowledge.knowledgeActionProblem("EDITORIAL", { status: "IN_REVIEW", authorId: "a", system }, { uid: "b", can: () => true }), "wrongStatus");
   assert.equal(K.APPROVE.to, "APPROVED");
   assert.equal(K.REJECT.to, "CHANGES_REQUESTED");
   assert.ok(K.PUBLISH.perm === "content:publish" && K.PUBLISH.from.includes("APPROVED"));

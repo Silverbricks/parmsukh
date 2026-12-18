@@ -26,6 +26,7 @@ const NAV: (NavItem & { perm: Permission; perms?: Permission[]; key?: string; gr
   { href: "/admin/orders", label: "Orders & payments", perm: "orders:manage", group: "store" },
   { href: "/admin/payments", label: "Online payments", perm: "orders:manage", group: "store" },
   { href: "/admin/knowledge", label: "Knowledge Centre", perm: "content:edit", group: "knowledge" },
+  { href: "/admin/blog", label: "Blog desk", perm: "content:edit", group: "knowledge" },
   { href: "/admin/library", label: "Knowledge library", perm: "content:edit", group: "knowledge" },
   { href: "/admin/conditions", label: "Health conditions", perm: "content:edit", group: "knowledge" },
   { href: "/admin/anatomy", label: "Anatomy & diagrams", perm: "content:edit", group: "knowledge" },

@@ -22,6 +22,10 @@ export type LifestyleCategorySlug =
 export type MensHealthCategorySlug =
   | "mh-sexual" | "mh-reproductive" | "mh-genital" | "mh-hormones" | "mh-prostate-urinary" | "mh-general" | "mh-mental" | "mh-lifestyle";
 
+export type BlogCategorySlug =
+  | "blog-homoeopathy" | "blog-ayurveda" | "blog-herbal-wellness" | "blog-skin-hair" | "blog-digestive-health" | "blog-womens-wellness"
+  | "blog-childrens-wellness" | "blog-mens-wellness" | "blog-lifestyle-wellness" | "blog-nutrition" | "blog-health-research" | "blog-natural-health-awareness";
+
 export type AyurvedaCategorySlug =
   | "ay-about" | "ay-doshas" | "ay-daily-routine" | "ay-diet" | "ay-herbs" | "ay-therapies" | "ay-evidence" | "ay-safety";
 

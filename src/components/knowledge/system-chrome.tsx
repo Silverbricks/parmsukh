@@ -39,6 +39,14 @@ export function systemChrome(system: KnowledgeSystem, t: T): { root?: Crumb[]; a
       otherSystems: <PrivateHelpCard t={t} />,
     };
   }
+  if (system === "BLOG") {
+    return {
+      root: [{ name: t("blog.title"), href: "/blogs" }],
+      askHref: "/ask-parmsukh",
+      safetyKey: "blog.safetyBanner",
+      otherSystems: null,
+    };
+  }
   if (system === "AYURVEDA") {
     return {
       root: [{ name: t("ayurveda.title"), href: "/treatments/ayurveda" }],

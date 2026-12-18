@@ -26,7 +26,9 @@
     "APPROVED": "Approved",
     "PUBLISHED": "Published",
     "ARCHIVED": "Archived",
-    "SCHEDULED": "Scheduled"
+    "SCHEDULED": "Scheduled",
+    "CLINICAL_REVIEW": "Clinical review",
+    "EDITORIAL_REVIEW": "Editorial review"
   },
   "action": {
     "SUBMIT": "Submit for review",
@@ -35,7 +37,10 @@
     "PUBLISH": "Publish",
     "ARCHIVE": "Archive",
     "RESTORE": "Restore as draft",
-    "REVISE": "Take down to edit"
+    "REVISE": "Take down to edit",
+    "EDITORIAL": "Pass editorial review",
+    "WITHDRAW": "Withdraw from the site",
+    "SUBMIT_EDITORIAL": "Submit for editorial review"
   },
   "done": "{action}: done.",
   "f": {
@@ -67,7 +72,14 @@
     "noSection": "No section (listed on the main page)",
     "bodyParts": "Body-explorer areas",
     "image": "Main picture (from the media library)",
-    "imageAltHint": "Leave empty to use the picture's description from the library."
+    "imageAltHint": "Leave empty to use the picture's description from the library.",
+    "tags": "Topics (tags)",
+    "tagsHint": "Separated by commas, e.g. sleep, winter. At most ten.",
+    "aiAssisted": "AI-assisted draft",
+    "aiAssistedHint": "Tick if any part was drafted with an AI tool. Internal only: reviewers see it, readers do not. A qualified person still reviews every word.",
+    "correctionNote": "Correction note (shown on the post)",
+    "correctionHint": "When correcting a published post, say briefly what changed. It is reviewed with the text and shown with the update date.",
+    "slugAuto": "/blogs/… Leave empty to make it from the title (a free address is chosen automatically)."
   },
   "save": "Save draft",
   "create": "Create draft",
@@ -111,7 +123,9 @@
     "publisherOnly": "Only a Content Administrator or another publisher can do this.",
     "ownWork": "You cannot approve your own work.",
     "unknownAction": "Unknown action.",
-    "notYours": "You can only change content you wrote."
+    "notYours": "You can only change content you wrote.",
+    "editorialFirst": "Blog posts need the editorial review before the clinical review.",
+    "editorOnly": "Only an editorial reviewer can do this."
   },
   "categoriesSub": "Topic groups on the Knowledge Centre page. Turning a category off hides its articles.",
   "categorySaved": "Category saved.",
@@ -137,7 +151,30 @@
     "PHYSIOTHERAPY": "Physiotherapy & Rehabilitation",
     "LIFESTYLE": "Lifestyle Guidance",
     "AYURVEDA": "Ayurveda Knowledge Centre",
-    "MENS_HEALTH": "Men’s Health"
+    "MENS_HEALTH": "Men’s Health",
+    "BLOG": "Blog"
   },
-  "imageMissing": "That picture is no longer in the media library. Choose another."
+  "imageMissing": "That picture is no longer in the media library. Choose another.",
+  "giveWithdrawReason": "Give the reason for withdrawing the post. It is shown on the post's address.",
+  "categoryInUse": "This category has published blog posts. Move or withdraw them before switching it off.",
+  "confirmDelete": "Tick the box to confirm the deletion.",
+  "categoryNotEmpty": "This category is still used by {articles} articles and {faqs} FAQs. Move them to another category first.",
+  "categoryDeleted": "Category deleted.",
+  "featureLiveOnly": "Only a published post can be featured.",
+  "featuredOn": "The post is now featured on the blog.",
+  "featuredOff": "The post is no longer featured.",
+  "feature": "Feature on the blog",
+  "unfeature": "Stop featuring",
+  "featuredBadge": "Featured",
+  "aiBadge": "AI-assisted draft",
+  "views": "{n} views",
+  "editorialReviewer": "Editorial reviewer",
+  "withdrawnNote": "Withdrawn: {reason}",
+  "withdrawReason": "Reason for withdrawal (shown publicly)",
+  "noteLabel": "Note",
+  "blogFlow": "Blog workflow: Draft → Editorial review → Clinical review → Approved → Published. Nobody reviews their own post.",
+  "deleteCategory": "Delete category",
+  "deleteConfirm": "Yes, delete “{name}”",
+  "cannotDelete": "In use: a category with articles or FAQs cannot be deleted.",
+  "blogDesk": "Blog desk"
 }

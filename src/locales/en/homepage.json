@@ -1,8 +1,8 @@
 {
   "title": "Homepage",
-  "sub": "Choose the order of the homepage sections, which are shown, and the main picture. Changes go live as soon as they are saved.",
+  "sub": "Choose the order of the homepage sections, which are shown, and the main picture. Changes are saved as a draft: preview it, then publish. Earlier versions can be restored.",
   "view": "View the homepage",
-  "save": "Save homepage",
+  "save": "Save draft",
   "f": {
     "position": "Position",
     "section": "Section",
@@ -34,6 +34,25 @@
   "msg": {
     "saved": "Saved. The homepage shows the new layout.",
     "noChanges": "Nothing changed.",
-    "imageMissing": "That picture is no longer in the media library."
-  }
+    "imageMissing": "That picture is no longer in the media library.",
+    "draftSaved": "Draft saved. Preview it, then publish it.",
+    "published": "Published. The homepage shows the new layout.",
+    "discarded": "Draft discarded.",
+    "noDraft": "There is no draft to publish.",
+    "restored": "Restored. The homepage shows that version again.",
+    "versionMissing": "That version is no longer in the history."
+  },
+  "preview": "Preview",
+  "publish": "Publish draft",
+  "discard": "Discard draft",
+  "draftPending": "Unpublished draft:",
+  "noDraft": "No draft. Visitors see:",
+  "history": "Earlier versions",
+  "noHistory": "No earlier versions yet.",
+  "replacedOn": "Replaced on {date} by {name}",
+  "restore": "Restore this version",
+  "positionHelp": "Each position is used once: a section moved to a taken position goes there and the others move down.",
+  "previewDraft": "Preview of the unpublished draft. Visitors still see the published homepage.",
+  "previewLive": "There is no draft: this is the published homepage.",
+  "backToManager": "Back to the homepage manager"
 }

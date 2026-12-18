@@ -8,7 +8,8 @@ import { audit } from "@/lib/audit";
 import { can, canEditItem } from "@/lib/rbac";
 import { str } from "@/lib/format";
 import { getT } from "@/i18n/server";
-import { KNOWLEDGE_ACTIONS, MAX_BODY, articleProblems, isKnowledgeEditable, knowledgeActionProblem, nextReviewFrom, type KnowledgeAction } from "@/lib/knowledge";
+import { KNOWLEDGE_ACTIONS, MAX_BODY, articleProblems, isKnowledgeEditable, knowledgeActionProblem, needsEditorialReview, nextReviewFrom, type KnowledgeAction } from "@/lib/knowledge";
+import { freeSlug, normaliseBlogTags, slugFromTitle } from "@/lib/blog";
 import type { FormState } from "./auth";
 import { KNOWLEDGE_SYSTEM_KEYS, RESERVED_SLUGS, articleHref, isKnowledgeSystem, knowledgeHref, splitBodyParts, systemSections, usesBodyParts } from "@/lib/knowledge-systems";
 import { recordUrlChange } from "@/lib/redirects";
@@ -28,7 +29,7 @@ function revalidateKnowledge(system: string, slug?: string) {
   revalidatePath(`${base}/faq`);
   if (system === "HOMOEOPATHY") revalidatePath("/treatments/homoeopathy");
   // An article lives at one of these, depending on its system and category (URL SRS).
-  if (slug) for (const p of [`/knowledge/${slug}`, `/knowledge/exercises/${slug}`, `/conditions/${slug}`]) revalidatePath(p);
+  if (slug) for (const p of [`/knowledge/${slug}`, `/knowledge/exercises/${slug}`, `/conditions/${slug}`, `/blogs/${slug}`]) revalidatePath(p);
 }
 
 /**
@@ -67,6 +68,8 @@ export async function saveArticle(_: FormState, fd: FormData): Promise<FormState
     seoTitle: str(fd, "seoTitle").slice(0, 120), seoDescription: str(fd, "seoDescription").slice(0, 300), references: String(fd.get("references") ?? "").replace(/\r\n/g, "\n").trim().slice(0, 6000),
     imageAlt: str(fd, "imageAlt").slice(0, 200), facts: String(fd.get("facts") ?? "").replace(/\r\n/g, "\n").trim().slice(0, 2000), related: fd.getAll("related").map(String).filter((x) => SLUG.test(x)).slice(0, 8).join(","),
     sort: Math.max(0, Math.min(999, Math.round(Number(str(fd, "sort")) || 0))), publishAt: parsePublishAt(str(fd, "publishAt")),
+    // P5 Blogs: tags, the public correction note (reviewed with the text) and the internal AI-assisted flag.
+    tags: normaliseBlogTags(str(fd, "tags")), correctionNote: str(fd, "correctionNote").slice(0, 600), aiAssisted: fd.get("aiAssisted") === "on",
   };
   const categoryId = str(fd, "categoryId");
   const category = categoryId ? await db.knowledgeCategory.findUnique({ where: { id: categoryId } }) : null;
@@ -96,7 +99,9 @@ export async function saveArticle(_: FormState, fd: FormData): Promise<FormState
     revalidatePath(`/admin/knowledge/${id}`);
     return { message: msg };
   }
-  const slug = str(fd, "slug").toLowerCase();
+  // Without a web address one is made from the title; a made-up one never takes an address already in use ("-2", "-3", …).
+  const given = str(fd, "slug").toLowerCase();
+  const slug = given || (await freeSlug(slugFromTitle(data.title), (x) => slugTaken("KnowledgeArticle", x))) || "";
   if (!SLUG.test(slug) || slug.length > 80 || RESERVED_SLUGS.has(slug)) return { error: t("adminKnowledge.slugBad") };
   if (await slugTaken("KnowledgeArticle", slug)) return { error: t("adminKnowledge.slugTaken") };
   const a = await db.knowledgeArticle.create({ data: { ...data, ...imageFields, slug, categoryId, system, ...author } });
@@ -116,6 +121,10 @@ async function transition(kind: "article" | "faq", fd: FormData): Promise<FormSt
   const err = knowledgeActionProblem(action, item, { uid: s.uid, can: (p) => can(s.role, p) });
   if (err) return { error: t.label("adminKnowledge.problem", err, err) };
   if (action === "REJECT" && !note) return { error: t("adminKnowledge.giveReason") };
+  const editorial = kind === "article" && needsEditorialReview(item.system);
+  // Withdrawing a live blog post (P5 correction and withdrawal process) needs a reason; it is shown on the post's page.
+  const withdrawing = editorial && action === "ARCHIVE" && item.status === "PUBLISHED";
+  if (withdrawing && !note) return { error: t("adminKnowledge.giveWithdrawReason") };
   if ((action === "SUBMIT" || action === "APPROVE" || action === "PUBLISH") && kind === "article") {
     const problems = articleProblems(item as Parameters<typeof articleProblems>[0], { forPublish: true });
     if (problems.length) return { error: t.label("adminKnowledge.problem", problems[0], problems[0]) };
@@ -123,18 +132,26 @@ async function transition(kind: "article" | "faq", fd: FormData): Promise<FormSt
   const now = new Date();
   const to = KNOWLEDGE_ACTIONS[action].to;
   const data: Record<string, unknown> = { status: to };
-  if (action === "SUBMIT") data.reviewNote = "";
+  const clearEditorial = editorial ? { editorialById: null, editorialByName: "", editorialAt: null } : {};
+  if (action === "SUBMIT") Object.assign(data, { reviewNote: "", ...clearEditorial });
+  if (action === "EDITORIAL") Object.assign(data, { editorialById: s.uid, editorialByName: await editorName(s.uid), editorialAt: now, reviewNote: note });
   if (action === "APPROVE") Object.assign(data, { reviewerId: s.uid, reviewerName: await editorName(s.uid), reviewedAt: now, reviewNote: note });
-  if (action === "PUBLISH") Object.assign(data, { publishedAt: now, ...(kind === "article" ? { reviewDue: nextReviewFrom(now) } : {}) });
+  if (action === "PUBLISH") {
+    // A blog post keeps its first publication date; publishing it again records the update (shown as "Updated").
+    const first = editorial && item.publishedAt ? item.publishedAt : now;
+    Object.assign(data, { publishedAt: first, ...(kind === "article" ? { reviewDue: nextReviewFrom(now) } : {}), ...(editorial ? { modifiedAt: first === now ? null : now, withdrawnNote: "", withdrawnAt: null } : {}) });
+  }
   if (action === "REJECT") Object.assign(data, { reviewNote: note, reviewerId: s.uid });
-  if (action === "REVISE") Object.assign(data, { version: { increment: 1 }, reviewerId: null, reviewerName: "", reviewedAt: null });
+  if (action === "REVISE") Object.assign(data, { version: { increment: 1 }, reviewerId: null, reviewerName: "", reviewedAt: null, ...clearEditorial });
+  if (withdrawing) Object.assign(data, { withdrawnNote: note, withdrawnAt: now, featured: false });
   const where = { id, status: item.status, updatedAt: item.updatedAt };
   const r = kind === "article" ? await db.knowledgeArticle.updateMany({ where, data }) : await db.knowledgeFaq.updateMany({ where, data });
   if (!r.count) return { error: t("adminKnowledge.changed") };
   await audit(s, `KNOWLEDGE_${kind.toUpperCase()}_${action}`, kind === "article" ? "KnowledgeArticle" : "KnowledgeFaq", id, { from: item.status, to, ...(note ? { note } : {}) });
-  await notifyReview(action, { title: "title" in item ? item.title : item.question, authorId: item.authorId }, { uid: s.uid, name: s.name });
+  await notifyReview(action, { title: "title" in item ? item.title : item.question, authorId: item.authorId }, { uid: s.uid, name: s.name }, { editorial });
   revalidatePath(kind === "article" ? `/admin/knowledge/${id}` : `/admin/knowledge/faqs/${id}`);
   revalidateKnowledge(item.system, "slug" in item ? item.slug : undefined);
+  if (item.system === "BLOG") revalidatePath("/", "layout"); // the footer's Blog link appears with the first published post
   return { message: t("adminKnowledge.done", { action: t(`adminKnowledge.action.${action}`) }) };
 }
 
@@ -186,8 +203,11 @@ export async function saveKnowledgeCategory(_: FormState, fd: FormData): Promise
     return { section: systemSections(system).includes(section) ? section : "", bodyParts: usesBodyParts(system) ? splitBodyParts(fd.getAll("bodyParts").map(String).join(",")).join(",") : "" };
   };
   if (id) {
-    const cur = await db.knowledgeCategory.findUnique({ where: { id }, select: { system: true } });
+    const cur = await db.knowledgeCategory.findUnique({ where: { id }, select: { system: true, active: true } });
     if (!cur) return { error: t("adminKnowledge.categoryRequired") };
+    // Blog categories used by live posts stay on: hiding one would take those posts off the site without review (P5).
+    if (cur.system === "BLOG" && cur.active && !data.active && (await db.knowledgeArticle.count({ where: { categoryId: id, status: "PUBLISHED" } })))
+      return { error: t("adminKnowledge.categoryInUse") };
     const before = await articlePaths({ categoryId: id });
     await db.knowledgeCategory.update({ where: { id }, data: { ...data, ...(systemSections(cur.system).length ? placement(cur.system) : {}) } });
     await recordMoves(before, await articlePaths({ categoryId: id }), s);
@@ -235,4 +255,42 @@ export async function restoreRevision(_: FormState, fd: FormData): Promise<FormS
   revalidatePath(path);
   // Reload so the editor shows the restored text; the notice survives the reload.
   redirect(`${path}?restored=1`);
+}
+
+/**
+ * Delete a category (P5, owner decision 18 Dec 2026), only when nothing uses it: no article in any state (published,
+ * draft, archived or withdrawn) and no FAQ. Otherwise move them first; existing content is never deleted with it.
+ */
+export async function deleteKnowledgeCategory(_: FormState, fd: FormData): Promise<FormState> {
+  const s = await requirePermission("site:manage");
+  const t = await getT();
+  const id = str(fd, "id");
+  if (fd.get("confirm") !== "on") return { error: t("adminKnowledge.confirmDelete") };
+  const c = await db.knowledgeCategory.findUnique({ where: { id }, select: { id: true, slug: true, system: true, name: true } });
+  if (!c) return { error: t("adminKnowledge.categoryRequired") };
+  const [articles, faqs] = await Promise.all([db.knowledgeArticle.count({ where: { categoryId: id } }), db.knowledgeFaq.count({ where: { categoryId: id } })]);
+  if (articles || faqs) return { error: t("adminKnowledge.categoryNotEmpty", { articles, faqs }) };
+  await db.$transaction([
+    db.contentTranslation.deleteMany({ where: { entity: "kcategory", entityId: id } }),
+    db.knowledgeCategory.delete({ where: { id } }),
+  ]);
+  await audit(s, "KNOWLEDGE_CATEGORY_DELETED", "KnowledgeCategory", id, { slug: c.slug, system: c.system, name: c.name });
+  revalidatePath("/admin/knowledge/categories");
+  revalidateKnowledge(c.system);
+  return { message: t("adminKnowledge.categoryDeleted") };
+}
+
+/** Feature a live blog post on /blogs, or stop featuring it (placement only; the text is not changed). */
+export async function setArticleFeatured(_: FormState, fd: FormData): Promise<FormState> {
+  const s = await requirePermission("content:publish");
+  const t = await getT();
+  const id = str(fd, "id"), on = str(fd, "featured") === "1";
+  const a = await db.knowledgeArticle.findUnique({ where: { id }, select: { id: true, system: true, status: true, slug: true } });
+  if (!a || a.system !== "BLOG") return { error: t("adminKnowledge.notFound") };
+  if (on && a.status !== "PUBLISHED") return { error: t("adminKnowledge.featureLiveOnly") };
+  await db.$executeRaw`UPDATE "KnowledgeArticle" SET "featured" = ${on} WHERE "id" = ${id}`;
+  await audit(s, on ? "BLOG_FEATURED" : "BLOG_UNFEATURED", "KnowledgeArticle", id);
+  revalidatePath(`/admin/knowledge/${id}`);
+  revalidateKnowledge("BLOG", a.slug);
+  return { message: t(on ? "adminKnowledge.featuredOn" : "adminKnowledge.featuredOff") };
 }

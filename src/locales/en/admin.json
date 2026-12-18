@@ -33,7 +33,8 @@
     "roles": "Roles & permissions",
     "media": "Media library",
     "service-emails": "Service emails",
-    "homepage": "Homepage"
+    "homepage": "Homepage",
+    "blog": "Blog desk"
   },
   "role": {
     "SUPER_ADMIN": "Super Admin",

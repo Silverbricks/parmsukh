@@ -19,7 +19,7 @@
  *   [[find-help]]            "Find medical help" panel (emergency numbers from the visitor's country)
  */
 
-export const KNOWLEDGE_STATUSES = ["DRAFT", "IN_REVIEW", "CHANGES_REQUESTED", "APPROVED", "PUBLISHED", "ARCHIVED"] as const;
+export const KNOWLEDGE_STATUSES = ["DRAFT", "IN_REVIEW", "CLINICAL_REVIEW", "CHANGES_REQUESTED", "APPROVED", "PUBLISHED", "ARCHIVED"] as const;
 /** Drafts and pages sent back with requested changes can be edited; everything else is locked (owner decision 13 Dec 2026). */
 export const isKnowledgeEditable = (status: string) => status === "DRAFT" || status === "CHANGES_REQUESTED";
 export type KnowledgeStatus = (typeof KNOWLEDGE_STATUSES)[number];
@@ -74,22 +74,28 @@ export function nextReviewFrom(date: Date) {
 }
 
 /** Same six-state workflow as the libraries: approval (clinical sign-off) is separate from publication. */
-export type KnowledgeAction = "SUBMIT" | "APPROVE" | "REJECT" | "PUBLISH" | "ARCHIVE" | "RESTORE" | "REVISE";
+export type KnowledgeAction = "SUBMIT" | "EDITORIAL" | "APPROVE" | "REJECT" | "PUBLISH" | "ARCHIVE" | "RESTORE" | "REVISE";
 // perm: what the actor needs besides content:edit. Approval is the clinical sign-off (content:review); putting approved
 // content live is publishing (content:publish, CMS Phase 0: writers draft, reviewers review, administrators publish).
-export type KnowledgePerm = "content:review" | "content:publish" | null;
+export type KnowledgePerm = "content:review" | "content:publish" | "content:editorial" | null;
 export const KNOWLEDGE_ACTIONS: Record<KnowledgeAction, { from: KnowledgeStatus[]; to: KnowledgeStatus; perm: KnowledgePerm }> = {
   SUBMIT: { from: ["DRAFT", "CHANGES_REQUESTED"], to: "IN_REVIEW", perm: null },
-  APPROVE: { from: ["IN_REVIEW"], to: "APPROVED", perm: "content:review" },
-  REJECT: { from: ["IN_REVIEW"], to: "CHANGES_REQUESTED", perm: "content:review" },
+  // Blog posts only (P5): the editorial review passes a post on to the clinical review.
+  EDITORIAL: { from: ["IN_REVIEW"], to: "CLINICAL_REVIEW", perm: "content:editorial" },
+  APPROVE: { from: ["IN_REVIEW", "CLINICAL_REVIEW"], to: "APPROVED", perm: "content:review" },
+  REJECT: { from: ["IN_REVIEW", "CLINICAL_REVIEW"], to: "CHANGES_REQUESTED", perm: "content:review" },
   PUBLISH: { from: ["APPROVED"], to: "PUBLISHED", perm: "content:publish" },
-  ARCHIVE: { from: ["DRAFT", "IN_REVIEW", "CHANGES_REQUESTED", "APPROVED", "PUBLISHED"], to: "ARCHIVED", perm: null },
+  ARCHIVE: { from: ["DRAFT", "IN_REVIEW", "CLINICAL_REVIEW", "CHANGES_REQUESTED", "APPROVED", "PUBLISHED"], to: "ARCHIVED", perm: null },
   RESTORE: { from: ["ARCHIVED"], to: "DRAFT", perm: null },
   REVISE: { from: ["APPROVED", "PUBLISHED"], to: "DRAFT", perm: null },
 };
 
 /** What the workflow checks ask of the person acting. */
-export type KnowledgeActor = { uid: string; can: (p: "content:review" | "content:publish" | "content:editAll") => boolean };
+export type KnowledgeActor = { uid: string; can: (p: "content:review" | "content:publish" | "content:editAll" | "content:editorial") => boolean };
+
+/** Systems whose articles pass an editorial review before the clinical one (P5 Blogs, owner decision 18 Dec 2026). */
+export const EDITORIAL_SYSTEMS: readonly string[] = ["BLOG"];
+export const needsEditorialReview = (system: string | undefined) => !!system && EDITORIAL_SYSTEMS.includes(system);
 
 /**
  * Who may do what. Publishing medical content needs the review permission, and the reviewer cannot be the
@@ -97,20 +103,29 @@ export type KnowledgeActor = { uid: string; can: (p: "content:review" | "content
  * CMS Phase 0 verification (16 Dec 2026): taking live content off the site (archive or "take down to edit" from Published)
  * needs content:publish, and people without content:editAll (Content Writers) may move only their own work.
  */
-export function knowledgeActionProblem(action: KnowledgeAction, item: { status: string; authorId: string | null }, actor: KnowledgeActor): string | null {
+export function knowledgeActionProblem(action: KnowledgeAction, item: { status: string; authorId: string | null; system?: string }, actor: KnowledgeActor): string | null {
   const a = KNOWLEDGE_ACTIONS[action];
   if (!a) return "unknownAction";
   if (!a.from.includes(item.status as KnowledgeStatus)) return "wrongStatus";
-  if (a.perm === "content:review" && !actor.can(a.perm)) return "reviewerOnly";
+  // Blog posts: Draft → Editorial Review (IN_REVIEW) → Clinical Review → Approved. The clinical sign-off waits for the
+  // editorial one; other systems keep their single review and never use EDITORIAL.
+  const editorial = needsEditorialReview(item.system);
+  if (action === "EDITORIAL" && !editorial) return "wrongStatus";
+  if (action === "APPROVE" && editorial && item.status !== "CLINICAL_REVIEW") return "editorialFirst";
+  // Sending a post back from the editorial review is the editorial reviewer's call as well as the clinical reviewer's.
+  if (action === "REJECT" && editorial && item.status === "IN_REVIEW") {
+    if (!actor.can("content:editorial") && !actor.can("content:review")) return "editorOnly";
+  } else if (a.perm === "content:review" && !actor.can(a.perm)) return "reviewerOnly";
+  if (a.perm === "content:editorial" && !actor.can(a.perm)) return "editorOnly";
   if (a.perm === "content:publish" && !actor.can(a.perm)) return "publisherOnly";
   if ((action === "ARCHIVE" || action === "REVISE") && item.status === "PUBLISHED" && !actor.can("content:publish")) return "publisherOnly";
   if (a.perm === null && !actor.can("content:editAll") && (!item.authorId || item.authorId !== actor.uid)) return "notYours";
-  if (action === "APPROVE" && item.authorId && item.authorId === actor.uid) return "ownWork";
+  if ((action === "APPROVE" || action === "EDITORIAL") && item.authorId && item.authorId === actor.uid) return "ownWork";
   return null;
 }
 
 /** The workflow buttons one person may use on one item (the same rules as knowledgeActionProblem). */
-export function allowedKnowledgeActions(item: { status: string; authorId: string | null }, actor: KnowledgeActor) {
+export function allowedKnowledgeActions(item: { status: string; authorId: string | null; system?: string }, actor: KnowledgeActor) {
   return (Object.keys(KNOWLEDGE_ACTIONS) as KnowledgeAction[]).filter((a) => knowledgeActionProblem(a, item, actor) === null);
 }
 

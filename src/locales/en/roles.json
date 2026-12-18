@@ -87,6 +87,7 @@
     "stories:publish": "Publish patient stories",
     "content:edit": "Write content",
     "content:editAll": "Edit anyone's content",
+    "content:editorial": "Editorial review of blog posts",
     "content:review": "Clinical approval of content",
     "content:publish": "Publish content",
     "site:manage": "Banners and site parts",

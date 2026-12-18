@@ -44,7 +44,10 @@ export type Permission =
   // Roles editor (owner decision 18 Dec 2026): changing what roles may do, creating and removing roles. Super Admin only.
   | "roles:manage"
   // Media library (master command phase 4, 18 Dec 2026): uploading, describing, replacing and deleting public website pictures.
-  | "media:manage";
+  | "media:manage"
+  // P5 Blogs (owner decision 18 Dec 2026): the editorial review (Draft → Editorial Review → Clinical Review → Approved →
+  // Published). Editorial review checks wording, sources and policy; the clinical sign-off stays content:review.
+  | "content:editorial";
 
 const ADMIN_ALL: Permission[] = [
   "admin:access", "doctors:manage", "staff:manage", "clinic:manage", "products:manage",
@@ -53,7 +56,7 @@ const ADMIN_ALL: Permission[] = [
   "translations:edit", "languages:manage", "private:manage", "private:identity", "urls:manage",
   "notifications:manage", "practitioners:verify", "audit:export", "content:publish", "site:manage", "seo:manage", "content:editAll",
   "stories:edit", "stories:source", "stories:privacy", "stories:clinical", "stories:publish", "privacy:cases", "privacy:incidents",
-  "comms:send", "marketing:manage", "marketing:approve", "media:manage",
+  "comms:send", "marketing:manage", "marketing:approve", "media:manage", "content:editorial",
 ];
 
 export const ROLE_PERMISSIONS: Record<BuiltInRole, Permission[]> = {
@@ -64,7 +67,7 @@ export const ROLE_PERMISSIONS: Record<BuiltInRole, Permission[]> = {
   RECEPTIONIST: ["admin:access", "appointments:manage", "patients:read", "patients:create", "comms:send"],
   STORE_MANAGER: ["admin:access", "products:manage"],
   ORDER_MANAGER: ["admin:access", "orders:manage"],
-  CONTENT_REVIEWER: ["admin:access", "content:edit", "content:editAll", "content:review", "content:publish", "site:manage", "products:approve", "translations:edit", "stories:edit", "stories:clinical", "media:manage"],
+  CONTENT_REVIEWER: ["admin:access", "content:edit", "content:editAll", "content:review", "content:publish", "site:manage", "products:approve", "translations:edit", "stories:edit", "stories:clinical", "media:manage", "content:editorial"],
   ENQUIRY_COORDINATOR: ["admin:access", "private:manage", "private:identity"],
   PATIENT: ["patient:portal"],
   // Owner decision 13 Dec 2026: platform-wide administration (configuration, staff accounts and permissions, practitioners,
@@ -79,7 +82,7 @@ export const ROLE_PERMISSIONS: Record<BuiltInRole, Permission[]> = {
   // No patient stories: drafts are built from patients' (de-identified) accounts, so drafting stays with reviewers and content administrators.
   CONTENT_WRITER: ["admin:access", "content:edit"],
   // Content Administrator: runs content and site parts, publishes approved content; clinical approval stays with reviewers.
-  CONTENT_ADMIN: ["admin:access", "content:edit", "content:editAll", "content:publish", "site:manage", "translations:edit", "reports:view", "stories:edit", "stories:publish", "media:manage"],
+  CONTENT_ADMIN: ["admin:access", "content:edit", "content:editAll", "content:publish", "site:manage", "translations:edit", "reports:view", "stories:edit", "stories:publish", "media:manage", "content:editorial"],
   // SEO Manager: web addresses, redirects and (Phase 4) the SEO manager; no content editing.
   SEO_MANAGER: ["admin:access", "urls:manage", "seo:manage", "reports:view"],
   // Privacy Officer (Phase 16): privacy cases and incidents, the story consent register and source records, privacy and

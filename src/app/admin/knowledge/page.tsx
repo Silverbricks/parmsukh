@@ -5,7 +5,7 @@ import { can } from "@/lib/rbac";
 import { Badge, Empty, PageHeader } from "@/components/ui";
 import { KnowledgeTabs, adminSystem } from "@/components/knowledge/admin-tabs";
 import { articleHref, knowledgeHref } from "@/lib/knowledge-systems";
-import { KSTATUS_BADGE, kStatus } from "@/components/knowledge/admin-forms";
+import { KSTATUS_BADGE, kStatus, kStatusLabel } from "@/components/knowledge/admin-forms";
 import { KNOWLEDGE_STATUSES } from "@/lib/knowledge";
 import { fmtDate } from "@/lib/format";
 import { LOCALES } from "@/i18n/config";
@@ -29,18 +29,18 @@ export default async function AdminKnowledge({ searchParams }: { searchParams: P
       orderBy: [{ category: { sort: "asc" } }, { sort: "asc" }],
       select: { id: true, slug: true, title: true, status: true, publishAt: true, reviewDue: true, updatedAt: true, category: { select: { name: true, slug: true, section: true } } },
     }),
-    db.knowledgeArticle.count({ where: { status: "IN_REVIEW", system } }),
+    db.knowledgeArticle.count({ where: { status: { in: ["IN_REVIEW", "CLINICAL_REVIEW"] }, system } }),
   ]);
   return (
     <div className="space-y-6">
-      <PageHeader title={t("adminKnowledge.title")} sub={t("adminKnowledge.sub")} actions={<Link href={`/admin/knowledge/new?system=${system}`} className="btn-primary">{t("adminKnowledge.newArticle")}</Link>} />
+      <PageHeader title={t("adminKnowledge.title")} sub={t("adminKnowledge.sub")} actions={<>{system === "BLOG" && <Link href="/admin/blog" className="btn-outline">{t("adminKnowledge.blogDesk")}</Link>}<Link href={`/admin/knowledge/new?system=${system}`} className="btn-primary">{t("adminKnowledge.newArticle")}</Link></>} />
       <KnowledgeTabs t={t} active="articles" system={system} categories={can(s.role, "site:manage")} />
       {pending > 0 && <p className="text-sm font-medium text-forest-800"><Link href={`/admin/knowledge?system=${system}&status=IN_REVIEW`} className="underline">{t("adminKnowledge.pendingReview", { n: pending })}</Link></p>}
       <form className="card flex flex-wrap gap-2">
         <input type="hidden" name="system" value={system} />
         <input className="input max-w-xs" name="q" defaultValue={sp.q} placeholder={t("adminKnowledge.search")} />
         <select className="input w-56" name="category" defaultValue={sp.category ?? ""}><option value="">{t("adminKnowledge.anyCategory")}</option>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
-        <select className="input w-40" name="status" defaultValue={sp.status ?? ""}><option value="">{t("adminContent.common.anyStatus")}</option>{KNOWLEDGE_STATUSES.map((k) => <option key={k} value={k}>{t(`adminKnowledge.status.${k}`)}</option>)}</select>
+        <select className="input w-40" name="status" defaultValue={sp.status ?? ""}><option value="">{t("adminContent.common.anyStatus")}</option>{KNOWLEDGE_STATUSES.filter((k) => k !== "CLINICAL_REVIEW" || system === "BLOG").map((k) => <option key={k} value={k}>{kStatusLabel(t, k, system)}</option>)}</select>
         <button className="btn-primary">{t("adminContent.common.filter")}</button>
       </form>
       {rows.length === 0 ? <Empty>{t("adminKnowledge.none")}</Empty> : (
@@ -51,7 +51,7 @@ export default async function AdminKnowledge({ searchParams }: { searchParams: P
               <tr key={a.id}>
                 <td>{a.title}<div className="text-xs text-charcoal-500">{articleHref(system, a)}</div></td>
                 <td className="text-xs">{a.category.name}</td>
-                <td><Badge s={KSTATUS_BADGE[st] ?? "PENDING"} text={t(`adminKnowledge.status.${st}`)} /></td>
+                <td><Badge s={KSTATUS_BADGE[st] ?? "PENDING"} text={kStatusLabel(t, st, system)} /></td>
                 <td className={`text-xs ${a.reviewDue && a.reviewDue < today ? "font-semibold text-red-700" : ""}`}>{a.reviewDue ? fmtDate(a.reviewDue, intl) : "—"}{a.reviewDue && a.reviewDue < today && <div>{t("adminKnowledge.overdue")}</div>}</td>
                 <td className="text-xs">{fmtDate(a.updatedAt, intl)}</td>
                 <td className="whitespace-nowrap"><Link href={`/admin/knowledge/${a.id}`} className="text-forest-700 underline">{t("adminKnowledge.open")}</Link></td>

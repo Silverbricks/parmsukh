@@ -1,5 +1,6 @@
-// Website manager › Homepage (18 Dec 2026): reorder and hide sections and set a hero picture from the media library; the
-// public homepage follows at once; the picture counts as used; everything is put back afterwards.
+// Website manager › Homepage (18 Dec 2026): reorder and hide sections and set a hero picture from the media library. Changes
+// are saved as a draft that visitors do not see, previewed, then published; an earlier version is restored to roll back.
+// The picture counts as used while live or in the draft. Responsive check at phone, tablet and desktop widths.
 // Generated plain-colour picture and synthetic staff in the e2e database only.
 import sharp from "sharp";
 import { expect, test, type Page } from "@playwright/test";
@@ -32,11 +33,26 @@ test("Content Admin moves the store up, hides daily wellness and sets a hero pic
   await form.getByLabel("Position: From the store").selectOption("2");
   await form.getByLabel("Shown: Daily wellness").uncheck();
   await form.getByLabel("Main picture (optional)").selectOption(assetId);
-  await form.getByRole("button", { name: "Save homepage" }).click();
-  await expect(form).toContainText("Saved.");
+  await form.getByRole("button", { name: "Save draft" }).click();
+  await expect(form).toContainText("Draft saved.");
+
+  // Visitors still see the published homepage; the preview shows the draft.
+  await page.goto("/");
+  expect(await order(page)).toEqual(["hero", "cards", "hub", "what", "daily", "team", "shop"]);
+  await page.goto("/admin/homepage");
+  await expect(page.getByTestId("home-draft-status")).toContainText("Unpublished draft");
+  await page.getByTestId("home-preview-link").click();
+  await expect(page.getByTestId("home-preview-banner")).toContainText("unpublished draft");
+  expect(await order(page)).toEqual(["hero", "shop", "cards", "hub", "what", "team"]);
+  await expect(page.getByTestId("home-preview").getByTestId("home-hero-image")).toHaveAttribute("src", new RegExp(`/api/media/${assetId}`));
+  await page.goto("/admin/homepage");
+  await page.getByTestId("home-draft-status").getByRole("button", { name: "Publish draft" }).click();
+  await expect(page.getByTestId("home-draft-status")).toContainText("No draft");
 
   await page.goto("/");
   expect(await order(page)).toEqual(["hero", "shop", "cards", "hub", "what", "team"]);
+  const ld = JSON.parse((await page.getByTestId("home-jsonld").textContent())!);
+  expect(ld).toMatchObject({ "@type": "Organization", name: "PARMSUKH Natural Cure Centre" });
   await expect(page.getByTestId("home-hero-image")).toHaveAttribute("src", new RegExp(`/api/media/${assetId}`));
   await expect(page.getByTestId("home-hero-image")).toHaveAttribute("alt", "A calm green background");
 
@@ -46,17 +62,24 @@ test("Content Admin moves the store up, hides daily wellness and sets a hero pic
   await expect(page.getByTestId("media-delete").getByRole("button")).toHaveCount(0);
 });
 
-test("the standard layout is put back; then the picture can be deleted; writers cannot open the homepage manager", async ({ page }) => {
+test("a draft can be discarded; rolling back restores the earlier version; then the picture can be deleted; writers are refused", async ({ page }) => {
   await staffLogin(page, "contentadmin@example.com", "CONTENT_ADMIN", /\/admin/);
   await page.goto("/admin/homepage");
   const form = page.getByTestId("homepage-layout");
-  const std = ["cards", "hub", "what", "daily", "team", "shop"] as const;
-  const names = { cards: "Ways to get started", hub: "Health hub and condition finder", what: "What PARMSUKH offers", daily: "Daily wellness", team: "Our practitioners", shop: "From the store" };
-  for (const [i, s] of std.entries()) await form.getByLabel(`Position: ${names[s]}`).selectOption(String(i + 2));
-  await form.getByLabel("Shown: Daily wellness").check();
-  await form.getByLabel("Main picture (optional)").selectOption("");
-  await form.getByRole("button", { name: "Save homepage" }).click();
-  await expect(form).toContainText("Saved.");
+  await form.getByLabel("Shown: Our practitioners").uncheck();
+  await form.getByRole("button", { name: "Save draft" }).click();
+  await expect(form).toContainText("Draft saved.");
+  await page.getByTestId("home-draft-status").getByRole("button", { name: "Discard draft" }).click();
+  await expect(page.getByTestId("home-draft-status")).toContainText("No draft");
+  await page.goto("/");
+  expect(await order(page)).toEqual(["hero", "shop", "cards", "hub", "what", "team"]);
+
+  // Roll back: the version replaced by the last publish is the standard layout.
+  await page.goto("/admin/homepage");
+  const history = page.getByTestId("home-history");
+  await expect(history.locator("li").first()).toContainText("Daily wellness");
+  await history.locator("li").first().getByRole("button", { name: "Restore this version" }).click();
+  await expect(history.locator("li").first()).toContainText("From the store · Ways to get started");
   await page.goto("/");
   expect(await order(page)).toEqual(["hero", "cards", "hub", "what", "daily", "team", "shop"]);
   await expect(page.getByTestId("home-hero-image")).toHaveCount(0);
@@ -69,4 +92,15 @@ test("the standard layout is put back; then the picture can be deleted; writers 
   await staffLogin(page, "writer@example.com", "CONTENT_WRITER", /\/admin/);
   await page.goto("/admin/homepage");
   await expect(page).not.toHaveURL(/\/admin\/homepage$/);
+});
+
+test("homepage and blog fit phone, tablet and desktop screens without sideways scrolling", async ({ page }) => {
+  for (const width of [375, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ["/", "/blogs"]) {
+      await page.goto(path);
+      const [scroll, inner] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
+      expect(scroll, `${path} at ${width}px`).toBeLessThanOrEqual(inner);
+    }
+  }
 });

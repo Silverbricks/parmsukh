@@ -39,3 +39,26 @@ export function layoutFromForm(get: (name: string) => string | null, current: Ho
   const img = get("heroImage") ?? "";
   return parseLayout(JSON.stringify({ order: [...FIXED_SECTIONS, ...order], hidden, heroImage: img || null }));
 }
+
+// ───────────── Draft, preview, publish and roll back (P5 master command phase 2, 18 Dec 2026) ─────────────
+/** Changes are saved as a draft, previewed, then published; the last published layouts are kept to roll back to. */
+export const HOME_DRAFT_KEY = "homepage.layout.draft";
+export const HOME_HISTORY_KEY = "homepage.layout.history";
+export const HOME_HISTORY_MAX = 10;
+export type HomeVersion = { layout: HomeLayout; at: string; by: string };
+
+/** The saved history, newest first; damaged entries are dropped. */
+export function parseHistory(json: string | null | undefined): HomeVersion[] {
+  let raw: unknown = [];
+  try { raw = json ? JSON.parse(json) : []; } catch { raw = []; }
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((v) => v && typeof v === "object" && typeof v.at === "string" && !Number.isNaN(Date.parse(v.at))
+    ? [{ layout: parseLayout(JSON.stringify(v.layout ?? {})), at: v.at, by: typeof v.by === "string" ? v.by.slice(0, 80) : "" }] : []).slice(0, HOME_HISTORY_MAX);
+}
+
+/** Adds the layout that is being replaced to the front of the history (at most HOME_HISTORY_MAX kept). */
+export function pushHistory(history: HomeVersion[], replaced: HomeLayout, at: Date, by: string): HomeVersion[] {
+  return [{ layout: replaced, at: at.toISOString(), by: by.slice(0, 80) }, ...history].slice(0, HOME_HISTORY_MAX);
+}
+
+export const sameLayout = (a: HomeLayout, b: HomeLayout) => JSON.stringify(a) === JSON.stringify(b);
