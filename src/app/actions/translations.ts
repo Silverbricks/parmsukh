@@ -7,7 +7,8 @@ import { requirePermission } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { DEFAULT_LOCALE, isLocale } from "@/i18n/config";
 import { FILE_MESSAGES } from "@/i18n/messages";
-import { translationProblem } from "@/i18n/review";
+import { isSafetyKey, translationProblem } from "@/i18n/review";
+import { can } from "@/lib/rbac";
 import { TRANSLATIONS_TAG, getT } from "@/i18n/server";
 import { translateMessage } from "@/lib/messages-i18n";
 import type { FormState } from "./auth";
@@ -54,6 +55,8 @@ export async function reviewTranslationDraft(_: FormState, fd: FormData): Promis
     return { message: await say("rejected") };
   }
   if (row.draftById === s.uid) return { error: await say("ownDraft") };
+  // English safety wording (emergency, medical, consent, privacy, legal) is approved only by someone who signs off clinical content.
+  if (locale === DEFAULT_LOCALE && isSafetyKey(key) && !can(s.role, "content:review")) return { error: await say("safetyEnglish") };
   const problem = translationProblem(locale, key, row.draft);
   if (problem) return { error: await problemText(problem) };
   // Guarded update: only publish the draft we reviewed (another person may have changed it meanwhile).

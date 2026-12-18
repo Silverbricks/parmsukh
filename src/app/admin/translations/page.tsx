@@ -19,15 +19,17 @@ export default async function Translations({ searchParams }: { searchParams: Pro
   const s = await requirePermission("translations:edit");
   const t = await getT();
   const sp = await searchParams;
-  const locale: Locale = sp.locale === "pa" ? "pa" : "hi";
+  // English (website wording, 18 Dec 2026): edits of the built-in English text, approved by a second person like translations.
+  const locale: Locale = sp.locale === "pa" ? "pa" : sp.locale === "en" ? "en" : "hi";
+  const isEn = locale === DEFAULT_LOCALE;
   const ns = NAMESPACES.includes(sp.ns as never) ? sp.ns : "";
-  const filter = FILTERS.includes(sp.filter as never) ? sp.filter! : "unreviewed";
+  const filter = FILTERS.includes(sp.filter as never) ? sp.filter! : isEn ? "all" : "unreviewed";
   const q = sp.q?.trim().toLowerCase().slice(0, 80) ?? "";
   const page = Math.max(1, Number(sp.page) || 1);
 
   const [languages, rows, history, prefs] = await Promise.all([
     db.language.findMany(),
-    db.translationEntry.findMany({ where: { locale: { in: ["hi", "pa"] } } }),
+    db.translationEntry.findMany({ where: { locale: { in: ["en", "hi", "pa"] } } }),
     db.translationHistory.findMany({ orderBy: { createdAt: "desc" }, take: 30 }),
     db.user.groupBy({ by: ["role", "locale"], where: { active: true }, _count: { _all: true } }),
   ]);
@@ -44,8 +46,8 @@ export default async function Translations({ searchParams }: { searchParams: Pro
     const r = byKey.get(k);
     const cur = r?.value ?? file[k];
     if (q && !(k.toLowerCase().includes(q) || en[k].toLowerCase().includes(q) || (cur ?? "").toLowerCase().includes(q))) return false;
-    if (filter === "unreviewed") return !cur || r?.reviewedValue !== cur;
-    if (filter === "safety") return isSafetyKey(k) && (!cur || r?.reviewedValue !== cur);
+    if (filter === "unreviewed") return isEn || !cur || r?.reviewedValue !== cur;
+    if (filter === "safety") return isSafetyKey(k) && (isEn || !cur || r?.reviewedValue !== cur);
     if (filter === "drafts") return !!r?.draft;
     if (filter === "edited") return !!r?.value;
     return true;
@@ -106,13 +108,14 @@ export default async function Translations({ searchParams }: { searchParams: Pro
       </div>
 
       <form className="card flex flex-wrap items-end gap-3" action="/admin/translations">
-        <label className="text-sm">{t("i18n.language")}<select name="locale" defaultValue={locale} className="input mt-1 w-36"><option value="hi">हिन्दी</option><option value="pa">ਪੰਜਾਬੀ</option></select></label>
+        <label className="text-sm">{t("i18n.language")}<select name="locale" defaultValue={locale} className="input mt-1 w-36"><option value="en">English</option><option value="hi">हिन्दी</option><option value="pa">ਪੰਜਾਬੀ</option></select></label>
         <label className="text-sm">{t("i18n.admin.area")}<select name="ns" defaultValue={ns} className="input mt-1 w-44"><option value="">{t("i18n.admin.allAreas")}</option>{NAMESPACES.map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
         <label className="text-sm">{t("i18n.admin.show")}<select name="filter" defaultValue={filter} className="input mt-1 w-56">{FILTERS.map((f) => <option key={f} value={f}>{t(`i18n.admin.filter.${f}`)}</option>)}</select></label>
         <label className="flex-1 text-sm">{t("common.search")}<input name="q" defaultValue={q} className="input mt-1 w-full" placeholder={t("i18n.admin.searchPlaceholder")} /></label>
         <button className="btn-primary">{t("i18n.admin.apply")}</button>
       </form>
 
+      {isEn && <Notice tone="info">{t("i18n.admin.englishNote")}</Notice>}
       <p className="text-sm text-charcoal-600" data-testid="translation-count">{t("i18n.admin.count", { count: keys.length })}</p>
       <div className="space-y-3">
         {shown.map((k) => {
@@ -124,11 +127,11 @@ export default async function Translations({ searchParams }: { searchParams: Pro
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <code className="rounded bg-ivory-100 px-1.5 py-0.5">{k}</code>
                 {isSafetyKey(k) && <span className="badge bg-red-100 text-red-800">{t("i18n.admin.safety")}</span>}
-                <span className={`badge ${reviewed ? "bg-forest-100 text-forest-800" : "bg-gold-100 text-gold-700"}`}>{reviewed ? t("i18n.admin.reviewedBadge") : t("i18n.admin.notReviewed")}</span>
+                {!isEn && <span className={`badge ${reviewed ? "bg-forest-100 text-forest-800" : "bg-gold-100 text-gold-700"}`}>{reviewed ? t("i18n.admin.reviewedBadge") : t("i18n.admin.notReviewed")}</span>}
                 {r?.value && <span className="badge bg-ivory-200 text-charcoal-700">{t("i18n.admin.editedBadge")}</span>}
               </div>
               <div className="grid gap-3 md:grid-cols-2">
-                <div className="text-sm"><div className="text-xs text-charcoal-500">English</div><p lang="en" className="whitespace-pre-wrap">{en[k]}</p></div>
+                <div className="text-sm"><div className="text-xs text-charcoal-500">{isEn ? t("i18n.admin.builtIn") : "English"}</div><p lang="en" className="whitespace-pre-wrap">{en[k]}</p></div>
                 <div className="text-sm"><div className="text-xs text-charcoal-500">{LOCALES[locale].native}</div><p lang={locale} className="whitespace-pre-wrap" data-testid="current">{cur || <em className="text-red-700">{t("i18n.admin.missing")}</em>}</p></div>
               </div>
               {r?.draft && (
@@ -154,7 +157,7 @@ export default async function Translations({ searchParams }: { searchParams: Pro
                   <textarea name="value" lang={locale} rows={3} className="input w-full" defaultValue={r?.draft ?? cur} aria-label={t("i18n.admin.newText")} />
                 </ActionForm>
               </details>
-              {cur && !reviewed && !r?.draft && (
+              {!isEn && cur && !reviewed && !r?.draft && (
                 <ActionForm action={markTranslationReviewed} submit={t("i18n.admin.markReviewed")} className="" submitClass="btn-ghost btn-sm">
                   <input type="hidden" name="locale" value={locale} /><input type="hidden" name="key" value={k} />
                 </ActionForm>
