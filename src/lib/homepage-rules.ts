@@ -62,3 +62,14 @@ export function pushHistory(history: HomeVersion[], replaced: HomeLayout, at: Da
 }
 
 export const sameLayout = (a: HomeLayout, b: HomeLayout) => JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * A short fingerprint of a layout (FNV-1a). The manager sends the fingerprint of what it showed; a save or publish is
+ * refused when someone else changed the draft in between, so one administrator never overwrites another unseen.
+ */
+export function layoutStamp(l: HomeLayout | null): string {
+  const s = l ? JSON.stringify(l) : "none";
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(16).padStart(8, "0");
+}

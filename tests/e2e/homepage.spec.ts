@@ -104,3 +104,34 @@ test("homepage and blog fit phone, tablet and desktop screens without sideways s
     }
   }
 });
+
+test("two administrators: a save or publish based on an outdated draft is refused, so nobody overwrites another unseen", async ({ browser }) => {
+  const [one, two] = [await browser.newPage(), await browser.newPage()];
+  await staffLogin(one, "contentadmin@example.com", "CONTENT_ADMIN", /\/admin/);
+  await staffLogin(two, "super@example.com", "SUPER_ADMIN", /\/admin/);
+  await one.goto("/admin/homepage");
+  await two.goto("/admin/homepage");
+  await one.getByTestId("homepage-layout").getByLabel("Shown: Our practitioners").uncheck();
+  await one.getByTestId("homepage-layout").getByRole("button", { name: "Save draft" }).click();
+  await expect(one.getByTestId("homepage-layout")).toContainText("Draft saved.");
+  // The second administrator still has the page from before that save.
+  await two.getByTestId("homepage-layout").getByLabel("Shown: From the store").uncheck();
+  await two.getByTestId("homepage-layout").getByRole("button", { name: "Save draft" }).click();
+  await expect(two.getByTestId("homepage-layout")).toContainText("Someone else changed the homepage draft");
+  // Reloaded, they see the first draft; meanwhile the first administrator changes it again, so their publish is refused.
+  await two.goto("/admin/homepage");
+  await expect(two.getByTestId("home-draft-status")).not.toContainText("Our practitioners");
+  await one.goto("/admin/homepage");
+  await one.getByTestId("homepage-layout").getByLabel("Shown: Our practitioners").check();
+  await one.getByTestId("homepage-layout").getByRole("button", { name: "Save draft" }).click();
+  await expect(one.getByTestId("homepage-layout")).toContainText("Draft saved.");
+  await two.getByTestId("home-draft-status").getByRole("button", { name: "Publish draft" }).click();
+  await expect(two.getByTestId("home-draft-status")).toContainText("Someone else changed the homepage draft");
+  // Nothing was published by either refusal; the draft is thrown away again.
+  await one.goto("/admin/homepage");
+  await one.getByTestId("home-draft-status").getByRole("button", { name: "Discard draft" }).click();
+  await expect(one.getByTestId("home-draft-status")).toContainText("No draft");
+  await one.goto("/");
+  expect(await order(one)).toEqual(["hero", "cards", "hub", "what", "daily", "team", "shop"]);
+  await Promise.all([one.close(), two.close()]);
+});

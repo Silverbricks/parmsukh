@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { getHomeDraft, getHomeHistory, getHomeLayout } from "@/lib/homepage";
-import { HOME_DRAFT_KEY, HOME_HISTORY_KEY, HOME_LAYOUT_KEY, layoutFromForm, pushHistory, sameLayout, type HomeLayout } from "@/lib/homepage-rules";
+import { HOME_DRAFT_KEY, HOME_HISTORY_KEY, HOME_LAYOUT_KEY, layoutFromForm, layoutStamp, pushHistory, sameLayout, type HomeLayout } from "@/lib/homepage-rules";
 import type { FormState } from "./auth";
 import { getT } from "@/i18n/server";
 import { str } from "@/lib/format";
@@ -17,6 +17,7 @@ export async function saveHomeDraft(_: FormState, fd: FormData): Promise<FormSta
   const s = await requirePermission("site:manage");
   const t = await getT();
   const [live, draft] = await Promise.all([getHomeLayout(), getHomeDraft()]);
+  if (str(fd, "stamp") !== layoutStamp(draft)) return { error: t("homepage.msg.changedMeanwhile") };
   const next = layoutFromForm((n) => (fd.get(n) === null ? null : String(fd.get(n))), draft ?? live);
   if (await pictureMissing(next)) return { error: t("homepage.msg.imageMissing") };
   if (sameLayout(next, draft ?? live)) return { message: t("homepage.msg.noChanges") };
@@ -27,11 +28,13 @@ export async function saveHomeDraft(_: FormState, fd: FormData): Promise<FormSta
 }
 
 /** Puts the draft live. The layout it replaces is kept in the history, so it can be rolled back. */
-export async function publishHomeDraft(_: FormState): Promise<FormState> {
+export async function publishHomeDraft(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("site:manage");
   const t = await getT();
   const [live, draft, history] = await Promise.all([getHomeLayout(), getHomeDraft(), getHomeHistory()]);
   if (!draft) return { error: t("homepage.msg.noDraft") };
+  // Publish exactly the draft this administrator saw (and previewed), never one changed since by someone else.
+  if (str(fd, "stamp") !== layoutStamp(draft)) return { error: t("homepage.msg.changedMeanwhile") };
   if (await pictureMissing(draft)) return { error: t("homepage.msg.imageMissing") };
   await db.$transaction([
     put(HOME_HISTORY_KEY, JSON.stringify(pushHistory(history, live, new Date(), s.name))),

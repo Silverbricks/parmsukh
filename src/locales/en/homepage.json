@@ -40,7 +40,8 @@
     "discarded": "Draft discarded.",
     "noDraft": "There is no draft to publish.",
     "restored": "Restored. The homepage shows that version again.",
-    "versionMissing": "That version is no longer in the history."
+    "versionMissing": "That version is no longer in the history.",
+    "changedMeanwhile": "Someone else changed the homepage draft meanwhile. Reload the page to see their changes, then try again."
   },
   "preview": "Preview",
   "publish": "Publish draft",

@@ -18,6 +18,8 @@ const CAT = "test-blog-news";
 let postUrl = "";
 
 const wf = (page: Page) => page.getByTestId("knowledge-workflow");
+// The status badge only (the workflow panel also prints the whole flow, which names every status).
+const status = (page: Page) => page.getByTestId("knowledge-status");
 const act = (page: Page, name: string) => wf(page).getByRole("button", { name, exact: true });
 async function decide(page: Page, button: string, note?: string) {
   const form = wf(page).locator("form", { has: page.getByRole("button", { name: button, exact: true }) });
@@ -94,7 +96,7 @@ test("editorial review asks for corrections; the writer fixes them; editorial pa
   await as.writer(page);
   await page.goto(postUrl);
   await act(page, "Submit for editorial review").click();
-  await expect(wf(page)).toContainText("Editorial review");
+  await expect(status(page)).toHaveText("Editorial review");
   await expect(act(page, "Pass editorial review")).toHaveCount(0);
   await expect(act(page, "Approve")).toHaveCount(0);
   await expect(act(page, "Publish")).toHaveCount(0);
@@ -104,7 +106,7 @@ test("editorial review asks for corrections; the writer fixes them; editorial pa
   await page.goto(postUrl);
   await expect(act(page, "Approve")).toHaveCount(0); // editors have no clinical sign-off
   await decide(page, "Request changes", "Please add when to wash hands.");
-  await expect(wf(page)).toContainText("Changes requested");
+  await expect(status(page)).toHaveText("Changes requested");
 
   await as.writer(page);
   await page.goto(postUrl);
@@ -114,19 +116,19 @@ test("editorial review asks for corrections; the writer fixes them; editorial pa
   await page.getByRole("button", { name: "Save draft" }).click();
   await expect(page.getByText("Draft saved.")).toBeVisible();
   await act(page, "Submit for editorial review").click();
-  await expect(wf(page)).toContainText("Editorial review");
+  await expect(status(page)).toHaveText("Editorial review");
 
   await as.editor(page);
   await page.goto(postUrl);
   await decide(page, "Pass editorial review", "Wording and sources checked.");
-  await expect(wf(page)).toContainText("Clinical review");
+  await expect(status(page)).toHaveText("Clinical review");
   await expect(act(page, "Approve")).toHaveCount(0);
   await expect(act(page, "Publish")).toHaveCount(0);
 
   await as.clinician(page);
   await page.goto(postUrl);
   await decide(page, "Approve");
-  await expect(wf(page)).toContainText("Approved");
+  await expect(status(page)).toHaveText("Approved");
   const row = await db.knowledgeArticle.findUniqueOrThrow({ where: { slug: SLUG } });
   expect(row.editorialByName).not.toBe("");
   expect(row.reviewerName).not.toBe("");
@@ -136,7 +138,7 @@ test("editorial review asks for corrections; the writer fixes them; editorial pa
   await as.editor(page);
   await page.goto(postUrl);
   await act(page, "Publish").click();
-  await expect(wf(page)).toContainText("Published");
+  await expect(status(page)).toHaveText("Published");
 });
 
 test("the public finds the post: list, search, tag, its page with author, reviewer, dates, sharing and data; sitemap; footer", async ({ page }) => {
@@ -222,7 +224,7 @@ test("a correction: taken down, edited with a correction note, reviewed again by
   await as.editor(page);
   await page.goto(postUrl);
   await act(page, "Take down to edit").click();
-  await expect(wf(page)).toContainText("Draft");
+  await expect(status(page)).toHaveText("Draft");
   expect((await page.request.get(`/blogs/${SLUG}`)).status()).toBe(404);
   const reset = await db.knowledgeArticle.findUniqueOrThrow({ where: { slug: SLUG } });
   expect([reset.reviewerName, reset.editorialByName]).toEqual(["", ""]); // every change is reviewed again
@@ -242,7 +244,7 @@ test("a correction: taken down, edited with a correction note, reviewed again by
   await as.editor(page);
   await page.goto(postUrl);
   await act(page, "Publish").click();
-  await expect(wf(page)).toContainText("Published");
+  await expect(status(page)).toHaveText("Published");
 
   const after = await db.knowledgeArticle.findUniqueOrThrow({ where: { slug: SLUG } });
   expect(after.publishedAt!.getTime()).toBe(first.getTime()); // first publication date kept
@@ -250,6 +252,20 @@ test("a correction: taken down, edited with a correction note, reviewed again by
   await page.goto(`/blogs/${SLUG}`);
   await expect(page.getByTestId("blog-correction")).toContainText("We clarified how long to rub your hands.");
   await expect(page.getByTestId("blog-correction")).toContainText("Corrected on");
+
+  // Revision history keeps the earlier text; the audit trail names who did each step, twice over.
+  expect(await db.contentRevision.count({ where: { entity: "KnowledgeArticle", entityId: after.id } })).toBeGreaterThanOrEqual(2);
+  const who = async (email: string) => (await db.user.findUniqueOrThrow({ where: { email } })).id;
+  const [w, e, c] = [await who("writer@example.com"), await who("contentadmin@example.com"), await who("reviewer@example.com")];
+  const trail = await db.auditLog.findMany({ where: { entity: "KnowledgeArticle", entityId: after.id }, orderBy: { createdAt: "asc" }, select: { action: true, userId: true } });
+  const by = (action: string) => trail.filter((x) => x.action === action).map((x) => x.userId);
+  expect(by("KNOWLEDGE_ARTICLE_CREATED")).toEqual([w]);
+  expect(by("KNOWLEDGE_ARTICLE_SUBMIT")).toEqual([w, w, w]);
+  expect(by("KNOWLEDGE_ARTICLE_REJECT")).toEqual([e]);
+  expect(by("KNOWLEDGE_ARTICLE_EDITORIAL")).toEqual([e, e]);
+  expect(by("KNOWLEDGE_ARTICLE_APPROVE")).toEqual([c, c]);
+  expect(by("KNOWLEDGE_ARTICLE_PUBLISH")).toEqual([e, e]);
+  expect(by("KNOWLEDGE_ARTICLE_REVISE")).toEqual([e]);
 });
 
 test("withdrawal needs a public reason; the address explains it; restored as a draft it goes through review again", async ({ page }) => {
@@ -258,7 +274,7 @@ test("withdrawal needs a public reason; the address explains it; restored as a d
   const form = wf(page).locator("form", { has: page.getByRole("button", { name: "Withdraw from the site" }) });
   await expect(form.locator("textarea")).toHaveAttribute("required", "");
   await decide(page, "Withdraw from the site", "TEST: replaced by newer guidance.");
-  await expect(wf(page)).toContainText("Archived");
+  await expect(status(page)).toHaveText("Archived");
   await expect(wf(page).getByTestId("withdrawn-note")).toContainText("replaced by newer guidance");
 
   await page.goto(`/blogs/${SLUG}`);
@@ -268,12 +284,19 @@ test("withdrawal needs a public reason; the address explains it; restored as a d
   await page.goto("/blogs");
   await expect(page.getByTestId("blog-empty")).toBeVisible();
   await expect(page.getByTestId("footer-blog")).toHaveCount(0);
+  // Gone from search and the sitemap too; the audit trail records who withdrew it and why.
+  await page.goto("/blogs?q=washing");
+  await expect(page.getByTestId("blog-empty")).toBeVisible();
+  expect(await (await page.request.get("/sitemap.xml")).text()).not.toContain(`/blogs/${SLUG}<`);
+  const withdrawal = await db.auditLog.findFirstOrThrow({ where: { action: "KNOWLEDGE_ARTICLE_ARCHIVE", entityId: (await db.knowledgeArticle.findUniqueOrThrow({ where: { slug: SLUG } })).id }, include: { user: { select: { email: true } } } });
+  expect(withdrawal.user?.email).toBe("contentadmin@example.com");
+  expect(withdrawal.meta).toContain("replaced by newer guidance");
   await page.goto("/admin/blog");
   await expect(page.getByTestId("blog-withdrawn-list")).toContainText("replaced by newer guidance");
 
   await page.goto(postUrl);
   await act(page, "Restore as draft").click();
-  await expect(wf(page)).toContainText("Draft");
+  await expect(status(page)).toHaveText("Draft");
   expect((await page.request.get(`/blogs/${SLUG}`)).status()).toBe(200); // the withdrawal notice stays until republished
   expect((await db.knowledgeArticle.findUniqueOrThrow({ where: { slug: SLUG } })).status).toBe("DRAFT");
 
@@ -307,6 +330,10 @@ test("tampered forms cannot skip a review: a writer who rewrites the action is r
     expect([action, now.status, now.reviewerId, now.editorialById, now.publishedAt]).toEqual([action, status, null, null, null]);
   }
   expect((await page.request.get("/blogs/test-washing-hands-bypass")).status()).toBe(404);
+  // Every refused attempt is in the audit log with who tried what and why it was refused.
+  const refused = await db.auditLog.findMany({ where: { action: "KNOWLEDGE_ARTICLE_REFUSED", entityId: a.id }, include: { user: { select: { email: true } } } });
+  expect(refused.map((r) => r.user?.email)).toEqual(Array(4).fill("writer@example.com"));
+  expect(refused.map((r) => JSON.parse(r.meta ?? "{}").action).sort()).toEqual(["APPROVE", "APPROVE", "EDITORIAL", "PUBLISH"]);
   await db.knowledgeArticle.delete({ where: { id: a.id } });
 });
 

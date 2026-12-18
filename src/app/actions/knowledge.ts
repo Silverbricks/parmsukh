@@ -119,7 +119,11 @@ async function transition(kind: "article" | "faq", fd: FormData): Promise<FormSt
     : await db.knowledgeFaq.findUnique({ where: { id } });
   if (!item) return { error: t("adminKnowledge.notFound") };
   const err = knowledgeActionProblem(action, item, { uid: s.uid, can: (p) => can(s.role, p) });
-  if (err) return { error: t.label("adminKnowledge.problem", err, err) };
+  if (err) {
+    // Refused attempts are kept too (who, what, why), so attempts to skip a review are visible in the audit log.
+    await audit(s, `KNOWLEDGE_${kind.toUpperCase()}_REFUSED`, kind === "article" ? "KnowledgeArticle" : "KnowledgeFaq", id, { action, status: item.status, reason: err });
+    return { error: t.label("adminKnowledge.problem", err, err) };
+  }
   if (action === "REJECT" && !note) return { error: t("adminKnowledge.giveReason") };
   const editorial = kind === "article" && needsEditorialReview(item.system);
   // Withdrawing a live blog post (P5 correction and withdrawal process) needs a reason; it is shown on the post's page.

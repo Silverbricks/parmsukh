@@ -49,3 +49,11 @@ test("homepage history: newest first, at most ten, damaged entries dropped, each
   assert.equal(H.parseHistory("{broken").length, 0);
   assert.ok(H.sameLayout(H.parseLayout(null), H.DEFAULT_LAYOUT));
 });
+
+test("layout fingerprint: changes when the draft changes, so a stale save or publish is refused", () => {
+  const a = H.parseLayout(null), b = { ...a, hidden: ["shop" as const] };
+  assert.equal(H.layoutStamp(a), H.layoutStamp(H.parseLayout(JSON.stringify(a))));
+  assert.notEqual(H.layoutStamp(a), H.layoutStamp(b));
+  assert.notEqual(H.layoutStamp(null), H.layoutStamp(a));
+  assert.match(H.layoutStamp(a), /^[0-9a-f]{8}$/);
+});

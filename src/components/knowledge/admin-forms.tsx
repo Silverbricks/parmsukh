@@ -115,7 +115,7 @@ export function Workflow({ t, kind, item, s, intl, problems }: {
   return (
     <div className="card space-y-3" data-testid="knowledge-workflow">
       <div className="flex flex-wrap items-center gap-3">
-        <Badge s={KSTATUS_BADGE[st] ?? "PENDING"} text={kStatusLabel(t, st, item.system)} />
+        <span data-testid="knowledge-status"><Badge s={KSTATUS_BADGE[st] ?? "PENDING"} text={kStatusLabel(t, st, item.system)} /></span>
         <span className="text-sm text-charcoal-600">{t("adminKnowledge.version", { n: item.version })} · {t("adminKnowledge.author")}: {item.authorName || "—"}{blog && <> · {t("adminKnowledge.editorialReviewer")}: <span data-testid="editorial-reviewer">{item.editorialByName || "—"}</span></>} · {t("adminKnowledge.reviewer")}: {item.reviewerName || "—"}</span>
         {blog && item.aiAssisted && <span className="rounded bg-gold-100 px-2 py-0.5 text-xs font-semibold text-gold-800" data-testid="ai-assisted-badge">{t("adminKnowledge.aiBadge")}</span>}
         {blog && item.featured && <span className="rounded bg-forest-100 px-2 py-0.5 text-xs font-semibold text-forest-800">{t("adminKnowledge.featuredBadge")}</span>}

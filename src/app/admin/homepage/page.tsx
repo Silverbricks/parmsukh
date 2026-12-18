@@ -4,7 +4,7 @@ import { ActionForm } from "@/components/action-form";
 import { PageHeader, Select } from "@/components/ui";
 import { discardHomeDraft, publishHomeDraft, restoreHomeVersion, saveHomeDraft } from "@/app/actions/homepage";
 import { getHomeDraft, getHomeHistory, getHomeLayout } from "@/lib/homepage";
-import { FIXED_SECTIONS, type HomeLayout } from "@/lib/homepage-rules";
+import { FIXED_SECTIONS, layoutStamp, type HomeLayout } from "@/lib/homepage-rules";
 import { mediaOptions } from "@/lib/media";
 import { fmtDateTime } from "@/lib/format";
 import { LOCALES } from "@/i18n/config";
@@ -31,13 +31,14 @@ export default async function HomepageManager() {
         {draft ? (
           <div className="flex flex-wrap items-center gap-3">
             <p className="flex-1 text-sm"><b>{t("homepage.draftPending")}</b> {summary(t, draft)}</p>
-            <ActionForm action={publishHomeDraft} submit={t("homepage.publish")}>{null}</ActionForm>
+            <ActionForm action={publishHomeDraft} submit={t("homepage.publish")}><input type="hidden" name="stamp" value={layoutStamp(draft)} /></ActionForm>
             <ActionForm action={discardHomeDraft} submit={t("homepage.discard")} submitClass="btn-outline text-red-700">{null}</ActionForm>
           </div>
         ) : <p className="text-sm">{t("homepage.noDraft")} {summary(t, live)}</p>}
       </div>
       <div className="card" data-testid="homepage-layout">
         <ActionForm action={saveHomeDraft} submit={t("homepage.save")} className="space-y-4">
+          <input type="hidden" name="stamp" value={layoutStamp(draft)} />
           <table className="table">
             <thead><tr><th>{t("homepage.f.position")}</th><th>{t("homepage.f.section")}</th><th>{t("homepage.f.shown")}</th></tr></thead>
             <tbody>
