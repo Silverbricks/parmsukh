@@ -35,6 +35,7 @@ export async function saveTranslationDraft(_: FormState, fd: FormData): Promise<
   await db.translationHistory.create({ data: { locale, key, action: "DRAFT", oldValue: current(row, locale, key), newValue: value, userId: s.uid } });
   await audit(s, "TRANSLATION_DRAFT", "Translation", `${locale}:${key}`);
   revalidatePath("/admin/translations");
+  revalidatePath("/admin/service-emails", "layout");
   return { message: await say("draftSaved") };
 }
 
@@ -49,6 +50,7 @@ export async function reviewTranslationDraft(_: FormState, fd: FormData): Promis
     await db.translationHistory.create({ data: { locale, key, action: "REJECT", oldValue: row.draft, userId: s.uid } });
     await audit(s, "TRANSLATION_REJECT", "Translation", `${locale}:${key}`);
     revalidatePath("/admin/translations");
+    revalidatePath("/admin/service-emails", "layout");
     return { message: await say("rejected") };
   }
   if (row.draftById === s.uid) return { error: await say("ownDraft") };

@@ -1,0 +1,52 @@
+{
+  "title": "Service emails",
+  "sub": "The account and service emails PARMSUKH sends (codes, welcome, invitations, security notices, newsletter confirmation). Change their wording in any language: a change is a draft until someone else approves it. Marketing emails are in the Marketing Centre.",
+  "f": {
+    "email": "Email",
+    "subject": "Subject (English)",
+    "pending": "Changes waiting for approval"
+  },
+  "name": {
+    "verify": "Email verification code",
+    "reset": "Password reset code",
+    "change": "New email address code",
+    "code": "Guest verification code",
+    "welcome": "Welcome (account active)",
+    "security": "Security notice",
+    "patientInvite": "Patient account invitation",
+    "staffInvite": "Staff invitation",
+    "practInvite": "Practitioner invitation",
+    "practReset": "Practitioner login reset",
+    "newsletter": "Newsletter confirmation",
+    "message": "Communication Centre message (frame)",
+    "notification": "Notification (orders, payments, appointments: frame)"
+  },
+  "marketingNote": "Promotional emails, newsletters and campaigns have their own templates and approval.",
+  "marketingLink": "Open the Marketing Centre",
+  "detailSub": "Service email",
+  "back": "Back to service emails",
+  "language": "Language",
+  "viewPublished": "As sent now",
+  "viewPending": "With pending changes ({n})",
+  "langOff": "This language is switched off for the public: these emails are sent in English until it is switched on.",
+  "preview": "Email preview",
+  "sampleNote": "Sample with fictional details (TEST names, codes and links). Real emails never contain health information.",
+  "plainText": "Plain-text version",
+  "testSend": "Send a test to myself",
+  "testSendHelp": "Sends this sample, marked [TEST], to your own staff email address only.",
+  "wording": "Wording",
+  "wordingHelp": "Words in curly brackets, such as {code} or {name}, and <b> tags must stay exactly as they are. A change is a draft until a different person approves it; it then applies to every email sent from then on.",
+  "english": "English",
+  "pendingBy": "Waiting for approval, proposed by {name}",
+  "approve": "Approve and publish",
+  "reject": "Reject",
+  "ownDraft": "Your proposal: someone else must approve it.",
+  "propose": "Propose this wording",
+  "newWording": "New wording for",
+  "msg": {
+    "notFound": "Email not found.",
+    "noEmail": "Your account has no email address.",
+    "sent": "Test sent to your email address.",
+    "failed": "The test could not be sent. Check Email delivery."
+  }
+}

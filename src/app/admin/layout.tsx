@@ -48,6 +48,7 @@ const NAV: (NavItem & { perm: Permission; perms?: Permission[]; key?: string; gr
   { href: "/admin/settings", label: "Clinic settings", perm: "clinic:manage", group: "settings" },
   { href: "/admin/policies", label: "Store policies", perm: "clinic:manage", group: "settings" },
   { href: "/admin/email", label: "Email delivery", perm: "notifications:manage", group: "settings" },
+  { href: "/admin/service-emails", label: "Service emails", perm: "translations:edit", group: "settings" },
   { href: "/admin/countries", label: "Countries", perm: "countries:manage", group: "settings" },
   { href: "/admin/translations", label: "Languages & translations", perm: "translations:edit", group: "settings" },
 ];
