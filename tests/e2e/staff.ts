@@ -4,7 +4,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { stepAt, totpCode } from "../../src/lib/totp";
 
-const MAIL_DIR = path.resolve("tmp-e2e/mail");
+// The staging journey (tests/staging) points these at its own folders; browser tests use tmp-e2e.
+const MAIL_DIR = path.resolve(process.env.E2E_MAIL_DIR ?? "tmp-e2e/mail");
+const STATE_DIR = path.resolve(process.env.E2E_STATE_DIR ?? "tmp-e2e");
 
 /** The newest 6-digit code emailed to `email` after `since` (ms since epoch). */
 export async function latestCode(email: string, since: number): Promise<string> {
@@ -25,7 +27,7 @@ export async function latestCode(email: string, since: number): Promise<string> 
 // ---- Authenticator app (every staff account must set one up; see src/lib/staff-mfa.ts) ----
 // The secret shown at set-up is kept per account in tmp-e2e/totp (cleared with the test database by prepare.mjs),
 // with the newest 30-second step used, because the site refuses a step that was already used.
-const TOTP_DIR = path.resolve("tmp-e2e/totp");
+const TOTP_DIR = path.join(STATE_DIR, "totp");
 type Saved = { secret: string; last: number };
 const savedFile = (email: string) => path.join(TOTP_DIR, `${email.toLowerCase().replace(/[^a-z0-9.@-]/g, "_")}.json`);
 export const savedTotp = (email: string): Saved | null => (fs.existsSync(savedFile(email)) ? JSON.parse(fs.readFileSync(savedFile(email), "utf8")) : null);
@@ -92,7 +94,7 @@ export async function submitStaffLogin(page: Page, email: string, expectUrl: Reg
 // session when the server still accepts it. The server re-checks every request (account active, same role, same session
 // version), so a session ended by a role change, suspension or sign-out is refused and a full two-step sign-in follows.
 // Tests of the sign-in itself use submitStaffLogin or their own steps, which never reuse anything.
-const SESSION_DIR = path.resolve("tmp-e2e/sessions");
+const SESSION_DIR = path.join(STATE_DIR, "sessions");
 type Cookie = Awaited<ReturnType<ReturnType<Page["context"]>["cookies"]>>[number];
 const sessionFile = (email: string) => path.join(SESSION_DIR, `${email.toLowerCase().replace(/[^a-z0-9.@-]/g, "_")}.json`);
 

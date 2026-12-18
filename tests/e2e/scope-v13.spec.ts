@@ -234,7 +234,8 @@ test.describe("practitioner registration and verification", () => {
     await expect.poll(async () => (await db.doctor.findUniqueOrThrow({ where: { id: d.id } })).status).toBe("APPROVED");
     const approved = await db.doctor.findUniqueOrThrow({ where: { id: d.id } });
     expect(approved.verified).toBe(true);
-    expect(await db.auditLog.count({ where: { entityId: d.id, action: { contains: "APPROVE" } } })).toBeGreaterThan(0);
+    // The audit row is written just after the status change: wait for it (still required).
+    await expect.poll(() => db.auditLog.count({ where: { entityId: d.id, action: { contains: "APPROVE" } } })).toBeGreaterThan(0);
 
     await page.goto("/find-care/practitioners");
     await expect(page.getByTestId("practitioner-list")).toContainText("New Physio");

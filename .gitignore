@@ -11,3 +11,4 @@ tmp-e2e/
 test-results/
 playwright-report/
 tmp-*.log
+/tmp-staging
