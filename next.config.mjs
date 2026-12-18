@@ -17,7 +17,7 @@ const common = [
  * not to index a page even if they reach it through a link.
  */
 const NOINDEX_PATHS = ["/admin", "/account", "/practitioner", "/api", "/checkout", "/cart", "/orders/track", "/privacy/case", "/health-stories/consent", "/health-stories/submit",
-  "/verify-email", "/reset-password", "/confirm-email-change", "/staff-login", "/login"];
+  "/verify-email", "/reset-password", "/confirm-email-change", "/staff-login", "/login", "/activate", "/staff-invite", "/unsubscribe", "/newsletter/confirm"];
 const noindex = ["", "/hi", "/pa"].flatMap((pre) => NOINDEX_PATHS.flatMap((p) => [`${pre}${p}`, `${pre}${p}/:path*`]))
   .map((source) => ({ source, headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }));
 

@@ -27,7 +27,9 @@
   "verification": "ਪ੍ਰੈਕਟੀਸ਼ਨਰ ਤਸਦੀਕ",
   "email": "ਈਮੇਲ ਡਿਲੀਵਰੀ",
   "policies": "ਸਟੋਰ ਨੀਤੀਆਂ",
-  "payments": "ਆਨਲਾਈਨ ਭੁਗਤਾਨ"
+  "payments": "ਆਨਲਾਈਨ ਭੁਗਤਾਨ",
+  "communications": "ਸੰਚਾਰ ਕੇਂਦਰ",
+  "marketing": "ਮਾਰਕੀਟਿੰਗ ਕੇਂਦਰ"
  },
  "role": {
   "SUPER_ADMIN": "ਸੁਪਰ ਐਡਮਿਨ",
@@ -44,7 +46,9 @@
   "CONTENT_WRITER": "ਸਮੱਗਰੀ ਲੇਖਕ",
   "CONTENT_ADMIN": "ਸਮੱਗਰੀ ਪ੍ਰਸ਼ਾਸਕ",
   "PRIVACY_OFFICER": "ਪਰਦੇਦਾਰੀ ਅਧਿਕਾਰੀ",
-  "SEO_MANAGER": "SEO ਮੈਨੇਜਰ"
+  "SEO_MANAGER": "SEO ਮੈਨੇਜਰ",
+  "CUSTOMER_SUPPORT": "ਗਾਹਕ ਸਹਾਇਤਾ",
+  "MARKETING_MANAGER": "ਮਾਰਕੀਟਿੰਗ ਟੀਮ"
  },
  "dash": {
   "customers": "ਰਜਿਸਟਰਡ ਗਾਹਕ",

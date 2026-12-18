@@ -21,6 +21,8 @@ await staff("CONTENT_WRITER", "Content Writer", "writer@example.com");
 await staff("CONTENT_ADMIN", "Content Administrator", "contentadmin@example.com");
 await staff("SEO_MANAGER", "SEO Manager", "seo@example.com");
 await staff("PRIVACY_OFFICER", "Privacy Officer", "privacy@example.com");
+await staff("CUSTOMER_SUPPORT", "Customer Support", "support@example.com");
+await staff("MARKETING_MANAGER", "Marketing Team", "marketing@example.com");
 await seedDemoV41(db, admin.id, reviewer.id);
 await seedKnowledge(db, { publish: true, reviewerId: reviewer.id, reviewerName: reviewer.name });
 await seedDemoHealthHub(db, admin.id, reviewer.id);

@@ -20,7 +20,7 @@ export const PUBLIC_FIXED_PATHS: readonly string[] = [
   "/appointments/book", "/appointments/physiotherapy", "/ask-parmsukh", "/health-guidance", "/anatomy",
   "/shop", "/shop/natural-products", "/shop/homoeopathic-products", "/shop/ayurvedic-products", "/shop/herbal-products",
   "/shop/health-equipment", "/shop/walking-aids", "/shop/daily-living-aids",
-  "/about", "/about/our-approach", "/about/practitioner-standards", "/contact", "/help/faqs", "/privacy", "/privacy/policy", "/terms", "/medical-disclaimer",
+  "/about", "/about/our-approach", "/about/practitioner-standards", "/contact", "/help/faqs", "/privacy", "/privacy/policy", "/terms", "/medical-disclaimer", "/newsletter",
 ];
 
 /** Does this address serve a fixed page or published content right now? */

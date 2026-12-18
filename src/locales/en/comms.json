@@ -1,0 +1,134 @@
+{
+ "title": "Communication Centre",
+ "sub": "Messages to one person or a group, invitations, and their delivery. Each person gets their own message; nobody sees who else received it. Marketing is sent only through campaigns, to people who agreed to it.",
+ "detailSub": "Delivery to each person. Addresses are shown masked.",
+ "filter": "Filter messages",
+ "filterButton": "Filter",
+ "allStatuses": "All statuses",
+ "allChannels": "All channels",
+ "allKinds": "All kinds",
+ "none": "No messages yet.",
+ "pages": "Pages",
+ "prev": "Previous",
+ "next": "Next",
+ "pageOf": "Page {page} of {pages}",
+ "sendDraft": "Send now",
+ "cancel": "Cancel message",
+ "editDraft": "Edit draft",
+ "recipients": "Recipients",
+ "recipientsHelp": "Masked addresses only. Skipped means the person was not sent this message (for example they switched these messages off).",
+ "noRecipients": "Recipients are added when the message is sent.",
+ "stat": {
+  "sent": "Sent (30 days)",
+  "delivered": "Delivered (30 days)",
+  "failed": "Failed (30 days)",
+  "skipped": "Skipped (30 days)"
+ },
+ "f": {
+  "ref": "Reference",
+  "channel": "Channel",
+  "subject": "Subject",
+  "status": "Status",
+  "kind": "Kind",
+  "recipients": "Recipients",
+  "to": "To",
+  "author": "Written by",
+  "sentAt": "Sent",
+  "cancelledAt": "Cancelled",
+  "address": "Address",
+  "reason": "Reason",
+  "deliveredAt": "Delivered",
+  "category": "Category",
+  "recipient": "Patient ID or account email",
+  "recipientStaff": "Staff email",
+  "staffRole": "Staff role",
+  "body": "Message"
+ },
+ "channel": {
+  "EMAIL": "Email",
+  "WHATSAPP": "WhatsApp",
+  "SMS": "SMS"
+ },
+ "kind": {
+  "INDIVIDUAL": "Individual",
+  "BULK": "Group",
+  "INVITATION": "Invitation",
+  "CAMPAIGN": "Campaign"
+ },
+ "status": {
+  "DRAFT": "Draft",
+  "QUEUED": "Queued",
+  "SENDING": "Sending",
+  "SENT": "Sent",
+  "PARTIAL": "Partly failed",
+  "FAILED": "Failed",
+  "CANCELLED": "Cancelled"
+ },
+ "rstatus": {
+  "QUEUED": "Queued",
+  "SENDING": "Sending",
+  "SENT": "Sent",
+  "DELIVERED": "Delivered",
+  "FAILED": "Failed",
+  "CANCELLED": "Cancelled",
+  "SKIPPED": "Skipped"
+ },
+ "category": {
+  "SUPPORT": "Support",
+  "ACCOUNT": "Account",
+  "ORDERS": "Orders",
+  "APPOINTMENTS": "Appointments",
+  "GENERAL": "General announcement",
+  "INVITATION": "Invitation",
+  "MARKETING": "Marketing"
+ },
+ "subjectCode": {
+  "PATIENT_INVITATION": "Patient account invitation",
+  "STAFF_INVITATION": "Staff invitation"
+ },
+ "skip": {
+  "NO_CONSENT": "No marketing consent",
+  "SUPPRESSED": "Unsubscribed / suppressed",
+  "DUPLICATE": "Already received",
+  "NOT_CONFIGURED": "Channel not set up",
+  "NO_ADDRESS": "No email address",
+  "OPTED_OUT": "Switched these messages off",
+  "INACTIVE": "Account switched off",
+  "MISSING_VALUE": "A merge field had no value"
+ },
+ "to": {
+  "one": "One person (patient or staff)",
+  "oneStaff": "One staff member",
+  "staff": "Staff group",
+  "allStaff": "All staff",
+  "patients": "All patients with an online account (announcement)"
+ },
+ "compose": {
+  "title": "New message",
+  "submit": "Save",
+  "emailOn": "Email is set up.",
+  "emailOff": "Email is not set up: messages can be drafted but not sent.",
+  "whatsappOn": "WhatsApp Business is connected (approved templates only).",
+  "whatsappOff": "WhatsApp: awaiting WhatsApp Business credentials and approved templates.",
+  "smsNote": "SMS is used only for sign-in and account codes.",
+  "vars": "You may use {{first_name}}, {{last_name}}, {{patient_id}}, {{website_url}} and {{support_email}}; they are filled in for each person.",
+  "rule": "Never include diagnoses, treatment, prescriptions or other health details. For health matters, ask the person to sign in or contact the clinic.",
+  "sendNow": "Send now (otherwise it is saved as a draft)"
+ },
+ "msg": {
+  "channelOff": "Only email can be used for these messages at the moment.",
+  "category": "Choose a category.",
+  "subject": "Enter a subject (at least 3 characters).",
+  "body": "Write the message.",
+  "variables": "These merge fields cannot be used here: {names}.",
+  "notAllowed": "You are not allowed to send to this audience.",
+  "noRecipient": "No active account or patient record matches that recipient.",
+  "audience": "Choose who should receive it.",
+  "notDraft": "Only a draft can be changed or sent.",
+  "emailOff": "Email is not set up, so nothing can be sent. The message is kept as a draft.",
+  "nobody": "Nobody could receive it ({skipped} skipped). See the recipients list.",
+  "queued": "Sending to {count} people ({skipped} skipped). Statuses update as each email goes out.",
+  "notCancellable": "This message can no longer be cancelled.",
+  "cancelled": "Message cancelled. Nobody not yet reached will receive it."
+ }
+}

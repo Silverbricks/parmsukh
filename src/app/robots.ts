@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [{ userAgent: "*", allow: "/", disallow: ["/admin", "/account", "/practitioner/", "/api/", "/cart", "/checkout", "/verify-email", "/reset-password", "/confirm-email-change", "/orders/track", "/search", "/privacy/case", "/health-stories/consent", "/health-stories/submit"] }],
+    rules: [{ userAgent: "*", allow: "/", disallow: ["/admin", "/account", "/practitioner/", "/api/", "/cart", "/checkout", "/verify-email", "/reset-password", "/confirm-email-change", "/orders/track", "/search", "/privacy/case", "/health-stories/consent", "/health-stories/submit", "/activate/", "/staff-invite/", "/unsubscribe", "/newsletter/confirm/"] }],
     sitemap: `${siteUrl()}/sitemap.xml`,
   };
 }

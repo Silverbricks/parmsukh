@@ -27,7 +27,9 @@
   "verification": "चिकित्सक सत्यापन",
   "email": "ईमेल डिलीवरी",
   "policies": "स्टोर नीतियाँ",
-  "payments": "ऑनलाइन भुगतान"
+  "payments": "ऑनलाइन भुगतान",
+  "communications": "संचार केंद्र",
+  "marketing": "मार्केटिंग केंद्र"
  },
  "role": {
   "SUPER_ADMIN": "सुपर एडमिन",
@@ -44,7 +46,9 @@
   "CONTENT_WRITER": "सामग्री लेखक",
   "CONTENT_ADMIN": "सामग्री प्रशासक",
   "PRIVACY_OFFICER": "गोपनीयता अधिकारी",
-  "SEO_MANAGER": "SEO प्रबंधक"
+  "SEO_MANAGER": "SEO प्रबंधक",
+  "CUSTOMER_SUPPORT": "ग्राहक सहायता",
+  "MARKETING_MANAGER": "मार्केटिंग टीम"
  },
  "dash": {
   "customers": "पंजीकृत ग्राहक",

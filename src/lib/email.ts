@@ -48,7 +48,7 @@ async function recordDelivery(to: string, tag: string, r: EmailResult, attempts:
   }
 }
 
-export async function sendEmail(to: string, content: Content, opts: { idempotencyKey?: string; tag?: string } = {}): Promise<EmailResult> {
+export async function sendEmail(to: string, content: Content, opts: { idempotencyKey?: string; tag?: string; listUnsubscribe?: string } = {}): Promise<EmailResult> {
   const tag = opts.tag ?? "email";
   if (!emailConfigured()) { const r: EmailResult = { ok: false, error: "Resend not configured" }; await recordDelivery(to, tag, r, 0); return r; }
   // Resend keeps idempotency keys for 24 hours; max 256 characters.
@@ -61,7 +61,9 @@ export async function sendEmail(to: string, content: Content, opts: { idempotenc
       const res = await fetch(`${apiBase()}/emails`, {
         method: "POST",
         headers: { Authorization: `Bearer ${apiKey()}`, "Content-Type": "application/json", "Idempotency-Key": idempotencyKey },
-        body: JSON.stringify({ from: fromAddress(), to: [to], subject: content.subject, html: content.html, text: content.text, tags: [{ name: "category", value: tag.replace(/[^A-Za-z0-9_-]/g, "_") }] }),
+        body: JSON.stringify({ from: fromAddress(), to: [to], subject: content.subject, html: content.html, text: content.text, tags: [{ name: "category", value: tag.replace(/[^A-Za-z0-9_-]/g, "_") }],
+          // Marketing (P4): one-click unsubscribe in the mail client too (RFC 8058).
+          ...(opts.listUnsubscribe ? { headers: { "List-Unsubscribe": `<${opts.listUnsubscribe}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } } : {}) }),
         signal: AbortSignal.timeout(10_000),
       });
       const data = (await res.json().catch(() => ({}))) as { id?: string; name?: string; message?: string };
@@ -186,3 +188,7 @@ export async function checkEmailConfig(opts: { connect?: boolean } = {}) {
 /** Practitioner invitation or reset link (single use, time-limited). validFor is already in the recipient's language. */
 export const sendPractitionerLink = async (to: string, kind: "INVITE" | "RESET", token: string, validFor: string, name: string, idempotencyKey: string, locale?: string | null) =>
   sendEmail(to, T.practitionerLink(kind, `${appUrl()}/practitioner-invite/${token}`, validFor, name, await emailLang(locale)), { idempotencyKey, tag: kind === "INVITE" ? "practitioner_invite" : "practitioner_reset" });
+
+/** P2 account invitation (patient activation or staff). validFor is already in the recipient's language. */
+export const sendAccountInvite = async (to: string, kind: "PATIENT" | "STAFF", link: string, validFor: string, name: string, idempotencyKey: string, locale?: string | null) =>
+  sendEmail(to, T.accountInvite(kind === "PATIENT" ? "patientInvite" : "staffInvite", link, validFor, name, await emailLang(locale)), { idempotencyKey, tag: kind === "PATIENT" ? "patient_invite" : "staff_invite" });

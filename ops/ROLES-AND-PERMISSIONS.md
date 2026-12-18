@@ -6,34 +6,50 @@ ever differ, the code is what runs: regenerate the table.
 
 ## Matrix
 
-| Permission | Super Admin | Platform Admin | Clinic Admin | Clinical / Content Reviewer | Verification Team | Receptionist (Support Team) | Store Manager | Order Manager | Enquiry Coordinator | Practitioner | Patient |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| `admin:access` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  |
-| `doctors:manage` | ✓ | ✓ | ✓ |  |  |  |  |  |  |  |  |
-| `staff:manage` | ✓ | ✓ | ✓ |  |  |  |  |  |  |  |  |
-| `clinic:manage` | ✓ | ✓ | ✓ |  |  |  |  |  |  |  |  |
-| `products:manage` | ✓ | ✓ | ✓ |  |  |  | ✓ |  |  |  |  |
-| `orders:manage` | ✓ |  | ✓ |  |  |  |  | ✓ |  |  |  |
-| `appointments:manage` | ✓ |  | ✓ |  |  | ✓ |  |  |  |  |  |
-| `patients:read` | ✓ |  | ✓ |  |  | ✓ |  |  |  |  |  |
-| `patients:create` | ✓ |  | ✓ |  |  | ✓ |  |  |  |  |  |
-| `patients:manage` | ✓ |  | ✓ |  |  |  |  |  |  |  |  |
-| `reports:view` | ✓ | ✓ | ✓ |  |  |  |  |  |  |  |  |
-| `audit:view` | ✓ | ✓ |  |  |  |  |  |  |  |  |  |
-| `products:approve` | ✓ |  | ✓ | ✓ |  |  |  |  |  |  |  |
-| `content:edit` | ✓ | ✓ | ✓ | ✓ |  |  |  |  |  |  |  |
-| `content:review` | ✓ |  | ✓ | ✓ |  |  |  |  |  |  |  |
-| `countries:manage` | ✓ | ✓ |  |  |  |  |  |  |  |  |  |
-| `translations:edit` | ✓ | ✓ | ✓ | ✓ |  |  |  |  |  |  |  |
-| `languages:manage` | ✓ | ✓ |  |  |  |  |  |  |  |  |  |
-| `private:manage` | ✓ |  |  |  |  |  |  |  | ✓ |  |  |
-| `private:identity` | ✓ |  |  |  |  |  |  |  | ✓ |  |  |
-| `urls:manage` | ✓ | ✓ |  |  |  |  |  |  |  |  |  |
-| `notifications:manage` | ✓ | ✓ |  |  |  |  |  |  |  |  |  |
-| `practitioners:verify` | ✓ | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |
-| `audit:export` | ✓ | ✓ |  |  |  |  |  |  |  |  |  |
-| `doctor:panel` |  |  |  |  |  |  |  |  |  | ✓ |  |
-| `patient:portal` |  |  |  |  |  |  |  |  |  |  | ✓ |
+Regenerated 2026-12-18 with `npx tsx ops/roles-matrix.mts`.
+
+| Permission | Super Admin | Clinic Admin | Practitioner | Receptionist | Store Manager | Order Manager | Clinical / Content Reviewer | Enquiry Coordinator | Patient | Platform Admin | Verification Team | Content Writer | Content Administrator | SEO Manager | Privacy Officer | Customer Support | Marketing Team |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| `admin:access` | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `doctors:manage` | ✓ | ✓ |  |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |
+| `staff:manage` | ✓ | ✓ |  |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |
+| `clinic:manage` | ✓ | ✓ |  |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |
+| `products:manage` | ✓ | ✓ |  |  | ✓ |  |  |  |  | ✓ |  |  |  |  |  |  |  |
+| `orders:manage` | ✓ | ✓ |  |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |
+| `appointments:manage` | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `patients:read` | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |  |  |  |  |  | ✓ |  |
+| `patients:create` | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `patients:manage` | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `reports:view` | ✓ | ✓ |  |  |  |  |  |  |  | ✓ |  |  | ✓ | ✓ |  |  |  |
+| `audit:view` | ✓ |  |  |  |  |  |  |  |  | ✓ |  |  |  |  | ✓ |  |  |
+| `products:approve` | ✓ | ✓ |  |  |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |
+| `content:edit` | ✓ | ✓ |  |  |  |  | ✓ |  |  | ✓ |  | ✓ | ✓ |  |  |  |  |
+| `content:review` | ✓ | ✓ |  |  |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |
+| `countries:manage` | ✓ |  |  |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |
+| `translations:edit` | ✓ | ✓ |  |  |  |  | ✓ |  |  | ✓ |  |  | ✓ |  |  |  |  |
+| `languages:manage` | ✓ |  |  |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |
+| `private:manage` | ✓ |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |  |  |
+| `private:identity` | ✓ |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |  |  |
+| `urls:manage` | ✓ |  |  |  |  |  |  |  |  | ✓ |  |  |  | ✓ |  |  |  |
+| `notifications:manage` | ✓ |  |  |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |
+| `practitioners:verify` | ✓ | ✓ |  |  |  |  |  |  |  | ✓ | ✓ |  |  |  |  |  |  |
+| `audit:export` | ✓ |  |  |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |
+| `content:publish` | ✓ | ✓ |  |  |  |  | ✓ |  |  |  |  |  | ✓ |  |  |  |  |
+| `site:manage` | ✓ | ✓ |  |  |  |  | ✓ |  |  | ✓ |  |  | ✓ |  |  |  |  |
+| `seo:manage` | ✓ |  |  |  |  |  |  |  |  | ✓ |  |  |  | ✓ |  |  |  |
+| `content:editAll` | ✓ | ✓ |  |  |  |  | ✓ |  |  | ✓ |  |  | ✓ |  |  |  |  |
+| `stories:edit` | ✓ | ✓ |  |  |  |  | ✓ |  |  |  |  |  | ✓ |  |  |  |  |
+| `stories:source` | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  | ✓ |  |  |
+| `stories:privacy` | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  | ✓ |  |  |
+| `stories:clinical` | ✓ | ✓ |  |  |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |
+| `stories:publish` | ✓ |  |  |  |  |  |  |  |  |  |  |  | ✓ |  |  |  |  |
+| `privacy:cases` | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  | ✓ |  |  |
+| `privacy:incidents` | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  | ✓ |  |  |
+| `comms:send` | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |  |  |  |  |  | ✓ |  |
+| `marketing:manage` | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ✓ |
+| `marketing:approve` | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `doctor:panel` |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `patient:portal` |  |  |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |  |
 
 ## The two roles approved on 13 Dec 2026
 

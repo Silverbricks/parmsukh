@@ -27,7 +27,9 @@
   "verification": "Practitioner verification",
   "email": "Email delivery",
   "policies": "Store policies",
-  "payments": "Online payments"
+  "payments": "Online payments",
+  "communications": "Communication Centre",
+  "marketing": "Marketing Centre"
  },
  "role": {
   "SUPER_ADMIN": "Super Admin",
@@ -44,7 +46,9 @@
   "CONTENT_WRITER": "Content Writer",
   "CONTENT_ADMIN": "Content Administrator",
   "PRIVACY_OFFICER": "Privacy Officer",
-  "SEO_MANAGER": "SEO Manager"
+  "SEO_MANAGER": "SEO Manager",
+  "CUSTOMER_SUPPORT": "Customer Support",
+  "MARKETING_MANAGER": "Marketing Team"
  },
  "dash": {
   "customers": "Registered customers",

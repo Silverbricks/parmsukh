@@ -7,6 +7,9 @@ import { Badge, Field, PageHeader, Select } from "@/components/ui";
 import { ActionForm } from "@/components/action-form";
 import { sendPatientAccessLink } from "@/app/actions/admin";
 import { recordIdentityCheck, setPatientLogin } from "@/app/actions/registry";
+import { inviteAction, invitePatient } from "@/app/actions/users";
+import { inviteState } from "@/lib/comm-rules";
+import { maskEmail } from "@/lib/email";
 import { fmtDateTime } from "@/lib/format";
 import { getLocale, getT } from "@/i18n/server";
 import { LOCALES } from "@/i18n/config";
@@ -22,6 +25,13 @@ export default async function PatientAccount({ params }: { params: Promise<{ id:
   const p = await db.patient.findUnique({ where: { id }, include: { user: { select: { id: true, email: true, active: true, emailVerifiedAt: true, lastLoginAt: true, createdAt: true } } } });
   if (!p) notFound();
   const deliveries = p.user ? await db.notification.findMany({ where: { userId: p.user.id, channel: "EMAIL" }, select: { id: true, subject: true, status: true, createdAt: true }, orderBy: { createdAt: "desc" }, take: 10 }) : [];
+  // P2/P3: invitations, consent records (types and dates only) and Communication Centre messages to this person.
+  const [invites, consents, comms] = await Promise.all([
+    db.accountInvite.findMany({ where: { patientId: p.id }, orderBy: { createdAt: "desc" }, take: 10 }),
+    db.consent.findMany({ where: { patientId: p.id }, select: { id: true, type: true, granted: true, source: true, version: true, createdAt: true }, orderBy: { createdAt: "desc" }, take: 30 }),
+    db.commRecipient.findMany({ where: { OR: [{ patientId: p.id }, ...(p.user ? [{ userId: p.user.id }] : [])] }, include: { message: { select: { ref: true, kind: true, channel: true, subject: true, category: true } } }, orderBy: { createdAt: "desc" }, take: 20 }),
+  ]);
+  const openInvite = invites.find((i) => inviteState(i) === "PENDING");
   await audit(s, "PATIENT_ACCOUNT_VIEW", "Patient", id);
   const status = accountStatus(p.user);
   const canEdit = can(s.role, "patients:create"), canManage = can(s.role, "patients:manage");
@@ -63,6 +73,36 @@ export default async function PatientAccount({ params }: { params: Promise<{ id:
           </ActionForm>
         </div>
       )}
+      {canEdit && !p.user && (
+        <div className="card" data-testid="patient-invite">
+          <h2 className="section-title">{t("users.patient.inviteTitle")}</h2>
+          <p className="mt-1 text-sm text-charcoal-700">{t("users.patient.inviteHelp")}</p>
+          {!p.email ? <p className="mt-3 text-sm text-amber-900">{t("users.msg.invite.noEmail")}</p>
+            : !p.identityCheckedAt ? <p className="mt-3 text-sm text-amber-900">{t("users.msg.invite.identityFirst")}</p>
+            : (
+              <ActionForm action={invitePatient} submit={openInvite ? t("users.patient.inviteAgain") : t("users.patient.invite")} className="mt-4 space-y-3">
+                <input type="hidden" name="id" value={p.id} />
+                <p className="text-sm">{t("users.patient.inviteTo", { email: maskEmail(p.email) })}</p>
+                <p className="text-xs text-charcoal-600">{t("users.patient.whatsappLater")}</p>
+              </ActionForm>
+            )}
+          {invites.length > 0 && (
+            <table className="table mt-4" data-testid="invite-history">
+              <thead><tr><th>{t("registry.preview.when")}</th><th>{t("users.invite.sentTo")}</th><th>{t("users.invite.delivery")}</th><th>{t("registry.admin.status")}</th><th /></tr></thead>
+              <tbody>{invites.map((i) => { const st = inviteState(i); return (
+                <tr key={i.id}>
+                  <td>{fmtDateTime(i.createdAt, intl)}</td><td>{maskEmail(i.email)}</td>
+                  <td>{t(`users.send.${i.sendStatus}`)}</td>
+                  <td><Badge s={st === "PENDING" ? "PENDING" : st === "ACCEPTED" ? "CONFIRMED" : "CANCELLED"} text={t(`users.invite.state.${st}`)} /></td>
+                  <td>{st === "PENDING" && (
+                    <ActionForm action={inviteAction} submit={t("users.invite.revoke")} submitClass="btn-ghost btn-sm text-red-700" className="inline">
+                      <input type="hidden" name="inviteId" value={i.id} /><input type="hidden" name="op" value="revoke" />
+                    </ActionForm>)}</td>
+                </tr>); })}</tbody>
+            </table>
+          )}
+        </div>
+      )}
       {canManage && p.user && (
         <div className="card" data-testid="login-toggle">
           <h2 className="section-title">{p.user.active ? t("registry.account.disableTitle") : t("registry.account.enableTitle")}</h2>
@@ -82,6 +122,25 @@ export default async function PatientAccount({ params }: { params: Promise<{ id:
             <tbody>{deliveries.map((d) => <tr key={d.id}><td>{fmtDateTime(d.createdAt, intl)}</td><td>{t.label("registry.emailType", d.subject, d.subject)}</td><td><Badge s={d.status} /></td></tr>)}</tbody>
           </table>
         ) : <p className="mt-2 text-sm text-charcoal-600">{t("registry.account.noDeliveries")}</p>}
+      </div>
+      <div className="card" data-testid="patient-comms">
+        <h2 className="section-title">{t("users.patient.comms")}</h2>
+        {comms.length ? (
+          <table className="table mt-2">
+            <thead><tr><th>{t("registry.preview.when")}</th><th>{t("comms.f.ref")}</th><th>{t("comms.f.channel")}</th><th>{t("comms.f.subject")}</th><th>{t("registry.admin.status")}</th></tr></thead>
+            <tbody>{comms.map((c) => <tr key={c.id}><td>{fmtDateTime(c.createdAt, intl)}</td><td className="font-mono text-xs">{c.message.ref}</td><td>{t(`comms.channel.${c.message.channel}`)}</td><td>{c.message.kind === "INVITATION" ? t(`comms.kind.INVITATION`) : c.message.subject}</td><td><Badge s={c.status === "DELIVERED" || c.status === "SENT" ? "CONFIRMED" : c.status === "FAILED" ? "CANCELLED" : "PENDING"} text={t(`comms.rstatus.${c.status}`)} /></td></tr>)}</tbody>
+          </table>
+        ) : <p className="mt-2 text-sm text-charcoal-600">{t("users.patient.noComms")}</p>}
+      </div>
+      <div className="card" data-testid="patient-consents">
+        <h2 className="section-title">{t("users.patient.consents")}</h2>
+        <p className="mt-1 text-xs text-charcoal-600">{t("users.patient.consentsHelp")}</p>
+        {consents.length ? (
+          <table className="table mt-2">
+            <thead><tr><th>{t("registry.preview.when")}</th><th>{t("users.patient.consentType")}</th><th>{t("users.patient.consentChoice")}</th><th>{t("users.patient.consentSource")}</th><th>{t("users.patient.consentVersion")}</th></tr></thead>
+            <tbody>{consents.map((c) => <tr key={c.id}><td>{fmtDateTime(c.createdAt, intl)}</td><td>{t.label("users.consentType", c.type, c.type)}</td><td>{c.granted ? t("users.patient.given") : t("users.patient.notGiven")}</td><td>{t.label("users.consentSource", c.source, c.source)}</td><td>{c.version ?? "—"}</td></tr>)}</tbody>
+          </table>
+        ) : <p className="mt-2 text-sm text-charcoal-600">{t("users.patient.noConsents")}</p>}
       </div>
     </div>
   );

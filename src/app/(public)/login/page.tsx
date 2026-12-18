@@ -8,10 +8,10 @@ export async function generateMetadata() {
   return { title: (await getT())("auth.login.title") };
 }
 
-export default async function Login({ searchParams }: { searchParams: Promise<{ next?: string; verified?: string; reset?: string; confirm?: string; emailChanged?: string }> }) {
-  const { next, verified, reset, confirm, emailChanged } = await searchParams;
+export default async function Login({ searchParams }: { searchParams: Promise<{ next?: string; verified?: string; reset?: string; confirm?: string; emailChanged?: string; activated?: string }> }) {
+  const { next, verified, reset, confirm, emailChanged, activated } = await searchParams;
   const t = await getT();
-  const notice = verified ? t("auth.login.verified")
+  const notice = activated ? t("users.link.activatedDone") : verified ? t("auth.login.verified")
     : reset ? (confirm ? t("auth.login.resetConfirm") : t("auth.login.reset"))
     : emailChanged ? t("auth.login.emailChanged") : null;
   return (

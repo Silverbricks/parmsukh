@@ -79,6 +79,7 @@ export async function PublicFooter() {
             {col2.map(([h, k]) => <li key={h}><Link href={h}>{t("nav.footer." + k)}</Link></li>)}
             <li><Link href="/privacy" className="inline-flex items-center gap-1.5"><ShieldCheck size={14} aria-hidden="true" /> {t("nav.footer.privacyCentre")}</Link></li>
             <li><Link href="/privacy/policy">{t("nav.footer.privacyPolicy")}</Link></li>
+            <li><Link href="/newsletter" data-testid="footer-newsletter">{t("marketing.public.nlTitle")}</Link></li>
             {storiesOn && <li><Link href="/health-stories" data-testid="footer-stories">{t("stories.footer")}</Link></li>}
             <li><Link href="/terms">{t("knowledge.pages.termsTitle")}</Link></li>
             <li><Link href="/medical-disclaimer">{t("knowledge.pages.disclaimerTitle")}</Link></li>

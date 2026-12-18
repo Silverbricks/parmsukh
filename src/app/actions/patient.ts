@@ -51,7 +51,11 @@ export async function updateConsents(_: FormState, fd: FormData): Promise<FormSt
     if (type === "PRIVACY_POLICY" || type === "TERMS") continue; // accepted at registration with a version; not switchable
     const granted = fd.get(type) === "on";
     const cur = latest.find((c) => c.type === type);
-    if (!cur || cur.granted !== granted) await db.consent.create({ data: { patientId: patient.id, type, granted, source: "DASHBOARD" } });
+    if (!cur || cur.granted !== granted) {
+      await db.consent.create({ data: { patientId: patient.id, type, granted, source: "DASHBOARD" } });
+      // The marketing list follows the person's own choice here (an unsubscribe link does the same the other way).
+      if (type === "MARKETING") await (await import("@/lib/marketing")).setPatientMarketing(session.uid, granted, "ACCOUNT");
+    }
   }
   await audit(session, "CONSENT_UPDATE", "Patient", patient.id);
   revalidatePath("/account/privacy");

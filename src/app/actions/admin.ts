@@ -18,6 +18,7 @@ import { feeFor } from "@/lib/practitioner-rules";
 import { ORDER_STATUSES, SERVICES, SYSTEMS, MODES, MIN_PASSWORD } from "@/lib/constants";
 import { AGE_SUITABILITY, HANDLE_TYPES, PRODUCT_ACTIONS, REVIEWED_FIELDS, SUPPORT_LEVELS, checkProductAction, productProblems, type ProductAction } from "@/lib/catalog";
 import { can, canManageRole } from "@/lib/rbac";
+import { INVITED_PASSWORD } from "@/lib/comm-rules";
 import { fmtDate, num, optStr, str } from "@/lib/format";
 import type { Role } from "@/lib/session";
 import type { FormState } from "./auth";
@@ -34,7 +35,7 @@ const isUnique = (e: unknown) => e instanceof Prisma.PrismaClientKnownRequestErr
 
 // ───────────── Staff ─────────────
 
-const STAFF_ROLES: Role[] = ["DOCTOR_ADMIN", "RECEPTIONIST", "STORE_MANAGER", "ORDER_MANAGER", "CONTENT_REVIEWER", "ENQUIRY_COORDINATOR", "PLATFORM_ADMIN", "VERIFICATION_TEAM", "CONTENT_WRITER", "CONTENT_ADMIN", "SEO_MANAGER", "PRIVACY_OFFICER", "SUPER_ADMIN"];
+const STAFF_ROLES: Role[] = ["DOCTOR_ADMIN", "RECEPTIONIST", "STORE_MANAGER", "ORDER_MANAGER", "CONTENT_REVIEWER", "ENQUIRY_COORDINATOR", "PLATFORM_ADMIN", "VERIFICATION_TEAM", "CONTENT_WRITER", "CONTENT_ADMIN", "SEO_MANAGER", "PRIVACY_OFFICER", "CUSTOMER_SUPPORT", "MARKETING_MANAGER", "SUPER_ADMIN"];
 
 export async function createStaff(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("staff:manage");
@@ -61,6 +62,8 @@ export async function toggleUser(fd: FormData) {
   // Switching an account off or on reveals no password, so any staff manager may do it (except to a Super Admin).
   if (!u || u.id === s.uid || u.role === "PATIENT") return;
   if (u.role === "SUPER_ADMIN" && s.role !== "SUPER_ADMIN") return;
+  // P2: an invited account is switched on only by its owner accepting the invitation (never by staff).
+  if (u.passwordHash === INVITED_PASSWORD) return;
   await db.user.update({ where: { id: u.id }, data: { active: !u.active, sessionVersion: { increment: 1 } } });
   if (u.role === "DOCTOR") await db.doctor.updateMany({ where: { userId: u.id }, data: { active: !u.active } });
   await audit(s, u.active ? "USER_DEACTIVATED" : "USER_ACTIVATED", "User", u.id);
@@ -73,7 +76,7 @@ export async function resetStaffPassword(_: FormState, fd: FormData): Promise<Fo
   const password = String(fd.get("password") ?? "");
   if (password.length < MIN_PASSWORD) return { error: await msg("passwordMin", { min: MIN_PASSWORD }) };
   const u = await db.user.findUnique({ where: { id: str(fd, "id") } });
-  if (!u || !canManageRole(s.role, u.role as Role)) return { error: await msg("notAllowed") };
+  if (!u || !canManageRole(s.role, u.role as Role) || u.passwordHash === INVITED_PASSWORD) return { error: await msg("notAllowed") };
   // A reset signs the account out everywhere, so a stolen session stops working at once.
   await db.user.update({ where: { id: u.id }, data: { passwordHash: await bcrypt.hash(password, 12), sessionVersion: { increment: 1 } } });
   await audit(s, "PASSWORD_RESET", "User", u.id);

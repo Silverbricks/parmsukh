@@ -12,8 +12,8 @@ type State = { error?: string; message?: string; ok?: boolean } | null;
  * error, and are cleared only after a success when resetOnSuccess is set. The browser's own checks (required, type,
  * maxLength) still run first, because the submit event only fires once they pass.
  */
-export function ActionForm({ action, children, submit, pendingText, className = "space-y-4", resetOnSuccess = false, submitClass = "btn-primary", encType }:
-  { action: (s: State, fd: FormData) => Promise<State>; children: React.ReactNode; submit?: string; pendingText?: string; className?: string; resetOnSuccess?: boolean; submitClass?: string; encType?: string }) {
+export function ActionForm({ action, children, submit, pendingText, className = "space-y-4", resetOnSuccess = false, submitClass = "btn-primary", encType, id }:
+  { action: (s: State, fd: FormData) => Promise<State>; children: React.ReactNode; submit?: string; pendingText?: string; className?: string; resetOnSuccess?: boolean; submitClass?: string; encType?: string; id?: string }) {
   const t = useT();
   const [state, act, pending] = useActionState(action, null);
   const ref = useRef<HTMLFormElement>(null);
@@ -26,7 +26,7 @@ export function ActionForm({ action, children, submit, pendingText, className = 
     startTransition(() => act(fd));
   };
   return (
-    <form ref={ref} onSubmit={onSubmit} className={className} encType={encType} aria-busy={pending}>
+    <form ref={ref} id={id} onSubmit={onSubmit} className={className} encType={encType} aria-busy={pending}>
       {children}
       <FormMessage state={state} />
       <Submit className={submitClass} pending={pending} pendingText={pendingText ?? t("common.saving")}>{submit ?? t("common.save")}</Submit>

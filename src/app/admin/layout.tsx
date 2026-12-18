@@ -31,6 +31,8 @@ const NAV: (NavItem & { perm: Permission; perms?: Permission[]; key?: string; gr
   { href: "/admin/appointments", label: "Appointments", perm: "appointments:manage", group: "customers" },
   { href: "/admin/enquiries", label: "Enquiries", perm: "appointments:manage", group: "customers" },
   { href: "/admin/private-enquiries", label: "Private enquiries", perm: "private:manage", group: "customers" },
+  // P3: Communication Centre (individual and group messages, invitations, delivery status).
+  { href: "/admin/communications", label: "Communication Centre", perm: "comms:send", group: "customers" },
   // Privacy release P1: patient stories (writers, reviewers, privacy officer), Privacy Centre cases and incidents.
   { href: "/admin/stories", label: "Patient stories", perm: "stories:edit", perms: ["stories:edit", "stories:source", "stories:privacy", "stories:clinical", "stories:publish"], group: "privacy" },
   { href: "/admin/privacy", label: "Privacy Centre cases", perm: "privacy:cases", group: "privacy" },
@@ -38,6 +40,7 @@ const NAV: (NavItem & { perm: Permission; perms?: Permission[]; key?: string; gr
   { href: "/admin/practitioners", label: "Practitioners", perm: "doctors:manage", group: "practitioners" },
   { href: "/admin/practitioners?status=SUBMITTED", label: "Practitioner verification", perm: "practitioners:verify", key: "verification", group: "practitioners" },
   { href: "/admin/redirects", label: "Web addresses & redirects", perm: "urls:manage", group: "seo" },
+  { href: "/admin/marketing", label: "Marketing Centre", perm: "marketing:manage", group: "seo" },
   { href: "/admin/staff", label: "Staff & permissions", perm: "staff:manage", group: "users" },
   { href: "/admin/audit", label: "Audit logs", perm: "audit:view", group: "users" },
   { href: "/admin/settings", label: "Clinic settings", perm: "clinic:manage", group: "settings" },

@@ -30,5 +30,12 @@ export async function POST(req: Request) {
       ...(status && ev.reason ? { error: ev.reason } : {}),
     },
   });
+  // Communication Centre (P3): the same outcome on the message's recipient row (Delivered, or Failed for a bounce/complaint).
+  if (status === "DELIVERED") await db.commRecipient.updateMany({ where: { providerMessageId: ev.emailId, status: "SENT" }, data: { status: "DELIVERED", deliveredAt: ev.at ?? new Date() } });
+  if (status === "BOUNCED" || status === "COMPLAINED") {
+    await db.commRecipient.updateMany({ where: { providerMessageId: ev.emailId }, data: { status: "FAILED", error: status } });
+    // Marketing Centre (P4): an address that bounced or complained is never marketed to again (kept by hash only).
+    await db.marketingSuppression.upsert({ where: { emailHash: row.toHash }, create: { emailHash: row.toHash, reason: status }, update: {} });
+  }
   return NextResponse.json({ ok: true });
 }

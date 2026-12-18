@@ -90,6 +90,16 @@ need = {
     "PrivacyCaseNote": set(),
     "PrivacyIncident": {"ref"},
     "PrivacyIncidentEntry": set(),
+    # P2/P3 (18 Dec 2026): account invitations and the Communication Centre.
+    "AccountInvite": {"tokenHash", "patientId", "userId", "kind,acceptedAt,revokedAt"},
+    "CommMessage": {"ref", "status", "createdAt", "campaignId"},
+    "CommRecipient": {"messageId,toHash", "userId", "patientId", "providerMessageId", "toHash"},
+    # P4 (18 Dec 2026): Marketing Centre.
+    "MessageTemplate": {"key,channel,locale"},
+    "MessageTemplateVersion": {"templateId,version"},
+    "MarketingContact": {"email", "emailHash", "userId", "confirmToken", "consentAt"},
+    "MarketingSuppression": {"emailHash"},
+    "Campaign": {"ref", "messageId", "status,scheduledAt"},
 }
 # Account codes and mobile confirmation (16 Dec 2026): new columns on existing tables.
 columns = {"AuthToken": {"attempts"}, "User": {"mobileVerifiedAt"},

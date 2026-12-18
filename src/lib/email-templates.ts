@@ -127,3 +127,31 @@ export function practitionerLink(kind: "INVITE" | "RESET", link: string, validFo
     text: text(l, [t("emails.helloName", { name }), p(l, `emails.${k}.body`), p(l, `emails.${k}.body2`), `${t(`emails.${k}.button`)}: ${link}`, `${p(l, `emails.${k}.validFor`, { validFor })} ${t("emails.ignore")}`]),
   };
 }
+
+/**
+ * Account invitations (P2, 18 Dec 2026): a staff-registered patient activating their online account ("patientInvite") or a
+ * new staff member ("staffInvite"). Never a password or any health information: the person sets their own password.
+ */
+export function accountInvite(k: "patientInvite" | "staffInvite", link: string, validFor: string, name: string, l: EmailLang = EMAIL_EN): EmailContent {
+  const { t } = l;
+  const note = `${h(l, `emails.${k}.validFor`, { validFor })} ${h(l, "emails.ignore")}`;
+  return {
+    subject: t(`emails.${k}.subject`),
+    html: layout(l, { preheader: t(`emails.${k}.preheader`), heading: t(`emails.${k}.heading`), paragraphs: [h(l, "emails.helloName", { name }), h(l, `emails.${k}.body`), h(l, `emails.${k}.body2`)], button: { label: t(`emails.${k}.button`), url: link }, note }),
+    text: text(l, [t("emails.helloName", { name }), p(l, `emails.${k}.body`), p(l, `emails.${k}.body2`), `${t(`emails.${k}.button`)}: ${link}`, `${p(l, `emails.${k}.validFor`, { validFor })} ${t("emails.ignore")}`]),
+  };
+}
+
+/**
+ * Communication Centre message (P3): the text staff wrote, already filled in for this person. Plain paragraphs only (no
+ * HTML from staff), an optional button, and for marketing an unsubscribe line.
+ */
+export function centreMessage(subject: string, body: string, o: { button?: { label: string; url: string }; unsubscribeUrl?: string } = {}, l: EmailLang = EMAIL_EN): EmailContent {
+  const paras = body.split(/\n{2,}/).map((x) => x.trim()).filter(Boolean);
+  const unsub = o.unsubscribeUrl ? `${h(l, "emails.unsubscribe")} <a href="${esc(o.unsubscribeUrl)}" style="color:${BRAND.green}">${esc(o.unsubscribeUrl)}</a>` : undefined;
+  return {
+    subject: subject.startsWith("PARMSUKH") ? subject : `PARMSUKH: ${subject}`,
+    html: layout(l, { preheader: paras[0]?.slice(0, 120) ?? subject, heading: subject, paragraphs: paras.map((x) => esc(x).replace(/\n/g, "<br>")), button: o.button, note: unsub }),
+    text: text(l, [subject, ...paras, o.button && `${o.button.label}: ${o.button.url}`, o.unsubscribeUrl && `${l.t("emails.unsubscribe")} ${o.unsubscribeUrl}`]),
+  };
+}

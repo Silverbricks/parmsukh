@@ -8,6 +8,17 @@ export const ready = ensureReferenceData().catch((e) => {
   console.error(`[startup] Reference data not created: ${err.name ?? "Error"}${err.code ? ` ${err.code}` : ""}`);
 });
 
+// Marketing Centre (P4): starter marketing templates as unapproved drafts, and patients who already said yes to marketing
+// on the list (create-only; never changes an unsubscribe). Counts only in the log.
+void ready.then(async () => {
+  try {
+    const r = await (await import("./lib/marketing-seed")).seedMarketing();
+    if (r.templates || r.contacts) console.log(`[marketing] Start-up: ${r.templates} draft template(s), ${r.contacts} existing yes answer(s) added to the list.`);
+  } catch (e) {
+    console.error(`[marketing] Start-up step failed: ${(e as Error).name}`);
+  }
+});
+
 // Report email configuration problems early (never prints secrets).
 if (process.env.NODE_ENV === "production") {
   if (process.env.RATE_LIMIT_MULTIPLIER && Number(process.env.RATE_LIMIT_MULTIPLIER) > 1)
@@ -80,4 +91,39 @@ if (Number.isFinite(storyMinutes) && storyMinutes > 0) {
   );
   setTimeout(enforce, 120_000).unref?.();
   setInterval(enforce, storyMinutes * 60_000).unref?.();
+}
+
+// Communication Centre (P3): messages are sent in the background right after they are queued; this run picks up anything
+// left over (for example after a restart mid-send: recipients still "sending" are retried once more as queued). Counts only.
+const commMinutes = Number(process.env.COMM_QUEUE_INTERVAL_MINUTES?.trim() || 2);
+if (Number.isFinite(commMinutes) && commMinutes > 0) {
+  const run = async () => {
+    try {
+      const { db } = await import("./lib/db");
+      // A recipient left "sending" for over 10 minutes was interrupted: Resend's idempotency key (comm-<id>) stops a double send.
+      await db.commRecipient.updateMany({ where: { status: "SENDING", createdAt: { lt: new Date(Date.now() - 10 * 60_000) }, sentAt: null }, data: { status: "QUEUED" } });
+      const n = await (await import("./lib/comms")).processCommQueue();
+      if (n) console.log(`[comms] ${n} message(s) sent from the queue.`);
+    } catch (e) {
+      console.error(`[comms] Queue run failed: ${(e as Error).name}`);
+    }
+  };
+  setTimeout(run, 60_000).unref?.();
+  setInterval(run, commMinutes * 60_000).unref?.();
+}
+
+// Marketing Centre (P4): approved campaigns whose scheduled time has come are sent (consent and suppression re-checked at
+// sending). A campaign left "sending" by a restart stays so for a person to look at: it is never resent automatically.
+const campaignMinutes = Number(process.env.CAMPAIGN_INTERVAL_MINUTES?.trim() || 5);
+if (Number.isFinite(campaignMinutes) && campaignMinutes > 0) {
+  const run = async () => {
+    try {
+      const n = await (await import("./lib/marketing")).runDueCampaigns();
+      if (n) console.log(`[marketing] ${n} campaign email(s) sent.`);
+    } catch (e) {
+      console.error(`[marketing] Campaign run failed: ${(e as Error).name}`);
+    }
+  };
+  setTimeout(run, 90_000).unref?.();
+  setInterval(run, campaignMinutes * 60_000).unref?.();
 }

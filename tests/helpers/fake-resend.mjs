@@ -53,13 +53,17 @@ export function startFakeResend(port, onMail, onSms = () => {}) {
       const body = JSON.parse(raw);
       const key = req.headers["idempotency-key"];
       let id = key && byKey.get(key);
+      let done;
       if (!id) {
         id = randomUUID();
         if (key) byKey.set(key, id);
-        onMail({ id, idempotencyKey: key, to: body.to, from: body.from, subject: body.subject, text: body.text, html: body.html });
+        // A test's onMail may return a promise: the reply waits for it (lets a test change state before the sender goes on).
+        done = onMail({ id, idempotencyKey: key, to: body.to, from: body.from, subject: body.subject, text: body.text, html: body.html, headers: body.headers ?? {} });
       }
-      if (failing && state.mode === "drop") return req.socket.destroy(); // accepted, but the reply is lost
-      json(res, 200, { id });
+      Promise.resolve(done).then(() => {
+        if (failing && state.mode === "drop") return req.socket.destroy(); // accepted, but the reply is lost
+        json(res, 200, { id });
+      });
     });
   });
   // FAKE_RESEND_HOST=0.0.0.0 only for the staging sandbox container (reachable on its private Docker network only).

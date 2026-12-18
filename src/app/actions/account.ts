@@ -294,6 +294,8 @@ export async function confirmEmailVerification(_: AuthState, fd: FormData): Prom
     const country = await db.country.findUnique({ where: { code: address.country }, select: { name: true } });
     if (country) await db.patient.update({ where: { id: patient.id }, data: { country: country.name } });
   }
+  // Only an explicit yes at registration puts the person on the marketing list (registering is never consent).
+  if (isNewLink && reg.consents?.MARKETING) await (await import("@/lib/marketing")).setPatientMarketing(u.id, true, "REGISTRATION");
   await audit({ uid: u.id, role: "PATIENT" }, "EMAIL_VERIFIED", "Patient", patient.id);
   if (emailConfigured() && isNewLink) await sendWelcomeEmail(u.email!, reg.firstName ?? patient.firstName, patient.patientCode, `welcome-${u.id}`, u.locale);
   redirect("/login?verified=1");
@@ -570,4 +572,77 @@ export async function acceptPractitionerLink(_: AuthState, fd: FormData): Promis
   });
   await audit({ uid: u.id, role: "DOCTOR" }, inv.kind === "INVITE" ? "PRACTITIONER_INVITE_ACCEPTED" : "PRACTITIONER_LOGIN_RESET_DONE", "Doctor", inv.doctorId, inv.kind === "INVITE" ? { termsVersion: (await import("@/lib/registry-rules")).POLICY_VERSIONS.terms } : undefined);
   redirect(`/staff-login?${inv.kind === "INVITE" ? "invited" : "reset"}=1`);
+}
+
+// ───────────────────────── Account invitations (P2, 18 Dec 2026) ─────────────────────────
+
+/**
+ * A staff-registered patient activates their online account from the invitation link: they set their own password and
+ * accept the Terms and Privacy Policy. Marketing is a separate, unticked choice (registering is never consent to it).
+ * The account is created only now, so a manually created patient has no login until they complete this.
+ */
+export async function acceptPatientInvite(_: AuthState, fd: FormData): Promise<AuthState> {
+  const t = await getT();
+  const wait = await limited("passwordReset");
+  if (wait) return { error: t("messages.slowDown", { minutes: Math.ceil(wait / 60) }) };
+  const { consumeInvite, findInvite } = await import("@/lib/invitations");
+  const found = await findInvite(str(fd, "token"), "PATIENT");
+  if ("error" in found) return { error: t(`users.link.${found.error}`) };
+  const { inv } = found;
+  const p = inv.patientId ? await db.patient.findUnique({ where: { id: inv.patientId } }) : null;
+  if (!p || p.userId) return { error: t("users.link.alreadyActive") };
+  // The link was sent to the email on the record; if staff changed it since, this link no longer applies.
+  if ((p.email ?? "").toLowerCase() !== inv.email.toLowerCase()) return { error: t("users.link.invalid") };
+  const password = String(fd.get("password") ?? ""), confirm = String(fd.get("confirmPassword") ?? "");
+  const pwErr = passwordProblem(t, password, inv.email);
+  if (pwErr) return { error: pwErr };
+  if (password !== confirm) return { error: t("auth.msg.pwMismatch") };
+  if (fd.get("acceptTerms") !== "on") return { error: t("users.link.acceptTerms") };
+  if (await db.user.findUnique({ where: { email: inv.email }, select: { id: true } })) return { error: t("users.link.emailAccount") };
+  if (await db.user.findUnique({ where: { mobile: p.mobile }, select: { id: true } })) return { error: t("users.link.mobileAccount") };
+  if (!(await consumeInvite(inv.id))) return { error: t("users.link.used") };
+  const marketing = fd.get("marketing") === "on";
+  const now = new Date();
+  const locale = await getLocale();
+  const user = await db.user.create({
+    data: { role: "PATIENT", name: `${p.firstName} ${p.lastName ?? ""}`.trim(), email: inv.email, mobile: p.mobile, locale, emailVerifiedAt: now, passwordHash: await bcrypt.hash(password, BCRYPT_COST) },
+  });
+  await db.$transaction([
+    db.patient.update({ where: { id: p.id }, data: { userId: user.id, consentAt: now, termsVersion: POLICY_VERSIONS.terms, privacyVersion: POLICY_VERSIONS.privacy } }),
+    db.consent.create({ data: { patientId: p.id, mobile: p.mobile, type: "TERMS", granted: true, source: "INVITATION", version: POLICY_VERSIONS.terms, createdAt: now } }),
+    db.consent.create({ data: { patientId: p.id, mobile: p.mobile, type: "PRIVACY_POLICY", granted: true, source: "INVITATION", version: POLICY_VERSIONS.privacy, createdAt: now } }),
+    db.consent.create({ data: { patientId: p.id, mobile: p.mobile, type: "MARKETING", granted: marketing, source: "INVITATION", createdAt: now } }),
+  ]);
+  await linkGuestRecords(p.id, user.id, inv.email);
+  if (marketing) await (await import("@/lib/marketing")).setPatientMarketing(user.id, true, "INVITATION");
+  await audit({ uid: user.id, role: "PATIENT" }, "PATIENT_INVITE_ACCEPTED", "Patient", p.id, { inviteId: inv.id, marketing });
+  redirect("/login?activated=1");
+}
+
+/** A new staff member accepts their invitation: sets a password, and the waiting account is switched on. */
+export async function acceptStaffInvite(_: AuthState, fd: FormData): Promise<AuthState> {
+  const t = await getT();
+  const wait = await limited("passwordReset");
+  if (wait) return { error: t("messages.slowDown", { minutes: Math.ceil(wait / 60) }) };
+  const { consumeInvite, findInvite } = await import("@/lib/invitations");
+  const { INVITED_PASSWORD } = await import("@/lib/comm-rules");
+  const found = await findInvite(str(fd, "token"), "STAFF");
+  if ("error" in found) return { error: t(`users.link.${found.error}`) };
+  const { inv } = found;
+  const u = inv.userId ? await db.user.findUnique({ where: { id: inv.userId } }) : null;
+  // Only the waiting account it was sent for, still waiting, with the same email and role.
+  if (!u || u.passwordHash !== INVITED_PASSWORD || u.active || u.email !== inv.email || u.role !== inv.role || u.role === "PATIENT") return { error: t("users.link.invalid") };
+  const password = String(fd.get("password") ?? ""), confirm = String(fd.get("confirmPassword") ?? "");
+  const pwErr = passwordProblem(t, password, u.email);
+  if (pwErr) return { error: pwErr };
+  if (password !== confirm) return { error: t("auth.msg.pwMismatch") };
+  if (fd.get("acceptTerms") !== "on") return { error: t("users.link.acceptStaffTerms") };
+  if (!(await consumeInvite(inv.id))) return { error: t("users.link.used") };
+  await db.user.update({
+    where: { id: u.id },
+    data: { passwordHash: await bcrypt.hash(password, BCRYPT_COST), active: true, emailVerifiedAt: new Date(), sessionVersion: { increment: 1 }, locale: u.locale ?? (await getLocale()) },
+  });
+  await audit({ uid: u.id, role: u.role as never }, "STAFF_INVITE_ACCEPTED", "User", u.id, { role: u.role });
+  await (await import("@/lib/security-alerts")).securityAlert("staff invitation accepted", `${u.name} accepted their invitation and can now sign in as ${u.role}.`);
+  redirect("/staff-login?invited=1");
 }

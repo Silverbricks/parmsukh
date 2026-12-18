@@ -36,7 +36,11 @@ export type Permission =
   // source record and consent register (identity); privacy / identity-risk review; clinical review; final approval and
   // publishing. Privacy Centre cases and the Privacy Incident Centre. Marketing, SEO and content writers never see sources.
   | "stories:edit" | "stories:source" | "stories:privacy" | "stories:clinical" | "stories:publish"
-  | "privacy:cases" | "privacy:incidents";
+  | "privacy:cases" | "privacy:incidents"
+  // Platform enhancement P2/P3 (18 Dec 2026). comms:send: the Communication Centre (individual and group messages that are
+  // not marketing). marketing:manage: templates, campaigns and promotions (drafts; aggregate numbers only, never patient
+  // lists). marketing:approve: approving a campaign or promotion before it is sent or shown (never the person who wrote it).
+  | "comms:send" | "marketing:manage" | "marketing:approve";
 
 const ADMIN_ALL: Permission[] = [
   "admin:access", "doctors:manage", "staff:manage", "clinic:manage", "products:manage",
@@ -45,6 +49,7 @@ const ADMIN_ALL: Permission[] = [
   "translations:edit", "languages:manage", "private:manage", "private:identity", "urls:manage",
   "notifications:manage", "practitioners:verify", "audit:export", "content:publish", "site:manage", "seo:manage", "content:editAll",
   "stories:edit", "stories:source", "stories:privacy", "stories:clinical", "stories:publish", "privacy:cases", "privacy:incidents",
+  "comms:send", "marketing:manage", "marketing:approve",
 ];
 
 export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
@@ -52,7 +57,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   // Private enquiries are limited to the Super Admin and Enquiry Coordinators (least privilege, SRS §7).
   DOCTOR_ADMIN: ADMIN_ALL.filter((p) => p !== "audit:view" && p !== "audit:export" && p !== "countries:manage" && p !== "languages:manage" && p !== "urls:manage" && p !== "seo:manage" && p !== "notifications:manage" && !p.startsWith("private:") && !p.startsWith("privacy:") && p !== "stories:source" && p !== "stories:privacy" && p !== "stories:publish"),
   DOCTOR: ["doctor:panel"],
-  RECEPTIONIST: ["admin:access", "appointments:manage", "patients:read", "patients:create"],
+  RECEPTIONIST: ["admin:access", "appointments:manage", "patients:read", "patients:create", "comms:send"],
   STORE_MANAGER: ["admin:access", "products:manage"],
   ORDER_MANAGER: ["admin:access", "orders:manage"],
   CONTENT_REVIEWER: ["admin:access", "content:edit", "content:editAll", "content:review", "content:publish", "site:manage", "products:approve", "translations:edit", "stories:edit", "stories:clinical"],
@@ -76,6 +81,12 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   // Privacy Officer (Phase 16): privacy cases and incidents, the story consent register and source records, privacy and
   // identity-risk review. No clinical approval, publishing, patient registry, orders or content editing.
   PRIVACY_OFFICER: ["admin:access", "privacy:cases", "privacy:incidents", "stories:source", "stories:privacy", "audit:view"],
+  // P2 (18 Dec 2026). Customer Support: finds a patient's registration details (never clinical records) and sends them
+  // individual support messages; no staff accounts, marketing, orders management or clinical access.
+  CUSTOMER_SUPPORT: ["admin:access", "patients:read", "comms:send"],
+  // Marketing Team: templates, campaigns, promotions and newsletter drafts with aggregate counts only. No patient registry,
+  // no clinical data and no approving their own campaigns (marketing:approve stays with administrators).
+  MARKETING_MANAGER: ["admin:access", "marketing:manage"],
 };
 
 export function can(role: Role | undefined | null, perm: Permission) {
@@ -99,6 +110,7 @@ export const ROLE_LABELS: Record<Role, string> = {
   ORDER_MANAGER: "Order Manager", CONTENT_REVIEWER: "Clinical / Content Reviewer", ENQUIRY_COORDINATOR: "Enquiry Coordinator", PATIENT: "Patient",
   PLATFORM_ADMIN: "Platform Admin", VERIFICATION_TEAM: "Verification Team",
   CONTENT_WRITER: "Content Writer", CONTENT_ADMIN: "Content Administrator", SEO_MANAGER: "SEO Manager", PRIVACY_OFFICER: "Privacy Officer",
+  CUSTOMER_SUPPORT: "Customer Support", MARKETING_MANAGER: "Marketing Team",
 };
 
 /**

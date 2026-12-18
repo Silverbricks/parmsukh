@@ -287,6 +287,7 @@ model Patient {
   consents       Consent[]
   orders         Order[]
   family         FamilyMember[]
+  invites        AccountInvite[]
 }
 
 // People a patient account holder manages and books for (children, parents, other dependants).
@@ -1875,4 +1876,191 @@ model PrivacyIncidentEntry {
   kind       String // NOTE | CONTAINMENT | INVESTIGATION | ASSESSMENT | NOTIFICATION | STATUS | CLOSURE
   sealed     String
   createdAt  DateTime        @default(now())
+}
+
+// ───────────────────────── Platform enhancement P2/P3 (18 Dec 2026) ─────────────────────────
+
+// Invitations to activate a patient's online account (staff-registered patients) or to join as staff. A manually created
+// patient gets no login until they accept: the account is created only then. Single use and expiring; only a SHA-256
+// hash of the token is stored. A newer invitation for the same person revokes the older open one.
+model AccountInvite {
+  id          String    @id @default(cuid())
+  kind        String // PATIENT | STAFF
+  patientId   String?
+  patient     Patient?  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  userId      String? // STAFF: the waiting (switched-off) staff account
+  email       String
+  role        String? // STAFF: the role offered
+  channel     String    @default("EMAIL") // EMAIL | WHATSAPP
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  createdById String
+  createdAt   DateTime  @default(now())
+  batchId     String? // bulk invitations share a batch
+  sentAt      DateTime?
+  sendStatus  String    @default("NOT_SENT") // NOT_SENT | SENT | FAILED
+  sendError   String    @default("")
+  revokedAt   DateTime?
+  revokedById String?
+  acceptedAt  DateTime?
+
+  @@index([patientId])
+  @@index([userId])
+  @@index([kind, acceptedAt, revokedAt])
+}
+
+// Communication Centre: every message staff send to one person or a group, and the invitations it tracks. Each recipient
+// gets their own message (a group never sees who else received it). Recipients keep only a masked address and a hash.
+model CommMessage {
+  id            String          @id @default(cuid())
+  ref           String          @unique // MSG-XXXXXX
+  kind          String // INDIVIDUAL | BULK | INVITATION | CAMPAIGN
+  purpose       String          @default("TRANSACTIONAL") // TRANSACTIONAL | MARKETING
+  category      String          @default("GENERAL") // ACCOUNT | SUPPORT | ORDERS | APPOINTMENTS | GENERAL | INVITATION | MARKETING
+  channel       String // EMAIL | WHATSAPP | SMS
+  status        String          @default("DRAFT") // DRAFT | QUEUED | SENDING | SENT | PARTIAL | FAILED | CANCELLED
+  subject       String          @default("")
+  body          String          @default("") // never clinical details; {{variables}} are filled in per recipient
+  templateKey   String?
+  audience      String          @default("") // JSON description of the group, never a list of people
+  campaignId    String?
+  createdById   String
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  queuedAt      DateTime?
+  sentAt        DateTime?
+  cancelledAt   DateTime?
+  cancelledById String?
+  recipients    CommRecipient[]
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([campaignId])
+}
+
+model CommRecipient {
+  id                String      @id @default(cuid())
+  messageId         String
+  message           CommMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  userId            String?
+  patientId         String?
+  toMasked          String
+  toHash            String
+  status            String      @default("QUEUED") // QUEUED | SENDING | SENT | DELIVERED | FAILED | CANCELLED | SKIPPED
+  skipReason        String      @default("") // NO_CONSENT | SUPPRESSED | DUPLICATE | NOT_CONFIGURED | NO_ADDRESS
+  providerMessageId String?
+  error             String      @default("") // the provider's reason, never the message text
+  createdAt         DateTime    @default(now())
+  sentAt            DateTime?
+  deliveredAt       DateTime?
+
+  @@unique([messageId, toHash]) // never twice to the same address in one message
+  @@index([userId])
+  @@index([patientId])
+  @@index([providerMessageId])
+  @@index([toHash])
+}
+
+// ───────────────────────── Marketing Centre P4 (18 Dec 2026) ─────────────────────────
+
+// Message templates (email and WhatsApp). Marketing templates must carry {{unsubscribe_url}} (email) and never patient
+// IDs or health details. Every saved change keeps the previous text as a version. Approval by someone other than the
+// last editor; WhatsApp templates also need the provider's approval before they can be used.
+model MessageTemplate {
+  id             String                   @id @default(cuid())
+  key            String // e.g. monthly_newsletter
+  channel        String // EMAIL | WHATSAPP
+  purpose        String // TRANSACTIONAL | MARKETING
+  locale         String                   @default("en")
+  name           String
+  subject        String                   @default("")
+  body           String
+  ctaLabel       String                   @default("")
+  ctaUrl         String                   @default("")
+  status         String                   @default("DRAFT") // DRAFT | APPROVED | ARCHIVED
+  version        Int                      @default(1)
+  providerName   String                   @default("") // WhatsApp: the template name registered with Meta
+  providerStatus String                   @default("NOT_SUBMITTED") // NOT_SUBMITTED | PENDING | APPROVED | REJECTED
+  updatedById    String
+  approvedById   String?
+  approvedAt     DateTime?
+  createdAt      DateTime                 @default(now())
+  updatedAt      DateTime                 @updatedAt
+  versions       MessageTemplateVersion[]
+
+  @@unique([key, channel, locale])
+}
+
+model MessageTemplateVersion {
+  id         String          @id @default(cuid())
+  templateId String
+  template   MessageTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  version    Int
+  subject    String
+  body       String
+  ctaLabel   String
+  ctaUrl     String
+  savedById  String
+  createdAt  DateTime        @default(now())
+
+  @@unique([templateId, version])
+}
+
+// People who agreed to marketing: patients who said yes (account or invitation) and newsletter sign-ups (confirmed by
+// email first). Registering is never consent. Unsubscribing is final until a new, recorded yes.
+model MarketingContact {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  emailHash      String    @unique
+  name           String    @default("")
+  userId         String?   @unique
+  locale         String    @default("en")
+  country        String    @default("")
+  source         String // NEWSLETTER | ACCOUNT | INVITATION | REGISTRATION
+  consentAt      DateTime?
+  consentText    String    @default("") // the wording version the person agreed to
+  confirmedAt    DateTime? // newsletter sign-ups: email confirmed (double opt-in)
+  confirmToken   String?   @unique // hash of the confirmation token
+  unsubscribedAt DateTime?
+  unsubscribeVia String    @default("")
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([consentAt])
+}
+
+// Addresses never to market to again: unsubscribed, bounced, complained, or added by staff. Keyed by hash only.
+model MarketingSuppression {
+  id        String   @id @default(cuid())
+  emailHash String   @unique
+  reason    String // UNSUBSCRIBED | BOUNCED | COMPLAINED | MANUAL
+  createdAt DateTime @default(now())
+}
+
+// Campaigns: Draft → In review → Approved (by someone else, with compliance confirmed) → Scheduled → Sending → Sent.
+model Campaign {
+  id              String    @id @default(cuid())
+  ref             String    @unique // CMP-XXXXXX
+  name            String
+  type            String // EMAIL | NEWSLETTER | BLOG_PROMOTION | PRODUCT_PROMOTION | EDUCATIONAL | SEASONAL | WHATSAPP
+  channel         String    @default("EMAIL")
+  templateId      String
+  templateVersion Int       @default(0)
+  segment         String // JSON {source, locale?, country?}
+  status          String    @default("DRAFT")
+  scheduledAt     DateTime?
+  claims          String    @default("") // words flagged for compliance review
+  complianceNote  String    @default("")
+  createdById     String
+  submittedAt     DateTime?
+  reviewedById    String?
+  reviewNote      String    @default("")
+  approvedById    String?
+  approvedAt      DateTime?
+  messageId       String?   @unique // the Communication Centre message that carried it
+  audienceCount   Int       @default(0)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([status, scheduledAt])
 }

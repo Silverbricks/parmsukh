@@ -86,5 +86,29 @@
   "button": "Open PARMSUKH to enter the code",
   "once": "The code works once and expires in {minutes} minutes.",
   "never": "Never share it: PARMSUKH staff will never ask you for it."
+ },
+ "patientInvite": {
+  "subject": "Activate your PARMSUKH online account",
+  "preheader": "Set your own password to start using your account.",
+  "heading": "Your PARMSUKH account is ready to activate",
+  "body": "PARMSUKH has registered you and invited you to use your online account for appointments, orders and messages.",
+  "body2": "Use the button to set your own password and accept the Terms and Privacy Policy. Nobody at PARMSUKH ever sees your password.",
+  "button": "Activate my account",
+  "validFor": "This link can be used once and is valid for {validFor}."
+ },
+ "staffInvite": {
+  "subject": "You are invited to the PARMSUKH staff portal",
+  "preheader": "Set your password to activate your staff account.",
+  "heading": "Join the PARMSUKH team",
+  "body": "An administrator has invited you to the PARMSUKH staff portal.",
+  "body2": "Use the button to set your own password. At your first sign-in you will also set up two-step verification.",
+  "button": "Accept invitation",
+  "validFor": "This link can be used once and is valid for {validFor}."
+ },
+ "unsubscribe": "To stop these emails, open:",
+ "newsletter": {
+  "subject": "Confirm your newsletter sign-up",
+  "body": "Someone (we hope you) asked to receive the PARMSUKH newsletter at this address.\n\nPress the button to confirm. If this was not you, ignore this email and nothing will be sent.",
+  "button": "Confirm sign-up"
  }
 }
