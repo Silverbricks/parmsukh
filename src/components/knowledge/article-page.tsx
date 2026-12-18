@@ -10,6 +10,8 @@ import { referenceList } from "@/lib/knowledge";
 import { ArticleBody, KnowledgeDisclaimer } from "@/components/knowledge/article-body";
 import { Breadcrumbs, SafetyBanner, jsonLdScript } from "@/components/knowledge/chrome";
 import { EnglishOnlyNote } from "@/components/english-only";
+import { mediaPicture } from "@/lib/media";
+import { mediaPath } from "@/lib/media-rules";
 import { PrintButton } from "@/components/print-button";
 import { articleHref, knowledgeCategoryHref, parseFacts, type KnowledgeSystem } from "@/lib/knowledge-systems";
 import { localEmergency, systemChrome, PrivateHelpCard } from "./system-chrome";
@@ -29,6 +31,7 @@ export async function KnowledgeArticleView({ system, slug }: { system: Knowledge
   const [t, a, locale] = await Promise.all([getT(), getKnowledgeArticle(slug, system), getLocale()]);
   if (!a) notFound();
   const intl = LOCALES[locale].intl;
+  const picture = await mediaPicture(a.imageName);
   const chrome = systemChrome(system, t);
   // Men's Health: "Request confidential help" starts with this page's concern already chosen.
   const askHref = system === "MENS_HEALTH" ? `${chrome.askHref}?concern=${a.slug}` : chrome.askHref;
@@ -71,9 +74,9 @@ export async function KnowledgeArticleView({ system, slug }: { system: Knowledge
             {a.reviewDue && <div><dt className="inline">{t("knowledge.article.nextReview")}: </dt><dd className="inline">{date(new Date(`${a.reviewDue}T12:00:00Z`))}</dd></div>}
           </dl>
           <div className="mt-4"><SafetyBanner t={t} number={emergency} textKey={chrome.safetyKey} /></div>
-          {a.imageName && (
+          {picture && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={`/api/knowledge/image/${a.imageName}`} alt={a.imageAlt} className="mt-6 w-full rounded-xl object-cover" loading="lazy" />
+            <img src={`${mediaPath(picture.id)}?v=${picture.version}`} alt={a.imageAlt} className="mt-6 w-full rounded-xl object-cover" loading="lazy" />
           )}
           {toc.length > 2 && (
             <nav aria-label={t("knowledge.article.onThisPage")} className="no-print mt-6 rounded-xl border border-ivory-200 bg-ivory-50 p-4 lg:hidden">

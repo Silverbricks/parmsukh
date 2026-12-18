@@ -9,7 +9,7 @@ export const PERMISSION_GROUPS: { key: string; perms: Permission[] }[] = [
   { key: "portal", perms: ["admin:access", "doctor:panel", "patient:portal"] },
   { key: "patients", perms: ["patients:read", "patients:create", "patients:manage", "appointments:manage", "comms:send"] },
   { key: "privacy", perms: ["private:manage", "private:identity", "privacy:cases", "privacy:incidents", "stories:source", "stories:privacy", "stories:clinical", "stories:edit", "stories:publish"] },
-  { key: "content", perms: ["content:edit", "content:editAll", "content:review", "content:publish", "site:manage", "translations:edit", "languages:manage", "seo:manage", "urls:manage"] },
+  { key: "content", perms: ["content:edit", "content:editAll", "content:review", "content:publish", "site:manage", "translations:edit", "languages:manage", "seo:manage", "urls:manage", "media:manage"] },
   { key: "store", perms: ["products:manage", "products:approve", "orders:manage", "countries:manage"] },
   { key: "marketing", perms: ["marketing:manage", "marketing:approve", "notifications:manage"] },
   { key: "practitioners", perms: ["doctors:manage", "practitioners:verify"] },

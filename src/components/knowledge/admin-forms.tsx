@@ -14,12 +14,12 @@ export const kStatus = (a: { status: string; publishAt?: Date | null }) => (a.st
 type Cat = { id: string; name: string };
 type Art = {
   id: string; slug: string; categoryId: string; title: string; summary: string; body: string; seoTitle: string; seoDescription: string;
-  references: string; related: string; imageAlt: string; sort: number; publishAt: Date | null; facts?: string;
+  references: string; related: string; imageAlt: string; imageName?: string | null; sort: number; publishAt: Date | null; facts?: string;
 };
 
 const toLocalInput = (d: Date | null) => (d ? new Date(d.getTime() + 330 * 60000).toISOString().slice(0, 16) : "");
 
-export function ArticleForm({ t, a, cats, others, base }: { t: T; a?: Art; cats: Cat[]; others: { slug: string; title: string }[]; base: string }) {
+export function ArticleForm({ t, a, cats, others, base, media = [] }: { t: T; a?: Art; cats: Cat[]; others: { slug: string; title: string }[]; base: string; media?: [string, string][] }) {
   const rel = new Set((a?.related ?? "").split(",").filter(Boolean));
   return (
     <ActionForm action={saveArticle} submit={a ? t("adminKnowledge.save") : t("adminKnowledge.create")}>
@@ -48,7 +48,9 @@ export function ArticleForm({ t, a, cats, others, base }: { t: T; a?: Art; cats:
         <Field label={t("adminKnowledge.f.seoTitle")} name="seoTitle" defaultValue={a?.seoTitle} />
         <Field label={t("adminKnowledge.f.publishAt")} name="publishAt" type="datetime-local" defaultValue={toLocalInput(a?.publishAt ?? null)} />
         <Area label={t("adminKnowledge.f.seoDescription")} name="seoDescription" rows={2} defaultValue={a?.seoDescription} className="md:col-span-2" />
-        <Field label={t("adminKnowledge.f.imageAlt")} name="imageAlt" defaultValue={a?.imageAlt} className="md:col-span-2" />
+        {/* The main picture comes from the media library (public website pictures). */}
+        <Select label={t("adminKnowledge.f.image")} name="imageName" options={media} defaultValue={a?.imageName ?? ""} />
+        <Field label={t("adminKnowledge.f.imageAlt")} name="imageAlt" defaultValue={a?.imageAlt} hint={t("adminKnowledge.f.imageAltHint")} />
       </div>
       {others.length > 0 && (
         <fieldset className="rounded-lg border border-ivory-200 p-4">

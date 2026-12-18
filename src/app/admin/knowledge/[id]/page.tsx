@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { mediaOptions } from "@/lib/media";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
@@ -21,11 +22,12 @@ export default async function KnowledgeArticleAdmin({ params, searchParams }: { 
   const intl = LOCALES[locale].intl;
   const a = await db.knowledgeArticle.findUnique({ where: { id }, include: { category: { select: { slug: true, section: true } } } });
   if (!a) notFound();
-  const [cats, others, history, countries] = await Promise.all([
+  const [cats, others, history, countries, media] = await Promise.all([
     db.knowledgeCategory.findMany({ where: { system: a.system }, orderBy: { sort: "asc" }, select: { id: true, name: true } }),
     db.knowledgeArticle.findMany({ where: { id: { not: id }, system: a.system }, orderBy: { title: "asc" }, select: { slug: true, title: true } }),
     can(s.role, "audit:view") || can(s.role, "content:review") ? db.auditLog.findMany({ where: { entity: "KnowledgeArticle", entityId: id }, orderBy: { createdAt: "desc" }, take: 20, include: { user: { select: { name: true } } } }) : [],
     helpCountries(intl),
+    mediaOptions(),
   ]);
   const editable = isKnowledgeEditable(a.status) && canEditItem(s.role, s.uid, a.authorId);
   return (
@@ -34,7 +36,7 @@ export default async function KnowledgeArticleAdmin({ params, searchParams }: { 
       {restored === "1" && <p className="rounded-lg bg-forest-50 p-4 text-sm text-forest-900" role="status" data-testid="revision-restored">{t("adminCms.rev.restored")}</p>}
       <Workflow t={t} kind="article" s={s} intl={intl} item={a} problems={articleProblems(a, { forPublish: true })} />
       {can(s.role, "content:editAll") && <AddressEditor entity="KnowledgeArticle" id={a.id} slug={a.slug} path={articleHref(a.system, a)} />}
-      {editable && <div className="card"><ArticleForm t={t} a={a} cats={cats} others={others} base={knowledgeHref(a.system)} /></div>}
+      {editable && <div className="card"><ArticleForm t={t} a={a} cats={cats} others={others} base={knowledgeHref(a.system)} media={media} /></div>}
       <section className="card" data-testid="article-preview">
         <h2 className="section-title mb-3">{t("adminKnowledge.preview")}</h2>
         <h1 className="text-3xl font-semibold">{a.title}</h1>

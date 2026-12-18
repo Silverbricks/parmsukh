@@ -8,7 +8,7 @@ const ALLOWED: Record<string, string> = { "application/pdf": "pdf", "image/jpeg"
 export const MAX_UPLOAD = 10 * 1024 * 1024;
 
 // Magic-byte check so a renamed executable can't be uploaded as a "PDF".
-function sniff(buf: Buffer) {
+export function sniff(buf: Buffer) {
   if (buf.subarray(0, 4).toString() === "%PDF") return "application/pdf";
   if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return "image/jpeg";
   if (buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "image/png";
@@ -146,4 +146,14 @@ export async function storeSealedVideo(file: File | null) {
   const storedName = `${randomBytes(16).toString("hex")}.enc`;
   await writeFile(path.join(DIR, storedName), sealBytes(raw));
   return { storedName, mime: "video/mp4", size: raw.length, fileName: "video.mp4" } as const;
+}
+
+/** Writes bytes already checked and processed by the caller (for example the media library) under a new random name. */
+export async function storeCheckedBuffer(buf: Buffer, mime: string) {
+  const ext = ALLOWED[mime];
+  if (!ext || ext === "pdf") throw new Error("bad type");
+  await mkdir(DIR, { recursive: true });
+  const storedName = `${randomBytes(16).toString("hex")}.${ext}`;
+  await writeFile(path.join(DIR, storedName), buf);
+  return storedName;
 }

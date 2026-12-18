@@ -30,7 +30,8 @@
     "payments": "Online payments",
     "communications": "Communication Centre",
     "marketing": "Marketing Centre",
-    "roles": "Roles & permissions"
+    "roles": "Roles & permissions",
+    "media": "Media library"
   },
   "role": {
     "SUPER_ADMIN": "Super Admin",

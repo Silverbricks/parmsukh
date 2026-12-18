@@ -71,6 +71,11 @@ export async function saveArticle(_: FormState, fd: FormData): Promise<FormState
   const categoryId = str(fd, "categoryId");
   const category = categoryId ? await db.knowledgeCategory.findUnique({ where: { id: categoryId } }) : null;
   if (!category) return { error: t("adminKnowledge.categoryRequired") };
+  // Main picture: a media library asset (or none). Without its own description it uses the library's.
+  const imageId = str(fd, "imageName");
+  const media = imageId ? await db.mediaAsset.findUnique({ where: { id: imageId }, select: { id: true, alt: true } }) : null;
+  if (imageId && !media) return { error: t("adminKnowledge.imageMissing") };
+  const imageFields = { imageName: media?.id ?? null, imageAlt: media ? data.imageAlt || media.alt : data.imageAlt };
   // An article belongs to its category's system (Homoeopathy, Natural Wellness, …).
   const system = category.system;
   if (!data.title || !data.summary || !data.body) return { error: t("adminKnowledge.required") };
@@ -84,7 +89,7 @@ export async function saveArticle(_: FormState, fd: FormData): Promise<FormState
     if (!canEditItem(s.role, s.uid, a.authorId)) return { error: t("adminCms.notYours") };
     const before = await articlePaths({ id });
     await saveRevision("KnowledgeArticle", a, s);
-    const r = await db.knowledgeArticle.updateMany({ where: { id, status: a.status, updatedAt: a.updatedAt }, data: { ...data, categoryId, system, ...author } });
+    const r = await db.knowledgeArticle.updateMany({ where: { id, status: a.status, updatedAt: a.updatedAt }, data: { ...data, ...imageFields, categoryId, system, ...author } });
     if (!r.count) return { error: t("adminKnowledge.changed") };
     await recordMoves(before, await articlePaths({ id }), s);
     await audit(s, "KNOWLEDGE_ARTICLE_UPDATED", "KnowledgeArticle", id);
@@ -94,7 +99,7 @@ export async function saveArticle(_: FormState, fd: FormData): Promise<FormState
   const slug = str(fd, "slug").toLowerCase();
   if (!SLUG.test(slug) || slug.length > 80 || RESERVED_SLUGS.has(slug)) return { error: t("adminKnowledge.slugBad") };
   if (await slugTaken("KnowledgeArticle", slug)) return { error: t("adminKnowledge.slugTaken") };
-  const a = await db.knowledgeArticle.create({ data: { ...data, slug, categoryId, system, ...author } });
+  const a = await db.knowledgeArticle.create({ data: { ...data, ...imageFields, slug, categoryId, system, ...author } });
   await audit(s, "KNOWLEDGE_ARTICLE_CREATED", "KnowledgeArticle", a.id, { slug });
   redirect(`/admin/knowledge/${a.id}`);
 }

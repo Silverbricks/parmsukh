@@ -2094,3 +2094,27 @@ model RoleChange {
 
   @@index([roleKey, createdAt])
 }
+
+// Media library (master command phase 4, 18 Dec 2026): public website images (never patient photos), processed on upload
+// (resized, recompressed, metadata removed). Replacing keeps the id, so every page using it shows the new picture. An asset
+// in use cannot be deleted; usage is worked out from the places that reference it (see src/lib/media.ts).
+model MediaAsset {
+  id           String   @id @default(cuid())
+  storedName   String   @unique
+  mime         String
+  size         Int
+  originalSize Int
+  width        Int      @default(0)
+  height       Int      @default(0)
+  originalName String   @default("")
+  title        String
+  alt          String   @default("")
+  tags         String   @default("") // ",tag one,tag two," (lower case, wrapped in commas for exact search)
+  version      Int      @default(1)
+  uploadedById String
+  updatedById  String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([createdAt])
+}
