@@ -35,8 +35,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         {/* Latin brand fonts plus Noto for Devanagari (Hindi) and Gurmukhi (Punjabi). The browser downloads a script's font only when that script appears. */}
+        {/* precedence makes React 19 manage it as a stylesheet resource: without it the link was sometimes hydrated as a plain
+            element while the font CSS was still loading, and React threw a hydration error (#418) about 1 load in 50 on staging. */}
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gurmukhi:wght@400;500;600;700&display=swap" />
+        <link rel="stylesheet" precedence="default" href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gurmukhi:wght@400;500;600;700&display=swap" />
       </head>
       <body>
         <I18nProvider locale={locale} messages={messages} active={choices}>
