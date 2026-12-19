@@ -15,7 +15,7 @@ test("blog posts live at /blogs/{slug}; the hub at /blogs is a public page", () 
 });
 
 const { knowledgeActionProblem, allowedKnowledgeActions, KNOWLEDGE_ACTIONS } = await import("../../src/lib/knowledge.ts");
-const { readingMinutes, slugFromTitle, freeSlug, normaliseBlogTags, tagList, matchesSearch, shareLinks, reviewOverdue } = await import("../../src/lib/blog.ts");
+const { blogDate, readingMinutes, slugFromTitle, freeSlug, normaliseBlogTags, tagList, matchesSearch, shareLinks, reviewOverdue } = await import("../../src/lib/blog.ts");
 const { BLOG_CATEGORIES, BLOG_CATEGORIES_HI, BLOG_CATEGORIES_PA } = await import("../../prisma/knowledge/blog-categories.ts");
 const { ROLE_PERMISSIONS, isLockedPermission, EDITABLE_PERMISSIONS } = await import("../../src/lib/rbac.ts");
 
@@ -91,6 +91,9 @@ test("the twelve approved categories, in order, with drafts in Hindi and Punjabi
 
 test("reading time, tags, web addresses, search, share links and review dates", async () => {
   assert.equal(readingMinutes(""), 1);
+  // Staging acceptance (19 Dec 2026): a post published at 23:42 UTC on 18 Dec is 19 Dec in India, on the list and the post page alike.
+  assert.equal(blogDate(new Date("2026-12-18T23:42:00Z")), "19 Dec 2026");
+  assert.equal(blogDate(new Date("2026-12-18T10:00:00Z")), "18 Dec 2026");
   assert.equal(readingMinutes(Array(1000).fill("word").join(" ")), 5);
   assert.equal(readingMinutes("## Heading\n\n- item\n!> note"), 1);
   assert.equal(normaliseBlogTags(" Sleep, WINTER ,sleep,,"), ",sleep,winter,");

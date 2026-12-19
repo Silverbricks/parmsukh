@@ -13,7 +13,7 @@ import { conditionCategoryHref } from "@/lib/url-map";
 import { FilterChip, PAGE_CLASS, PageHero } from "@/components/page-hero";
 
 
-const link = (href: string) => (s: string) => <Link href={href} className="underline">{s}</Link>;
+const link = (href: string) => function RichLink(s: string) { return <Link href={href} className="underline">{s}</Link>; };
 
 /**
  * The conditions A–Z (/conditions) and a category's page (/conditions/category/{slug}, URL SRS). Search words

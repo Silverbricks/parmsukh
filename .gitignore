@@ -12,3 +12,4 @@ test-results/
 playwright-report/
 tmp-*.log
 /tmp-staging
+/test-results-staging

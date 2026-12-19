@@ -111,12 +111,13 @@ async function reuseSession(page: Page, email: string, expectUrl: RegExp): Promi
   return false;
 }
 
-export async function staffLogin(page: Page, email: string, role: string, expectUrl: RegExp = /\/(admin|practitioner)/) {
+// The staging journey passes the staging TEST accounts' password; browser tests use the per-role default.
+export async function staffLogin(page: Page, email: string, role: string, expectUrl: RegExp = /\/(admin|practitioner)/, password = `${role.toLowerCase()} test passphrase`) {
   await page.context().clearCookies();
   if (await reuseSession(page, email, expectUrl)) return;
   await page.goto("/staff-login");
   await page.fill("input[name=email]", email);
-  await page.fill("input[name=password]", `${role.toLowerCase()} test passphrase`);
+  await page.fill("input[name=password]", password);
   await submitStaffLogin(page, email, expectUrl);
   fs.mkdirSync(SESSION_DIR, { recursive: true });
   fs.writeFileSync(sessionFile(email), JSON.stringify(await page.context().cookies()));

@@ -19,7 +19,7 @@ import { ORDER_STATUSES, SERVICES, SYSTEMS, MODES, MIN_PASSWORD } from "@/lib/co
 import { AGE_SUITABILITY, HANDLE_TYPES, PRODUCT_ACTIONS, REVIEWED_FIELDS, SUPPORT_LEVELS, checkProductAction, productProblems, type ProductAction } from "@/lib/catalog";
 import { can, canManageRole, isAssignableRole } from "@/lib/rbac";
 import { INVITED_PASSWORD } from "@/lib/comm-rules";
-import { fmtDate, num, optStr, str } from "@/lib/format";
+import { num, optStr, str } from "@/lib/format";
 import type { Role } from "@/lib/session";
 import type { FormState } from "./auth";
 import { getT, getTFor } from "@/i18n/server";

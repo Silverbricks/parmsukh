@@ -2,7 +2,6 @@ import Link from "next/link";
 import { getT } from "@/i18n/server";
 import { findInvite } from "@/lib/invitations";
 import { roleName } from "@/lib/rbac";
-import type { Role } from "@/lib/session";
 import { AcceptInviteForm } from "../../activate/[token]/form";
 
 export const dynamic = "force-dynamic";

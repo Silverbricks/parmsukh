@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { getT } from "@/i18n/server";
-import { KnowledgeDisclaimer } from "@/components/knowledge/article-body";
 
 export async function generateMetadata() {
   const t = await getT();

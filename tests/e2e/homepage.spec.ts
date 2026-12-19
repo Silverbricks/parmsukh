@@ -101,8 +101,28 @@ test("homepage and blog fit phone, tablet and desktop screens without sideways s
       await page.goto(path);
       const [scroll, inner] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
       expect(scroll, `${path} at ${width}px`).toBeLessThanOrEqual(inner);
+      // Staging acceptance D4 (19 Dec 2026): the breadcrumb and header keep the page margin, never touching the edge.
+      if (path === "/blogs") {
+        const crumb = await page.getByTestId("breadcrumbs").boundingBox();
+        const hero = await page.getByTestId("blog-hero").boundingBox();
+        expect([crumb!.x >= 12, hero!.x >= 12, hero!.x + hero!.width <= width - 12], `/blogs margins at ${width}px`).toEqual([true, true, true]);
+      }
     }
   }
+});
+
+test("the site icon is served from the PARMSUKH wordmark artwork, so browsers log no missing favicon", async ({ page, request }) => {
+  for (const [path, type] of [["/favicon.ico", "image/x-icon"], ["/icon.png", "image/png"], ["/apple-icon.png", "image/png"]]) {
+    const res = await request.get(path);
+    expect([path, res.status(), res.headers()["content-type"]]).toEqual([path, 200, type]);
+  }
+  const errors: string[] = [];
+  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  await page.goto("/blogs");
+  await expect(page.locator("head link[rel=icon]").first()).toHaveAttribute("href", /icon/);
+  await expect(page.locator("head link[rel=apple-touch-icon]")).toHaveCount(1);
+  await page.waitForLoadState("networkidle");
+  expect(errors).toEqual([]);
 });
 
 test("two administrators: a save or publish based on an outdated draft is refused, so nobody overwrites another unseen", async ({ browser }) => {

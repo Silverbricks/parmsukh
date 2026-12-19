@@ -15,7 +15,7 @@ import { openAddress, readAddressForm, readMobile, sealAddress, storeAddress } f
 import { POLICY_VERSIONS, isGender, isTitle, readConcerns } from "@/lib/registry-rules";
 import { sealText } from "@/lib/secure-data";
 import {
-  CODE_LIMIT, CODE_TTL_MIN, PENDING_REGISTRATION_MIN, checkCode, codeWait, consumeCode, issueCode, lastCodeData, revokeCodes,
+  CODE_TTL_MIN, PENDING_REGISTRATION_MIN, checkCode, codeWait, consumeCode, issueCode, lastCodeData, revokeCodes,
   type CodeProblem, type TokenPurpose,
 } from "@/lib/tokens";
 import { getLocale, getT } from "@/i18n/server";

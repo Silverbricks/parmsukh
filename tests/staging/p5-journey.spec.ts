@@ -7,7 +7,7 @@ import { execFile } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import { submitStaffLogin } from "../e2e/staff";
+import { staffLogin } from "../e2e/staff";
 
 const PASSWORD = process.env.STAGING_TEST_PASSWORD ?? "";
 const HOST = process.env.STAGING_SSH_HOST ?? "", KEY = process.env.STAGING_SSH_KEY ?? "";
@@ -45,12 +45,11 @@ test.beforeAll(async () => {
 test.afterAll(() => clearInterval(timer));
 
 const errors: string[] = [];
+// Each role signs in once (password + second step) and its session is reused afterwards, as in the browser suite:
+// all tunnelled requests come from one address, and staff sign-in allows 10 attempts per address in 15 minutes.
+// The server re-checks every reused session, so an ended one leads to a full sign-in.
 async function login(page: Page, who: "content-writer" | "content-admin" | "content-reviewer") {
-  await page.context().clearCookies();
-  await page.goto("/staff-login");
-  await page.fill("input[name=email]", `test-${who}@example.com`);
-  await page.fill("input[name=password]", PASSWORD);
-  await submitStaffLogin(page, `test-${who}@example.com`, /\/admin/);
+  await staffLogin(page, `test-${who}@example.com`, who, /\/admin/, PASSWORD);
 }
 const wf = (page: Page) => page.getByTestId("knowledge-workflow");
 const status = (page: Page) => page.getByTestId("knowledge-status");

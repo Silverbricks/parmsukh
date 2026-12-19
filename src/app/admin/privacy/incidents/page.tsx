@@ -19,9 +19,9 @@ export default async function Incidents() {
     <div className="space-y-6" data-testid="incidents">
       <PageHeader title="Privacy incidents" sub={`Suspected data breaches. Under the Notifiable Data Breaches scheme an assessment should be finished within ${NDB_ASSESS_DAYS} days of becoming aware; take legal advice on notification.`} />
       {rows.length ? (
-        <table className="table card"><thead><tr><th>Incident</th><th>Title</th><th>Severity</th><th>Status</th><th>Discovered</th><th>Assessment due</th><th>NDB decision</th></tr></thead>
+        <div className="card overflow-x-auto"><table className="table"><thead><tr><th>Incident</th><th>Title</th><th>Severity</th><th>Status</th><th>Discovered</th><th>Assessment due</th><th>NDB decision</th></tr></thead>
           <tbody>{rows.map((i) => <tr key={i.id}><td className="font-mono"><Link href={`/admin/privacy/incidents/${i.id}`} className="underline">{i.ref}</Link></td><td>{i.title}</td><td>{label(i.severity)}</td><td>{label(i.status)}</td><td>{fmtDateTime(i.discoveredAt)}</td>
-            <td className={!i.ndbDecision && i.assessDueAt.getTime() < now ? "font-semibold text-red-700" : ""}>{fmtDateTime(i.assessDueAt)}</td><td>{i.ndbDecision ? label(i.ndbDecision) : "—"}</td></tr>)}</tbody></table>
+            <td className={!i.ndbDecision && i.assessDueAt.getTime() < now ? "font-semibold text-red-700" : ""}>{fmtDateTime(i.assessDueAt)}</td><td>{i.ndbDecision ? label(i.ndbDecision) : "—"}</td></tr>)}</tbody></table></div>
       ) : <Empty>No incidents recorded.</Empty>}
       <section className="card" data-testid="new-incident">
         <h2 className="section-title">Record an incident</h2>

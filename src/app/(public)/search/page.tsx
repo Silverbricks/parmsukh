@@ -22,7 +22,7 @@ const TAKE = 8;
 
 export default async function SiteSearch({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const t = await getT();
-  const link = (href: string) => (s: string) => <Link href={href} className="underline">{s}</Link>;
+  const link = (href: string) => function RichLink(s: string) { return <Link href={href} className="underline">{s}</Link>; };
   const q = (await searchParams).q?.trim().slice(0, 80) ?? "";
   const country = await db.country.findUnique({ where: { code: DEFAULT_COUNTRY } });
   const live = (f: "libraryEnabled" | "storeEnabled" | "equipmentEnabled") => !!country?.enabled && !!country[f];

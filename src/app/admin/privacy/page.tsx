@@ -27,9 +27,9 @@ export default async function PrivacyCases({ searchParams }: { searchParams: Pro
         <Link href="/admin/privacy/incidents" className="btn-outline btn-sm">Privacy incidents</Link>
       </form>
       {rows.length ? (
-        <table className="table card"><thead><tr><th>Case</th><th>Kind</th><th>Status</th><th>Account</th><th>Opened</th><th>Reply due</th></tr></thead>
+        <div className="card overflow-x-auto"><table className="table"><thead><tr><th>Case</th><th>Kind</th><th>Status</th><th>Account</th><th>Opened</th><th>Reply due</th></tr></thead>
           <tbody>{rows.map((c) => <tr key={c.id}><td className="font-mono"><Link href={`/admin/privacy/${c.id}`} className="underline">{c.ref}</Link></td><td>{label(c.kind)}</td><td>{label(c.status)}</td><td>{c.userId ? "member" : "guest"}</td><td>{fmtDateTime(c.createdAt)}</td>
-            <td className={c.dueAt && c.dueAt.getTime() < now && c.status !== "RESOLVED" ? "font-semibold text-red-700" : ""}>{c.dueAt ? fmtDateTime(c.dueAt) : "—"}</td></tr>)}</tbody></table>
+            <td className={c.dueAt && c.dueAt.getTime() < now && c.status !== "RESOLVED" ? "font-semibold text-red-700" : ""}>{c.dueAt ? fmtDateTime(c.dueAt) : "—"}</td></tr>)}</tbody></table></div>
       ) : <Empty>No cases.</Empty>}
     </div>
   );

@@ -12,6 +12,8 @@ export async function Banners({ placement }: { placement: BannerPlacement }) {
     <div className="mt-6 grid gap-4 md:grid-cols-2" data-testid={`banners-${placement}`}>
       {live.map((b) => (
         <section key={b.id} className={`overflow-hidden rounded-2xl border border-gold-200 bg-gradient-to-br from-ivory-50 to-forest-50 ${live.length === 1 ? "md:col-span-2" : ""}`} data-testid="banner">
+          {/* Uploaded banner pictures come from an API route, not the image optimiser. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           {b.imageFile && <img src={`/api/banners/${b.id}`} alt={b.imageAlt} className="h-44 w-full object-cover" loading="lazy" />}
           <div className="p-5">
             <h2 className="text-xl font-semibold text-forest-900">{b.heading}</h2>

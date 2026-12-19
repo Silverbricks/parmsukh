@@ -11,7 +11,7 @@ import { str } from "@/lib/format";
 import { COUNTRY_PACKS } from "@/lib/country-packs";
 import { emailLookupHash, healthDataReady, sealText } from "@/lib/secure-data";
 import {
-  CONTACT_PREFS, DETAILS_MAX, MESSAGE_KINDS, NICKNAME_MAX, PRACTITIONER_STATUSES, PRIVATE_LIMIT_PER_HOUR, PRIVATE_STATUSES,
+  CONTACT_PREFS, DETAILS_MAX, MESSAGE_KINDS, PRACTITIONER_STATUSES, PRIVATE_LIMIT_PER_HOUR, PRIVATE_STATUSES,
   displayNameFor, isPrivateRef, isPrivateStatus, memberMayErase, privateEnquiryProblem, privateRef, triagePrivate,
   type MessageKind, type PrivateStatus,
 } from "@/lib/private-enquiries";

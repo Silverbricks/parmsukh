@@ -80,7 +80,7 @@ export async function submitStory(_: State, fd: FormData): Promise<State> {
     sealed: sealJson({ name, email, mobile: str(fd, "mobile").slice(0, 30), place: str(fd, "place").slice(0, 120), concern,
       symptoms: str(fd, "symptoms").slice(0, 5000), treatment: str(fd, "treatment").slice(0, 5000), outcome: str(fd, "outcome").slice(0, 5000), attribution, locale }),
   } });
-  const consent = await db.storyConsent.create({ data: {
+  await db.storyConsent.create({ data: {
     ref: cref, formVersion: STORY_CONSENT_VERSION, submissionId: sub.id, userId: s?.uid ?? null, method: "E_SIGNATURE", onBehalf,
     sealedSigner: sealJson({ name, email, mobile: str(fd, "mobile").slice(0, 30), typedSignature: signature, onBehalfName, relationship, signedAt: new Date().toISOString(), locale }),
     condition: yes(fd, "condition"), treatment: yes(fd, "treatment"), outcomes: yes(fd, "outcomes"), website: yes(fd, "website"), articles: yes(fd, "articles"),

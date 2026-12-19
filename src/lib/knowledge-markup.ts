@@ -53,7 +53,7 @@ export function parseInline(s: string): Inline[] {
 }
 
 export function slugId(text: string, used: Set<string>) {
-  let base = text.toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/(^-|-$)/g, "").slice(0, 60) || "section";
+  const base = text.toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/(^-|-$)/g, "").slice(0, 60) || "section";
   let id = base, n = 2;
   while (used.has(id)) id = `${base}-${n++}`;
   used.add(id);

@@ -1,6 +1,6 @@
 // Browser tests for the header redesign (mega menu, mobile menu, site search) and the Privacy First features.
 // Isolated e2e database only.
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
 

@@ -13,7 +13,8 @@
     "db:reset": "prisma db push --force-reset && tsx prisma/seed.ts",
     "setup": "npm install && prisma db push && tsx prisma/seed.ts",
     "test": "tsx --conditions=react-server --test tests/unit/*.test.mts",
-    "test:e2e": "next build && node tests/e2e/prepare.mjs && playwright test"
+    "test:e2e": "next build && node tests/e2e/prepare.mjs && playwright test",
+    "lint": "eslint ."
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -28,12 +29,15 @@
     "react-dom": "19.1.10"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
     "@playwright/test": "^1.65.2",
     "@types/bcryptjs": "2.4.6",
     "@types/node": "22.10.2",
     "@types/react": "19.1.12",
     "@types/react-dom": "19.1.9",
     "autoprefixer": "10.4.20",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.5.29",
     "postcss": "^8.5.35",
     "prisma": "6.16.2",
     "server-only": "^0.0.1",

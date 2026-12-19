@@ -84,7 +84,7 @@ export default async function Payments({ searchParams }: { searchParams: Promise
       <div className="card space-y-3" data-testid="awaiting-transfers">
         <h2 className="section-title">{t("payments.admin.awaitingTitle")}</h2>
         {!waiting.length ? <p className="text-sm text-charcoal-500">{t("payments.admin.awaitingNone")}</p> : (
-          <table className="table text-sm">
+          <div className="overflow-x-auto"><table className="table text-sm">
             <thead><tr><th>{t("payments.admin.order")}</th><th>{t("payments.admin.provider")}</th><th>{t("payments.admin.amount")}</th><th>{t("payments.admin.reference")}</th><th>{t("payments.admin.proof")}</th></tr></thead>
             <tbody>{waiting.map((p) => (
               <tr key={p.id}>
@@ -93,7 +93,7 @@ export default async function Payments({ searchParams }: { searchParams: Promise
                 <td>{p.proofAt ? fmtDateTime(p.proofAt) : "—"}</td>
               </tr>))}
             </tbody>
-          </table>
+          </table></div>
         )}
       </div>
 

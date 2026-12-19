@@ -58,6 +58,8 @@ export default async function AdminBanners({ searchParams }: { searchParams: Pro
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <b>{b.heading}</b>
             <span className={`badge ${bannerLive(b, b.locale || "en") ? "bg-forest-100 text-forest-800" : "bg-stone-200 text-stone-700"}`}>{bannerLive(b, b.locale || "en") ? t("adminBanners.live") : t("adminBanners.notLive")}</span>
+            {/* Uploaded banner pictures come from an API route, not the image optimiser. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             {b.imageFile && <img src={`/api/banners/${b.id}`} alt={b.imageAlt} className="h-12 rounded object-cover" />}
           </div>
           <BannerForm t={t} b={b} placement={placement} />

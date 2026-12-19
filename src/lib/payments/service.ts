@@ -6,6 +6,7 @@ import { notify } from "../notify";
 import { cancelOrderAndRestock } from "../orders";
 import { siteUrl } from "../site";
 import { DEFAULT_COUNTRY } from "../countries";
+import { istNow } from "../format";
 import { makeT } from "@/i18n/format";
 import { FILE_MESSAGES } from "@/i18n/messages";
 import { createHmac, timingSafeEqual } from "crypto";
@@ -486,7 +487,7 @@ export async function verifyManualPayment(orderId: string, v: { amount: number; 
   if (!Number.isInteger(v.amount) || v.amount !== p.amount) return { ok: false as const, error: "amount", expected: p.amount };
   const ref = v.bankReference.trim().slice(0, 80);
   if (ref.length < 4) return { ok: false as const, error: "reference" };
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(v.receivedOn) || new Date(v.receivedOn) > new Date()) return { ok: false as const, error: "date" };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v.receivedOn) || v.receivedOn > istNow().date) return { ok: false as const, error: "date" }; // India date, as the form allows (a UTC check refused today before 05:30)
   await db.payment.update({ where: { id: p.id }, data: { verifiedById: by.uid, verifiedAt: new Date(), verifyNote: `Received ${v.receivedOn}. ${v.note}`.trim().slice(0, 300) } });
   const m = await markPaid(p.id, ref, `bank statement checked by staff, received ${v.receivedOn}`);
   await audit({ uid: by.uid, role: by.role as never }, "MANUAL_PAYMENT_VERIFIED", "Order", orderId, { method: p.method, amount: p.amount, late: !!m.lateForCancelled });

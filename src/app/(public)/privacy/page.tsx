@@ -21,7 +21,7 @@ const SAFEGUARDS: [LucideIcon, string][] = [[Lock, "secure"], [UserCheck, "need"
 export default async function PrivacyCentre() {
   const t = await getT();
   const c = (k: string) => t(`legal.centre.${k}`);
-  const link = (href: string) => (s: string) => <Link href={href} className="underline">{s}</Link>;
+  const link = (href: string) => function RichLink(s: string) { return <Link href={href} className="underline">{s}</Link>; };
   return (
     <div className="container-p max-w-4xl py-12">
       <div className="flex items-center gap-3 text-forest-700"><ShieldCheck size={36} aria-hidden="true" /><span className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-600">{c("eyebrow")}</span></div>

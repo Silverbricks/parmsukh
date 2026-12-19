@@ -3,9 +3,8 @@ import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { listKnowledgeArticles, listKnowledgeCategories } from "@/lib/knowledge-data";
 import { mediaPath } from "@/lib/media-rules";
-import { fmtDate } from "@/lib/format";
-import { BLOG_PAGE_SIZE, matchesSearch, readingMinutes, tagList } from "@/lib/blog";
-import { PageHero } from "@/components/page-hero";
+import { BLOG_PAGE_SIZE, blogDate, matchesSearch, readingMinutes, tagList } from "@/lib/blog";
+import { PAGE_CLASS, PageHero } from "@/components/page-hero";
 import { getLocale, getT } from "@/i18n/server";
 import { LOCALES } from "@/i18n/config";
 
@@ -55,16 +54,16 @@ export default async function Blogs({ searchParams }: { searchParams: Promise<SP
         // eslint-disable-next-line @next/next/no-img-element
         <img src={`${mediaPath(p.imageName)}?v=${pics.get(p.imageName)}`} alt={p.imageAlt} width={640} height={352} className="mb-3 h-44 w-full rounded-lg object-cover" loading="lazy" decoding="async" />
       )}
-      <p className="text-xs text-charcoal-500">{p.category.name}{p.publishedAt ? ` · ${fmtDate(p.publishedAt, intl)}` : ""} · {t("blog.minutes", { n: readingMinutes(p.body) })}</p>
+      <p className="text-xs text-charcoal-500">{p.category.name}{p.publishedAt ? ` · ${blogDate(p.publishedAt, intl)}` : ""} · {t("blog.minutes", { n: readingMinutes(p.body) })}</p>
       <h3 className="mt-1 font-serif text-xl font-semibold"><Link href={`/blogs/${p.slug}`} className="hover:underline">{p.title}</Link></h3>
       <p className="mt-2 flex-1 text-sm text-charcoal-600">{p.summary}</p>
       <Link href={`/blogs/${p.slug}`} className="mt-3 text-sm font-semibold text-forest-700 hover:underline" aria-label={`${t("blog.readMore")}: ${p.title}`}>{t("blog.readMore")}</Link>
     </li>
   );
   return (
-    <>
+    <div className={PAGE_CLASS}>
       <PageHero title={t("blog.title")} intro={t("blog.sub")} testid="blog-hero" />
-      <div className="container-p space-y-6 py-10">
+      <div className="mt-6 space-y-6">
         <form action="/blogs" method="get" role="search" className="flex flex-wrap items-end gap-2" data-testid="blog-search">
           {category && <input type="hidden" name="category" value={category} />}
           <label className="flex-1 min-w-[14rem]"><span className="label">{t("blog.search")}</span><input className="input" type="search" name="q" defaultValue={q} maxLength={80} /></label>
@@ -98,6 +97,6 @@ export default async function Blogs({ searchParams }: { searchParams: Promise<SP
           </nav>
         )}
       </div>
-    </>
+    </div>
   );
 }

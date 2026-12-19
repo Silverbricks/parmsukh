@@ -4,7 +4,7 @@ import { requirePermission } from "@/lib/auth";
 import { can } from "@/lib/rbac";
 import { Badge, Empty, PageHeader } from "@/components/ui";
 import { KnowledgeTabs, adminSystem } from "@/components/knowledge/admin-tabs";
-import { articleHref, knowledgeHref } from "@/lib/knowledge-systems";
+import { articleHref } from "@/lib/knowledge-systems";
 import { KSTATUS_BADGE, kStatus, kStatusLabel } from "@/components/knowledge/admin-forms";
 import { KNOWLEDGE_STATUSES } from "@/lib/knowledge";
 import { fmtDate } from "@/lib/format";

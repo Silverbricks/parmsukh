@@ -8,7 +8,7 @@ export async function generateMetadata() {
   return { title: t("faqs.metaTitle"), description: t("faqs.metaDescription") };
 }
 
-const link = (href: string) => (s: string) => <Link href={href} className="underline">{s}</Link>;
+const link = (href: string) => function RichLink(s: string) { return <Link href={href} className="underline">{s}</Link>; };
 /** Links used inside each answer (faqs.a1 … faqs.a10). */
 const TAGS: Record<number, Record<string, (s: string) => React.ReactNode>> = {
   2: { b: (s) => <b>{s}</b> },

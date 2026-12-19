@@ -5,7 +5,6 @@ import { fmtDateTime, label } from "@/lib/format";
 import { getLocale, getT } from "@/i18n/server";
 import { LOCALES } from "@/i18n/config";
 import { can, ROLE_LABELS, roleName, roleState } from "@/lib/rbac";
-import type { Role } from "@/lib/session";
 import { auditFilters, auditQuery, auditWhere } from "@/lib/audit-query";
 
 const PAGE = 300;

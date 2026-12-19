@@ -63,7 +63,7 @@ export default async function Translations({ searchParams }: { searchParams: Pro
       <Notice tone="warn">{t("i18n.admin.reviewWarning")}</Notice>
       <p className="text-sm text-charcoal-600" data-testid="language-pref-note">{t("i18n.admin.prefNote")}</p>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {LOCALE_CODES.map((l) => {
           const c = coverage(l, rows.filter((r) => r.locale === l));
           const on = l === "en" || !!languages.find((x) => x.code === l)?.active;
@@ -178,7 +178,7 @@ export default async function Translations({ searchParams }: { searchParams: Pro
         <h2 className="section-title">{t("i18n.admin.history")}</h2>
         <table className="table mt-2"><tbody>
           {history.map((h) => (
-            <tr key={h.id}><td className="whitespace-nowrap">{fmtDateTime(h.createdAt)}</td><td>{h.locale}</td><td><code className="text-xs">{h.key}</code></td><td>{h.action}</td><td>{people.get(h.userId) ?? "?"}</td><td lang={h.locale} className="max-w-xs truncate text-xs">{h.newValue ?? h.oldValue}</td></tr>
+            <tr key={h.id}><td className="whitespace-nowrap">{fmtDateTime(h.createdAt)}</td><td>{h.locale}</td><td><code className="text-xs">{h.key}</code></td><td>{h.action}</td><td>{people.get(h.userId) ?? "?"}</td><td lang={h.locale} className="max-w-xs text-xs line-clamp-2 [overflow-wrap:anywhere]">{h.newValue ?? h.oldValue}</td></tr>
           ))}
         </tbody></table>
       </div>

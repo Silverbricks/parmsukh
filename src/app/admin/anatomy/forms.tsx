@@ -4,7 +4,7 @@ import { ActionForm } from "@/components/action-form";
 import { Area, Badge, Field, Notice, Select } from "@/components/ui";
 import { can } from "@/lib/rbac";
 import type { SessionPayload } from "@/lib/session";
-import { KNOWLEDGE_ACTIONS, allowedKnowledgeActions, type KnowledgeAction } from "@/lib/knowledge";
+import { allowedKnowledgeActions, type KnowledgeAction } from "@/lib/knowledge";
 import { ANATOMY_SYSTEMS } from "@/lib/anatomy-rules";
 import { anatomyTransition, saveAnatomyPage } from "@/app/actions/anatomy";
 import type { getT } from "@/i18n/server";

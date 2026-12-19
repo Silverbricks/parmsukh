@@ -8,6 +8,11 @@ import { normaliseTags } from "./media-rules";
 
 export const BLOG_PAGE_SIZE = 12;
 
+/** A short blog date ("19 Dec 2026") on India time, as the post page shows it, whatever the server clock zone. */
+export function blogDate(d: Date, intl = "en-IN"): string {
+  return new Intl.DateTimeFormat(intl, { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }).format(d);
+}
+
 /** Minutes to read, at 200 words a minute, at least 1. The body's markup signs are not counted as words. */
 export function readingMinutes(body: string): number {
   const words = body.replace(/\[\[[^\]]*\]\]/g, " ").replace(/^[#!ETiS~>-]+\s?/gm, " ").split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;

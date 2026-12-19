@@ -122,7 +122,7 @@ function OnlinePay({ start, onDone }: { start: { pay: GatewayPay; orderId: strin
     setPhase("open");
     rzp.open();
   };
-  useEffect(() => { if (!opened.current) { opened.current = true; void open(); } }); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!opened.current) { opened.current = true; void open(); } });
 
   if (phase === "done") return <OrderDone number={start.number} total={start.total} guest={start.guest} />;
   const msg: Record<string, string> = {

@@ -3,7 +3,7 @@
 import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 const rbac = await import("../../src/lib/rbac.ts");
-const { ALL_PERMISSIONS, EDITABLE_PERMISSIONS, LOCKED_PERMISSIONS, LOCKED_ROLES, ROLE_PERMISSIONS, ROLE_LABELS, buildRoleState, setRoleRows, can, canManageRole, assignableRoles, isAssignableRole, isBuiltInRole, permissionsOf, roleLabel } = rbac;
+const { ALL_PERMISSIONS, EDITABLE_PERMISSIONS, LOCKED_PERMISSIONS, LOCKED_ROLES, ROLE_PERMISSIONS, ROLE_LABELS, setRoleRows, can, canManageRole, assignableRoles, isAssignableRole, isBuiltInRole, permissionsOf, roleLabel } = rbac;
 const { isAdminPortalRole, isCustomRole, sessionHours } = await import("../../src/lib/session.ts");
 const { GROUPED } = await import("../../src/app/admin/roles/permission-list.tsx");
 

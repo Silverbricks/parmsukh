@@ -1,6 +1,5 @@
 "use client";
 import { useFormStatus } from "react-dom";
-import { useT } from "@/i18n/client";
 
 /** `pending` comes from the form when it submits through onSubmit (see ActionForm); otherwise from useFormStatus. */
 export function Submit({ children, className = "btn-primary", pendingText, name, value, formNoValidate, pending: forced }: { children: React.ReactNode; className?: string; pendingText?: string; name?: string; value?: string; formNoValidate?: boolean; pending?: boolean }) {

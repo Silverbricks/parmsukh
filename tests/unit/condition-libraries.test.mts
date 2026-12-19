@@ -52,10 +52,10 @@ test("new problems and field names are translated in all three languages", () =>
   for (const l of ["en", "hi", "pa"]) {
     const msgs = JSON.parse(readFileSync(new URL(`../../src/locales/${l}/adminContent.json`, import.meta.url), "utf8"));
     const t = Object.assign((k: string, v?: Record<string, string>) => {
-      const val = k.split(".").slice(1).reduce((o: any, p) => o?.[p], msgs) as string | undefined;
+      const val = k.split(".").slice(1).reduce((o: unknown, p) => (o as Record<string, unknown> | undefined)?.[p], msgs) as string | undefined;
       if (typeof val !== "string") throw new Error(`${l}: missing ${k}`);
       return v ? val.replace(/\{(\w+)\}/g, (_, n) => v[n] ?? "") : val;
-    }, { label: (ns: string, k: string, fb: string) => (ns.split(".").slice(1).reduce((o: any, p) => o?.[p], msgs)?.[k] as string) ?? fb });
+    }, { label: (ns: string, k: string, fb: string) => ((ns.split(".").slice(1).reduce((o: unknown, p) => (o as Record<string, unknown> | undefined)?.[p], msgs) as Record<string, string> | undefined)?.[k]) ?? fb });
     for (const p of ["Choose a group that belongs to the category.", 'Write each FAQ as a "Q:" line followed by an "A:" line.', ...cond.conditionProblems(page({ conventionalCare: "Take 20 mg daily." }))]) {
       assert.notEqual(translateProblem(t as never, p), l === "en" ? undefined : p, `${l}: ${p}`);
     }

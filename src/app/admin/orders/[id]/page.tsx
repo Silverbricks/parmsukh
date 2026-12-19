@@ -39,8 +39,8 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
             <div className="text-xs">{CLINIC.name} · {CLINIC.address}{gstin ? ` · GSTIN ${gstin}` : ""}</div>
             <div className="mt-2 text-sm font-semibold">{t("admin.order.taxInvoice", { number: o.number })}</div>
           </div>
-          <div className="text-sm"><b>{o.name}</b> · {o.mobile}{o.email ? ` · ${o.email}` : ""}<br />{o.line1}{o.line2 ? `, ${o.line2}` : ""}, {o.city}, {o.state} {o.pinCode}</div>
-          <table className="table mt-4">
+          <div className="text-sm [overflow-wrap:anywhere]"><b>{o.name}</b> · {o.mobile}{o.email ? ` · ${o.email}` : ""}<br />{o.line1}{o.line2 ? `, ${o.line2}` : ""}, {o.city}, {o.state} {o.pinCode}</div>
+          <div className="mt-4 overflow-x-auto"><table className="table">
             <thead><tr><th>{t("admin.order.item")}</th><th>{t("admin.order.batch")}</th><th>{t("admin.order.qty")}</th><th>{t("admin.order.mrp")}</th><th>{t("admin.order.price")}</th><th className="text-right">{t("admin.order.amount")}</th></tr></thead>
             <tbody>
               {o.items.map((i) => <tr key={i.id}><td>{i.name}</td><td className="font-mono text-xs">{i.batchNo}</td><td>{i.quantity}</td><td>{inr(i.mrp)}</td><td>{inr(i.price)}</td><td className="text-right">{inr(i.price * i.quantity)}</td></tr>)}
@@ -50,7 +50,7 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
               <tr><td colSpan={5} className="text-right text-xs text-charcoal-500">{t("admin.order.gst")}</td><td className="text-right text-xs">{inr(o.tax)}</td></tr>
               <tr><td colSpan={5} className="text-right font-semibold">{t("admin.order.total")}</td><td className="text-right font-semibold">{inr(o.total)}</td></tr>
             </tbody>
-          </table>
+          </table></div>
           <h3 className="mt-6 font-semibold">{t("admin.order.history")}</h3>
           <ol className="mt-2 space-y-1 border-l-2 border-forest-200 pl-4 text-sm">
             {o.events.map((e) => <li key={e.id}><b>{t.label("admin.status", e.status, label(e.status))}</b> · {fmtDateTime(e.createdAt, intl)}{e.note ? ` – ${e.note}` : ""}</li>)}

@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { PageHeader } from "@/components/ui";
 import { fmtDate, fmtDateTime } from "@/lib/format";
+import { blogDate } from "@/lib/blog";
 import { LOCALES } from "@/i18n/config";
 import { getLocale, getT } from "@/i18n/server";
 
@@ -67,7 +68,7 @@ export default async function BlogDesk() {
           {list(ai, () => "", "blog-ai-list")}
         </section>
         <section className="card"><h2 className="section-title mb-2">{t("blogDesk.withdrawn")}</h2>
-          {withdrawn.length ? <ul className="space-y-2 text-sm" data-testid="blog-withdrawn-list">{withdrawn.map((w) => <li key={w.id}><Link href={`/admin/knowledge/${w.id}`} className="text-forest-700 underline">{w.title}</Link> <span className="text-xs text-charcoal-500">{fmtDate(w.withdrawnAt!, intl)}</span><div className="text-xs text-charcoal-600">{w.withdrawnNote}</div></li>)}</ul> : <p className="text-sm text-charcoal-500">{t("blogDesk.none")}</p>}
+          {withdrawn.length ? <ul className="space-y-2 text-sm" data-testid="blog-withdrawn-list">{withdrawn.map((w) => <li key={w.id}><Link href={`/admin/knowledge/${w.id}`} className="text-forest-700 underline">{w.title}</Link> <span className="text-xs text-charcoal-500">{blogDate(w.withdrawnAt!, intl)}</span><div className="text-xs text-charcoal-600">{w.withdrawnNote}</div></li>)}</ul> : <p className="text-sm text-charcoal-500">{t("blogDesk.none")}</p>}
         </section>
         <section className="card" data-testid="blog-ai-assistant"><h2 className="section-title mb-2">{t("blogDesk.aiAssistant")}</h2>
           <p className="text-sm"><span className="rounded bg-ivory-100 px-2 py-0.5 font-semibold">{t("blogDesk.aiOff")}</span></p>
