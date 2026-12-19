@@ -50,7 +50,7 @@ export default async function Payments({ searchParams }: { searchParams: Promise
               <p>{t("payments.admin.keys")}: <b>{configured(p) ? (m ?? "?") : t("payments.admin.notSet")}</b></p>
               <p>{t("payments.admin.countries")}: {usedBy(p)}</p>
               <p className="text-xs text-charcoal-600">{t("payments.admin.webhook")}: <code className="break-all">{base}/api/payments/webhook/{p.toLowerCase()}</code></p>
-              <p className="text-xs text-charcoal-500">{t(`payments.admin.events${p}`)}</p>
+              <p className="text-xs text-charcoal-500 [overflow-wrap:anywhere]">{t(`payments.admin.events${p}`)}</p>
             </div>
           );
         })}
