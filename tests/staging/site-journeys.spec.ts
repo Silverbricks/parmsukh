@@ -14,6 +14,8 @@ import { latestCode, staffLogin } from "../e2e/staff";
 import { fillAddress, fillRegistryBasics } from "../e2e/address";
 
 const PASSWORD = process.env.STAGING_TEST_PASSWORD ?? "";
+// The staging Super Admin comes from the production-style seed and has its own password (SEED_SUPERADMIN_PASSWORD).
+const SUPER_PASSWORD = process.env.STAGING_SUPERADMIN_PASSWORD ?? "";
 const HOST = process.env.STAGING_SSH_HOST ?? "", KEY = process.env.STAGING_SSH_KEY ?? "";
 const MAIL = path.resolve(process.env.E2E_MAIL_DIR ?? "tmp-staging/mail");
 const STAMP = Date.now().toString(36);
@@ -30,6 +32,7 @@ const PY = "import json,os;d='/var/lib/docker/volumes/parmsukh-staging_staging-s
 const pull = (cb: (out: string) => void) => execFile("ssh", ["-i", KEY, "-o", "BatchMode=yes", HOST, `python3 -c "${PY}"`], { maxBuffer: 1 << 24 }, (_, out) => cb(out || "[]"));
 test.beforeAll(async () => {
   expect(PASSWORD.length, "STAGING_TEST_PASSWORD").toBeGreaterThanOrEqual(12);
+  expect(SUPER_PASSWORD.length, "STAGING_SUPERADMIN_PASSWORD").toBeGreaterThanOrEqual(12);
   fs.mkdirSync(MAIL, { recursive: true });
   await new Promise<void>((resolve) => pull((out) => { for (const [n] of JSON.parse(out) as [string, string][]) seen.add(n); resolve(); }));
   timer = setInterval(() => pull((out) => {
@@ -51,7 +54,7 @@ test("public pages: every sitemap address opens cleanly on phone, tablet and des
 });
 
 test("admin pages: every page in the Super Admin menu opens cleanly on phone, tablet and desktop", async ({ page }) => {
-  await staffLogin(page, "test-super-admin@example.com", "super-admin", /\/admin/, PASSWORD);
+  await staffLogin(page, "test-super-admin@example.com", "super-admin", /\/admin/, SUPER_PASSWORD);
   await page.goto("/admin");
   const links = await page.locator("a[href^='/admin']").evaluateAll((as) => as.map((a) => new URL((a as HTMLAnchorElement).href).pathname));
   const paths = [...new Set(links)];
@@ -91,12 +94,21 @@ test("patient: registers, confirms the emailed code, signs in, sees the dashboar
 });
 
 test("shop: a guest buys a TEST product with cash on delivery; staff see the order and cancel it", async ({ page }) => {
+  // The shop lists categories; products sit one level down. Take the first category that has a product.
   await page.goto("/shop");
-  const product = page.locator("a[href^='/shop/products/']").first();
-  await expect(product).toBeVisible();
-  await product.click();
+  const categories = await page.locator("main a[href^='/shop/']").evaluateAll((as) => [...new Set(as.map((a) => (a as HTMLAnchorElement).pathname))]);
+  let productHref: string | null = null;
+  for (const c of categories.filter((p) => !p.startsWith("/shop/products/"))) {
+    await page.goto(c);
+    productHref = await page.locator("a[href^='/shop/products/']").first().getAttribute("href").catch(() => null);
+    if (productHref) break;
+  }
+  expect(productHref, "a published TEST product on staging").toBeTruthy();
+  await page.goto(productHref!);
   await page.getByRole("button", { name: "Add to cart" }).first().click();
   await page.goto("/checkout");
+  // Staging also offers online TEST methods; this journey pays nothing online.
+  await page.getByLabel("Cash on delivery").check();
   await expect(page.getByLabel("Cash on delivery")).toBeChecked();
   await page.fill("input[name=name]", "TEST Staging Guest");
   await page.fill("input[name=mobile]", "9811100077");
@@ -113,7 +125,7 @@ test("shop: a guest buys a TEST product with cash on delivery; staff see the ord
   const orderNo = (await page.locator("body").innerText()).match(/ORD-\d+/)?.[0];
   expect(orderNo, "order number shown").toBeTruthy();
 
-  await staffLogin(page, "test-super-admin@example.com", "super-admin", /\/admin/, PASSWORD);
+  await staffLogin(page, "test-super-admin@example.com", "super-admin", /\/admin/, SUPER_PASSWORD);
   await page.goto("/admin/orders");
   await page.locator("tr", { hasText: orderNo! }).getByRole("link").first().click();
   await expect(page.getByRole("heading", { name: `Order ${orderNo}` })).toBeVisible();

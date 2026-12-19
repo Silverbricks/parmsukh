@@ -39,12 +39,12 @@ export default async function Payments({ searchParams }: { searchParams: Promise
   return (
     <div className="space-y-6">
       <PageHeader title={t("payments.admin.title")} sub={t("payments.admin.sub")} />
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {providers.map((p) => {
           const u = usable(p), m = modeOf(p);
           return (
             <div key={p} className="card space-y-2 text-sm" data-testid={`provider-${p}`}>
-              <div className="flex items-baseline justify-between"><h2 className="text-xl font-semibold">{PROVIDER_NAMES[p]}</h2>
+              <div className="flex flex-wrap items-baseline justify-between gap-2"><h2 className="text-xl font-semibold">{PROVIDER_NAMES[p]}</h2>
                 <span className={`badge ${u.ok ? "bg-forest-100 text-forest-800" : "bg-stone-200 text-stone-700"}`} data-testid={`provider-state-${p}`}>
                   {u.ok ? t(`payments.admin.state.on${u.mode}`) : t(`payments.admin.state.${u.reason}`)}</span></div>
               <p>{t("payments.admin.keys")}: <b>{configured(p) ? (m ?? "?") : t("payments.admin.notSet")}</b></p>
