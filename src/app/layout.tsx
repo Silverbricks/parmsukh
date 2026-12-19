@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Inter, Lora, Noto_Sans_Devanagari, Noto_Sans_Gurmukhi } from "next/font/google";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
 import { CartProvider } from "@/components/cart";
@@ -7,6 +8,15 @@ import { can } from "@/lib/rbac";
 import { LOCALES, LOCALE_CODES, localePath } from "@/i18n/config";
 import { activeLocales, getLocale, getMessages, getPathname, getT } from "@/i18n/server";
 import { I18nProvider } from "@/i18n/client";
+
+// Brand fonts served from this site (next/font downloads them when the site is built): no request to Google from a
+// visitor's browser, and no outside stylesheet in the page, which React sometimes failed to hydrate (error #418, about
+// 1 page load in 50 on staging, 19 Dec 2026). Hindi and Punjabi fonts load only when a page shows those scripts.
+const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700"], display: "swap", variable: "--nf-inter" });
+const lora = Lora({ subsets: ["latin"], weight: ["500", "600", "700"], display: "swap", variable: "--nf-lora" });
+const devanagari = Noto_Sans_Devanagari({ subsets: ["devanagari"], weight: ["400", "500", "600", "700"], display: "swap", variable: "--nf-deva", preload: false });
+const gurmukhi = Noto_Sans_Gurmukhi({ subsets: ["gurmukhi"], weight: ["400", "500", "600", "700"], display: "swap", variable: "--nf-guru", preload: false });
+const FONT_VARS = [inter.variable, lora.variable, devanagari.variable, gurmukhi.variable].join(" ");
 
 export async function generateMetadata(): Promise<Metadata> {
   const [t, locale, path, active] = await Promise.all([getT(), getLocale(), getPathname(), activeLocales()]);
@@ -30,16 +40,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const choices = s && can(s.role, "translations:edit") ? LOCALE_CODES : active;
   const messages = await getMessages(locale);
   return (
-    <html lang={LOCALES[locale].hreflang} dir={LOCALES[locale].dir}>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        {/* Latin brand fonts plus Noto for Devanagari (Hindi) and Gurmukhi (Punjabi). The browser downloads a script's font only when that script appears. */}
-        {/* precedence makes React 19 manage it as a stylesheet resource: without it the link was sometimes hydrated as a plain
-            element while the font CSS was still loading, and React threw a hydration error (#418) about 1 load in 50 on staging. */}
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link rel="stylesheet" precedence="default" href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gurmukhi:wght@400;500;600;700&display=swap" />
-      </head>
+    <html lang={LOCALES[locale].hreflang} dir={LOCALES[locale].dir} className={FONT_VARS}>
       <body>
         <I18nProvider locale={locale} messages={messages} active={choices}>
           <CartProvider>{children}</CartProvider>

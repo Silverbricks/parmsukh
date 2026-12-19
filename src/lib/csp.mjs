@@ -1,6 +1,6 @@
 /**
  * Content-Security-Policy (security audit 2026-12-12; checkout added 17 Dec 2026).
- * Every page: the only outside resources are Google Fonts. script-src still allows inline scripts because Next.js
+ * Every page: no outside resources (brand fonts are served from this site since 19 Dec 2026). script-src still allows inline scripts because Next.js
  * inlines its hydration data (a nonce-based policy is a planned follow-up); development adds 'unsafe-eval'.
  * Checkout only (/checkout, /hi/checkout, /pa/checkout): Razorpay Checkout needs its script, its frames and its API.
  * The checkout policy is built per request in middleware, so a test stand-in for Razorpay (RAZORPAY_CHECKOUT_JS on
@@ -10,8 +10,8 @@
 const base = (isProd, extra = {}) => [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isProd ? "" : " 'unsafe-eval'"}${extra.script ? ` ${extra.script}` : ""}`,
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com data:",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self' data:",
   `img-src 'self' data: blob:${extra.img ? ` ${extra.img}` : ""}`,
   `connect-src 'self'${extra.connect ? ` ${extra.connect}` : ""}`,
   "media-src 'self'",

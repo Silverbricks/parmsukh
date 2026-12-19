@@ -53,10 +53,15 @@ test.describe("choosing a language", () => {
   });
 
   test("Hindi and Punjabi fonts are loaded and letter spacing is switched off", async ({ page }) => {
+    // Since 19 Dec 2026 the fonts are served from this site (next/font): the page must actually load the script's font.
+    const loaded = (family: RegExp) => page.evaluate(async (src) => {
+      await document.fonts.ready;
+      return [...document.fonts].some((f) => new RegExp(src, "i").test(f.family) && f.status === "loaded");
+    }, family.source);
+    await page.goto("/pa");
+    await expect.poll(() => loaded(/^Noto Sans Gurmukhi$/)).toBe(true);
     await page.goto("/hi");
-    const href = await page.locator("link[rel=stylesheet][href*='fonts.googleapis']").getAttribute("href");
-    expect(href).toContain("Noto+Sans+Devanagari");
-    expect(href).toContain("Noto+Sans+Gurmukhi");
+    await expect.poll(() => loaded(/^Noto Sans Devanagari$/)).toBe(true);
     const spacing = await page.locator("header [data-testid=top-bar]").evaluate((e) => getComputedStyle(e).letterSpacing);
     expect(["normal", "0px"]).toContain(spacing);
   });
