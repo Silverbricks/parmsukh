@@ -16,7 +16,8 @@ export async function latestCode(email: string, since: number): Promise<string> 
       if (Number(f.split("-")[0]) < since - 1000) break;
       const m = JSON.parse(fs.readFileSync(path.join(MAIL_DIR, f), "utf8"));
       const to = Array.isArray(m.to) ? m.to.join(",") : String(m.to);
-      const code = String(m.text ?? "").match(/\b(\d{6})\b/)?.[1];
+      // The code starts the subject of every code email; in the text, digits that are part of an ID (PAR-000001) are not a code.
+      const code = (String(m.subject ?? "").match(/^(\d{6})\b/) ?? String(m.text ?? "").match(/(?<![-\w])(\d{6})\b/))?.[1];
       if (to.toLowerCase().includes(email.toLowerCase()) && code) return code;
     }
     await new Promise((r) => setTimeout(r, 100));
@@ -48,6 +49,13 @@ export async function nextTotp(email: string, secret?: string): Promise<string> 
   return totpCode(sec, step);
 }
 
+// A step still on screen with an error means the site refused it (for example the per-address limit on staff sign-ins):
+// fail with the site's own words instead of looking for a new code that will never come.
+async function refusedBySite(step: ReturnType<Page["getByTestId"]>) {
+  await step.waitFor({ state: "hidden", timeout: 15_000 }).catch(() => {});
+  const error = step.locator("p.bg-red-50");
+  if ((await step.isVisible()) && (await error.isVisible())) throw new Error(`staff sign-in refused: ${await error.innerText()}`);
+}
 /**
  * Presses "Sign in" on the staff form and completes whichever second steps the site asks for: the emailed code,
  * setting up the authenticator app (first sign-in), the authenticator code, and the one-time recovery-code page.
@@ -69,16 +77,16 @@ export async function submitStaffLogin(page: Page, email: string, expectUrl: Reg
       await page.fill("input[name=code]", await latestCode(email, since));
       since = Date.now();
       await steps.code.getByRole("button").click();
-      await steps.code.waitFor({ state: "hidden", timeout: 15_000 }).catch(() => {});
+      await refusedBySite(steps.code);
     } else if (await steps.enrol.isVisible()) {
       const secret = (await page.getByTestId("totp-secret").innerText()).replace(/\s/g, "");
       await page.fill("input[name=code]", await nextTotp(email, secret));
       await steps.enrol.getByRole("button").click();
-      await steps.enrol.waitFor({ state: "hidden", timeout: 15_000 }).catch(() => {});
+      await refusedBySite(steps.enrol);
     } else if (await steps.totp.isVisible()) {
       await page.fill("input[name=code]", await nextTotp(email));
       await steps.totp.getByRole("button").click();
-      await steps.totp.waitFor({ state: "hidden", timeout: 15_000 }).catch(() => {});
+      await refusedBySite(steps.totp);
     } else if (await steps.recovery.isVisible()) {
       await page.getByTestId("totp-continue").click();
       await page.waitForURL(expectUrl, { timeout: 15_000 }).catch(() => {});

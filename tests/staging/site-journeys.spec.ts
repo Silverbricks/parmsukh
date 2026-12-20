@@ -10,7 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { audit } from "../e2e/audit";
-import { latestCode, staffLogin } from "../e2e/staff";
+import { latestCode, nextTotp, staffLogin } from "../e2e/staff";
 import { fillAddress, fillRegistryBasics } from "../e2e/address";
 
 const PASSWORD = process.env.STAGING_TEST_PASSWORD ?? "";
@@ -91,6 +91,65 @@ test("patient: registers, confirms the emailed code, signs in, sees the dashboar
   await page.waitForURL((u) => !u.pathname.startsWith("/account"));
   await page.goto("/account");
   await expect(page).toHaveURL(/\/login/);
+});
+
+// Easy Login (owner decision 20 Dec 2026): a patient registers WITHOUT a password and signs in with an emailed code.
+test("patient without a password: registers, then signs in with an emailed code, signs out", async ({ page }) => {
+  const email = `test-codeonly-${STAMP}@example.com`;
+  await page.goto("/register");
+  await page.fill("input[name=firstName]", "TEST");
+  await page.fill("input[name=lastName]", "Staging Codeonly");
+  await fillAddress(page);
+  await page.fill("input[name=mobile]", `97${String(Date.now()).slice(-8)}`);
+  await page.fill("input[name=email]", email);
+  await fillRegistryBasics(page);
+  let since = Date.now();
+  await page.click("button:has-text('Register now')");
+  await expect(page.getByText(`We've sent a 6-digit code to ${email}`)).toBeVisible();
+  await page.locator("input[name=code]").first().fill(await latestCode(email, since));
+  await page.click("button:has-text('Confirm my email address')");
+  await expect(page).toHaveURL(/\/login\?verified=1/);
+
+  await page.getByTestId("login-tab-code").click();
+  await page.locator("[data-testid=login-code-request] input[name=email]").fill(email);
+  since = Date.now();
+  await page.getByRole("button", { name: "Send code" }).click();
+  await expect(page.getByTestId("login-code-step")).toBeVisible();
+  await page.locator("[data-testid=login-code-form] input[name=code]").fill(await latestCode(email, since));
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL(/\/account/);
+  await page.goto("/account/profile");
+  await expect(page.getByTestId("create-password")).toBeVisible();
+  await page.getByRole("button", { name: "Sign out" }).first().click();
+  await page.waitForURL((u) => !u.pathname.startsWith("/account"));
+  await page.goto("/account");
+  await expect(page).toHaveURL(/\/login/);
+});
+
+// Staging runs with STAFF_2FA=email: a fresh staff sign-in asks for the emailed code (then the authenticator, which
+// the TEST account already has), and the password alone opens nothing.
+test("staff (email mode): password, then the emailed code; the password alone opens nothing", async ({ page }) => {
+  const email = "test-content-reviewer@example.com";
+  await page.context().clearCookies();
+  await page.goto("/staff-login");
+  await page.fill("input[name=email]", email);
+  await page.fill("input[name=password]", PASSWORD);
+  const since = Date.now();
+  await page.click("button[type=submit]");
+  const step = page.getByTestId("staff-code-step");
+  await expect(step).toBeVisible();
+  await expect(page.getByTestId("code-recovery-help")).toBeVisible();
+  const other = await page.context().newPage();
+  await other.goto("/admin");
+  await expect(other).toHaveURL(/\/staff-login/);
+  await other.close();
+  await page.fill("input[name=code]", await latestCode(email, since));
+  await step.getByRole("button", { name: "Verify and sign in" }).click();
+  // The TEST account has an authenticator, so it is asked for as well.
+  await expect(page.getByTestId("staff-totp-step")).toBeVisible();
+  await page.fill("input[name=code]", await nextTotp(email));
+  await page.getByTestId("staff-totp-step").getByRole("button").click();
+  await expect(page).toHaveURL(/\/admin/);
 });
 
 test("shop: a guest buys a TEST product with cash on delivery; staff see the order and cancel it", async ({ page }) => {
