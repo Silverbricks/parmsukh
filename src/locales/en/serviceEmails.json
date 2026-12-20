@@ -10,6 +10,7 @@
     "verify": "Email verification code",
     "reset": "Password reset code",
     "change": "New email address code",
+    "signin": "Sign-in code (no password)",
     "code": "Guest verification code",
     "welcome": "Welcome (account active)",
     "security": "Security notice",

@@ -14,8 +14,11 @@ export const CLINIC = {
  * Bookable appointment categories (SRS v1.3). General Medicine is no longer offered; physiotherapy is
  * appointment booking only. GENERAL and REPORT_REVIEW remain only as labels for historical bookings.
  */
-/** Minimum password length for every account (patients, practitioners, staff, super admin). User decision 2026-12-05. */
+/** Minimum password length for staff, practitioner and super admin accounts. User decision 2026-12-05. */
 export const MIN_PASSWORD = 8;
+/** Minimum password length for patients (owner "Easy Login" decision 2026-12-20); 12 or more is encouraged. */
+export const PATIENT_MIN_PASSWORD = 6;
+export const RECOMMENDED_PASSWORD = 12;
 
 export const SYSTEMS = {
   HOMOEOPATHY: "Homoeopathy", AYURVEDA: "Ayurveda", HERBAL: "Herbal & Natural", WELLNESS: "Natural Wellness", PHYSIOTHERAPY: "Physiotherapy",

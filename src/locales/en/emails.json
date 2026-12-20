@@ -28,6 +28,13 @@
   "body2": "Your email will not change until you confirm.",
   "codeSubject": "{code} confirms your new PARMSUKH email address"
  },
+ "signin": {
+  "preheader": "Your code to sign in to your patient account.",
+  "heading": "Sign in to PARMSUKH",
+  "body": "Use this code to sign in to your PARMSUKH patient account. You do not need your password.",
+  "noRequest": "If you did not ask to sign in, ignore this email: nobody can sign in without the code.",
+  "codeSubject": "{code} is your PARMSUKH sign-in code"
+ },
  "welcome": {
   "subject": "Welcome to PARMSUKH",
   "preheader": "Your patient account is active.",

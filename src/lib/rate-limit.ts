@@ -77,6 +77,8 @@ export const LIMITS = {
   otp: { max: 10, windowMs: 15 * 60_000 },
   /** Typing in a 6-digit code (account and guest codes; each code also allows only 5 wrong tries). */
   codeCheck: { max: 20, windowMs: 15 * 60_000 },
+  /** Asking for a patient sign-in code (each address also gets at most 5 codes per 15 minutes, 60 seconds apart). */
+  signInCode: { max: 10, windowMs: 15 * 60_000 },
   passwordReset: { max: 10, windowMs: 15 * 60_000 },
   coupon: { max: 20, windowMs: 15 * 60_000 },
   guidance: { max: 30, windowMs: 15 * 60_000 },

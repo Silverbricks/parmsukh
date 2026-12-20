@@ -9,7 +9,7 @@ const { translationProblem } = await import("../../src/i18n/review.ts");
 const merged = (l: "en" | "hi" | "pa") => ({ ...FILE_MESSAGES.en, ...FILE_MESSAGES[l] });
 
 test("every service email renders in English, Hindi and Punjabi with no missing wording", () => {
-  assert.equal(SERVICE_EMAILS.length, 13);
+  assert.equal(SERVICE_EMAILS.length, 14); // 14 since the patient sign-in code email (20 Dec 2026)
   for (const d of SERVICE_EMAILS) for (const l of ["en", "hi", "pa"] as const) {
     const { content, keys } = renderServiceEmail(d, merged(l), l);
     for (const part of [content.subject, content.text, content.html]) assert.doesNotMatch(part, /\bemails\.[a-zA-Z]+\./, `${d.id} ${l}: a key was shown instead of text`);

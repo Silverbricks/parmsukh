@@ -61,16 +61,59 @@ test("recovery codes: random, shown once, stored hashed, each works once", () =>
   assert.equal(totp.spendRecoveryCode(hashes, "123456"), null, "an authenticator code is not a recovery code");
 });
 
-test("every staff role must use the authenticator; there is no switch that turns it off", () => {
+// Owner "Easy Login" decision (20 Dec 2026) changed this requirement: staff may sign in with password + emailed code
+// (authenticator optional) once STAFF_2FA=email is set and email works. Every other case keeps the authenticator, and no
+// mode lets a staff session start on the password alone.
+test("staff always need a second step: the authenticator, or (email mode only) the emailed code", () => {
   const src = fs.readFileSync("src/lib/staff-mfa.ts", "utf8");
-  assert.match(src, /export const totpRequired = \(role: string\) => role !== "PATIENT";/);
+  assert.match(src, /export const staffMode = \(\): StaffMode => \(process\.env\.STAFF_2FA === "email" && emailConfigured\(\) \? "email" : "authenticator"\);/);
+  assert.match(src, /export const totpRequired = \(role: string\) => role !== "PATIENT" && staffMode\(\) === "authenticator";/);
+  assert.match(src, /export const staffMfaEnabled = \(\) => staffMode\(\) === "email" \|\|/, "email mode always sends the code, whatever STAFF_MFA says");
   const auth = fs.readFileSync("src/app/actions/auth.ts", "utf8");
-  // Staff sessions start only after the authenticator (or a recovery code / first set-up), never on the password alone.
   const starts = auth.split("startSession(").length - 1;
-  assert.equal(starts, 5, "staff sessions start in: secondStep (non-staff fallback), email step (non-staff fallback), recovery code, authenticator code, set-up");
+  assert.equal(starts, 8, "staff sessions start in: secondStep (non-staff fallback); email step: recovery code, Super Admin first codes, email mode, non-staff fallback; authenticator recovery code; authenticator code; set-up");
+  // Email mode: an account without an address is refused, so it can never fall through to a password-only session.
+  assert.match(auth, /if \(staffMode\(\) === "email" && !u\.email\) return \{ error: t\("auth\.staff\.noEmail"\) \};/);
+  // The password step goes to the emailed code first in email mode (the authenticator branch is for authenticator mode).
+  assert.match(auth, /if \(u\.totpEnabledAt && u\.totpSecretEnc && staffMode\(\) === "authenticator"\) \{/);
+  // The two fallbacks that start a session without the authenticator are reached only when totpRequired is false.
   assert.match(auth, /if \(totpRequired\(u\.role\)\) return beginEnrol\(t, u\);\n  await startSession\(u\);/);
   assert.match(auth, /if \(totpRequired\(user\.role\)\) return beginEnrol\(t, user\);\n  await startSession\(user\);/);
-  assert.ok(!/process\.env\.[A-Z_]*(TOTP|AUTHENTICATOR)/.test(src + auth), "no environment switch for the authenticator");
+  assert.ok(!/process\.env\.[A-Z_]*(TOTP|AUTHENTICATOR)/.test(src + auth), "no environment switch that turns the authenticator off by itself");
+});
+
+test("staff sign-in mode: email mode needs STAFF_2FA=email AND working email; otherwise the authenticator is required", async () => {
+  const keep = { a: process.env.STAFF_2FA, k: process.env.RESEND_API_KEY, f: process.env.RESEND_FROM_EMAIL, m: process.env.STAFF_MFA };
+  const mfa = await import("../../src/lib/staff-mfa.ts");
+  try {
+    delete process.env.STAFF_2FA; process.env.RESEND_API_KEY = "re_test_0123456789abcdef"; process.env.RESEND_FROM_EMAIL = "PARMSUKH <noreply@parmsukh.com>";
+    assert.equal(mfa.staffMode(), "authenticator", "default");
+    assert.equal(mfa.totpRequired("SUPER_ADMIN"), true);
+    process.env.STAFF_2FA = "email";
+    assert.equal(mfa.staffMode(), "email");
+    assert.equal(mfa.totpRequired("SUPER_ADMIN"), false, "app optional in email mode");
+    process.env.STAFF_MFA = "off";
+    assert.equal(mfa.staffMfaEnabled(), true, "STAFF_MFA=off cannot remove the emailed code in email mode");
+    delete process.env.RESEND_API_KEY;
+    assert.equal(mfa.staffMode(), "authenticator", "no email: back to the authenticator, never to no second step");
+    assert.equal(mfa.totpRequired("CONTENT_ADMIN"), true);
+    process.env.STAFF_2FA = "EMAIL";
+    process.env.RESEND_API_KEY = "re_test_0123456789abcdef";
+    assert.equal(mfa.staffMode(), "authenticator", "only the exact value turns email mode on");
+    assert.equal(mfa.totpRequired("PATIENT"), false, "patients never use the staff authenticator");
+  } finally {
+    for (const [k, v] of [["STAFF_2FA", keep.a], ["RESEND_API_KEY", keep.k], ["RESEND_FROM_EMAIL", keep.f], ["STAFF_MFA", keep.m]] as const)
+      if (v === undefined) delete process.env[k]; else process.env[k] = v;
+  }
+});
+
+test("patient email-code sign-in can never sign in a staff account", () => {
+  const acc = fs.readFileSync("src/app/actions/account.ts", "utf8");
+  const req = acc.slice(acc.indexOf("export async function requestSignInCode"), acc.indexOf("export async function signInWithCode"));
+  assert.match(req, /u\?\.role === "PATIENT" && u\.active \? await db\.patient\.findUnique/, "a code is only sent to an active patient with a record");
+  const signIn = acc.slice(acc.indexOf("export async function signInWithCode"), acc.indexOf("// ───────────────────────── Forgot"));
+  assert.match(signIn, /u\.role === "PATIENT" && u\.active && u\.email === c\.token\.email/);
+  assert.ok(signIn.indexOf("consumeCode(") < signIn.indexOf("startSession("), "the code is used up before the session starts");
 });
 
 test("staff accounts can only start a session from the staff sign-in actions", () => {

@@ -100,7 +100,7 @@ export function appUrl() {
 }
 
 /** The page where each account code is typed in (linked from the email; the link never carries the code). */
-const CODE_PAGES = { VERIFY_EMAIL: "/verify-email", RESET_PASSWORD: "/reset-password", CHANGE_EMAIL: "/account/profile" } as const;
+const CODE_PAGES = { VERIFY_EMAIL: "/verify-email", RESET_PASSWORD: "/reset-password", CHANGE_EMAIL: "/account/profile", SIGN_IN: "/login?method=code" } as const;
 export type CodePurpose = keyof typeof CODE_PAGES;
 export const codePageFor = (purpose: CodePurpose, practitioner = false) =>
   `${appUrl()}${purpose === "VERIFY_EMAIL" && practitioner ? "/verify-email?practitioner=1" : CODE_PAGES[purpose]}`;

@@ -15,6 +15,7 @@ export const SERVICE_EMAILS: Def[] = [
   { id: "verify", group: "verify", render: (l) => E.accountCode("VERIFY_EMAIL", SAMPLE.code, 15, `${SAMPLE.base}/verify-email`, { firstName: SAMPLE.name }, l) },
   { id: "reset", group: "reset", render: (l) => E.accountCode("RESET_PASSWORD", SAMPLE.code, 15, `${SAMPLE.base}/reset-password`, { firstName: SAMPLE.name }, l) },
   { id: "change", group: "change", render: (l) => E.accountCode("CHANGE_EMAIL", SAMPLE.code, 15, `${SAMPLE.base}/account/profile`, { firstName: SAMPLE.name }, l) },
+  { id: "signin", group: "signin", render: (l) => E.accountCode("SIGN_IN", SAMPLE.code, 5, `${SAMPLE.base}/login?method=code`, { firstName: SAMPLE.name }, l) },
   { id: "code", group: "code", render: (l) => E.guestCode(SAMPLE.code, 10, l) },
   { id: "welcome", group: "welcome", render: (l) => E.welcome(SAMPLE.name, SAMPLE.patientCode, `${SAMPLE.base}/login`, l) },
   { id: "security", group: "security", render: (l) => E.securityNotice(l.t("emails.security.passwordChangedTitle"), l.t("emails.security.passwordResetBody"), l) },

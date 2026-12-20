@@ -186,7 +186,8 @@ test("password recovery by code: single use, signs out other devices, old passwo
   await form.locator("input[name=password]").fill("short");
   await form.locator("input[name=confirmPassword]").fill("short");
   await page.click("button:has-text('Set new password')");
-  await expect(page.getByText("at least 8 characters")).toBeVisible(); // a bad password does not use a try of the code
+  // Patients need 6+ characters since the owner's "Easy Login" decision (20 Dec 2026; was 8).
+  await expect(page.getByText("at least 6 characters")).toBeVisible(); // a bad password does not use a try of the code
   await form.locator("input[name=code]").fill(code);
   await form.locator("input[name=password]").fill(NEW_PW);
   await form.locator("input[name=confirmPassword]").fill(NEW_PW);

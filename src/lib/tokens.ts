@@ -13,7 +13,7 @@ import { db } from "./db";
  * Wrong, expired, used and unknown codes all get the same answer, so a code check never reveals whether an account exists.
  */
 
-export type TokenPurpose = "VERIFY_EMAIL" | "RESET_PASSWORD" | "CHANGE_EMAIL";
+export type TokenPurpose = "VERIFY_EMAIL" | "RESET_PASSWORD" | "CHANGE_EMAIL" | "SIGN_IN";
 export const CODE_TTL_MIN = 5;
 export const CODE_MAX_TRIES = 5;
 /** An unconfirmed registration holds its email and mobile this long (new codes can be requested meanwhile). */

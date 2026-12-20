@@ -8,8 +8,8 @@ export async function generateMetadata() {
   return { title: (await getT())("auth.login.title") };
 }
 
-export default async function Login({ searchParams }: { searchParams: Promise<{ next?: string; verified?: string; reset?: string; confirm?: string; emailChanged?: string; activated?: string }> }) {
-  const { next, verified, reset, confirm, emailChanged, activated } = await searchParams;
+export default async function Login({ searchParams }: { searchParams: Promise<{ next?: string; verified?: string; reset?: string; confirm?: string; emailChanged?: string; activated?: string; method?: string }> }) {
+  const { next, verified, reset, confirm, emailChanged, activated, method } = await searchParams;
   const t = await getT();
   const notice = activated ? t("users.link.activatedDone") : verified ? t("auth.login.verified")
     : reset ? (confirm ? t("auth.login.resetConfirm") : t("auth.login.reset"))
@@ -20,10 +20,10 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
         <h1 className="text-3xl font-semibold">{t("auth.login.heading")}</h1>
         <p className="mt-1 text-sm text-charcoal-500">{t("auth.login.intro")}</p>
         {notice && <p className="mt-4 rounded-lg bg-forest-50 px-3 py-2 text-sm text-forest-800">{notice}</p>}
-        <div className="mt-6"><LoginForm next={next ?? ""} /></div>
+        <div className="mt-6"><LoginForm next={next ?? ""} method={method === "code" ? "code" : "password"} /></div>
         <p className="mt-6 text-sm"><Rich text={t("auth.login.newHere")} tags={{ link: (s) => <Link href="/register" className="font-medium text-forest-700 hover:underline">{s}</Link> }} /></p>
-        <p className="mt-2 text-xs text-charcoal-500"><Rich text={t("auth.login.usedCode")} tags={{ link: (s) => <Link href="/forgot-password" className="underline">{s}</Link> }} /></p>
-        <p className="mt-1 text-xs text-charcoal-500"><Rich text={t("auth.login.waiting")} tags={{ link: (s) => <Link href="/verify-email" className="underline">{s}</Link> }} /></p>
+        <p className="mt-2 text-xs text-charcoal-500"><Rich text={t("auth.login.waiting")} tags={{ link: (s) => <Link href="/verify-email" className="underline">{s}</Link> }} /></p>
+        <p className="mt-1 text-xs text-charcoal-500"><Rich text={t("auth.signin.contact")} tags={{ link: (s) => <Link href="/contact" className="underline">{s}</Link> }} /></p>
         <div className="mt-6 border-t border-ivory-200 pt-4"><LanguageChoices testid="login-language" /></div>
       </div>
       <div className="card bg-ivory-100">

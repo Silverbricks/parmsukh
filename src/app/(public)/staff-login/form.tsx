@@ -16,7 +16,7 @@ export function StaffLoginForm({ next }: { next: string }) {
   if (state?.recovery) {
     return (
       <div className="space-y-4" data-testid="totp-recovery">
-        <p className="rounded-lg bg-forest-50 px-3 py-2 text-sm text-forest-800" role="status">{t("auth.staff.totpDone")}</p>
+        <p className="rounded-lg bg-forest-50 px-3 py-2 text-sm text-forest-800" role="status">{t(state.issued ? "auth.staff.recoveryIssued" : "auth.staff.totpDone")}</p>
         <p className="text-sm text-charcoal-700">{t("auth.staff.recoveryIntro")}</p>
         <ul className="grid grid-cols-2 gap-2 rounded-lg border border-stone-300 bg-stone-50 p-3 font-mono text-sm" data-testid="recovery-codes">
           {state.recovery.map((c) => <li key={c}>{c}</li>)}
@@ -69,10 +69,12 @@ export function StaffLoginForm({ next }: { next: string }) {
         <input type="hidden" name="step" value="code" />
         <p className="text-sm text-charcoal-700" role="status">{t("auth.staff.codeSent")}</p>
         {state.devOtp && <p className="text-xs text-charcoal-500">Dev code: {state.devOtp}</p>}
-        <Field label={t("auth.staff.code")} name="code" required inputMode="numeric" autoComplete="one-time-code" maxLength={7} autoFocus />
+        {/* In email mode a recovery code (letters) may be typed instead, so the box then takes text too. */}
+        <Field label={t("auth.staff.code")} name="code" required inputMode={state.emailMode ? "text" : "numeric"} autoComplete="one-time-code" maxLength={state.emailMode ? 20 : 7} autoFocus autoCapitalize="none" spellCheck={false} />
         {state.error && <FormMessage state={{ error: state.error }} />}
         <Submit pendingText={t("auth.staff.signingIn")} className="btn-primary w-full">{t("auth.staff.verify")}</Submit>
         <p className="text-xs text-charcoal-600">{t("auth.staff.codeHelp")}</p>
+        {state.emailMode && <p className="text-xs text-charcoal-600" data-testid="code-recovery-help">{t("auth.staff.codeRecoveryHelp")}</p>}
       </form>
     );
   }

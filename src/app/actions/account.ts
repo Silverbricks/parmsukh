@@ -7,7 +7,8 @@ import { db } from "@/lib/db";
 import { getSession, requirePatient, startSession } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { findOrCreatePatientByMobile, linkGuestRecords } from "@/lib/clinical";
-import { CONSENT_TYPES, MIN_PASSWORD } from "@/lib/constants";
+import { CONSENT_TYPES, MIN_PASSWORD, PATIENT_MIN_PASSWORD } from "@/lib/constants";
+import { passwordIssue } from "@/lib/password-rules";
 import { emailConfigured, emailLang, maskEmail, sendCodeEmail, sendSecurityNotice, sendWelcomeEmail } from "@/lib/email";
 import { str } from "@/lib/format";
 import { normaliseEmail, normaliseMobile } from "@/lib/otp";
@@ -57,18 +58,12 @@ async function passwordMatches(hash: string | null | undefined, password: string
   return ok && !!hash;
 }
 
-const COMMON = new Set([
-  "password123", "1234567890", "qwerty1234", "parmsukh123", "password@123", "iloveyou12", "welcome123", "abcd123456",
-  "password", "password1", "password@1", "12345678", "123456789", "87654321", "qwerty12", "qwertyui", "abcd1234", "abc12345",
-  "iloveyou", "welcome1", "parmsukh", "parmsukh1", "parmsukh@1", "admin123", "admin@123", "india123", "india@123", "asdf1234", "sunshine",
-]);
-function passwordProblem(t: T, pw: string, email?: string | null) {
-  if (pw.length < MIN_PASSWORD) return t("auth.msg.pwMin", { min: MIN_PASSWORD });
-  if (pw.length > 128) return t("auth.msg.pwMax");
-  if (COMMON.has(pw.toLowerCase()) || /^(.)\1+$/.test(pw)) return t("auth.msg.pwCommon");
-  if (email && pw.toLowerCase().includes(email.split("@")[0]) && email.split("@")[0].length >= 4) return t("auth.msg.pwEmail");
-  return null;
+/** Patients need 6+ characters, staff and practitioners 8+ (owner decision 2026-12-20); see lib/password-rules.ts. */
+function passwordProblem(t: T, pw: string, email?: string | null, min: number = MIN_PASSWORD) {
+  const p = passwordIssue(pw, { min, email });
+  return p ? t(`auth.msg.${p}`, { min }) : null;
 }
+const patientPasswordProblem = (t: T, pw: string, email?: string | null) => passwordProblem(t, pw, email, PATIENT_MIN_PASSWORD);
 
 const emailKey = (email: string) => createHash("sha256").update(`login:${email}`).digest("hex").slice(0, 32);
 
@@ -149,9 +144,13 @@ async function register(_: AuthState, fd: FormData): Promise<AuthState> {
   if (concerns.concerns.includes("OTHER") && !concerns.other) return { error: t("registry.err.other") };
   if (!email) return { error: t("auth.msg.emailInvalid") };
   if (!mobile) return { error: t("auth.msg.mobileInvalid") };
-  const pwErr = passwordProblem(t, password, email);
-  if (pwErr) return { error: pwErr };
-  if (password !== confirm) return { error: t("auth.msg.pwMismatch") };
+  // The password is optional (owner decision 2026-12-20): without one, the patient signs in with an emailed code and
+  // may create a password later. When one is given, it must meet the patient rules and be typed the same twice.
+  if (password || confirm) {
+    const pwErr = patientPasswordProblem(t, password, email);
+    if (pwErr) return { error: pwErr };
+    if (password !== confirm) return { error: t("auth.msg.pwMismatch") };
+  }
   if (fd.get("consent_TERMS_PRIVACY") !== "on") return { error: t("registry.err.consent") };
   if (!emailReady() && !devMode()) return { error: t("auth.msg.notReady") };
 
@@ -191,7 +190,7 @@ async function register(_: AuthState, fd: FormData): Promise<AuthState> {
   const consents = Object.fromEntries(Object.keys(CONSENT_TYPES).map((k) => [k, k === "TERMS" || k === "PRIVACY_POLICY" ? true : fd.get(`consent_${k}`) === "on"]));
   const locale = await getLocale(); // the language they registered in becomes their saved language (emails use it)
   const user = await db.user.create({
-    data: { role: "PATIENT", name: `${firstName} ${lastName}`.trim(), email, mobile, locale, passwordHash: await bcrypt.hash(password, BCRYPT_COST) },
+    data: { role: "PATIENT", name: `${firstName} ${lastName}`.trim(), email, mobile, locale, passwordHash: password ? await bcrypt.hash(password, BCRYPT_COST) : null },
   });
   // The address waits, encrypted, with the code until the email address is confirmed.
   const r = await sendCode(user.id, "VERIFY_EMAIL", email, {
@@ -332,6 +331,59 @@ async function login(_: AuthState, fd: FormData): Promise<AuthState> {
   redirect(SAFE_NEXT.test(next) ? next : "/account");
 }
 
+// ───────────────────────── Sign in with an emailed code ─────────────────────────
+
+/**
+ * Patients may sign in with a 6-digit code sent to their email instead of the password (owner "Easy Login" decision,
+ * 20 Dec 2026). The reply is the same whether or not the address has an account. Only an active patient account with a
+ * patient record gets a code: staff accounts, practitioners and unfinished registrations never do, so this path can
+ * never open the staff area. Code rules as every account code (tokens.ts): 5 minutes, 5 tries, once, newest only.
+ */
+export async function requestSignInCode(_: AuthState, fd: FormData): Promise<AuthState> {
+  const t = await getT();
+  const wait = await limited("signInCode");
+  if (wait) return slowDown(t, wait);
+  const email = normaliseEmail(str(fd, "email"));
+  if (!email) return { error: t("auth.msg.emailInvalid"), fields: keep(fd, ["email"]) };
+  if (!emailReady() && !devMode()) return { error: t("auth.msg.notReady") };
+  const generic: AuthState = { message: t("auth.signin.sent", { email, minutes: CODE_TTL_MIN }), unverifiedEmail: email, step: "code" };
+  const u = await db.user.findUnique({ where: { email } });
+  const patient = u?.role === "PATIENT" && u.active ? await db.patient.findUnique({ where: { userId: u.id }, select: { id: true } }) : null;
+  if (!u || !patient) {
+    await audit(null, "SIGNIN_CODE_REFUSED", "EmailHash", emailKey(email), { why: !u ? "none" : u.role !== "PATIENT" ? "notPatient" : !u.active ? "inactive" : "noRecord" });
+    return generic;
+  }
+  // Within the 60-second gap the answer stays generic too.
+  if ((await codeWait(u.id, "SIGN_IN")) > 0) return generic;
+  const r = await sendCode(u.id, "SIGN_IN", email, undefined, { locale: u.locale ?? (await getLocale()) });
+  await audit(null, "SIGNIN_CODE_SENT", "User", u.id);
+  return { ...generic, devCode: r.devCode };
+}
+
+export async function signInWithCode(_: AuthState, fd: FormData): Promise<AuthState> {
+  const t = await getT();
+  const email = normaliseEmail(str(fd, "email"));
+  const back: AuthState = { unverifiedEmail: email ?? "", step: "code" };
+  const limitedNow = await codeCheckLimited(t);
+  if (limitedNow) return { ...back, ...limitedNow };
+  if (!email) return { ...back, error: t("auth.msg.emailInvalid") };
+  const c = await checkCode("SIGN_IN", email, str(fd, "code"));
+  await auditCode("SIGN_IN", email, c.ok, c.ok ? undefined : c.reason);
+  if (!c.ok) return { ...back, error: codeError(t, c.reason) };
+  const u = c.token.user;
+  const patient = u.role === "PATIENT" && u.active && u.email === c.token.email
+    ? await db.patient.findUnique({ where: { userId: u.id } }) : null;
+  if (!patient || !(await consumeCode(c.token.id))) return { ...back, error: codeError(t, "wrong") };
+  // The code proves the person controls this email (as a password reset does).
+  if (!u.emailVerifiedAt) await db.user.update({ where: { id: u.id }, data: { emailVerifiedAt: new Date() } });
+  await revokeCodes(u.id, ["SIGN_IN"]);
+  await startSession(u);
+  await linkGuestRecords(patient.id, u.id, email);
+  await audit({ uid: u.id, role: "PATIENT" }, "LOGIN", "User", u.id, { method: "email-code" });
+  const next = str(fd, "next");
+  redirect(SAFE_NEXT.test(next) ? next : "/account");
+}
+
 // ───────────────────────── Forgot / reset / change password ─────────────────────────
 
 export async function requestPasswordReset(_: AuthState, fd: FormData): Promise<AuthState> {
@@ -360,7 +412,7 @@ export async function resetPassword(_: AuthState, fd: FormData): Promise<AuthSta
   if (!email) return { ...back, error: t("auth.msg.emailInvalid") };
   const password = String(fd.get("password") ?? ""), confirm = String(fd.get("confirmPassword") ?? "");
   // The password is checked first: a weak or mismatched password must not use up a try of the code.
-  const pwErr = passwordProblem(t, password, email);
+  const pwErr = patientPasswordProblem(t, password, email);
   if (pwErr) return { ...back, error: pwErr };
   if (password !== confirm) return { ...back, error: t("auth.msg.pwMismatch") };
   const c = await checkCode("RESET_PASSWORD", email, str(fd, "code"));
@@ -392,11 +444,12 @@ export async function changePassword(_: AuthState, fd: FormData): Promise<AuthSt
   const t = await getT();
   const u = await db.user.findUniqueOrThrow({ where: { id: session.uid } });
   const current = String(fd.get("currentPassword") ?? ""), password = String(fd.get("password") ?? ""), confirm = String(fd.get("confirmPassword") ?? "");
+  // Always the current password. An account without one creates it through "Forgot password" (a code to its email).
   if (!(await passwordMatches(u.passwordHash, current))) {
     await audit(session, "PASSWORD_CHANGE_FAILED", "User", u.id);
     return { error: t("auth.msg.currentWrong") };
   }
-  const pwErr = passwordProblem(t, password, u.email);
+  const pwErr = patientPasswordProblem(t, password, u.email);
   if (pwErr) return { error: pwErr };
   if (password !== confirm) return { error: t("auth.msg.newMismatch") };
   const updated = await db.user.update({ where: { id: u.id }, data: { passwordHash: await bcrypt.hash(password, BCRYPT_COST), sessionVersion: { increment: 1 } } });
@@ -419,6 +472,7 @@ async function emailChangeRequest(_: AuthState, fd: FormData): Promise<AuthState
   const newEmail = normaliseEmail(str(fd, "newEmail"));
   if (!newEmail) return { error: t("auth.msg.newEmailInvalid") };
   if (newEmail === u.email) return { error: t("auth.msg.sameEmail") };
+  // Always needs the current password (an account without one creates it first), so a stolen session cannot move the account.
   if (!(await passwordMatches(u.passwordHash, String(fd.get("password") ?? "")))) {
     await audit(session, "EMAIL_CHANGE_FAILED", "User", u.id);
     return { error: t("auth.msg.pwWrong") };
@@ -594,7 +648,7 @@ export async function acceptPatientInvite(_: AuthState, fd: FormData): Promise<A
   // The link was sent to the email on the record; if staff changed it since, this link no longer applies.
   if ((p.email ?? "").toLowerCase() !== inv.email.toLowerCase()) return { error: t("users.link.invalid") };
   const password = String(fd.get("password") ?? ""), confirm = String(fd.get("confirmPassword") ?? "");
-  const pwErr = passwordProblem(t, password, inv.email);
+  const pwErr = patientPasswordProblem(t, password, inv.email);
   if (pwErr) return { error: pwErr };
   if (password !== confirm) return { error: t("auth.msg.pwMismatch") };
   if (fd.get("acceptTerms") !== "on") return { error: t("users.link.acceptTerms") };

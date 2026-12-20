@@ -48,7 +48,7 @@ ${h(l, "emails.footerHtml")}</td></tr>
 
 const text = (l: EmailLang, lines: (string | undefined | false)[]) => `${lines.filter(Boolean).join("\n\n")}\n\n—\n${l.t("emails.footerText")}`;
 
-export type CodePurpose = "VERIFY_EMAIL" | "RESET_PASSWORD" | "CHANGE_EMAIL";
+export type CodePurpose = "VERIFY_EMAIL" | "RESET_PASSWORD" | "CHANGE_EMAIL" | "SIGN_IN";
 
 /**
  * Account codes (Commercial Launch SRS §2, 16 Dec 2026 – replaced the emailed links): the 6-digit code, how long it
@@ -57,14 +57,14 @@ export type CodePurpose = "VERIFY_EMAIL" | "RESET_PASSWORD" | "CHANGE_EMAIL";
  */
 export function accountCode(purpose: CodePurpose, code: string, ttlMin: number, pageUrl: string, o: { firstName?: string; practitioner?: boolean } = {}, l: EmailLang = EMAIL_EN): EmailContent {
   const { t } = l;
-  const key = purpose === "RESET_PASSWORD" ? "reset" : purpose === "CHANGE_EMAIL" ? "change" : "verify";
+  const key = purpose === "RESET_PASSWORD" ? "reset" : purpose === "CHANGE_EMAIL" ? "change" : purpose === "SIGN_IN" ? "signin" : "verify";
   const kind = o.practitioner ? "Practitioner" : "Patient";
   const hiHtml = o.firstName ? h(l, "emails.helloName", { name: o.firstName }) : h(l, "emails.hello");
   const hiText = o.firstName ? t("emails.helloName", { name: o.firstName }) : t("emails.hello");
-  const introKey = key === "verify" ? `emails.verify.intro${kind}` : key === "reset" ? "emails.reset.body" : "emails.change.body";
+  const introKey = key === "verify" ? `emails.verify.intro${kind}` : `emails.${key}.body`;
   const preKey = key === "verify" ? `emails.verify.preheader${kind}` : `emails.${key}.preheader`;
-  const extra = key === "reset" ? ` ${h(l, "emails.reset.noChange")}` : key === "change" ? ` ${h(l, "emails.change.body2")}` : "";
-  const extraText = key === "reset" ? ` ${t("emails.reset.noChange")}` : key === "change" ? ` ${t("emails.change.body2")}` : "";
+  const extra = key === "reset" ? ` ${h(l, "emails.reset.noChange")}` : key === "change" ? ` ${h(l, "emails.change.body2")}` : key === "signin" ? ` ${h(l, "emails.signin.noRequest")}` : "";
+  const extraText = key === "reset" ? ` ${t("emails.reset.noChange")}` : key === "change" ? ` ${t("emails.change.body2")}` : key === "signin" ? ` ${t("emails.signin.noRequest")}` : "";
   return {
     subject: t(`emails.${key}.codeSubject`, { code }),
     html: layout(l, {

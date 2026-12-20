@@ -19,7 +19,7 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
   const { session, patient: p } = await requirePatient();
   const t = await getT();
   // Each part loads on its own: if one fails, the rest still shows.
-  const me = await db.user.findUnique({ where: { id: session.uid }, select: { email: true, mobile: true, mobileVerifiedAt: true } }).catch(() => null);
+  const me = await db.user.findUnique({ where: { id: session.uid }, select: { email: true, mobile: true, mobileVerifiedAt: true, passwordHash: true } }).catch(() => null);
   // SMS codes are offered only once an SMS provider is set up (or in development, where the code is shown on screen).
   const canSms = smsCanSend("OTP") || (process.env.DEV_SHOW_OTP === "true" && process.env.NODE_ENV !== "production");
   // An email-change code that is still valid can be typed in after a reload, or from the email's button.
@@ -68,8 +68,8 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
             {!me.mobileVerifiedAt && (canSms ? <MobileVerifyForm /> : <p className="text-xs text-charcoal-500">{t("mobileVerify.soon")}</p>)}
           </div>
         )}
-        <div><h3 className="mb-2 text-sm font-medium">{t("dashboard.profile.changeEmail")}</h3><p className="mb-3 text-xs text-charcoal-500">{t("dashboard.profile.changeEmailNote")}</p><ChangeEmailForm pendingEmail={pendingChange?.email} /></div>
-        <div><h3 className="mb-2 text-sm font-medium">{t("dashboard.profile.changePassword")}</h3><ChangePasswordForm /></div>
+        <div><h3 className="mb-2 text-sm font-medium">{t("dashboard.profile.changeEmail")}</h3><p className="mb-3 text-xs text-charcoal-500">{t("dashboard.profile.changeEmailNote")}</p><ChangeEmailForm pendingEmail={pendingChange?.email} hasPassword={!!me?.passwordHash} /></div>
+        <div><h3 className="mb-2 text-sm font-medium">{t(me?.passwordHash ? "dashboard.profile.changePassword" : "auth.form.createPassword")}</h3><ChangePasswordForm hasPassword={!!me?.passwordHash} /></div>
       </div>
 
       <div className="card">

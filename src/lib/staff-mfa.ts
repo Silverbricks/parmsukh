@@ -22,10 +22,22 @@ const MFA_MINUTES = 10;
 export const MFA_PURPOSE = "STAFF_LOGIN";
 export type MfaStage = "email" | "totp" | "enrol";
 
-export const staffMfaEnabled = () => process.env.STAFF_MFA !== "off" && emailConfigured();
+/**
+ * Which second step staff use (owner "Easy Login" decision, 20 Dec 2026):
+ *  - "email": STAFF_2FA=email and the site can send email. Every staff sign-in needs the password and a code emailed
+ *    to the work address; an authenticator app is optional (an account that has one is asked for it as well). A Super
+ *    Admin gets single-use recovery codes at the first such sign-in, usable in place of the emailed code if email fails.
+ *  - "authenticator" (default, and the fallback whenever email cannot be sent): the rules in points 1–2 above.
+ * There is never a mode without a second step.
+ */
+export type StaffMode = "email" | "authenticator";
+export const staffMode = (): StaffMode => (process.env.STAFF_2FA === "email" && emailConfigured() ? "email" : "authenticator");
 
-/** Roles that must use an authenticator app: every staff role. */
-export const totpRequired = (role: string) => role !== "PATIENT";
+/** The emailed code before the authenticator: always in email mode, otherwise only while STAFF_MFA is not "off". */
+export const staffMfaEnabled = () => staffMode() === "email" || (process.env.STAFF_MFA !== "off" && emailConfigured());
+
+/** Roles that must use an authenticator app: every staff role, unless staff sign in with emailed codes. */
+export const totpRequired = (role: string) => role !== "PATIENT" && staffMode() === "authenticator";
 
 /** Failed authenticator codes allowed per account before the pending sign-in is cancelled (counted over 15 minutes). */
 export const TOTP_FAILS = { max: 5, windowMin: 15 };

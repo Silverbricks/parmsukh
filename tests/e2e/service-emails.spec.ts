@@ -44,7 +44,7 @@ async function approve(page: Page, text: string) {
 test("the library lists every service email; staff without translation rights cannot open it", async ({ page }) => {
   await staffLogin(page, "contentadmin@example.com", "CONTENT_ADMIN", /\/admin/);
   await page.goto("/admin/service-emails");
-  await expect(page.getByTestId("service-emails").locator("tbody tr")).toHaveCount(13);
+  await expect(page.getByTestId("service-emails").locator("tbody tr")).toHaveCount(14); // 14 since the patient sign-in code email (20 Dec 2026)
   await expect(page.getByTestId("service-email-welcome")).toContainText(ORIGINAL);
   await staffLogin(page, "writer@example.com", "CONTENT_WRITER", /\/admin/);
   await page.goto("/admin/service-emails");

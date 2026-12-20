@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { endSession, getSession, startSession } from "@/lib/auth";
 import { consumeOtpToken, normaliseEmail, sendOtp, verifyOtp } from "@/lib/otp";
-import { MFA_PURPOSE, TOTP_FAILS, endMfa, pendingMfa, staffMfaEnabled, startMfa, totpRequired } from "@/lib/staff-mfa";
+import { MFA_PURPOSE, TOTP_FAILS, endMfa, pendingMfa, staffMfaEnabled, staffMode, startMfa, totpRequired } from "@/lib/staff-mfa";
 import { groupSecret, hashRecoveryCode, isRecoveryFormat, newRecoveryCodes, newTotpSecret, otpauthUri, spendRecoveryCode, verifyTotp } from "@/lib/totp";
 import { healthDataReady, openText, sealText } from "@/lib/secure-data";
 import { securityAlert } from "@/lib/security-alerts";
@@ -38,6 +38,8 @@ export type StaffLoginState = {
   enrol?: { secret: string; uri: string; account: string };
   /** Shown once after the authenticator is set up; `done` is where to continue. */
   recovery?: string[]; done?: string;
+  /** Email mode (staff-mfa.ts): the code step also accepts a recovery code; `issued` = codes given at an email-code sign-in. */
+  emailMode?: boolean; issued?: boolean;
 } | null;
 
 const STAFF_FAILS = { max: 8, windowMin: 15 };
@@ -78,9 +80,14 @@ async function beginEnrol(t: Awaited<ReturnType<typeof getT>>, u: StaffUser): Pr
   return { enrol: { secret: groupSecret(secret), uri: otpauthUri("PARMSUKH", account, secret), account } };
 }
 
-/** After the password: the authenticator code, else the emailed code (when email works), else authenticator set-up. */
+/**
+ * After the password. Email mode (staff-mfa.ts): always the emailed code first. Otherwise: the authenticator code,
+ * else the emailed code (when email works), else authenticator set-up.
+ */
 async function secondStep(t: Awaited<ReturnType<typeof getT>>, u: StaffUser, next: string): Promise<StaffLoginState> {
-  if (u.totpEnabledAt && u.totpSecretEnc) {
+  // Email mode never lets an account without an address in: there would be no second step.
+  if (staffMode() === "email" && !u.email) return { error: t("auth.staff.noEmail") };
+  if (u.totpEnabledAt && u.totpSecretEnc && staffMode() === "authenticator") {
     await startMfa(u.id, u.sessionVersion, "totp");
     return { totp: true };
   }
@@ -89,7 +96,7 @@ async function secondStep(t: Awaited<ReturnType<typeof getT>>, u: StaffUser, nex
     if (!r.ok) return { error: translateMessage(t, r.error) };
     await startMfa(u.id, u.sessionVersion, "email");
     await audit({ uid: u.id, role: u.role as never }, "LOGIN_CODE_SENT", "User", u.id);
-    return { mfa: true, message: t("auth.staff.codeSent"), devOtp: r.devOtp };
+    return { mfa: true, message: t("auth.staff.codeSent"), devOtp: r.devOtp, emailMode: staffMode() === "email" };
   }
   if (totpRequired(u.role)) return beginEnrol(t, u);
   await startSession(u);
@@ -147,17 +154,53 @@ export async function staffVerifyCode(_: StaffLoginState, fd: FormData): Promise
   if (wait) return { mfa: true, error: t("messages.slowDown", { minutes: Math.ceil(wait / 60) }) };
   const user = await pendingUser("email");
   if (!user || !user.email) return { error: t("auth.staff.codeExpired") };
-  const v = await verifyOtp(user.email, MFA_PURPOSE, String(fd.get("code") ?? "").replace(/\s/g, "").slice(0, 6));
+  const dest = staffDestination(user.role, str(fd, "next"));
+  const typed = String(fd.get("code") ?? "").trim().toLowerCase().slice(0, 20);
+  // Email mode: a recovery code may stand in for the emailed code (for when email cannot be delivered).
+  if (staffMode() === "email" && isRecoveryFormat(typed)) {
+    if ((await totpFailures(user.id)) >= TOTP_FAILS.max) {
+      await endMfa();
+      return { error: t("auth.msg.throttled", { minutes: TOTP_FAILS.windowMin }) };
+    }
+    const left = spendRecoveryCode(JSON.parse(user.totpRecovery ?? "[]") as string[], typed);
+    const saved = left && (await db.user.updateMany({ where: { id: user.id, totpRecovery: user.totpRecovery }, data: { totpRecovery: JSON.stringify(left) } })).count === 1;
+    if (!left || !saved) return (await totpFailed(user)) ? { error: t("auth.msg.throttled", { minutes: TOTP_FAILS.windowMin }) } : { mfa: true, emailMode: true, error: t("auth.staff.recoveryWrong") };
+    await endMfa();
+    await startSession(user);
+    await audit({ uid: user.id, role: user.role as never }, "LOGIN", "User", user.id, { twoStep: "recovery-code", recoveryCodesLeft: left.length });
+    await securityAlert("recovery code used", `A recovery code was used to sign in to the staff account ${who(user)} (${left.length} left).`);
+    redirect(dest);
+  }
+  const v = await verifyOtp(user.email, MFA_PURPOSE, typed.replace(/\s/g, "").slice(0, 6));
   if (!v.ok) {
     await audit({ uid: user.id, role: user.role as never }, "LOGIN_CODE_FAILED", "User", user.id);
-    return { mfa: true, error: translateMessage(t, v.error) };
+    return { mfa: true, emailMode: staffMode() === "email", error: translateMessage(t, v.error) };
   }
   await consumeOtpToken(v.token, [MFA_PURPOSE]);
   await endMfa();
+  if (staffMode() === "email") {
+    // An account that has an authenticator app is asked for it as well.
+    if (user.totpEnabledAt && user.totpSecretEnc) {
+      await startMfa(user.id, user.sessionVersion, "totp");
+      return { totp: true };
+    }
+    // A Super Admin without recovery codes gets them now, shown once.
+    if (user.role === "SUPER_ADMIN" && !JSON.parse(user.totpRecovery ?? "[]").length) {
+      const codes = newRecoveryCodes();
+      await db.user.update({ where: { id: user.id }, data: { totpRecovery: JSON.stringify(codes.map(hashRecoveryCode)) } });
+      await startSession(user);
+      await audit({ uid: user.id, role: user.role as never }, "STAFF_RECOVERY_CODES_ISSUED", "User", user.id);
+      await audit({ uid: user.id, role: user.role as never }, "LOGIN", "User", user.id, { twoStep: "email-code" });
+      return { recovery: codes, done: dest, issued: true };
+    }
+    await startSession(user);
+    await audit({ uid: user.id, role: user.role as never }, "LOGIN", "User", user.id, { twoStep: "email-code" });
+    redirect(dest);
+  }
   if (totpRequired(user.role)) return beginEnrol(t, user);
   await startSession(user);
   await audit({ uid: user.id, role: user.role as never }, "LOGIN", "User", user.id, { twoStep: true });
-  redirect(staffDestination(user.role, str(fd, "next")));
+  redirect(dest);
 }
 
 /** Counts a wrong authenticator code; at the limit the pending sign-in is cancelled and the admins are alerted. */
