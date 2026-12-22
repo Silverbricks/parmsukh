@@ -74,7 +74,7 @@ test("phone width: no sideways scrolling, grids stack, header fits", async ({ pa
 test("listing pages share one header style: breadcrumbs, hero card and the same column width", async ({ page }) => {
   await page.setViewportSize({ width: 1536, height: 900 });
   const edges: number[] = [];
-  for (const url of ["/treatments/homoeopathy", "/treatments/ayurveda", "/knowledge/health-library", "/shop/natural-products", "/shop/health-equipment", "/find-care/practitioners", "/conditions", "/health/mens-health", "/treatments/physiotherapy"]) {
+  for (const url of ["/treatments/homoeopathy", "/treatments/ayurveda", "/knowledge/health-library", "/shop/natural-products", "/shop/health-equipment", "/find-care/practitioners", "/conditions", "/sexual-health", "/treatments/physiotherapy"]) {
     await page.goto(url);
     await expect(page.getByTestId("breadcrumbs").first(), url).toBeVisible();
     await expect(page.locator("main h1, h1").first(), url).toBeVisible();

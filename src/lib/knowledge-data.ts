@@ -11,8 +11,9 @@ const visibleWhere = () => ({ status: "PUBLISHED", OR: [{ publishAt: null }, { p
 
 const ARTICLE_LIST = {
   id: true, slug: true, title: true, summary: true, body: true, seoTitle: true, seoDescription: true, imageAlt: true,
-  imageName: true, sort: true, related: true, updatedAt: true, publishedAt: true, facts: true, tags: true, featured: true, modifiedAt: true, correctionNote: true,
+  imageName: true, sort: true, related: true, updatedAt: true, publishedAt: true, facts: true, tags: true, featured: true, modifiedAt: true, correctionNote: true, aliases: true,
   category: { select: { id: true, slug: true, name: true, description: true, sort: true, section: true, bodyParts: true } },
+  extraCategories: { select: { category: { select: { slug: true } } } },
 } as const;
 
 export async function listKnowledgeCategories(system: KnowledgeSystem = "HOMOEOPATHY") {
@@ -26,7 +27,11 @@ export async function listKnowledgeCategories(system: KnowledgeSystem = "HOMOEOP
 export async function listKnowledgeArticles(opts: { system?: KnowledgeSystem; categorySlug?: string } = {}) {
   const system = opts.system ?? "HOMOEOPATHY";
   const rows = await db.knowledgeArticle.findMany({
-    where: { ...visibleWhere(), system, category: { active: true, system, ...(opts.categorySlug ? { slug: opts.categorySlug } : {}) } },
+    // A category lists its own articles and those filed in it as an extra category (Sexual Health: one master record).
+    where: {
+      ...visibleWhere(), system, category: { active: true, system },
+      ...(opts.categorySlug ? { OR: [{ category: { slug: opts.categorySlug } }, { extraCategories: { some: { category: { slug: opts.categorySlug, active: true } } } }] } : {}),
+    },
     orderBy: [{ category: { sort: "asc" } }, { sort: "asc" }, { title: "asc" }],
     select: ARTICLE_LIST,
   });
@@ -38,7 +43,7 @@ export async function listKnowledgeArticles(opts: { system?: KnowledgeSystem; ca
 export async function getKnowledgeArticle(slug: string, system: KnowledgeSystem = "HOMOEOPATHY") {
   const row = await db.knowledgeArticle.findFirst({
     where: { slug, system, ...visibleWhere(), category: { active: true, system } },
-    select: { ...ARTICLE_LIST, references: true, facts: true, authorName: true, reviewerName: true, reviewedAt: true, reviewDue: true, createdAt: true },
+    select: { ...ARTICLE_LIST, references: true, facts: true, authorName: true, reviewerName: true, reviewedAt: true, reviewDue: true, createdAt: true, ogTitle: true, ogDescription: true, noindex: true, focusKeyword: true, keywords: true },
   });
   if (!row) return null;
   const [a] = await localizeRows("article", [row]);
@@ -66,7 +71,8 @@ export async function searchKnowledge(q: string, system: KnowledgeSystem = "HOMO
     return s;
   };
   return {
-    articles: articles.map((a) => ({ a, s: score(a.title, `${a.summary} ${plainText(a.body)}`) })).filter((x) => x.s > 0).sort((x, y) => y.s - x.s).map((x) => x.a),
+    // Alternative names (Sexual Health: synonyms, medical and common terms) count like the title.
+    articles: articles.map((a) => ({ a, s: score(`${a.title} ${a.aliases ?? ""}`, `${a.summary} ${plainText(a.body)}`) })).filter((x) => x.s > 0).sort((x, y) => y.s - x.s).map((x) => x.a),
     faqs: faqs.map((f) => ({ f, s: score(f.question, plainText(f.answer)) })).filter((x) => x.s > 0).sort((x, y) => y.s - x.s).map((x) => x.f),
   };
 }

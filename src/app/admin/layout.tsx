@@ -27,6 +27,7 @@ const NAV: (NavItem & { perm: Permission; perms?: Permission[]; key?: string; gr
   { href: "/admin/payments", label: "Online payments", perm: "orders:manage", group: "store" },
   { href: "/admin/knowledge", label: "Knowledge Centre", perm: "content:edit", group: "knowledge" },
   { href: "/admin/blog", label: "Blog desk", perm: "content:edit", group: "knowledge" },
+  { href: "/admin/sexual-health", label: "Sexual Health desk", perm: "content:edit", group: "knowledge" },
   { href: "/admin/library", label: "Knowledge library", perm: "content:edit", group: "knowledge" },
   { href: "/admin/conditions", label: "Health conditions", perm: "content:edit", group: "knowledge" },
   { href: "/admin/anatomy", label: "Anatomy & diagrams", perm: "content:edit", group: "knowledge" },
@@ -53,6 +54,7 @@ const NAV: (NavItem & { perm: Permission; perms?: Permission[]; key?: string; gr
   { href: "/admin/service-emails", label: "Service emails", perm: "translations:edit", group: "settings" },
   { href: "/admin/countries", label: "Countries", perm: "countries:manage", group: "settings" },
   { href: "/admin/translations", label: "Languages & translations", perm: "translations:edit", group: "settings" },
+  { href: "/admin/account", label: "My account", perm: "admin:access", group: "settings" },
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {

@@ -10,7 +10,8 @@ const R = await import("../../src/lib/url-migration-rows.ts");
 const S = await import("../../src/lib/knowledge-systems.ts");
 const RD = await import("../../src/lib/redirects.ts");
 const I18N = await import("../../src/i18n/config.ts");
-const ctx = { mensLifestyle: new Set([R.MENS_LIFESTYLE_EXAMPLE]) };
+// Sexual Health pages are looked up in the database at run time; one moved page stands in for them here.
+const ctx = { mensLifestyle: new Set([R.MENS_LIFESTYLE_EXAMPLE]), sexualHealth: new Map([["erectile-dysfunction", "/sexual-health/mens-health/erectile-dysfunction"]]) };
 const target = (url: string) => { const [p, q] = url.split("?"); return U.legacyTarget(p, q ? `?${q}` : "", ctx); };
 
 /** Does a route serve this path? Static folders first, then a dynamic [param] folder at each level. */
@@ -109,6 +110,7 @@ describe("one canonical address per page", () => {
     assert.equal(S.knowledgeHref("PHYSIOTHERAPY", "x", "exercises"), "/knowledge/exercises/x");
     assert.equal(S.knowledgeHref("MENS_HEALTH", "x", "", "mh-sexual"), "/conditions/x");
     assert.equal(S.knowledgeHref("MENS_HEALTH", "x", "", "mh-lifestyle"), "/knowledge/x");
+    assert.equal(S.knowledgeHref("SEXUAL_HEALTH", "x", "", "sh-womens-health"), "/sexual-health/womens-health/x");
   });
   test("no canonical address is also an old address", async () => {
     const pub = (await import("../../src/lib/public-pages.ts")).PUBLIC_FIXED_PATHS;
@@ -153,5 +155,7 @@ describe("old route folders are gone (no duplicate pages)", () => {
 
 test("old Men's Health lifestyle addresses still go to /knowledge, other Men's Health pages to /conditions", () => {
   assert.equal(target(`/mens-health/${R.MENS_LIFESTYLE_EXAMPLE}`), `/knowledge/${R.MENS_LIFESTYLE_EXAMPLE}`);
-  assert.equal(target("/mens-health/erectile-dysfunction"), "/conditions/erectile-dysfunction");
+  assert.equal(target("/mens-health/erectile-dysfunction"), "/sexual-health/mens-health/erectile-dysfunction");
+  assert.equal(target("/conditions/erectile-dysfunction"), "/sexual-health/mens-health/erectile-dysfunction");
+  assert.equal(target("/conditions/back-pain"), null); // only moved pages leave /conditions
 });

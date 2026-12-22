@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
+import { StepUpNotice } from "@/components/step-up-notice";
 import { audit } from "@/lib/audit";
 import { ActionForm } from "@/components/action-form";
 import { Badge, Field, PageHeader, Select } from "@/components/ui";
@@ -41,6 +42,7 @@ export default async function StaffMember({ params }: { params: Promise<{ id: st
     <div className="space-y-6">
       <p className="text-sm"><Link href="/admin/staff" className="text-forest-700 hover:underline">← {t("admin.nav.staff")}</Link></p>
       <PageHeader title={u.name} sub={role(u.role)} />
+      <StepUpNotice t={t} s={s} next={`/admin/staff/${u.id}`} />
       <div className="card" data-testid="staff-profile">
         <table className="table"><tbody>
           <tr><th className="w-1/3 text-left">{t("admin.staff.email")}</th><td>{u.email}</td></tr>

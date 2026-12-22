@@ -93,8 +93,11 @@ export const KNOWLEDGE_ACTIONS: Record<KnowledgeAction, { from: KnowledgeStatus[
 /** What the workflow checks ask of the person acting. */
 export type KnowledgeActor = { uid: string; can: (p: "content:review" | "content:publish" | "content:editAll" | "content:editorial") => boolean };
 
-/** Systems whose articles pass an editorial review before the clinical one (P5 Blogs, owner decision 18 Dec 2026). */
-export const EDITORIAL_SYSTEMS: readonly string[] = ["BLOG"];
+/**
+ * Systems whose articles pass an editorial review before the clinical one: blog posts (P5, owner decision 18 Dec 2026)
+ * and Sexual Health pages (SRS 9.5: Draft → Editorial Review → Medical Review → Approved → Published).
+ */
+export const EDITORIAL_SYSTEMS: readonly string[] = ["BLOG", "SEXUAL_HEALTH"];
 export const needsEditorialReview = (system: string | undefined) => !!system && EDITORIAL_SYSTEMS.includes(system);
 
 /**

@@ -6,7 +6,7 @@ import { Badge, Empty, PageHeader } from "@/components/ui";
 import { KnowledgeTabs, adminSystem } from "@/components/knowledge/admin-tabs";
 import { articleHref } from "@/lib/knowledge-systems";
 import { KSTATUS_BADGE, kStatus, kStatusLabel } from "@/components/knowledge/admin-forms";
-import { KNOWLEDGE_STATUSES } from "@/lib/knowledge";
+import { KNOWLEDGE_STATUSES, needsEditorialReview } from "@/lib/knowledge";
 import { fmtDate } from "@/lib/format";
 import { LOCALES } from "@/i18n/config";
 import { getLocale, getT } from "@/i18n/server";
@@ -40,7 +40,7 @@ export default async function AdminKnowledge({ searchParams }: { searchParams: P
         <input type="hidden" name="system" value={system} />
         <input className="input max-w-xs" name="q" defaultValue={sp.q} placeholder={t("adminKnowledge.search")} />
         <select className="input w-56" name="category" defaultValue={sp.category ?? ""}><option value="">{t("adminKnowledge.anyCategory")}</option>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
-        <select className="input w-40" name="status" defaultValue={sp.status ?? ""}><option value="">{t("adminContent.common.anyStatus")}</option>{KNOWLEDGE_STATUSES.filter((k) => k !== "CLINICAL_REVIEW" || system === "BLOG").map((k) => <option key={k} value={k}>{kStatusLabel(t, k, system)}</option>)}</select>
+        <select className="input w-40" name="status" defaultValue={sp.status ?? ""}><option value="">{t("adminContent.common.anyStatus")}</option>{KNOWLEDGE_STATUSES.filter((k) => k !== "CLINICAL_REVIEW" || needsEditorialReview(system)).map((k) => <option key={k} value={k}>{kStatusLabel(t, k, system)}</option>)}</select>
         <button className="btn-primary">{t("adminContent.common.filter")}</button>
       </form>
       {rows.length === 0 ? <Empty>{t("adminKnowledge.none")}</Empty> : (

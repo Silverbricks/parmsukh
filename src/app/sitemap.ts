@@ -26,8 +26,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     db.product.findMany({ where: SELLABLE_PRODUCT, select: { slug: true, updatedAt: true } }),
     activeLocales(),
     db.knowledgeArticle.findMany({ where: { status: "PUBLISHED", OR: [{ publishAt: null }, { publishAt: { lte: new Date() } }], category: { active: true } }, select: { slug: true, system: true, updatedAt: true, category: { select: { slug: true, section: true } } } }),
-    // Category pages exist for Natural Wellness and Men's Health (the others list categories on a hub or section page).
-    db.knowledgeCategory.findMany({ where: { active: true, system: { in: ["WELLNESS", "MENS_HEALTH"] } }, select: { slug: true, system: true, section: true } }),
+    // Category pages exist for Natural Wellness and Sexual Health (the others list categories on a hub or section page).
+    db.knowledgeCategory.findMany({ where: { active: true, system: { in: ["WELLNESS", "SEXUAL_HEALTH"] } }, select: { slug: true, system: true, section: true } }),
     publishedAnatomyHrefs(),
     publishedPolicies(),
     // Health Stories: only while the section is public, and only stories that pass every consent and review rule now.

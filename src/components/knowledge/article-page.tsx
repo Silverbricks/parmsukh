@@ -37,11 +37,18 @@ export async function knowledgeArticleMetadata(system: KnowledgeSystem, slug: st
       twitter: { card: picture ? "summary_large_image" : "summary", title: a.seoTitle || a.title, description },
     };
   }
+  // SEO fields (Sexual Health SRS §10.1, available to every system): Open Graph wording, keywords and "noindex".
+  const keywords = [a.focusKeyword, ...a.keywords.split(/[\n,]/)].map((k) => k.trim()).filter(Boolean);
   return {
     title: a.seoTitle || a.title, description,
-    openGraph: { type: "article", title: a.seoTitle || a.title, description },
+    ...(keywords.length ? { keywords } : {}),
+    ...(a.noindex ? { robots: { index: false, follow: true } } : {}),
+    openGraph: { type: "article", title: a.ogTitle || a.seoTitle || a.title, description: a.ogDescription || description, url: articleHref(system, a) },
   };
 }
+
+/** "Also known as" names of an article (one per line or comma-separated). */
+export const aliasList = (s: string | null | undefined) => (s ?? "").split(/[\n,]/).map((x) => x.trim()).filter(Boolean);
 
 /** Article page shared by every knowledge system (Homoeopathy Knowledge Centre, Natural Wellness, …). */
 export async function KnowledgeArticleView({ system, slug }: { system: KnowledgeSystem; slug: string }) {
@@ -51,7 +58,7 @@ export async function KnowledgeArticleView({ system, slug }: { system: Knowledge
   const picture = await mediaPicture(a.imageName);
   const chrome = systemChrome(system, t);
   // Men's Health: "Request confidential help" starts with this page's concern already chosen.
-  const askHref = system === "MENS_HEALTH" ? `${chrome.askHref}?concern=${a.slug}` : chrome.askHref;
+  const askHref = (system === "MENS_HEALTH" || system === "SEXUAL_HEALTH") ? `${chrome.askHref}?concern=${a.slug}` : chrome.askHref;
   const [countries, all] = await Promise.all([helpCountries(intl), listKnowledgeArticles({ system })]);
   const blocks = parseBody(a.body);
   const toc = outline(blocks);
@@ -98,6 +105,7 @@ export async function KnowledgeArticleView({ system, slug }: { system: Knowledge
           <div className="text-sm font-medium uppercase tracking-wide text-gold-600">{a.category.name}</div>
           <h1 className="mt-1 text-4xl font-semibold text-forest-900">{a.title}</h1>
           <p className="mt-3 text-lg text-charcoal-700">{a.summary}</p>
+          {aliasList(a.aliases).length > 0 && <p className="mt-2 text-sm text-charcoal-600" data-testid="also-known-as"><span className="font-medium">{t("mens.sh.alsoKnownAs")}:</span> {aliasList(a.aliases).join(" · ")}</p>}
           <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm text-charcoal-600" data-testid="article-meta">
             <div><dt className="inline">{t("knowledge.article.writtenBy")}: </dt><dd className="inline font-medium">{a.authorName || "PARMSUKH"}</dd></div>
             <div><dt className="inline">{t("knowledge.article.reviewedBy")}: </dt><dd className="inline font-medium">{a.reviewerName || t("knowledge.article.notReviewed")}</dd></div>
@@ -162,7 +170,7 @@ export async function KnowledgeArticleView({ system, slug }: { system: Knowledge
             <Link href="/contact" className="btn-primary">{t("knowledge.article.contact")}</Link>
           </div>
           <div className="mt-8"><KnowledgeDisclaimer t={t} system={system} /></div>
-          {system === "MENS_HEALTH" ? <PrivateHelpCard t={t} concern={a.slug} /> : chrome.otherSystems}
+          {(system === "MENS_HEALTH" || system === "SEXUAL_HEALTH") ? <PrivateHelpCard t={t} concern={a.slug} /> : chrome.otherSystems}
         </article>
 
         <aside className="no-print space-y-6 lg:sticky lg:top-24 lg:self-start">

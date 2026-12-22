@@ -8,6 +8,7 @@ import { audit } from "@/lib/audit";
 import { can, canEditItem } from "@/lib/rbac";
 import { str } from "@/lib/format";
 import { getT } from "@/i18n/server";
+import { SH_FIXED, shArticleProblems, shTopic } from "@/lib/sexual-health";
 import { KNOWLEDGE_ACTIONS, MAX_BODY, articleProblems, isKnowledgeEditable, knowledgeActionProblem, needsEditorialReview, nextReviewFrom, type KnowledgeAction } from "@/lib/knowledge";
 import { freeSlug, normaliseBlogTags, slugFromTitle } from "@/lib/blog";
 import type { FormState } from "./auth";
@@ -81,6 +82,15 @@ export async function saveArticle(_: FormState, fd: FormData): Promise<FormState
   const imageFields = { imageName: media?.id ?? null, imageAlt: media ? data.imageAlt || media.alt : data.imageAlt };
   // An article belongs to its category's system (Homoeopathy, Natural Wellness, …).
   const system = category.system;
+  // Sexual Health: alternative names, SEO and social fields, and extra topics (the primary topic is never an extra).
+  const sexual = system === "SEXUAL_HEALTH";
+  const shData = sexual ? {
+    aliases: str(fd, "aliases").split(",").map((x) => x.trim()).filter(Boolean).slice(0, 20).join(", ").slice(0, 600),
+    focusKeyword: str(fd, "focusKeyword").slice(0, 100), keywords: str(fd, "keywords").slice(0, 400),
+    ogTitle: str(fd, "ogTitle").slice(0, 120), ogDescription: str(fd, "ogDescription").slice(0, 300), noindex: fd.get("noindex") === "on",
+  } : {};
+  const extraIds = sexual ? (await db.knowledgeCategory.findMany({ where: { system, id: { in: fd.getAll("extraCategories").map(String).filter((x) => x !== categoryId) } }, select: { id: true } })).map((c) => c.id) : [];
+  const setExtras = async (articleId: string) => { if (!sexual) return; await db.knowledgeArticleCategory.deleteMany({ where: { articleId } }); if (extraIds.length) await db.knowledgeArticleCategory.createMany({ data: extraIds.map((categoryId) => ({ articleId, categoryId })) }); };
   if (!data.title || !data.summary || !data.body) return { error: t("adminKnowledge.required") };
   const author = { authorId: s.uid, authorName: await editorName(s.uid) };
   const problems = articleProblems(data, { forPublish: true });
@@ -92,8 +102,9 @@ export async function saveArticle(_: FormState, fd: FormData): Promise<FormState
     if (!canEditItem(s.role, s.uid, a.authorId)) return { error: t("adminCms.notYours") };
     const before = await articlePaths({ id });
     await saveRevision("KnowledgeArticle", a, s);
-    const r = await db.knowledgeArticle.updateMany({ where: { id, status: a.status, updatedAt: a.updatedAt }, data: { ...data, ...imageFields, categoryId, system, ...author } });
+    const r = await db.knowledgeArticle.updateMany({ where: { id, status: a.status, updatedAt: a.updatedAt }, data: { ...data, ...shData, ...imageFields, categoryId, system, ...author } });
     if (!r.count) return { error: t("adminKnowledge.changed") };
+    await setExtras(id);
     await recordMoves(before, await articlePaths({ id }), s);
     await audit(s, "KNOWLEDGE_ARTICLE_UPDATED", "KnowledgeArticle", id);
     revalidatePath(`/admin/knowledge/${id}`);
@@ -104,7 +115,8 @@ export async function saveArticle(_: FormState, fd: FormData): Promise<FormState
   const slug = given || (await freeSlug(slugFromTitle(data.title), (x) => slugTaken("KnowledgeArticle", x))) || "";
   if (!SLUG.test(slug) || slug.length > 80 || RESERVED_SLUGS.has(slug)) return { error: t("adminKnowledge.slugBad") };
   if (await slugTaken("KnowledgeArticle", slug)) return { error: t("adminKnowledge.slugTaken") };
-  const a = await db.knowledgeArticle.create({ data: { ...data, ...imageFields, slug, categoryId, system, ...author } });
+  const a = await db.knowledgeArticle.create({ data: { ...data, ...shData, ...imageFields, slug, categoryId, system, ...author } });
+  await setExtras(a.id);
   await audit(s, "KNOWLEDGE_ARTICLE_CREATED", "KnowledgeArticle", a.id, { slug });
   redirect(`/admin/knowledge/${a.id}`);
 }
@@ -132,6 +144,11 @@ async function transition(kind: "article" | "faq", fd: FormData): Promise<FormSt
   if ((action === "SUBMIT" || action === "APPROVE" || action === "PUBLISH") && kind === "article") {
     const problems = articleProblems(item as Parameters<typeof articleProblems>[0], { forPublish: true });
     if (problems.length) return { error: t.label("adminKnowledge.problem", problems[0], problems[0]) };
+  }
+  // Sexual Health pages must meet the medical template (sections, FAQs, references, safety boxes) before approval or publication.
+  if ((action === "APPROVE" || action === "PUBLISH") && kind === "article" && item.system === "SEXUAL_HEALTH") {
+    const sh = shArticleProblems({ ...(item as Parameters<typeof shArticleProblems>[0]), category: await db.knowledgeCategory.findUnique({ where: { id: (item as { categoryId: string }).categoryId }, select: { slug: true } }) });
+    if (sh.length) return { error: t("adminKnowledge.shTemplateBlocked", { problem: sh[0] }) };
   }
   const now = new Date();
   const to = KNOWLEDGE_ACTIONS[action].to;
@@ -200,6 +217,8 @@ export async function saveKnowledgeCategory(_: FormState, fd: FormData): Promise
   const t = await getT();
   const id = str(fd, "id");
   const data = { name: str(fd, "name").slice(0, 80), description: str(fd, "description").slice(0, 300), sort: Math.round(Number(str(fd, "sort")) || 0), active: fd.get("active") === "on" };
+  // Sexual Health topic pages have their own search title and description (SRS SEO rules).
+  const seo = (system: string) => (system === "SEXUAL_HEALTH" ? { seoTitle: str(fd, "seoTitle").slice(0, 120), seoDescription: str(fd, "seoDescription").slice(0, 300) } : {});
   if (!data.name) return { error: t("adminKnowledge.required") };
   // Physiotherapy places each category in a section (conditions, exercises, …) and on parts of the body explorer.
   const placement = (system: string) => {
@@ -213,7 +232,7 @@ export async function saveKnowledgeCategory(_: FormState, fd: FormData): Promise
     if (cur.system === "BLOG" && cur.active && !data.active && (await db.knowledgeArticle.count({ where: { categoryId: id, status: "PUBLISHED" } })))
       return { error: t("adminKnowledge.categoryInUse") };
     const before = await articlePaths({ categoryId: id });
-    await db.knowledgeCategory.update({ where: { id }, data: { ...data, ...(systemSections(cur.system).length ? placement(cur.system) : {}) } });
+    await db.knowledgeCategory.update({ where: { id }, data: { ...data, ...seo(cur.system), ...(systemSections(cur.system).length ? placement(cur.system) : {}) } });
     await recordMoves(before, await articlePaths({ categoryId: id }), s);
     await audit(s, "KNOWLEDGE_CATEGORY_UPDATED", "KnowledgeCategory", id, { active: data.active });
   } else {
@@ -221,8 +240,10 @@ export async function saveKnowledgeCategory(_: FormState, fd: FormData): Promise
     const system = str(fd, "system");
     if (!SLUG.test(slug)) return { error: t("adminKnowledge.slugBad") };
     if (!isKnowledgeSystem(system)) return { error: t("adminKnowledge.systemRequired") };
+    // A Sexual Health topic lives at /sexual-health/{topic}: its slug starts sh- and never takes a fixed page's address.
+    if (system === "SEXUAL_HEALTH" && (!slug.startsWith("sh-") || (SH_FIXED as readonly string[]).includes(shTopic(slug)))) return { error: t("adminKnowledge.shSlugBad") };
     if (await db.knowledgeCategory.findUnique({ where: { slug } })) return { error: t("adminKnowledge.slugTaken") };
-    const c = await db.knowledgeCategory.create({ data: { ...data, ...placement(system), slug, system } });
+    const c = await db.knowledgeCategory.create({ data: { ...data, ...seo(system), ...placement(system), slug, system } });
     await audit(s, "KNOWLEDGE_CATEGORY_CREATED", "KnowledgeCategory", c.id);
   }
   revalidatePath("/admin/knowledge/categories");

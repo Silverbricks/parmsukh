@@ -98,10 +98,10 @@ export async function notifyPrivateUpdate(e: Pick<PrivateEnquiry, "ref" | "userI
   if (email) await notify({ channel: "EMAIL", email, subject: t("mens.notify.subject", { ref: e.ref }), message: t("mens.notify.guest", { ref: e.ref }), locale: e.language });
 }
 
-/** Condition choices for the form: every Men's Health page title (titles are not sensitive), grouped by category. */
+/** Condition choices for the form: every Sexual Health page title (titles are not sensitive), grouped by category. */
 export async function concernChoices() {
   const rows = await db.knowledgeArticle.findMany({
-    where: { system: "MENS_HEALTH", status: { not: "ARCHIVED" }, category: { active: true } },
+    where: { system: "SEXUAL_HEALTH", status: { not: "ARCHIVED" }, category: { active: true } },
     orderBy: [{ category: { sort: "asc" } }, { sort: "asc" }],
     select: { slug: true, title: true, category: { select: { name: true } } },
   });
@@ -110,5 +110,5 @@ export async function concernChoices() {
 
 export async function concernTitle(slug: string) {
   if (slug === "other") return null;
-  return (await db.knowledgeArticle.findFirst({ where: { slug, system: "MENS_HEALTH" }, select: { title: true } }))?.title ?? slug;
+  return (await db.knowledgeArticle.findFirst({ where: { slug, system: { in: ["SEXUAL_HEALTH", "MENS_HEALTH"] } }, select: { title: true } }))?.title ?? slug;
 }

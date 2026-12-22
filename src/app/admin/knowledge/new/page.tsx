@@ -14,7 +14,7 @@ export default async function NewKnowledgeArticle({ searchParams }: { searchPara
   return (
     <div className="space-y-6">
       <PageHeader title={t("adminKnowledge.newArticle")} sub={t(`adminKnowledge.system.${system}`)} />
-      <div className="card"><ArticleForm t={t} cats={cats} others={others} base={knowledgeHref(system)} media={media} /></div>
+      <div className="card"><ArticleForm t={t} cats={cats} others={others} base={knowledgeHref(system)} media={media} sexual={system === "SEXUAL_HEALTH"} /></div>
     </div>
   );
 }

@@ -107,3 +107,49 @@ test("patient accounts cannot use the staff sign-in in email mode", async ({ pag
   await expect(page.getByTestId("staff-code-step")).toHaveCount(0);
   await expect(page).toHaveURL(/\/staff-login/);
 });
+
+test("high-risk actions need a fresh emailed code: granting and removing Super Admin (owner command, 20 Dec 2026)", async ({ page }) => {
+  // Sign in as the Super Admin with the password and the emailed code.
+  const since = await password(page, EMAIL_MODE, SUPER);
+  await page.fill("input[name=code]", await latestCode(SUPER, since));
+  await page.getByTestId("staff-code-step").getByRole("button", { name: "Verify and sign in" }).click();
+  await expect(page).toHaveURL(/\/admin/);
+  const target = await db.user.findUniqueOrThrow({ where: { email: RECEPTION } });
+  const edit = page.getByTestId("staff-edit");
+  const setRole = async (role: string) => {
+    await page.goto(`${EMAIL_MODE}/admin/staff/${target.id}`);
+    await edit.locator("select[name=role]").selectOption(role);
+    await edit.getByRole("button", { name: "Save" }).click();
+  };
+  // Refused without a fresh code; the role is unchanged.
+  await setRole("SUPER_ADMIN");
+  await expect(page.getByText("For your security, confirm it is you first")).toBeVisible();
+  expect((await db.user.findUniqueOrThrow({ where: { id: target.id } })).role).toBe("RECEPTIONIST");
+  // Verify it's you: a code to the Super Admin's own address, then back to the page.
+  await page.getByTestId("step-up-notice").getByRole("link").click();
+  await expect(page).toHaveURL(/\/admin\/verify\?next=/);
+  const sent = Date.now();
+  await page.getByTestId("step-up").getByRole("button", { name: "Email me a code" }).click();
+  await expect(page.getByText("We have emailed a 6-digit code")).toBeVisible();
+  await page.fill("input[name=code]", await latestCode(SUPER, sent));
+  await page.getByTestId("step-up").getByRole("button", { name: "Confirm", exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/admin/staff/${target.id}$`));
+  await expect(page.getByTestId("step-up-notice")).toHaveCount(0);
+  // Now granting and removing Super Admin both go through, and both are audited.
+  await setRole("SUPER_ADMIN");
+  await expect.poll(async () => (await db.user.findUniqueOrThrow({ where: { id: target.id } })).role).toBe("SUPER_ADMIN");
+  await setRole("RECEPTIONIST");
+  await expect.poll(async () => (await db.user.findUniqueOrThrow({ where: { id: target.id } })).role).toBe("RECEPTIONIST");
+  const me = await db.user.findUniqueOrThrow({ where: { email: SUPER } });
+  expect(await db.auditLog.count({ where: { action: "STEP_UP_VERIFIED", entityId: me.id } })).toBe(1);
+  expect(await db.auditLog.count({ where: { action: "STAFF_ROLE_CHANGED", entityId: target.id } })).toBe(2);
+  // My account: the own password needs the current one (the fresh code is already confirmed here).
+  await page.goto(`${EMAIL_MODE}/admin/account`);
+  const own = page.getByTestId("own-password");
+  await own.locator("input[name=currentPassword]").fill("not the password");
+  await own.locator("input[name=password]").fill("a brand new staff passphrase");
+  await own.locator("input[name=confirmPassword]").fill("a brand new staff passphrase");
+  await own.getByRole("button", { name: "Change password" }).click();
+  await expect(own.getByText("Your current password is incorrect.")).toBeVisible();
+  expect(await db.auditLog.count({ where: { action: "PASSWORD_CHANGE_FAILED", entityId: me.id } })).toBe(1);
+});

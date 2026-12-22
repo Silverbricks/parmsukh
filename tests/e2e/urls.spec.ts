@@ -26,9 +26,12 @@ const OLD_TO_NEW: [string, string][] = [
   ["/lifestyle-guidance/nutrition/dietary-fibre", "/knowledge/dietary-fibre"],
   ["/lifestyle-guidance/nutrition", "/wellness/nutrition"],
   ["/physiotherapy/exercises/pelvic-tilt", "/knowledge/exercises/pelvic-tilt"],
-  ["/mens-health", "/health/mens-health"],
-  ["/mens-health/balanitis", "/conditions/balanitis"],
-  ["/mens-health/categories/mh-genital", "/health/mens-health/category/genital"],
+  ["/mens-health", "/sexual-health/mens-health"],
+  ["/mens-health/balanitis", "/sexual-health/mens-health/balanitis"],
+  ["/mens-health/categories/mh-genital", "/sexual-health/mens-health"],
+  ["/health/mens-health", "/sexual-health/mens-health"],
+  ["/health/mens-health/faq", "/sexual-health/faq"],
+  ["/conditions/balanitis", "/sexual-health/mens-health/balanitis"],
   ["/store", "/shop"],
   ["/equipment?category=walking-sticks", "/shop/walking-aids"],
   ["/faqs", "/help/faqs"],
@@ -57,7 +60,7 @@ test("the language prefix survives the redirect", async ({ request }) => {
 });
 
 test("new pages carry exactly one canonical link, pointing at themselves", async ({ page }) => {
-  for (const url of ["/knowledge/potencies-explained", "/wellness", "/health/mens-health", "/treatments/physiotherapy", "/shop"]) {
+  for (const url of ["/knowledge/potencies-explained", "/wellness", "/sexual-health", "/treatments/physiotherapy", "/shop"]) {
     await page.goto(url);
     const canon = page.locator("link[rel=canonical]");
     await expect(canon, url).toHaveCount(1);

@@ -63,3 +63,19 @@ export type SeedTranslation<C extends string = KnowledgeCategorySlug> = {
   articles: Record<string, { title: string; summary: string; body: string; seoTitle: string; seoDescription: string }>;
   faqs: Record<number, { question: string; answer: string }>;   // keyed by SeedFaq.sort
 };
+
+/**
+ * A Sexual Health condition page (owner SRS v1.0, 20 Dec 2026). Its category, other categories, alternative names and
+ * flags come from the catalogue (sexual-catalogue.ts) by slug, so a content file cannot file a page in the wrong place.
+ * Body: the thirteen sections of SH_HEADINGS (src/lib/sexual-health.ts); references are section 14.
+ */
+export type ShSeedArticle = {
+  slug: string;
+  summary: string;
+  seoTitle: string;
+  seoDescription: string;
+  facts?: string;
+  body: string;
+  references: string;
+  related: string[];
+};

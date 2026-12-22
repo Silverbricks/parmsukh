@@ -31,10 +31,11 @@ export function systemChrome(system: KnowledgeSystem, t: T): { root?: Crumb[]; a
       otherSystems: <NeedHelpCard t={t} />,
     };
   }
-  if (system === "MENS_HEALTH") {
+  // Men's Health moved into Sexual Health (20 Dec 2026): both use the Sexual Health hub and its private help.
+  if (system === "SEXUAL_HEALTH" || system === "MENS_HEALTH") {
     return {
-      root: [{ name: t("mens.title"), href: "/health/mens-health" }],
-      askHref: "/health/mens-health/private-help",
+      root: [{ name: t("mens.sh.title"), href: "/sexual-health" }],
+      askHref: "/sexual-health/private-help",
       safetyKey: "mens.safetyBanner",
       otherSystems: <PrivateHelpCard t={t} />,
     };
@@ -109,7 +110,7 @@ export function OtherSystems({ t }: { t: T }) {
 }
 
 /**
- * Men's Health (SRS §3 section 4, §4 item 14): every page ends with the way to private help. The enquiry is
+ * Sexual Health (Men's Health SRS §3 section 4, §4 item 14): every page ends with the way to private help. The enquiry is
  * confidential, the name can be hidden from the practitioner, and it is never an emergency service.
  */
 export function PrivateHelpCard({ t, concern }: { t: T; concern?: string }) {
@@ -118,7 +119,7 @@ export function PrivateHelpCard({ t, concern }: { t: T; concern?: string }) {
       <h2 className="font-semibold text-forest-900">{t("mens.help.title")}</h2>
       <p className="mt-1 text-charcoal-700">{t("mens.help.text")}</p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <Link href={concern ? `/health/mens-health/private-help?concern=${concern}` : "/health/mens-health/private-help"} className="btn-primary">{t("mens.help.button")}</Link>
+        <Link href={concern ? `/sexual-health/private-help?concern=${concern}` : "/sexual-health/private-help"} className="btn-primary">{t("mens.help.button")}</Link>
         <Link href="/appointments/book" className="btn-outline">{t("mens.help.book")}</Link>
       </div>
     </aside>

@@ -79,7 +79,18 @@
     "aiAssistedHint": "Tick if any part was drafted with an AI tool. Internal only: reviewers see it, readers do not. A qualified person still reviews every word.",
     "correctionNote": "Correction note (shown on the post)",
     "correctionHint": "When correcting a published post, say briefly what changed. It is reviewed with the text and shown with the update date.",
-    "slugAuto": "/blogs/… Leave empty to make it from the title (a free address is chosen automatically)."
+    "slugAuto": "/blogs/… Leave empty to make it from the title (a free address is chosen automatically).",
+    "aliases": "Alternative names",
+    "aliasesHint": "Comma-separated. Shown as “Also known as”, used by search and the A–Z.",
+    "focusKeyword": "Focus keyword",
+    "keywords": "Keywords",
+    "keywordsHint": "Comma-separated, for search engines.",
+    "ogTitle": "Social sharing title",
+    "ogDescription": "Social sharing description",
+    "noindex": "Hide from search engines (noindex)",
+    "noindexHint": "The page stays visible on the site once published, but search engines are asked not to list it.",
+    "extraCategories": "Also list under these topics",
+    "extraCategoriesHint": "The page keeps one address, in its main category; it is also listed on the topics ticked here."
   },
   "save": "Save draft",
   "create": "Create draft",
@@ -152,7 +163,8 @@
     "LIFESTYLE": "Lifestyle Guidance",
     "AYURVEDA": "Ayurveda Knowledge Centre",
     "MENS_HEALTH": "Men’s Health",
-    "BLOG": "Blog"
+    "BLOG": "Blog",
+    "SEXUAL_HEALTH": "Sexual Health"
   },
   "imageMissing": "That picture is no longer in the media library. Choose another.",
   "giveWithdrawReason": "Give the reason for withdrawing the post. It is shown on the post's address.",
@@ -173,8 +185,30 @@
   "withdrawReason": "Reason for withdrawal (shown publicly)",
   "noteLabel": "Note",
   "blogFlow": "Blog workflow: Draft → Editorial review → Clinical review → Approved → Published. Nobody reviews their own post.",
+  "editorialFlow": "Sexual Health workflow: Draft → Editorial review → Clinical review → Approved → Published. Nobody reviews their own page, and nothing is published without a clinical reviewer's approval.",
   "deleteCategory": "Delete category",
   "deleteConfirm": "Yes, delete “{name}”",
   "cannotDelete": "In use: a category with articles or FAQs cannot be deleted.",
-  "blogDesk": "Blog desk"
+  "blogDesk": "Blog desk",
+  "shTemplateTitle": "Medical template check",
+  "shTemplateText": "This Sexual Health page cannot be approved or published until these are fixed:",
+  "shTemplateBlocked": "This Sexual Health page does not meet the medical template yet: {problem}",
+  "shSlugBad": "A Sexual Health topic address must start with sh- (for example sh-skin-health) and cannot be faq, private-help, search or a-z.",
+  "shDesk": {
+    "title": "Sexual Health desk",
+    "sub": "Review queue, topics, SEO and the medical template check for every Sexual Health page. Approving and publishing happen on each page's own screen.",
+    "allPages": "All pages",
+    "newPage": "New page",
+    "queue": "Review queue",
+    "topics": "Pages per topic",
+    "topic": "Topic",
+    "main": "Main topic",
+    "alsoListed": "Also listed",
+    "seo": "SEO",
+    "hidden": "hidden",
+    "seoTitle": "SEO completion",
+    "seoText": "{done} of {total} pages have a search title, search description and focus keyword.",
+    "templateOk": "All {n} pages meet the medical template.",
+    "recent": "Recently changed"
+  }
 }

@@ -8,8 +8,10 @@ import type { SeedArticle, SeedCategory, SeedFaq, SeedTranslation } from "./know
 import { ARTICLES_PART1 } from "./knowledge/homoeopathy-en-part1";
 import { ARTICLES_PART2, CATEGORIES, FAQS } from "./knowledge/homoeopathy-en-part2";
 import { PHYSIO_CATEGORIES, PHYSIO_CATEGORIES_HI, PHYSIO_CATEGORIES_PA } from "./knowledge/physio-categories";
-import { MENS_CATEGORIES, MENS_CATEGORIES_HI, MENS_CATEGORIES_PA } from "./knowledge/mens-categories";
 import { MENS_ARCHIVED } from "./knowledge/mens-scope";
+import { SH_PAGES } from "./knowledge/sexual-catalogue";
+import { SH_CATEGORY_LIST, SH_CATEGORIES_HI, SH_CATEGORIES_PA } from "./knowledge/sexual-categories";
+import { loadShContent } from "./knowledge/sexual-content";
 import { LIFESTYLE_CATEGORIES, LIFESTYLE_CATEGORIES_HI, LIFESTYLE_CATEGORIES_PA } from "./knowledge/lifestyle-categories";
 import { WELLNESS_CATEGORIES, WELLNESS_CATEGORIES_HI, WELLNESS_CATEGORIES_PA } from "./knowledge/wellness-categories";
 import { AYURVEDA_CATEGORIES, AYURVEDA_CATEGORIES_HI, AYURVEDA_CATEGORIES_PA } from "./knowledge/ayurveda-categories";
@@ -41,6 +43,9 @@ type Pack = {
   articles: SeedArticle<string>[];
   faqs: SeedFaq<string>[];
   translations: [string, AnyTranslation][];
+  /** Sexual Health: other categories (by slug) and alternative names of each article. */
+  extras?: Map<string, string[]>;
+  aliases?: Map<string, string>;
 };
 
 async function packs(): Promise<Pack[]> {
@@ -83,18 +88,7 @@ async function packs(): Promise<Pack[]> {
       faqs: await list<SeedFaq<string>>([["lifestyle-en-special-faqs.ts", "LIFESTYLE_FAQS"]]),
       translations: [["hi", mergeTr([LIFESTYLE_CATEGORIES_HI])], ["pa", mergeTr([LIFESTYLE_CATEGORIES_PA])]],
     },
-    {
-      system: "MENS_HEALTH", faqKey: "mens-faq", categories: MENS_CATEGORIES,
-      articles: (await list<SeedArticle<string>>([
-        ["mens-en-sexual.ts", "MENS_SEXUAL"], ["mens-en-reproductive.ts", "MENS_REPRODUCTIVE"],
-        ["mens-en-genital-a.ts", "MENS_GENITAL_A"], ["mens-en-genital-b.ts", "MENS_GENITAL_B"], ["mens-en-hormones.ts", "MENS_HORMONES"],
-        ["mens-en-prostate-mental.ts", "MENS_PROSTATE"], ["mens-en-prostate-mental.ts", "MENS_MENTAL"],
-        ["mens-en-general-a.ts", "MENS_GENERAL_A"], ["mens-en-general-b.ts", "MENS_GENERAL_B"], ["mens-en-lifestyle.ts", "MENS_LIFESTYLE"],
-      ])).filter((a) => !MENS_ARCHIVED.has(a.slug)),
-      // Owner decision 15 Dec 2026: sexual and related problems only; archived pages stay in their files for a later restore.
-      faqs: (await list<SeedFaq<string>>([["mens-en-faqs.ts", "MENS_FAQS"]])).filter((f) => !f.article || !MENS_ARCHIVED.has(f.article)),
-      translations: [["hi", mergeTr([MENS_CATEGORIES_HI])], ["pa", mergeTr([MENS_CATEGORIES_PA])]],
-    },
+    await sexualHealthPack(list),
     {
       // First English drafts (owner instruction 15 Dec 2026): IN_REVIEW in production until a qualified Ayurveda reviewer approves them.
       system: "AYURVEDA", faqKey: "ayurveda-faq", categories: AYURVEDA_CATEGORIES,
@@ -107,6 +101,42 @@ async function packs(): Promise<Pack[]> {
       translations: [["hi", mergeTr([BLOG_CATEGORIES_HI])], ["pa", mergeTr([BLOG_CATEGORIES_PA])]],
     },
   ];
+}
+
+/**
+ * Sexual Health & Reproductive Wellness (owner SRS v1.0, 20 Dec 2026). The Men's Health pages moved here (same slugs,
+ * same FAQ seed keys) and the module's own drafts follow the SRS template. A catalogue page with a new draft uses it;
+ * a page that was a Men's Health page and has no new draft yet keeps its older text; other pages wait for their draft.
+ * Categories, other categories and alternative names come from the catalogue.
+ */
+async function sexualHealthPack(list: <X>(parts: [string, string][]) => Promise<X[]>): Promise<Pack> {
+  const mens = (await list<SeedArticle<string>>([
+    ["mens-en-sexual.ts", "MENS_SEXUAL"], ["mens-en-reproductive.ts", "MENS_REPRODUCTIVE"],
+    ["mens-en-genital-a.ts", "MENS_GENITAL_A"], ["mens-en-genital-b.ts", "MENS_GENITAL_B"], ["mens-en-hormones.ts", "MENS_HORMONES"],
+    ["mens-en-general-a.ts", "MENS_GENERAL_A"], ["mens-en-general-b.ts", "MENS_GENERAL_B"], ["mens-en-lifestyle.ts", "MENS_LIFESTYLE"],
+  ])).filter((a) => !MENS_ARCHIVED.has(a.slug));
+  const oldBySlug = new Map(mens.map((a) => [a.slug, a]));
+  const drafts = new Map((await loadShContent()).map(({ article }) => [article.slug, article]));
+  const articles: SeedArticle<string>[] = [];
+  const extras = new Map<string, string[]>();
+  const aliases = new Map<string, string>();
+  SH_PAGES.forEach((pg, i) => {
+    const d = drafts.get(pg.slug);
+    const old = oldBySlug.get(pg.slug);
+    const base = { slug: pg.slug, category: pg.primary, sort: i + 1, title: pg.title };
+    if (d) articles.push({ ...base, summary: d.summary, seoTitle: d.seoTitle, seoDescription: d.seoDescription, body: d.body, references: d.references, related: d.related, facts: d.facts });
+    else if (old && pg.existing) articles.push({ ...old, ...base, title: old.title });
+    else return;
+    extras.set(pg.slug, pg.also);
+    aliases.set(pg.slug, pg.aliases.join("\n"));
+  });
+  const faqs = (await list<SeedFaq<string>>([["mens-en-faqs.ts", "MENS_FAQS"]]))
+    .filter((f) => !f.article || !MENS_ARCHIVED.has(f.article))
+    .map((f) => ({ ...f, category: "sh-mens-health" }));
+  return {
+    system: "SEXUAL_HEALTH", faqKey: "mens-faq", categories: SH_CATEGORY_LIST, articles, faqs, extras, aliases,
+    translations: [["hi", mergeTr([{ categories: SH_CATEGORIES_HI }])], ["pa", mergeTr([{ categories: SH_CATEGORIES_PA }])]],
+  };
 }
 
 type AnyTranslation = SeedTranslation<string>;
@@ -150,10 +180,14 @@ async function seedPack(db: PrismaClient, pack: Pack, opts: { publish: boolean; 
         data: {
           slug: a.slug, system, categoryId: catIds.get(a.category)!, title: a.title, summary: a.summary, body: a.body, seoTitle: a.seoTitle,
           seoDescription: a.seoDescription, references: a.references, related: a.related.join(","), sort: a.sort, facts: a.facts ?? "",
-          authorName: SEED_AUTHOR, ...pub, ...(opts.publish ? { reviewDue: nextReviewFrom(now) } : {}),
+          authorName: SEED_AUTHOR, aliases: pack.aliases?.get(a.slug) ?? "", ...pub, ...(opts.publish ? { reviewDue: nextReviewFrom(now) } : {}),
         },
       });
       created.articles++;
+      for (const c of pack.extras?.get(a.slug) ?? []) {
+        const categoryId = catIds.get(c);
+        if (categoryId) await db.knowledgeArticleCategory.create({ data: { articleId: row.id, categoryId } });
+      }
     }
     articleRows.push({ id: row.id, slug: a.slug, row });
   }

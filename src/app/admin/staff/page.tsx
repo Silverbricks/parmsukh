@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
+import { StepUpNotice } from "@/components/step-up-notice";
 import { ActionForm } from "@/components/action-form";
 import { Badge, Field, PageHeader, Select } from "@/components/ui";
 import Link from "next/link";
@@ -28,6 +29,7 @@ export default async function Staff() {
   return (
     <div className="space-y-6">
       <PageHeader title={t("admin.nav.staff")} sub={t("admin.staff.sub")} />
+      <StepUpNotice t={t} s={s} next="/admin/staff" />
       <div className="card overflow-x-auto">
         <table className="table">
           <thead><tr><th>{t("admin.staff.name")}</th><th>{t("admin.staff.role")}</th><th>{t("admin.staff.email")}</th><th>{t("admin.staff.lastLogin")}</th><th>{t("admin.staff.actionsLogged")}</th><th>{t("admin.staff.authenticator")}</th><th>{t("admin.staff.status")}</th><th /></tr></thead>

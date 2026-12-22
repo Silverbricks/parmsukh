@@ -10,6 +10,7 @@ const KEEP = new Set([
   "Raynaud's", "Crohn's", "Hashimoto's", "Graves'", "Klinefelter", "Fournier's", "Morton's", "Baker's", "Paget's",
   "Tinel's", "Dupuytren's", "Guillain-Barré", "McKenzie", "Bobath", "Australia", "Australian", "UK", "US", "WHO",
   "Hahnemann", "Samuel", "Kent", "Hering", "Boericke", "Asia", "South", "Asian", "Punjab", "Yoga", "Pranayama", "Vata", "Pitta", "Kapha", "Panchakarma", "Dosha", "Doshas",
+  "Mgen", // Mycoplasma genitalium, as CDC and the Australian STI guidelines abbreviate it
 ]);
 
 /** Words before a capital letter that is a name, not the article "a": vitamin A, hepatitis A, type A, group A. */

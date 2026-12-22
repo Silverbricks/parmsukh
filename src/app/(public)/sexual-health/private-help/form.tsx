@@ -32,7 +32,7 @@ export function PrivateHelpForm({ member, choices, concern, countries }: { membe
         <div className="flex flex-wrap gap-3">
           {state.guest ? <Link href="/register" className="btn-primary">{t("mens.form.createAccount")}</Link>
             : <Link href="/account/private-enquiries" className="btn-primary">{t("mens.form.myEnquiries")}</Link>}
-          <Link href="/health/mens-health" className="btn-outline">{t("mens.backToHub")}</Link>
+          <Link href="/sexual-health" className="btn-outline">{t("mens.sh.backToHub")}</Link>
         </div>
       </div>
     );
@@ -44,7 +44,7 @@ export function PrivateHelpForm({ member, choices, concern, countries }: { membe
         <ul className="list-disc space-y-1 pl-5 text-sm">{state.rules.map((r) => <li key={r.id}>{t.label("mens.redFlag", r.id, r.title)}</li>)}</ul>
         <p className="text-sm">{t("mens.form.emergencyText")}</p>
         <p className="text-sm font-medium">{t("mens.form.notStored")}</p>
-        <Link href="/health/mens-health" className="btn-outline">{t("mens.backToHub")}</Link>
+        <Link href="/sexual-health" className="btn-outline">{t("mens.sh.backToHub")}</Link>
       </div>
     );
   }

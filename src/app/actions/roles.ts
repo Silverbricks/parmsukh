@@ -9,6 +9,7 @@ import { EDITABLE_PERMISSIONS, LOCKED_ROLES, ROLE_LABELS, ROLE_PERMISSIONS, isBu
 import { isCustomRole, type BuiltInRole } from "@/lib/session";
 import { loadRoles } from "@/lib/roles";
 import type { FormState } from "./auth";
+import { stepUpRefusal } from "@/lib/step-up";
 import { getT } from "@/i18n/server";
 
 /**
@@ -50,6 +51,7 @@ function readText(fd: FormData) {
 
 export async function createRole(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("roles:manage");
+  { const r = await stepUpRefusal(s); if (r) return r; } // roles and permissions: fresh email code in email sign-in mode
   const { label, description } = readText(fd);
   if (label.length < 3) return { error: await m("label") };
   const p = readPermissions(fd);
@@ -68,6 +70,7 @@ export async function createRole(_: FormState, fd: FormData): Promise<FormState>
 
 export async function updateRole(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("roles:manage");
+  { const r = await stepUpRefusal(s); if (r) return r; } // roles and permissions: fresh email code in email sign-in mode
   const key = str(fd, "key");
   if (LOCKED_ROLES.includes(key)) return { error: await m("lockedRole") };
   if (!isBuiltIn(key) && !isCustomRole(key)) return { error: await m("notFound") };
@@ -91,6 +94,7 @@ export async function updateRole(_: FormState, fd: FormData): Promise<FormState>
 /** Retire (no longer offered for accounts) or restore a role. Retiring needs nobody active in it. */
 export async function retireRole(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("roles:manage");
+  { const r = await stepUpRefusal(s); if (r) return r; } // roles and permissions: fresh email code in email sign-in mode
   const key = str(fd, "key");
   const restore = str(fd, "op") === "restore";
   if (LOCKED_ROLES.includes(key)) return { error: await m("lockedRole") };
@@ -114,6 +118,7 @@ export async function retireRole(_: FormState, fd: FormData): Promise<FormState>
 /** Deletes a custom role that nobody holds (active or not) and nobody is invited to. Built-in roles are retired instead. */
 export async function deleteRole(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("roles:manage");
+  { const r = await stepUpRefusal(s); if (r) return r; } // roles and permissions: fresh email code in email sign-in mode
   const key = str(fd, "key");
   if (!isCustomRole(key)) return { error: await m("builtInDelete") };
   if (fd.get("confirm") !== "on") return { error: await m("confirm") };

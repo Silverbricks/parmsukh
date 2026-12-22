@@ -9,7 +9,7 @@ import { AYURVEDA_SECTIONS, LIFESTYLE_SECTIONS, articleHref, isKnowledgeSystem }
  */
 export const PUBLIC_FIXED_PATHS: readonly string[] = [
   "/", "/conditions", ...Object.values(CONDITION_CATEGORY_SLUGS).map((s) => `/conditions/category/${s}`),
-  "/health/mens-health", "/health/mens-health/faq", "/health/mens-health/private-help",
+  "/sexual-health", "/sexual-health/faq", "/sexual-health/private-help",
   "/treatments", "/treatments/homoeopathy", "/treatments/ayurveda", ...AYURVEDA_SECTIONS.map((s) => `/treatments/ayurveda/${s}`), "/treatments/herbal-care",
   "/treatments/natural-wellness", "/treatments/natural-wellness/faq", "/treatments/natural-wellness/tools",
   "/treatments/physiotherapy", ...PHYSIO_TREATMENT_SECTIONS.map((s) => `/treatments/physiotherapy/${s}`), "/treatments/physiotherapy/body-parts", "/treatments/physiotherapy/faq",

@@ -34,7 +34,10 @@
     "media": "Media library",
     "service-emails": "Service emails",
     "homepage": "Homepage",
-    "blog": "Blog desk"
+    "blog": "Blog desk",
+    "sexual-health": "Sexual Health desk",
+    "verify": "Verify it's you",
+    "account": "My account"
   },
   "role": {
     "SUPER_ADMIN": "Super Admin",
@@ -585,5 +588,31 @@
     "users": "Users & roles",
     "settings": "Settings & compliance",
     "privacy": "Privacy & stories"
+  },
+  "stepUp": {
+    "title": "Verify it's you",
+    "sub": "For your security, a few admin actions need a fresh code sent to your own work email. It lasts {minutes} minutes.",
+    "send": "Email me a code",
+    "sent": "We have emailed a 6-digit code to your work address.",
+    "code": "Code from the email",
+    "confirm": "Confirm",
+    "fresh": "You have already confirmed it is you.",
+    "back": "Go back",
+    "failed": "That code has already been used. Ask for a new one.",
+    "notNeeded": "This check is needed only when staff sign in with emailed codes. Nothing to do here.",
+    "required": "For your security, confirm it is you first: open “Verify it's you” on this page, enter the code we email you, then try again (valid {minutes} minutes).",
+    "notice": "Changing Super Admins, staff passwords, authenticators or roles needs a fresh code from your email (valid {minutes} minutes)."
+  },
+  "myAccount": {
+    "title": "My account",
+    "password": "Change your password",
+    "passwordHelp": "At least {min} characters; 12 or more is better. You need your current password. Your other devices are signed out.",
+    "current": "Current password",
+    "new": "New password",
+    "confirm": "New password again",
+    "change": "Change password",
+    "signOutTitle": "Sign out everywhere",
+    "signOutHelp": "Signs this account out on every device, including this one. Use it if you think someone else has signed in.",
+    "signOut": "Sign out everywhere"
   }
 }

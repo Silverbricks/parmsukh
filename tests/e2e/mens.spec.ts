@@ -29,34 +29,25 @@ const GUEST_TEXT = "Itching and redness under the foreskin for about two weeks";
 const MEMBER_TEXT = "Some trouble keeping an erection for a few months, no pain";
 let guestRef = "", memberRef = "";
 
-test("hub: hero, 8 topics, common concerns, confidential help, red flags, search", async ({ page }) => {
-  await page.goto("/health/mens-health");
-  await expect(page.getByTestId("mens-hero")).toContainText("Men's Health Matters");
-  await expect(page.getByTestId("mens-categories").locator("a[href^='/health/mens-health/category/']")).toHaveCount(4);
-  await expect(page.getByTestId("mens-common").getByRole("link").first()).toBeVisible();
-  await expect(page.getByTestId("mens-confidential").getByRole("link", { name: /private question/i })).toBeVisible();
-  await expect(page.getByTestId("mens-red-flags")).toContainText("local emergency number");
-  await page.goto("/health/mens-health?q=fertility");
-  await expect(page.getByTestId("mens-results").getByRole("link", { name: /fertility/i }).first()).toBeVisible();
-});
-
-test("category, article and FAQ pages; articles offer private help and say no remedy is advertised", async ({ page }) => {
-  await page.goto("/health/mens-health/category/genital");
-  await expect(page.getByTestId("category-articles").getByRole("link", { name: "Balanitis" }).first()).toBeVisible();
-  await page.goto("/conditions/balanitis");
+// Men's Health moved into Sexual Health on 20 Dec 2026 (owner decision): the hub and topic pages are tested in
+// sexual-health.spec.ts; here the men's topic, a moved article and the private-help flow at their new addresses.
+test("men's topic, a moved article and the FAQ; articles offer private help and say no remedy is advertised", async ({ page }) => {
+  await page.goto("/sexual-health/mens-health");
+  await expect(page.getByTestId("category-articles").getByRole("link", { name: /Balanitis/ }).first()).toBeVisible();
+  await page.goto("/sexual-health/mens-health/balanitis");
   await expect(page.getByTestId("knowledge-article")).toBeVisible();
   await expect(page.getByTestId("references")).toBeVisible();
-  await expect(page.getByTestId("private-help-card").getByRole("link").first()).toHaveAttribute("href", "/health/mens-health/private-help?concern=balanitis");
+  await expect(page.getByTestId("private-help-card").getByRole("link").first()).toHaveAttribute("href", "/sexual-health/private-help?concern=balanitis");
   await expect(page.getByTestId("medical-disclaimer")).toContainText("does not advertise or sell");
-  await page.goto("/health/mens-health/faq");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Men's health questions");
-  expect((await page.request.get("/conditions/not-a-real-page")).status()).toBe(404);
+  await page.goto("/sexual-health/faq");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Sexual health questions");
+  expect((await page.request.get("/sexual-health/mens-health/not-a-real-page")).status()).toBe(404);
 });
 
 test("an emergency is answered on screen and never stored", async ({ page }) => {
   const before = await db.privateEnquiry.count();
   await page.context().clearCookies();
-  await page.goto("/health/mens-health/private-help?concern=testicular-pain");
+  await page.goto("/sexual-health/private-help?concern=testicular-pain");
   await expect(page.getByTestId("private-identity-note")).toContainText("create an account");
   await page.locator("input[name=redFlag][value=TESTICULAR_TORSION]").check();
   await page.fill("textarea[name=details]", "It started an hour ago and is getting worse");
@@ -69,7 +60,7 @@ test("an emergency is answered on screen and never stored", async ({ page }) => 
 
 test("a guest enquiry is stored encrypted and the guest is told how to read replies", async ({ page }) => {
   await page.context().clearCookies();
-  await page.goto("/health/mens-health/private-help?concern=balanitis");
+  await page.goto("/sexual-health/private-help?concern=balanitis");
   await expect(page.locator("select[name=concern]")).toHaveValue("balanitis");
   await page.fill("textarea[name=details]", GUEST_TEXT);
   await page.fill("input[name=nickname]", "RK");
@@ -94,7 +85,7 @@ test("after signing in with the same verified email the guest enquiry is linked;
   expect(claimed.userId).not.toBeNull();
   expect(claimed.emailEnc).toBe("");
 
-  await page.goto("/health/mens-health/private-help?concern=erectile-dysfunction");
+  await page.goto("/sexual-health/private-help?concern=erectile-dysfunction");
   await expect(page.locator("input[name=hideName]")).toBeChecked();
   await page.fill("textarea[name=details]", MEMBER_TEXT);
   await page.locator("input[name=consent]").check();
@@ -108,7 +99,7 @@ test("after signing in with the same verified email the guest enquiry is linked;
 
 test("staff accounts cannot use the private form", async ({ page }) => {
   await staffLogin(page, "super@example.com", "super_admin test passphrase", /\/admin/);
-  await page.goto("/health/mens-health/private-help");
+  await page.goto("/sexual-health/private-help");
   await expect(page.getByTestId("private-staff")).toBeVisible();
 });
 

@@ -4,11 +4,12 @@
  * Pure module (no server-only imports) so seeds and tests can use it.
  *
  * Addresses (URL SRS, approved migration sheet): every article has one canonical address under /knowledge/{slug},
- * except Physiotherapy exercises (/knowledge/exercises/{slug}) and Men's Health conditions (/conditions/{slug}).
+ * except Physiotherapy exercises (/knowledge/exercises/{slug}), Sexual Health conditions (/sexual-health/{category}/{slug},
+ * owner decision 20 Dec 2026; the Men's Health condition pages moved there) and blog posts (/blogs/{slug}).
  * `base` is the system's hub; sectioned systems list a section at <base>/<section> (two Physiotherapy sections
  * moved into Knowledge, see sectionHref).
  */
-import { PHYSIO_KNOWLEDGE_SECTIONS, mensTopic } from "./url-map";
+import { PHYSIO_KNOWLEDGE_SECTIONS, SH_BASE, shTopic } from "./url-map";
 
 export const PHYSIO_SECTIONS = ["about", "types", "conditions", "exercises", "rehabilitation", "posture", "treatment-techniques", "age-groups", "safety"] as const;
 export type PhysioSection = (typeof PHYSIO_SECTIONS)[number];
@@ -31,7 +32,10 @@ export const KNOWLEDGE_SYSTEMS = {
   WELLNESS: { base: "/treatments/natural-wellness", sections: [] },
   PHYSIOTHERAPY: { base: "/treatments/physiotherapy", sections: PHYSIO_SECTIONS, ns: "physio", bodyParts: true, levelSections: ["exercises"] },
   LIFESTYLE: { base: "/wellness", sections: LIFESTYLE_SECTIONS, ns: "lifestyle", levelSections: ["exercise"] },
-  MENS_HEALTH: { base: "/health/mens-health", sections: [] },
+  // Men's Health pages moved into Sexual Health (20 Dec 2026); only archived pages keep this system.
+  MENS_HEALTH: { base: "/sexual-health/mens-health", sections: [] },
+  // Sexual Health & Reproductive Wellness (owner SRS v1.0, 20 Dec 2026). Address /sexual-health/{category}/{slug}.
+  SEXUAL_HEALTH: { base: SH_BASE, sections: [] },
   AYURVEDA: { base: "/treatments/ayurveda", sections: AYURVEDA_SECTIONS, ns: "ayurveda" },
   // P5 (18 Dec 2026): blog posts. Same review workflow as every health article; their own address /blogs/{slug}.
   BLOG: { base: "/blogs", sections: [] },
@@ -62,6 +66,7 @@ export function knowledgeHref(system: string, slug?: string, section?: string, c
   if (!slug) return base;
   if (system === "PHYSIOTHERAPY" && section === "exercises") return `/knowledge/exercises/${slug}`;
   if (system === "BLOG") return `/blogs/${slug}`;
+  if (system === "SEXUAL_HEALTH") return `${SH_BASE}/${shTopic(category ?? "")}/${slug}`;
   if (system === "MENS_HEALTH" && category !== MENS_LIFESTYLE_CATEGORY) return `/conditions/${slug}`;
   return `/knowledge/${slug}`;
 }
@@ -83,7 +88,9 @@ export function knowledgeCategoryHref(system: string, slug: string, section?: st
   // Blog categories are a filter of the blog list (P5).
   if (system === "BLOG") return `/blogs?category=${encodeURIComponent(slug)}`;
   if (systemSections(system).length) return section && systemSections(system).includes(section) ? `${sectionHref(system, section)}#cat-${slug}` : knowledgeHref(system);
-  if (system === "MENS_HEALTH") return `${knowledgeHref(system)}/category/${mensTopic(slug)}`;
+  if (system === "SEXUAL_HEALTH") return `${SH_BASE}/${shTopic(slug)}`;
+  // Men's Health categories folded into Sexual Health (20 Dec 2026): every old category lands on the men's topic.
+  if (system === "MENS_HEALTH") return knowledgeHref(system);
   return `${knowledgeHref(system)}/category/${slug}`;
 }
 

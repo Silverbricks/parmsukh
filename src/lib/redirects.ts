@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { legacyTarget, type LegacyContext } from "@/lib/url-map";
+import { knowledgeHref } from "@/lib/knowledge-systems";
 
 /**
  * Redirects (URL SRS §CMS): the fixed migration map (url-map.ts) plus redirects stored in the CMS — created
@@ -11,11 +12,14 @@ const TTL_MS = 30_000;
 const g = globalThis as unknown as { __psRedirects?: State | null; __psRedirectsLoading?: Promise<State> | null; __psRedirectsGen?: number };
 
 async function load(): Promise<State> {
-  const [rows, mens] = await Promise.all([
+  const [rows, mens, sexual] = await Promise.all([
     db.urlRedirect.findMany({ where: { active: true }, select: { fromPath: true, toPath: true } }),
     db.knowledgeArticle.findMany({ where: { system: "MENS_HEALTH", category: { slug: "mh-lifestyle" } }, select: { slug: true } }),
+    // Sexual Health pages (the Men's Health pages moved there, 20 Dec 2026): their old addresses answer with a 301.
+    db.knowledgeArticle.findMany({ where: { system: "SEXUAL_HEALTH" }, select: { slug: true, category: { select: { slug: true } } } }),
   ]);
-  return { at: Date.now(), map: new Map(rows.map((r) => [r.fromPath, r.toPath])), ctx: { mensLifestyle: new Set(mens.map((m) => m.slug)) } };
+  const sexualHealth = new Map(sexual.map((a) => [a.slug, knowledgeHref("SEXUAL_HEALTH", a.slug, undefined, a.category.slug)]));
+  return { at: Date.now(), map: new Map(rows.map((r) => [r.fromPath, r.toPath])), ctx: { mensLifestyle: new Set(mens.map((m) => m.slug)), sexualHealth } };
 }
 
 /** Cached for 30 seconds; a change in the CMS clears it straight away. A database failure never breaks a page. */

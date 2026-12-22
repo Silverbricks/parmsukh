@@ -108,7 +108,7 @@ test.describe("mobile header", () => {
     await expect(nav).toBeVisible();
     await nav.locator("summary", { hasText: "Health Hub" }).click();
     await nav.getByRole("link", { name: "Men's health", exact: true }).click();
-    await expect(page).toHaveURL(/\/health\/mens-health$/);
+    await expect(page).toHaveURL(/\/sexual-health\/mens-health$/);
     await expect(page.getByTestId("mobile-nav")).toBeHidden();
   });
 

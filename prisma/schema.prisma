@@ -1159,6 +1159,10 @@ model KnowledgeCategory {
   updatedAt   DateTime           @updatedAt
   articles    KnowledgeArticle[]
   faqs        KnowledgeFaq[]
+  // Sexual Health SRS 9.2/10.1: a category landing page has its own SEO title and description.
+  seoTitle       String          @default("")
+  seoDescription String          @default("")
+  extraArticles  KnowledgeArticleCategory[]
 }
 
 /// Educational article. Body is "markdown-lite" (see src/lib/knowledge.ts). Medical content is published only after
@@ -1205,10 +1209,31 @@ model KnowledgeArticle {
   withdrawnAt     DateTime?
   modifiedAt      DateTime?
   views           Int              @default(0)
+  // Sexual Health SRS (20 Dec 2026), usable by every system: alternative names that search matches (one per line), the
+  // focus and secondary keywords, Open Graph title and description, and "keep out of search engines".
+  aliases         String           @default("")
+  focusKeyword    String           @default("")
+  keywords        String           @default("")
+  ogTitle         String           @default("")
+  ogDescription   String           @default("")
+  noindex         Boolean          @default(false)
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
+  // Other categories the article also appears in (one master record, several categories; SRS 9.2).
+  extraCategories KnowledgeArticleCategory[]
 
   @@index([status, categoryId])
+}
+
+/// An article listed in a category besides its own (primary) one. The address always uses the primary category.
+model KnowledgeArticleCategory {
+  articleId  String
+  article    KnowledgeArticle  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  categoryId String
+  category   KnowledgeCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, categoryId])
+  @@index([categoryId])
 }
 
 /// Frequently asked question (same review rules as articles). Translations: ContentTranslation entity "faq".

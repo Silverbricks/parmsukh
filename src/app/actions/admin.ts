@@ -24,6 +24,7 @@ import type { Role } from "@/lib/session";
 import type { FormState } from "./auth";
 import { getT, getTFor } from "@/i18n/server";
 import { translateMessage } from "@/lib/messages-i18n";
+import { stepUpRefusal } from "@/lib/step-up";
 
 /** Messages to staff, in the language they chose (admin.msg.*). */
 const msg = async (key: string, vars?: Record<string, string | number>) => (await getT())(`admin.msg.${key}`, vars);
@@ -42,6 +43,8 @@ export async function createStaff(_: FormState, fd: FormData): Promise<FormState
   const role = str(fd, "role") as Role;
   if (!isAssignableRole(role)) return { error: await msg("chooseRole") };
   if (!canManageRole(s.role, role)) return { error: await msg(role === "SUPER_ADMIN" ? "superOnly" : "notAllowed") };
+  // Creating a Super Admin needs a fresh email code (email sign-in mode).
+  if (role === "SUPER_ADMIN") { const r = await stepUpRefusal(s); if (r) return r; }
   const password = String(fd.get("password") ?? "");
   if (password.length < MIN_PASSWORD) return { error: await msg("initialPasswordMin", { min: MIN_PASSWORD }) };
   try {
@@ -77,6 +80,8 @@ export async function resetStaffPassword(_: FormState, fd: FormData): Promise<Fo
   if (password.length < MIN_PASSWORD) return { error: await msg("passwordMin", { min: MIN_PASSWORD }) };
   const u = await db.user.findUnique({ where: { id: str(fd, "id") } });
   if (!u || !canManageRole(s.role, u.role as Role) || u.passwordHash === INVITED_PASSWORD) return { error: await msg("notAllowed") };
+  // Resetting a staff password needs a fresh email code (email sign-in mode).
+  if (u.role !== "PATIENT") { const r = await stepUpRefusal(s); if (r) return r; }
   // A reset signs the account out everywhere, so a stolen session stops working at once.
   await db.user.update({ where: { id: u.id }, data: { passwordHash: await bcrypt.hash(password, 12), sessionVersion: { increment: 1 } } });
   await audit(s, "PASSWORD_RESET", "User", u.id);
@@ -110,6 +115,7 @@ export async function staffSecurity(_: FormState, fd: FormData): Promise<FormSta
     if (s.role !== "SUPER_ADMIN") return { error: await msg("superOnly") };
     if (u.id === s.uid) return { error: await msg("notOwnAuthenticator") };
     if (reason.length < 10) return { error: await msg("needReason") };
+    { const r = await stepUpRefusal(s); if (r) return r; }
     await db.user.update({ where: { id: u.id }, data: { totpSecretEnc: null, totpPendingEnc: null, totpEnabledAt: null, totpLastStep: 0, totpRecovery: null, sessionVersion: { increment: 1 } } });
     await audit(s, "STAFF_TOTP_RESET", "User", u.id, { reason });
     await securityAlert("authenticator reset", `${s.name} reset the authenticator app of the staff account ${u.name} (${u.role}). It will be set up again at the next sign-in.`);

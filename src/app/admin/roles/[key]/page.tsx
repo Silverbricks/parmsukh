@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
+import { StepUpNotice } from "@/components/step-up-notice";
 import { ActionForm } from "@/components/action-form";
 import { Badge, Field, Notice, PageHeader } from "@/components/ui";
 import { deleteRole, retireRole, updateRole } from "@/app/actions/roles";
@@ -14,7 +15,7 @@ import { PermissionList } from "../permission-list";
 
 /** One role: rename, change its editable permissions, retire or restore, delete (custom, unused), and its history. */
 export default async function RolePage({ params }: { params: Promise<{ key: string }> }) {
-  await requirePermission("roles:manage");
+  const s = await requirePermission("roles:manage");
   const t = await getT();
   const intl = LOCALES[await getLocale()].intl;
   const { key } = await params;
@@ -34,6 +35,7 @@ export default async function RolePage({ params }: { params: Promise<{ key: stri
     <div className="space-y-6">
       <PageHeader title={roleName(t, key)} sub={`${key} · ${t(locked ? "roles.kind.locked" : isCustomRole(key) ? "roles.kind.custom" : "roles.kind.builtIn")}`}
         actions={<Link href="/admin/roles" className="btn-ghost">{t("roles.back")}</Link>} />
+      <StepUpNotice t={t} s={s} next={`/admin/roles/${key}`} />
       <div className="card flex flex-wrap gap-4 text-sm" data-testid="role-summary">
         <span><Badge s={retired ? "CANCELLED" : "CONFIRMED"} text={t(retired ? "roles.status.retired" : "roles.status.active")} /></span>
         <span>{t("roles.membersCount", { n: members, inactive })}</span>

@@ -82,6 +82,8 @@ export function ArticleBody({ body, t, countries, blocks }: { body?: string; blo
 const DISCLAIMER: Record<string, string[]> = {
   LIFESTYLE: ["lifestyle.disclaimer.p1", "lifestyle.disclaimer.p2"],
   MENS_HEALTH: ["mens.disclaimer.p1", "mens.disclaimer.p2", "mens.disclaimer.p3"],
+  // Sexual Health SRS §11.2: the SRS wording first, then the Men's Health notes on traditional medicine and privacy.
+  SEXUAL_HEALTH: ["mens.sh.disclaimer", "mens.disclaimer.p2", "mens.disclaimer.p3"],
   HOMOEOPATHY: ["knowledge.disclaimer.p1", "knowledge.disclaimer.p2", "knowledge.disclaimer.p3"],
   WELLNESS: ["wellness.disclaimer.p1", "wellness.disclaimer.p2"],
   PHYSIOTHERAPY: ["physio.disclaimer.p1", "physio.disclaimer.p2"],

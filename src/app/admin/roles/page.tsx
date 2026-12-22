@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
+import { StepUpNotice } from "@/components/step-up-notice";
 import { ActionForm } from "@/components/action-form";
 import { Badge, Field, PageHeader } from "@/components/ui";
 import { createRole } from "@/app/actions/roles";
@@ -10,7 +11,7 @@ import { PermissionList } from "./permission-list";
 
 /** Roles & permissions (owner decision 18 Dec 2026): every role, who holds it, what it may do; new roles. Super Admin only. */
 export default async function Roles() {
-  await requirePermission("roles:manage");
+  const s = await requirePermission("roles:manage");
   const t = await getT();
   const st = roleState();
   const keys = [...BUILT_IN_STAFF_ROLES, "DOCTOR", "PATIENT", ...st.custom];
@@ -19,6 +20,7 @@ export default async function Roles() {
   return (
     <div className="space-y-6">
       <PageHeader title={t("roles.title")} sub={t("roles.sub")} />
+      <StepUpNotice t={t} s={s} next="/admin/roles" />
       <div className="card overflow-x-auto" data-testid="roles-table">
         <table className="table">
           <thead><tr><th>{t("roles.f.role")}</th><th>{t("roles.f.kind")}</th><th>{t("roles.f.members")}</th><th>{t("roles.f.permissions")}</th><th>{t("roles.f.status")}</th></tr></thead>

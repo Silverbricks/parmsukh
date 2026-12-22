@@ -9,6 +9,8 @@
 export type LegacyContext = {
   /** Slugs of Men's Health pages in the lifestyle category: they live at /knowledge/{slug}, not /conditions/{slug}. */
   mensLifestyle?: ReadonlySet<string>;
+  /** Sexual Health pages by slug → their address (the Men's Health pages that moved there keep their old addresses as 301s). */
+  sexualHealth?: ReadonlyMap<string, string>;
 };
 
 /** Old ?category= codes of /conditions → the approved category addresses. MENS has its own hub. */
@@ -24,7 +26,7 @@ export const CONDITION_CATEGORY_SLUGS: Record<string, string> = {
   CHILDREN: "childrens-health",
   SENIOR: "healthy-ageing",
 };
-export const conditionCategoryHref = (code: string) => (code === "MENS" ? "/health/mens-health" : CONDITION_CATEGORY_SLUGS[code] ? `/conditions/category/${CONDITION_CATEGORY_SLUGS[code]}` : "/conditions");
+export const conditionCategoryHref = (code: string) => (code === "MENS" ? "/sexual-health/mens-health" : CONDITION_CATEGORY_SLUGS[code] ? `/conditions/category/${CONDITION_CATEGORY_SLUGS[code]}` : "/conditions");
 export const conditionCategoryFromSlug = (slug: string) => Object.entries(CONDITION_CATEGORY_SLUGS).find(([, s]) => s === slug)?.[0] ?? null;
 
 /** "People" addresses from the URL SRS (row 15): each goes to the matching condition category. */
@@ -58,6 +60,11 @@ const PHYSIO_ALL_SECTIONS = [...PHYSIO_TREATMENT_SECTIONS, "conditions", "exerci
 export const mensTopic = (categorySlug: string) => categorySlug.replace(/^mh-/, "");
 export const mensCategorySlug = (topic: string) => (topic.startsWith("mh-") ? topic : `mh-${topic}`);
 
+/** Sexual Health (owner SRS v1.0, 20 Dec 2026): category slugs carry "sh-" in the CMS; the address uses the rest. */
+export const SH_BASE = "/sexual-health";
+export const shTopic = (categorySlug: string) => categorySlug.replace(/^sh-/, "");
+export const shCategorySlug = (topic: string) => (topic.startsWith("sh-") ? topic : `sh-${topic}`);
+
 const SEG = "([a-z0-9][a-z0-9-]*)";
 type Rule = [RegExp, (m: RegExpMatchArray, q: URLSearchParams, ctx: LegacyContext) => string | null];
 
@@ -89,18 +96,25 @@ const RULES: Rule[] = [
     if (!c) return null;
     return withQuery(conditionCategoryHref(c), q, ["category"]);
   }],
-  [/^\/conditions\/category\/mens-health$/, () => "/health/mens-health"],
+  [/^\/conditions\/category\/mens-health$/, () => "/sexual-health/mens-health"],
+
+  // ---- Men's Health moved into Sexual Health (owner decision 20 Dec 2026). Before the People rule, which also
+  // matches /health/{segment}.
+  [/^\/health\/mens-health$/, (_m, q) => withQuery("/sexual-health/mens-health", q)],
+  [/^\/health\/mens-health\/faq$/, () => "/sexual-health/faq"],
+  [/^\/health\/mens-health\/private-help$/, (_m, q) => withQuery("/sexual-health/private-help", q)],
+  [new RegExp(`^/health/mens-health/category/${SEG}$`), () => "/sexual-health/mens-health"],
 
   // ---- People (rows 14–15)
   [new RegExp(`^/health/${SEG}$`), (m) => (PEOPLE[m[1]] ? `/conditions/category/${PEOPLE[m[1]]}` : null)],
 
-  // ---- Men's Health (rows 16–21)
-  [/^\/mens-health$/, (_m, q) => withQuery("/health/mens-health", q)],
-  [/^\/mens-health\/faq$/, () => "/health/mens-health/faq"],
-  [/^\/mens-health\/private-help$/, (_m, q) => withQuery("/health/mens-health/private-help", q)],
-  [new RegExp(`^/mens-health/categories/${SEG}$`), (m, q) => withQuery(`/health/mens-health/category/${mensTopic(m[1])}`, q)],
-  [new RegExp(`^/mens-health/${SEG}$`), (m, _q, ctx) => (ctx.mensLifestyle?.has(m[1]) ? `/knowledge/${m[1]}` : `/conditions/${m[1]}`)],
-  [/^\/knowledge\/mens-health-sexual-wellness$/, () => "/health/mens-health"],
+  // ---- Men's Health (rows 16–21), now folded into their Sexual Health addresses (one hop).
+  [/^\/mens-health$/, (_m, q) => withQuery("/sexual-health/mens-health", q)],
+  [/^\/mens-health\/faq$/, () => "/sexual-health/faq"],
+  [/^\/mens-health\/private-help$/, (_m, q) => withQuery("/sexual-health/private-help", q)],
+  [new RegExp(`^/mens-health/categories/${SEG}$`), (_m, q) => withQuery("/sexual-health/mens-health", q)],
+  [new RegExp(`^/mens-health/${SEG}$`), (m, _q, ctx) => ctx.sexualHealth?.get(m[1]) ?? (ctx.mensLifestyle?.has(m[1]) ? `/knowledge/${m[1]}` : `/conditions/${m[1]}`)],
+  [/^\/knowledge\/mens-health-sexual-wellness$/, () => "/sexual-health/mens-health"],
   [/^\/account\/mens-health$/, () => "/account/private-enquiries"],
 
   // ---- Treatments (rows 22–39)
@@ -186,6 +200,10 @@ const RULES: Rule[] = [
   // ---- About and help (rows 79–85). Fragments (#evidence …) never reach the server: the About page forwards them.
   [/^\/faqs$/, () => "/help/faqs"],
   [/^\/privacy-centre$/, () => "/privacy"],
+
+  // ---- Pages that moved into Sexual Health (20 Dec 2026): the Men's Health conditions (/conditions/{slug}) and two
+  // Men's Health lifestyle pages (/knowledge/{slug}). Last, so every fixed rule above wins.
+  [new RegExp(`^/(?:conditions|knowledge)/${SEG}$`), (m, _q, ctx) => ctx.sexualHealth?.get(m[1]) ?? null],
 ];
 
 /** Paths are matched without a trailing slash (Next.js removes one itself with its own redirect). */

@@ -10,6 +10,7 @@ import { normaliseEmail } from "@/lib/otp";
 import { INVITED_PASSWORD, parseInviteLines } from "@/lib/comm-rules";
 import type { Role } from "@/lib/session";
 import type { FormState } from "./auth";
+import { stepUpRefusal } from "@/lib/step-up";
 import { getT } from "@/i18n/server";
 
 /**
@@ -122,6 +123,7 @@ export async function inviteStaff(_: FormState, fd: FormData): Promise<FormState
   const s = await requirePermission("staff:manage");
   const r = readRole(s, str(fd, "role"));
   if (r.problem) return { error: await m(r.problem) };
+  if (r.role === "SUPER_ADMIN") { const x = await stepUpRefusal(s); if (x) return x; }
   const name = str(fd, "name").slice(0, 80), email = normaliseEmail(str(fd, "email"));
   if (!name) return { error: await m("name") };
   if (!email) return { error: await m("email") };
@@ -136,6 +138,7 @@ export async function bulkInviteStaff(_: FormState, fd: FormData): Promise<FormS
   const s = await requirePermission("staff:manage");
   const r = readRole(s, str(fd, "role"));
   if (r.problem) return { error: await m(r.problem) };
+  if (r.role === "SUPER_ADMIN") { const x = await stepUpRefusal(s); if (x) return x; }
   const parsed = parseInviteLines(String(fd.get("people") ?? "").slice(0, 20_000), 50);
   if (parsed.tooMany) return { error: await m("bulk.tooMany", { max: 50 }) };
   if (parsed.bad.length) return { error: await m("bulk.badLines", { lines: parsed.bad.join(", ") }) };
@@ -167,6 +170,8 @@ export async function updateStaff(_: FormState, fd: FormData): Promise<FormState
   if (!name) return { error: await m("name") };
   const roleChanged = r.role !== u.role;
   if (!roleChanged && name === u.name) return { message: await m("noChanges") };
+  // Granting or removing Super Admin needs a fresh email code (email sign-in mode).
+  if (roleChanged && (u.role === "SUPER_ADMIN" || r.role === "SUPER_ADMIN")) { const x = await stepUpRefusal(s); if (x) return x; }
   await db.user.update({ where: { id: u.id }, data: { name, role: r.role, ...(roleChanged ? { sessionVersion: { increment: 1 } } : {}) } });
   // An invitation still open offers the old role: it is revoked, and the person is invited again with the new one.
   if (roleChanged) await db.accountInvite.updateMany({ where: { userId: u.id, acceptedAt: null, revokedAt: null }, data: { revokedAt: new Date(), revokedById: s.uid } });

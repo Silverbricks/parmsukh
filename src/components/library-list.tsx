@@ -11,7 +11,7 @@ import { KNOWLEDGE_SYSTEM_KEYS, articleHref, knowledgeHref } from "@/lib/knowled
 import { FilterChip, PAGE_CLASS, PageHero } from "@/components/page-hero";
 
 /** Order of the knowledge hubs on the main library page. */
-const HUB_ORDER = ["WELLNESS", "LIFESTYLE", "HOMOEOPATHY", "PHYSIOTHERAPY", "AYURVEDA", "MENS_HEALTH"] as const;
+const HUB_ORDER = ["WELLNESS", "LIFESTYLE", "HOMOEOPATHY", "PHYSIOTHERAPY", "AYURVEDA", "SEXUAL_HEALTH"] as const;
 
 /**
  * Health Library listings (URL SRS): /knowledge/health-library (all), /knowledge/articles (general wellness

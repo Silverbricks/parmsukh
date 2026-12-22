@@ -48,6 +48,7 @@ export default async function KnowledgeCategories({ searchParams }: { searchPara
               <Field label={t("adminKnowledge.f.name")} name="name" required defaultValue={c.name} />
               <Field label={t("adminKnowledge.f.description")} name="description" defaultValue={c.description} />
               <Placement t={t} system={c.system} section={c.section} bodyParts={c.bodyParts} />
+              {c.system === "SEXUAL_HEALTH" && <><Field label={t("adminKnowledge.f.seoTitle")} name="seoTitle" defaultValue={c.seoTitle} /><Field label={t("adminKnowledge.f.seoDescription")} name="seoDescription" defaultValue={c.seoDescription} /></>}
               <div className="flex items-end gap-4">
                 <Field label={t("adminKnowledge.f.sort")} name="sort" type="number" defaultValue={c.sort} className="w-28" />
                 <label className="flex items-center gap-2 pb-2 text-sm"><input type="checkbox" name="active" defaultChecked={c.active} /> {t("adminKnowledge.f.active")}</label>
@@ -71,6 +72,7 @@ export default async function KnowledgeCategories({ searchParams }: { searchPara
             <Field label={t("adminKnowledge.f.name")} name="name" required />
             <Field label={t("adminKnowledge.f.description")} name="description" />
             <Placement t={t} system={system} />
+            {system === "SEXUAL_HEALTH" && <><Field label={t("adminKnowledge.f.seoTitle")} name="seoTitle" /><Field label={t("adminKnowledge.f.seoDescription")} name="seoDescription" /></>}
             <input type="hidden" name="active" value="on" />
             <Field label={t("adminKnowledge.f.sort")} name="sort" type="number" defaultValue={cats.length + 1} className="w-28" />
           </ActionForm>

@@ -24,7 +24,7 @@ export default async function MyPrivateEnquiries() {
   });
   return (
     <div className="space-y-6">
-      <PageHeader title={t("mens.dashboard.title")} sub={t("mens.dashboard.sub")} actions={<Link href="/health/mens-health/private-help" className="btn-primary">{t("mens.dashboard.new")}</Link>} />
+      <PageHeader title={t("mens.dashboard.title")} sub={t("mens.dashboard.sub")} actions={<Link href="/sexual-health/private-help" className="btn-primary">{t("mens.dashboard.new")}</Link>} />
       {claimed > 0 && <p className="rounded-lg bg-forest-50 p-3 text-sm text-forest-900" role="status" data-testid="private-claimed">{t("mens.dashboard.claimed", { n: claimed })}</p>}
       {rows.length === 0 ? <Empty>{t("mens.dashboard.none")}</Empty> : (
         <div className="space-y-2" data-testid="private-list">
