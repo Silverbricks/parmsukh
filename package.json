@@ -5,7 +5,7 @@
   "description": "PARMSUKH Ayurveda & Homoeopathy Centre - patient, doctor & e-commerce platform",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node ops/patches/react-hydration-replay.mjs && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "db:push": "prisma db push",
@@ -13,7 +13,7 @@
     "db:reset": "prisma db push --force-reset && tsx prisma/seed.ts",
     "setup": "npm install && prisma db push && tsx prisma/seed.ts",
     "test": "tsx --conditions=react-server --test tests/unit/*.test.mts",
-    "test:e2e": "next build && node tests/e2e/prepare.mjs && playwright test",
+    "test:e2e": "npm run build && node tests/e2e/prepare.mjs && playwright test",
     "lint": "eslint ."
   },
   "prisma": {
