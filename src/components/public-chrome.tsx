@@ -6,7 +6,10 @@ import { CalendarDays, Search, ShieldCheck, ShoppingCart, User } from "lucide-re
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { DEFAULT_COUNTRY } from "@/lib/countries";
-import { localizeNav, navFor } from "@/lib/navigation";
+import { localizeNav, navFor, withoutHidden } from "@/lib/navigation";
+import { featureStates } from "@/lib/features";
+import { DEFAULT_STATE, gate, moduleForPath } from "@/lib/modules";
+import { isAdminPortalRole } from "@/lib/session";
 import { getT } from "@/i18n/server";
 import { Rich } from "@/i18n/rich";
 import { LanguageMenu, LanguageSuggestion } from "./language-switcher";
@@ -17,7 +20,14 @@ import { DesktopNav, MobileNav } from "./main-nav";
 
 export async function PublicHeader() {
   const [s, country, t] = await Promise.all([getSession(), db.country.findUnique({ where: { code: DEFAULT_COUNTRY } }), getT()]);
-  const sections = localizeNav(navFor((f) => !!country?.enabled && !!country[f]), t);
+  const states = await featureStates();
+  const viewer = !s ? "GUEST" : isAdminPortalRole(s.role) ? "STAFF" : "MEMBER";
+  const hidden = (href: string) => {
+    const m = moduleForPath(href);
+    const g = m && gate(m, states.get(m.key) ?? DEFAULT_STATE, viewer);
+    return !!g && (g.status === "INACTIVE" || g.status === "ARCHIVED" || g.status === "STAFF_ONLY");
+  };
+  const sections = localizeNav(withoutHidden(navFor((f) => !!country?.enabled && !!country[f]), hidden), t);
   const account = !s ? { href: "/login", label: t("nav.header.login") }
     : s.role === "PATIENT" ? { href: "/account", label: t("nav.header.myAccount") }
     : s.role === "DOCTOR" ? { href: "/practitioner", label: t("nav.header.practitionerPortal") } : { href: "/admin", label: t("nav.header.adminPanel") };

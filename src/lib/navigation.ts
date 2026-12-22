@@ -135,6 +135,16 @@ export function navFor(live: (f: CountryFeature) => boolean): NavSection[] {
   }));
 }
 
+/**
+ * Menus without the links a visitor cannot open (Feature Control Centre: switched-off, archived or staff-only modules).
+ * A section whose own page is hidden keeps its other links, or goes when none are left.
+ */
+export function withoutHidden(sections: NavSection[], hidden: (href: string) => boolean): NavSection[] {
+  return sections
+    .map((s) => ({ ...s, groups: s.groups.map((g) => ({ ...g, items: g.items.filter((i) => !hidden(i.href.split("?")[0])) })).filter((g) => g.items.length > 0) }))
+    .filter((s) => !hidden(s.href) || s.groups.length > 0);
+}
+
 /** Stable translation id for a menu label: "Men's health" → "men-s-health" (keys nav.item.<id>, nav.group.<id>). */
 export const navId = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 

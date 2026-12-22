@@ -10,6 +10,8 @@ import { PUBLIC_FIXED_PATHS } from "@/lib/public-pages";
 import { publishedAnatomyHrefs } from "@/lib/anatomy";
 import { publishedPolicies } from "@/lib/policies";
 import { publicStories, storiesPublic } from "@/lib/stories";
+import { featureStates } from "@/lib/features";
+import { DEFAULT_STATE, gate, moduleForPath } from "@/lib/modules";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +21,7 @@ export const dynamic = "force-dynamic";
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
-  const [conditions, entries, practitioners, products, locales, articles, kcats, anatomy, policies, storiesOn, stories] = await Promise.all([
+  const [conditions, entries, practitioners, products, locales, articles, kcats, anatomy, policies, storiesOn, stories, states] = await Promise.all([
     db.healthCondition.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, updatedAt: true } }),
     db.libraryEntry.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, updatedAt: true } }),
     db.doctor.findMany({ where: bookableWhere(), select: { slug: true } }),
@@ -33,7 +35,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Health Stories: only while the section is public, and only stories that pass every consent and review rule now.
     storiesPublic(),
     publicStories(),
+    featureStates(),
   ]);
+  // Feature Control Centre: pages of a module that visitors cannot open right now are left out.
+  const open = (u: { url: string }) => {
+    const p = u.url.slice(base.length) || "/";
+    const m = moduleForPath(p);
+    return !m || !gate(m, states.get(m.key) ?? DEFAULT_STATE, "GUEST");
+  };
   // Only languages switched on for the public are listed; English is always on.
   const alternates = (p: string) => ({
     languages: Object.fromEntries(locales.map((l) => {
@@ -42,7 +51,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   });
   const entry = (p: string, extra: Omit<MetadataRoute.Sitemap[number], "url" | "alternates">) => ({ url: `${base}${p}`, alternates: alternates(p), ...extra });
-  return [
+  const all: MetadataRoute.Sitemap = [
     ...PUBLIC_FIXED_PATHS.map((p) => (p === "/" ? "" : p)).map((p) => entry(p, { changeFrequency: "weekly" as const, priority: p === "" ? 1 : 0.7 })),
     ...conditions.map((c) => entry(`/conditions/${c.slug}`, { lastModified: c.updatedAt, priority: 0.8 })),
     ...entries.map((e) => entry(`/knowledge/${e.slug}`, { lastModified: e.updatedAt, priority: 0.6 })),
@@ -54,4 +63,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...policies.map((p) => entry(`/policies/${p}`, { changeFrequency: "monthly" as const, priority: 0.3 })),
     ...(storiesOn ? [entry("/health-stories", { changeFrequency: "weekly" as const, priority: 0.5 }), ...stories.map((x) => entry(`/health-stories/${x.slug}`, { lastModified: x.updatedAt, priority: 0.5 }))] : []),
   ];
+  return all.filter(open);
 }

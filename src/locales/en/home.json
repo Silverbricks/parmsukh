@@ -78,5 +78,58 @@
  "featureOff": {
   "unavailable": "{what} is not available in your country at the moment.",
   "back": "Back to home"
+ },
+ "modules": {
+  "home": "Homepage",
+  "accounts": "Sign-in, registration and patient accounts",
+  "legal": "Legal, privacy and policies",
+  "about": "About and contact",
+  "search": "Site search",
+  "homoeopathy": "Homoeopathy",
+  "ayurveda": "Ayurveda",
+  "herbal": "Herbal care",
+  "natural-wellness": "Natural wellness",
+  "treatments": "Treatments overview",
+  "physiotherapy": "Physiotherapy",
+  "lifestyle": "Lifestyle guidance",
+  "sexual-health": "Sexual health & reproductive wellness",
+  "health-library": "Health library and conditions",
+  "knowledge": "Knowledge Centre",
+  "anatomy": "Anatomy",
+  "blog": "Blog",
+  "health-guidance": "Health guidance",
+  "find-care": "Find a practitioner",
+  "booking": "Appointment booking",
+  "store": "Online store",
+  "newsletter": "Newsletter",
+  "health-stories": "Health stories",
+  "practitioner-portal": "Practitioner portal",
+  "online-payments": "Online payments",
+  "sms": "Text messages",
+  "ai-assistant": "AI writing assistant",
+  "spiritual-protection": "Spiritual protection",
+  "emergency-services": "Emergency services information"
+ },
+ "notice": {
+  "comingSoon": "{name} is coming soon",
+  "comingSoonText": "This part of PARMSUKH is being prepared.",
+  "launch": "Planned launch: {date}",
+  "maintenance": "{name} is under maintenance",
+  "maintenanceText": "We are improving this part of PARMSUKH. Please try again later.",
+  "unavailable": "{name} is temporarily unavailable",
+  "unavailableText": "This part of PARMSUKH is not available at the moment. Please try again later.",
+  "feedback": "Tell us what you think",
+  "back": "Back to home",
+  "staffPreview": "Staff view: visitors do not see this part of the website at the moment ({status}).",
+  "status": {
+   "ACTIVE": "Active",
+   "INACTIVE": "Inactive",
+   "COMING_SOON": "Coming soon",
+   "MAINTENANCE": "Under maintenance",
+   "UNAVAILABLE": "Temporarily unavailable",
+   "ARCHIVED": "Archived",
+   "MEMBERS_ONLY": "Signed-in members only",
+   "STAFF_ONLY": "Staff only"
+  }
  }
 }

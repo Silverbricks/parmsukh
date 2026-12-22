@@ -2,6 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, verifySession, isAdminPortalRole } from "@/lib/session";
 import { LOCALE_COOKIE, LOCALE_HEADER, PATH_HEADER, localePath, splitLocalePath, type Locale } from "@/i18n/config";
 import { countHit, resolveRedirect } from "@/lib/redirects";
+import { featureAt } from "@/lib/features";
+import { gate } from "@/lib/modules";
 import { CHECKOUT_PATH, CHECKOUT_PERMISSIONS, checkoutCsp } from "@/lib/csp.mjs";
 
 // URL standardisation (URL SRS): every old public address answers with one permanent (301) redirect to its
@@ -60,6 +62,19 @@ async function route(req: NextRequest, path: string, locale: Locale | null) {
   const deny = (to: string) => { url.pathname = to; url.search = `?next=${encodeURIComponent(p)}`; return NextResponse.redirect(url); };
 
   const under = (root: string) => p === root || p.startsWith(root + "/");
+  // Feature Control Centre (Master CMS V2): a module that is not live answers with its notice page instead, for every
+  // method (so its forms and actions stop too), not only by hiding menu links. Staff still see it, to check it in production.
+  if (!under("/admin") && !under("/unavailable") && !host.startsWith("admin.")) {
+    const hit = await featureAt(p).catch(() => null);
+    const viewer = !s ? "GUEST" : isAdminPortalRole(s.role) ? "STAFF" : "MEMBER";
+    const blocked = hit && gate(hit.module, hit.state, viewer);
+    if (hit && blocked) {
+      if (blocked.status === "MEMBERS_ONLY") return deny("/login");
+      url.pathname = `/unavailable/${hit.module.key}`;
+      url.search = "";
+      return NextResponse.rewrite(url, { request: { headers }, status: blocked.status === "MAINTENANCE" || blocked.status === "UNAVAILABLE" ? 503 : blocked.status === "COMING_SOON" ? 200 : 404 });
+    }
+  }
   if (under("/practitioner") && s?.role !== "DOCTOR") return deny("/staff-login");
   if (under("/admin") && !isAdminPortalRole(s?.role)) return deny("/staff-login");
   if (under("/account") && s?.role !== "PATIENT") return deny("/login");

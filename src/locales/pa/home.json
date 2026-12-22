@@ -78,5 +78,58 @@
  "featureOff": {
   "unavailable": "{what} ਇਸ ਵੇਲੇ ਤੁਹਾਡੇ ਦੇਸ਼ ਵਿੱਚ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।",
   "back": "ਮੁੱਖ ਪੰਨੇ 'ਤੇ ਵਾਪਸ"
+ },
+ "modules": {
+  "home": "ਹੋਮਪੇਜ",
+  "accounts": "ਸਾਈਨ-ਇਨ, ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਅਤੇ ਮਰੀਜ਼ ਖਾਤੇ",
+  "legal": "ਕਾਨੂੰਨੀ, ਪਰਦੇਦਾਰੀ ਅਤੇ ਨੀਤੀਆਂ",
+  "about": "ਜਾਣ-ਪਛਾਣ ਅਤੇ ਸੰਪਰਕ",
+  "search": "ਸਾਈਟ ਖੋਜ",
+  "homoeopathy": "ਹੋਮਿਓਪੈਥੀ",
+  "ayurveda": "ਆਯੁਰਵੇਦ",
+  "herbal": "ਜੜੀ-ਬੂਟੀ ਦੇਖਭਾਲ",
+  "natural-wellness": "ਕੁਦਰਤੀ ਤੰਦਰੁਸਤੀ",
+  "treatments": "ਇਲਾਜ ਸੰਖੇਪ",
+  "physiotherapy": "ਫਿਜ਼ੀਓਥੈਰੇਪੀ",
+  "lifestyle": "ਜੀਵਨਸ਼ੈਲੀ ਮਾਰਗਦਰਸ਼ਨ",
+  "sexual-health": "ਜਿਨਸੀ ਸਿਹਤ ਅਤੇ ਪ੍ਰਜਨਨ ਤੰਦਰੁਸਤੀ",
+  "health-library": "ਸਿਹਤ ਲਾਇਬ੍ਰੇਰੀ ਅਤੇ ਰੋਗ",
+  "knowledge": "ਗਿਆਨ ਕੇਂਦਰ",
+  "anatomy": "ਸਰੀਰ ਰਚਨਾ",
+  "blog": "ਬਲੌਗ",
+  "health-guidance": "ਸਿਹਤ ਮਾਰਗਦਰਸ਼ਨ",
+  "find-care": "ਪ੍ਰੈਕਟੀਸ਼ਨਰ ਲੱਭੋ",
+  "booking": "ਮੁਲਾਕਾਤ ਬੁਕਿੰਗ",
+  "store": "ਆਨਲਾਈਨ ਸਟੋਰ",
+  "newsletter": "ਨਿਊਜ਼ਲੈਟਰ",
+  "health-stories": "ਸਿਹਤ ਕਹਾਣੀਆਂ",
+  "practitioner-portal": "ਪ੍ਰੈਕਟੀਸ਼ਨਰ ਪੋਰਟਲ",
+  "online-payments": "ਆਨਲਾਈਨ ਭੁਗਤਾਨ",
+  "sms": "ਟੈਕਸਟ ਸੁਨੇਹੇ",
+  "ai-assistant": "ਏਆਈ ਲਿਖਣ ਸਹਾਇਕ",
+  "spiritual-protection": "ਅਧਿਆਤਮਿਕ ਸੁਰੱਖਿਆ",
+  "emergency-services": "ਐਮਰਜੈਂਸੀ ਸੇਵਾਵਾਂ ਦੀ ਜਾਣਕਾਰੀ"
+ },
+ "notice": {
+  "comingSoon": "{name} ਜਲਦੀ ਆ ਰਿਹਾ ਹੈ",
+  "comingSoonText": "PARMSUKH ਦਾ ਇਹ ਹਿੱਸਾ ਤਿਆਰ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ।",
+  "launch": "ਯੋਜਨਾਬੱਧ ਸ਼ੁਰੂਆਤ: {date}",
+  "maintenance": "{name} ਦੀ ਸਾਂਭ-ਸੰਭਾਲ ਚੱਲ ਰਹੀ ਹੈ",
+  "maintenanceText": "ਅਸੀਂ PARMSUKH ਦੇ ਇਸ ਹਿੱਸੇ ਨੂੰ ਬਿਹਤਰ ਬਣਾ ਰਹੇ ਹਾਂ। ਕਿਰਪਾ ਕਰਕੇ ਬਾਅਦ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+  "unavailable": "{name} ਅਸਥਾਈ ਤੌਰ 'ਤੇ ਉਪਲਬਧ ਨਹੀਂ ਹੈ",
+  "unavailableText": "PARMSUKH ਦਾ ਇਹ ਹਿੱਸਾ ਇਸ ਸਮੇਂ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਬਾਅਦ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+  "feedback": "ਸਾਨੂੰ ਆਪਣੀ ਰਾਇ ਦੱਸੋ",
+  "back": "ਹੋਮ 'ਤੇ ਵਾਪਸ ਜਾਓ",
+  "staffPreview": "ਸਟਾਫ਼ ਦ੍ਰਿਸ਼: ਸੈਲਾਨੀ ਇਸ ਸਮੇਂ ਵੈੱਬਸਾਈਟ ਦਾ ਇਹ ਹਿੱਸਾ ਨਹੀਂ ਦੇਖਦੇ ({status})।",
+  "status": {
+   "ACTIVE": "ਸਰਗਰਮ",
+   "INACTIVE": "ਨਾ-ਸਰਗਰਮ",
+   "COMING_SOON": "ਜਲਦੀ ਆ ਰਿਹਾ ਹੈ",
+   "MAINTENANCE": "ਸਾਂਭ-ਸੰਭਾਲ ਅਧੀਨ",
+   "UNAVAILABLE": "ਅਸਥਾਈ ਤੌਰ 'ਤੇ ਉਪਲਬਧ ਨਹੀਂ",
+   "ARCHIVED": "ਪੁਰਾਲੇਖਿਤ",
+   "MEMBERS_ONLY": "ਸਿਰਫ਼ ਸਾਈਨ-ਇਨ ਮੈਂਬਰ",
+   "STAFF_ONLY": "ਸਿਰਫ਼ ਸਟਾਫ਼"
+  }
  }
 }

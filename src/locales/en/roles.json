@@ -107,6 +107,7 @@
     "clinic:manage": "Clinic settings",
     "staff:manage": "Staff accounts",
     "roles:manage": "Roles and permissions",
+    "features:manage": "Feature Control Centre: switch parts of the website on and off",
     "reports:view": "Reports",
     "audit:view": "View the audit log",
     "audit:export": "Export the audit log",

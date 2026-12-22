@@ -13,7 +13,7 @@ export const PERMISSION_GROUPS: { key: string; perms: Permission[] }[] = [
   { key: "store", perms: ["products:manage", "products:approve", "orders:manage", "countries:manage"] },
   { key: "marketing", perms: ["marketing:manage", "marketing:approve", "notifications:manage"] },
   { key: "practitioners", perms: ["doctors:manage", "practitioners:verify"] },
-  { key: "administration", perms: ["clinic:manage", "staff:manage", "roles:manage", "reports:view", "audit:view", "audit:export"] },
+  { key: "administration", perms: ["clinic:manage", "staff:manage", "roles:manage", "features:manage", "reports:view", "audit:view", "audit:export"] },
 ];
 // Every permission must be in exactly one group (checked by a unit test).
 export const GROUPED = PERMISSION_GROUPS.flatMap((g) => g.perms);

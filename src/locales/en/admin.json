@@ -37,7 +37,9 @@
     "blog": "Blog desk",
     "sexual-health": "Sexual Health desk",
     "verify": "Verify it's you",
-    "account": "My account"
+    "account": "My account",
+    "cms": "CMS control centre",
+    "features": "Feature control"
   },
   "role": {
     "SUPER_ADMIN": "Super Admin",

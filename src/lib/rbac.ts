@@ -47,7 +47,10 @@ export type Permission =
   | "media:manage"
   // P5 Blogs (owner decision 18 Dec 2026): the editorial review (Draft → Editorial Review → Clinical Review → Approved →
   // Published). Editorial review checks wording, sources and policy; the clinical sign-off stays content:review.
-  | "content:editorial";
+  | "content:editorial"
+  // Master CMS V2 (owner command 22 Dec 2026): the Feature Control Centre switches whole parts of the website on and off.
+  // Super Admin only, and locked (no other role can be given it).
+  | "features:manage";
 
 const ADMIN_ALL: Permission[] = [
   "admin:access", "doctors:manage", "staff:manage", "clinic:manage", "products:manage",
@@ -60,7 +63,7 @@ const ADMIN_ALL: Permission[] = [
 ];
 
 export const ROLE_PERMISSIONS: Record<BuiltInRole, Permission[]> = {
-  SUPER_ADMIN: [...ADMIN_ALL, "roles:manage"],
+  SUPER_ADMIN: [...ADMIN_ALL, "roles:manage", "features:manage"],
   // Private enquiries are limited to the Super Admin and Enquiry Coordinators (least privilege, SRS §7).
   DOCTOR_ADMIN: ADMIN_ALL.filter((p) => p !== "audit:view" && p !== "audit:export" && p !== "countries:manage" && p !== "languages:manage" && p !== "urls:manage" && p !== "seo:manage" && p !== "notifications:manage" && !p.startsWith("private:") && !p.startsWith("privacy:") && p !== "stories:source" && p !== "stories:privacy" && p !== "stories:publish"),
   DOCTOR: ["doctor:panel"],
@@ -99,7 +102,7 @@ export const ROLE_PERMISSIONS: Record<BuiltInRole, Permission[]> = {
 // ───────────── Roles editor (owner decision 18 Dec 2026: some permissions fixed, the rest editable, roles added or removed) ─────────────
 
 /** Every permission, in the order the editor lists them. */
-export const ALL_PERMISSIONS: Permission[] = [...ADMIN_ALL, "doctor:panel", "patient:portal", "roles:manage"];
+export const ALL_PERMISSIONS: Permission[] = [...ADMIN_ALL, "doctor:panel", "patient:portal", "roles:manage", "features:manage"];
 
 /**
  * Locked: never added to or removed from any role in the editor, and never held by a custom role. They stay exactly as the
@@ -110,7 +113,7 @@ export const ALL_PERMISSIONS: Permission[] = [...ADMIN_ALL, "doctor:panel", "pat
 export const LOCKED_PERMISSIONS: readonly Permission[] = [
   "patients:read", "patients:create", "patients:manage", "private:manage", "private:identity", "privacy:cases", "privacy:incidents",
   "stories:source", "stories:privacy", "stories:clinical", "content:review", "audit:view", "audit:export", "staff:manage", "roles:manage",
-  "countries:manage", "clinic:manage", "doctor:panel", "patient:portal",
+  "countries:manage", "clinic:manage", "doctor:panel", "patient:portal", "features:manage",
 ];
 export const EDITABLE_PERMISSIONS: Permission[] = ALL_PERMISSIONS.filter((p) => !LOCKED_PERMISSIONS.includes(p));
 /** Roles nobody edits: the Super Admin always holds everything; Practitioner and Patient are the two portals. */

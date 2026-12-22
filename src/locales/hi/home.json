@@ -78,5 +78,58 @@
  "featureOff": {
   "unavailable": "{what} अभी आपके देश में उपलब्ध नहीं है।",
   "back": "होम पेज पर वापस"
+ },
+ "modules": {
+  "home": "होमपेज",
+  "accounts": "साइन-इन, पंजीकरण और रोगी खाते",
+  "legal": "कानूनी, गोपनीयता और नीतियाँ",
+  "about": "परिचय और संपर्क",
+  "search": "साइट खोज",
+  "homoeopathy": "होम्योपैथी",
+  "ayurveda": "आयुर्वेद",
+  "herbal": "हर्बल देखभाल",
+  "natural-wellness": "प्राकृतिक स्वास्थ्य",
+  "treatments": "उपचार अवलोकन",
+  "physiotherapy": "फ़िज़ियोथेरेपी",
+  "lifestyle": "जीवनशैली मार्गदर्शन",
+  "sexual-health": "यौन स्वास्थ्य और प्रजनन कल्याण",
+  "health-library": "स्वास्थ्य पुस्तकालय और रोग",
+  "knowledge": "ज्ञान केंद्र",
+  "anatomy": "शरीर रचना",
+  "blog": "ब्लॉग",
+  "health-guidance": "स्वास्थ्य मार्गदर्शन",
+  "find-care": "चिकित्सक खोजें",
+  "booking": "अपॉइंटमेंट बुकिंग",
+  "store": "ऑनलाइन स्टोर",
+  "newsletter": "समाचार पत्र",
+  "health-stories": "स्वास्थ्य कहानियाँ",
+  "practitioner-portal": "चिकित्सक पोर्टल",
+  "online-payments": "ऑनलाइन भुगतान",
+  "sms": "टेक्स्ट संदेश",
+  "ai-assistant": "एआई लेखन सहायक",
+  "spiritual-protection": "आध्यात्मिक सुरक्षा",
+  "emergency-services": "आपातकालीन सेवाओं की जानकारी"
+ },
+ "notice": {
+  "comingSoon": "{name} जल्द आ रहा है",
+  "comingSoonText": "PARMSUKH का यह भाग तैयार किया जा रहा है।",
+  "launch": "नियोजित शुरुआत: {date}",
+  "maintenance": "{name} का रखरखाव चल रहा है",
+  "maintenanceText": "हम PARMSUKH के इस भाग को बेहतर बना रहे हैं। कृपया बाद में फिर प्रयास करें।",
+  "unavailable": "{name} अस्थायी रूप से उपलब्ध नहीं है",
+  "unavailableText": "PARMSUKH का यह भाग अभी उपलब्ध नहीं है। कृपया बाद में फिर प्रयास करें।",
+  "feedback": "हमें अपनी राय बताएँ",
+  "back": "होम पर वापस जाएँ",
+  "staffPreview": "स्टाफ़ दृश्य: आगंतुक अभी वेबसाइट का यह भाग नहीं देखते ({status})।",
+  "status": {
+   "ACTIVE": "सक्रिय",
+   "INACTIVE": "निष्क्रिय",
+   "COMING_SOON": "जल्द आ रहा है",
+   "MAINTENANCE": "रखरखाव में",
+   "UNAVAILABLE": "अस्थायी रूप से अनुपलब्ध",
+   "ARCHIVED": "संग्रहीत",
+   "MEMBERS_ONLY": "केवल साइन-इन सदस्य",
+   "STAFF_ONLY": "केवल स्टाफ़"
+  }
  }
 }
