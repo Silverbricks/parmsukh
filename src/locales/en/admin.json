@@ -40,7 +40,8 @@
     "verify": "Verify it's you",
     "account": "My account",
     "cms": "CMS control centre",
-    "features": "Feature control"
+    "features": "Feature control",
+    "control-centre": "Control Centre"
   },
   "role": {
     "SUPER_ADMIN": "Super Admin",

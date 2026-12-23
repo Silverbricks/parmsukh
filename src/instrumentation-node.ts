@@ -112,6 +112,18 @@ if (Number.isFinite(commMinutes) && commMinutes > 0) {
   setInterval(run, commMinutes * 60_000).unref?.();
 }
 
+// Addendum AD P1: failed email notifications are retried (up to 3 times, sooner for urgent ones), each claimed first so it
+// is never sent twice. NOTIFY_RETRY_INTERVAL_MINUTES=0 turns it off (the browser tests do this). Counts only.
+const retryMinutes = Number(process.env.NOTIFY_RETRY_INTERVAL_MINUTES?.trim() || 1);
+if (Number.isFinite(retryMinutes) && retryMinutes > 0) {
+  const run = () => import("./lib/notification-retry").then((m) => m.retryFailedNotifications()).then(
+    (r) => { if (r.sent || r.failed) console.log(`[notify] Retried ${r.sent + r.failed} failed email notification(s): ${r.sent} sent, ${r.failed} failed again.`); },
+    (e) => console.error(`[notify] Retry run failed: ${(e as Error).name}`),
+  );
+  setTimeout(run, 75_000).unref?.();
+  setInterval(run, retryMinutes * 60_000).unref?.();
+}
+
 // Marketing Centre (P4): approved campaigns whose scheduled time has come are sent (consent and suppression re-checked at
 // sending). A campaign left "sending" by a restart stays so for a person to look at: it is never resent automatically.
 const campaignMinutes = Number(process.env.CAMPAIGN_INTERVAL_MINUTES?.trim() || 5);

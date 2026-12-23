@@ -875,7 +875,30 @@ model Notification {
   providerMessageId String? // Resend email id, for delivery tracing
   readAt            DateTime?
   category          String? // ACCOUNT | SECURITY | APPOINTMENTS | HEALTH | ORDERS | PAYMENTS | RECEIPTS | PRESCRIPTIONS | GENERAL (empty = essential, legacy)
+  // Addendum AD P1 (23 Dec 2026): priority from the category's rule, durable retry of failed emails, and the language the
+  // email was written in (so a retry sends the same text). SENDING = claimed by a retry run until nextAttemptAt.
+  priority          String    @default("NORMAL") // CRITICAL | HIGH | NORMAL | LOW
+  attempts          Int       @default(0)
+  nextAttemptAt     DateTime?
+  failureReason     String? // short, addresses masked; never message text or codes
+  locale            String?
+  archivedAt        DateTime? // the member archived it in their notification centre (P3)
   createdAt         DateTime  @default(now())
+
+  @@index([status, nextAttemptAt])
+  @@index([userId, channel, createdAt])
+}
+
+/// Addendum AD P1: the Super Admin's switch per notification category (on/off, channels, priority). No row = the default
+/// (on, every channel, NORMAL). Locked categories (account, security, receipts) are always on, always keep email and
+/// in-app, and never go below HIGH: src/lib/notification-rules.ts enforces it on every save and every send.
+model NotificationRule {
+  category  String   @id
+  enabled   Boolean  @default(true)
+  channels  String   @default("IN_APP,EMAIL,SMS,PUSH")
+  priority  String   @default("NORMAL")
+  updatedBy String?
+  updatedAt DateTime @updatedAt
 }
 
 model ClinicSetting {

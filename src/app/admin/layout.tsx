@@ -14,6 +14,8 @@ const GROUPS = ["overview", "website", "store", "knowledge", "customers", "priva
 // perms: shown when the role holds any of them (perm alone otherwise).
 const NAV: (NavItem & { perm: Permission; perms?: Permission[]; key?: string; group: (typeof GROUPS)[number] })[] = [
   { href: "/admin", label: "Dashboard", exact: true, perm: "admin:access", group: "overview" },
+  // Addendum AD P1: the Communication & Content Control Centre home (cards only for modules the role may open).
+  { href: "/admin/control-centre", label: "Control Centre", perm: "notifications:manage", perms: ["notifications:manage", "translations:edit", "comms:send", "features:manage", "content:edit", "site:manage", "marketing:manage"], group: "overview" },
   { href: "/admin/cms", label: "CMS control centre", perm: "features:manage", group: "overview" },
   { href: "/admin/approvals", label: "Review queue", perm: "products:approve", group: "overview" },
   { href: "/admin/reports", label: "Reports & analytics", perm: "reports:view", group: "overview" },

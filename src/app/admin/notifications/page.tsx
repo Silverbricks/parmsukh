@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
 import { Notice, PageHeader } from "@/components/ui";
@@ -16,7 +17,8 @@ export default async function AdminNotifications() {
   ]);
   return (
     <div className="space-y-6">
-      <PageHeader title={t("notifications.admin.notifTitle")} sub={t("notifications.admin.notifSub")} />
+      <PageHeader title={t("notifications.admin.notifTitle")} sub={t("notifications.admin.notifSub")}
+        actions={<div className="flex flex-wrap gap-2"><Link href="/admin/notifications/rules" className="btn-secondary">{t("notifications.rules.title")}</Link><Link href="/admin/notifications/history" className="btn-secondary">{t("notifications.history.title")}</Link></div>} />
       <Notice tone="warn">{t("notifications.admin.notifRule")}</Notice>
       <div className="card">
         <h2 className="section-title">{t("notifications.admin.announce")}</h2>

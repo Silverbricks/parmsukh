@@ -1,0 +1,49 @@
+{
+ "title": "Control Centre",
+ "sub": "Communication and content: notifications, emails, messages, content, announcements and translations in one place.",
+ "none": "Your role has no communication or content modules.",
+ "card": {
+  "notifications": {
+   "title": "Notifications",
+   "text": "Announcements, rules for each notification type, and delivery history."
+  },
+  "email": {
+   "title": "Email Centre",
+   "text": "Email delivery results and the wording of service emails."
+  },
+  "messages": {
+   "title": "Messages",
+   "text": "Individual and group messages to members and staff."
+  },
+  "cms": {
+   "title": "Content",
+   "text": "Website content, articles, FAQs and module switches."
+  },
+  "announcements": {
+   "title": "Announcements",
+   "text": "Banners, posters and marketing campaigns."
+  },
+  "translations": {
+   "title": "Translations",
+   "text": "English, Hindi and Punjabi wording, each approved separately."
+  }
+ },
+ "link": {
+  "announcements": "Announcements",
+  "emailDelivery": "Email delivery",
+  "serviceEmails": "Service emails",
+  "communications": "Communication Centre",
+  "cms": "CMS control centre",
+  "knowledge": "Knowledge Centre",
+  "banners": "Banners & posters",
+  "marketing": "Marketing Centre",
+  "translations": "Languages & translations"
+ },
+ "fact": {
+  "failedNotifications": "Failed notifications: {count}",
+  "emailOn": "Email sending is set up.",
+  "emailOff": "Email sending is not set up.",
+  "failedEmails": "Failed emails (7 days): {count}",
+  "inReview": "Articles in review: {count}"
+ }
+}

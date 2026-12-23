@@ -1,11 +1,13 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requirePatient, requirePermission } from "@/lib/auth";
 import { audit } from "@/lib/audit";
-import { notify } from "@/lib/notify";
+import { clearNotificationRuleCache, notify } from "@/lib/notify";
+import { retryNotificationNow } from "@/lib/notification-retry";
 import { getT } from "@/i18n/server";
-import { NOTIFICATION_CATEGORIES, NOTIFICATION_CHANNELS, type NotificationCategory } from "@/lib/notification-rules";
+import { NOTIFICATION_CATEGORIES, NOTIFICATION_CHANNELS, checkRule, ruleFromRow, type NotificationCategory } from "@/lib/notification-rules";
 
 type State = { error?: string; message?: string } | null;
 
@@ -61,4 +63,58 @@ export async function sendAnnouncement(_: State, fd: FormData): Promise<State> {
   await audit(s, "ANNOUNCEMENT_SENT", "Notification", undefined, { subject, category, recipients: users.length });
   revalidatePath("/admin/notifications");
   return { message: t("notifications.admin.announceSent", { count: users.length }) };
+}
+
+// ───────────── Addendum AD P1 (23 Dec 2026): notification rules per category and manual retry ─────────────
+
+/**
+ * Saves the Super Admin's rule for every category in one go (AD-N1, AD-N2). Each category posts `<CAT>:enabled`,
+ * `<CAT>:ch:<CHANNEL>` and `<CAT>:priority`. A request that would switch a locked category off, drop its email or in-app
+ * channel or lower it below HIGH is refused as a whole, nothing is saved, and the attempt is audited: the page never
+ * offers those choices, so only a crafted request can send them.
+ */
+export async function saveNotificationRules(_: State, fd: FormData): Promise<State> {
+  const s = await requirePermission("notifications:manage");
+  const t = await getT();
+  const wanted = Object.keys(NOTIFICATION_CATEGORIES).map((category) => ({
+    category,
+    enabled: fd.get(`${category}:enabled`) === "on",
+    channels: NOTIFICATION_CHANNELS.filter((ch) => fd.get(`${category}:ch:${ch}`) === "on"),
+    priority: String(fd.get(`${category}:priority`) ?? ""),
+  }));
+  for (const w of wanted) {
+    const problem = checkRule(w);
+    if (problem) {
+      await audit(s, "NOTIFICATION_RULE_REFUSED", "NotificationRule", w.category, { problem });
+      return { error: t(`notifications.rules.problem.${problem}`) };
+    }
+  }
+  const before = await db.notificationRule.findMany();
+  const changed: string[] = [];
+  for (const w of wanted) {
+    const old = ruleFromRow(w.category, before.find((b) => b.category === w.category));
+    const next = ruleFromRow(w.category, { enabled: w.enabled, channels: w.channels.join(","), priority: w.priority });
+    if (old.enabled === next.enabled && old.priority === next.priority && old.channels.join() === next.channels.join()) continue;
+    changed.push(`${w.category}: ${next.enabled ? "on" : "off"}, ${next.channels.join("+") || "no channel"}, ${next.priority}`);
+    await db.notificationRule.upsert({
+      where: { category: w.category },
+      create: { category: w.category, enabled: next.enabled, channels: next.channels.join(","), priority: next.priority, updatedBy: s.uid },
+      update: { enabled: next.enabled, channels: next.channels.join(","), priority: next.priority, updatedBy: s.uid },
+    });
+  }
+  clearNotificationRuleCache();
+  if (changed.length) await audit(s, "NOTIFICATION_RULES_SAVED", "NotificationRule", undefined, { changed });
+  revalidatePath("/admin/notifications/rules");
+  return { message: changed.length ? t("notifications.rules.saved", { count: changed.length }) : t("notifications.rules.unchanged") };
+}
+
+/** One more attempt at a failed email notification, by a staff member (AD-N4). Audited with the outcome only. */
+export async function retryNotification(_: State, fd: FormData): Promise<State> {
+  const s = await requirePermission("notifications:manage");
+  const id = String(fd.get("id") ?? "");
+  const outcome = await retryNotificationNow(id);
+  await audit(s, "NOTIFICATION_RETRY", "Notification", id, { outcome });
+  revalidatePath("/admin/notifications/history");
+  // A sent row leaves the failed list (and its form with it), so the outcome is shown at the top of the page instead.
+  redirect(`/admin/notifications/history?retried=${outcome}`);
 }

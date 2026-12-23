@@ -82,5 +82,73 @@
   "decidedSubject": "Review decision on your content",
   "approvedMessage": "\"{title}\" was approved by {name}. It can now be published.",
   "changesMessage": "{name} requested changes to \"{title}\". Open it in PARMSUKH admin to see the reviewer's note."
+ },
+ "rules": {
+  "title": "Notification rules",
+  "sub": "Switch each kind of notification on or off, choose its channels and set its priority.",
+  "back": "Back to notifications",
+  "note": "Account, security and receipt notifications are locked: they always go by email and in-app and stay at high priority or above. Members can still switch off optional topics for themselves.",
+  "save": "Save rules",
+  "saved": "Saved {count} change(s).",
+  "unchanged": "No changes to save.",
+  "locked": "Locked",
+  "onFor": "{category} on",
+  "priorityFor": "Priority for {category}",
+  "smsPush": "SMS stays switched off until the owner approves it. Push messages reach only members who turned them on in their browser.",
+  "col": {
+   "category": "Notification type",
+   "on": "On",
+   "priority": "Priority"
+  },
+  "channel": {
+   "IN_APP": "In-app",
+   "EMAIL": "Email",
+   "SMS": "SMS",
+   "PUSH": "Push"
+  },
+  "priority": {
+   "CRITICAL": "Critical",
+   "HIGH": "High",
+   "NORMAL": "Normal",
+   "LOW": "Low"
+  },
+  "problem": {
+   "unknownCategory": "That notification type does not exist.",
+   "badPriority": "Choose a priority from the list.",
+   "lockedOff": "Account, security and receipt notifications cannot be switched off.",
+   "lockedChannel": "Account, security and receipt notifications must keep email and in-app.",
+   "lockedPriority": "Account, security and receipt notifications must stay at high priority or above."
+  }
+ },
+ "history": {
+  "title": "Delivery history",
+  "sub": "Notifications created in the last {days} days, and failed emails waiting for a retry.",
+  "emailOff": "Email is not set up on this site, so nothing can be sent or retried by email.",
+  "byCategory": "By notification type",
+  "perDay": "By day",
+  "perDayFor": "By day: {category}",
+  "day": "Day",
+  "essential": "Essential (no type)",
+  "failed": "Failed emails",
+  "failedNote": "Each failed email is retried automatically up to 3 times. After that, you can try once more here.",
+  "noFailed": "No failed emails.",
+  "attempts": "{count} attempt(s)",
+  "nextAt": "Next automatic retry: {time}",
+  "noMoreAuto": "No automatic retries left.",
+  "retry": {
+   "failed": "It failed again. The reason is shown in the list.",
+   "notFound": "That notification no longer exists.",
+   "notFailed": "That notification is not waiting for a retry.",
+   "emailOff": "Email is not set up on this site."
+  },
+  "retrying": "Retrying…",
+  "retrySent": "The email was sent.",
+  "status": {
+   "QUEUED": "Waiting",
+   "SENDING": "Sending",
+   "SENT": "Sent",
+   "FAILED": "Failed"
+  },
+  "retryNow": "Retry now"
  }
 }
