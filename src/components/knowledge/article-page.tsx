@@ -1,3 +1,4 @@
+import { LinkedPremium } from "@/components/health-library/linked-premium";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -140,6 +141,7 @@ export async function KnowledgeArticleView({ system, slug }: { system: Knowledge
             </section>
           )}
           <div className="mt-6"><ArticleBody blocks={blocks} t={t} countries={countries} /></div>
+          {system === "SEXUAL_HEALTH" && <LinkedPremium href={articleHref(system, a)} />}
 
           {refs.length > 0 && (
             <section className="mt-10" aria-labelledby="refs">

@@ -108,6 +108,8 @@
     "staff:manage": "Staff accounts",
     "roles:manage": "Roles and permissions",
     "features:manage": "Feature Control Centre: switch parts of the website on and off",
+    "formulas:approve": "Approve library formulas (practitioner sign-off)",
+    "library:premium": "Premium library access: grant, renew and revoke; premium setting",
     "reports:view": "Reports",
     "audit:view": "View the audit log",
     "audit:export": "Export the audit log",

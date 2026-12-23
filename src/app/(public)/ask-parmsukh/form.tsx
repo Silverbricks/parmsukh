@@ -14,7 +14,7 @@ export function AskForm({ name, email, topic }: { name?: string; email?: string;
       <div className="space-y-3 rounded-lg bg-forest-50 p-4 text-sm text-forest-900" role="status" data-testid="enquiry-done">
         <p><Rich text={t("ask.done", { ref: state.ref })} tags={{ b: (c) => <b>{c}</b>, ref: (c) => <b data-testid="enquiry-ref">{c}</b> }} /></p>
         {state.emergency && <p className="font-semibold text-red-800">{t("ask.danger")}</p>}
-        <div className="flex flex-wrap gap-2"><Link href="/appointments/book" className="btn-primary">{t("ask.book")}</Link><Link href="/conditions" className="btn-outline">{t("ask.healthInfo")}</Link></div>
+        <div className="flex flex-wrap gap-2"><Link href="/appointments/book" className="btn-primary">{t("ask.book")}</Link><Link href="/health-library" className="btn-outline">{t("ask.healthInfo")}</Link></div>
       </div>
     );
   }

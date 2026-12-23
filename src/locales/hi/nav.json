@@ -18,6 +18,7 @@
  "group": {
   "people": "लोग",
   "body-mind": "शरीर और मन",
+  "body-systems": "शरीर के तंत्र",
   "start-here": "यहाँ से शुरू करें",
   "approaches": "पद्धतियाँ",
   "understand-the-evidence": "प्रमाण को समझें",
@@ -39,6 +40,10 @@
   "children-s-health": "बच्चों का स्वास्थ्य",
   "healthy-ageing": "स्वस्थ बुढ़ापा",
   "stress-sleep-relationships": "तनाव, नींद और रिश्ते",
+  "brain-sleep-mental-wellbeing": "मस्तिष्क, नींद और मानसिक स्वास्थ्य",
+  "kidney-urinary-health": "गुर्दा और मूत्र स्वास्थ्य",
+  "heart-metabolic-health": "हृदय और चयापचय स्वास्थ्य",
+  "respiratory-health": "श्वसन स्वास्थ्य",
   "general-health": "सामान्य स्वास्थ्य",
   "digestive-health": "पाचन स्वास्थ्य",
   "skin-hair": "त्वचा और बाल",

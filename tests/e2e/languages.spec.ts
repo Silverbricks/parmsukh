@@ -70,26 +70,26 @@ test.describe("choosing a language", () => {
 test.describe("language addresses and search engines", () => {
   test("/hi and /pa addresses serve the same page in that language with canonical and hreflang links", async ({ page, context }) => {
     await context.clearCookies();
-    const res = await page.goto("/pa/conditions");
+    const res = await page.goto("/pa/health-library");
     expect(res?.status()).toBe(200);
     await expect(page.locator("html")).toHaveAttribute("lang", "pa");
-    await expect(page.locator("link[rel=canonical]")).toHaveAttribute("href", /\/pa\/conditions$/);
-    for (const [l, p] of [["en", "/conditions"], ["hi", "/hi/conditions"], ["pa", "/pa/conditions"], ["x-default", "/conditions"]])
+    await expect(page.locator("link[rel=canonical]")).toHaveAttribute("href", /\/pa\/health-library$/);
+    for (const [l, p] of [["en", "/health-library"], ["hi", "/hi/health-library"], ["pa", "/pa/health-library"], ["x-default", "/health-library"]])
       await expect(page.locator(`link[rel=alternate][hreflang="${l}"]`)).toHaveAttribute("href", new RegExp(`${p.replace(/\//g, "\\/")}$`));
     await expect(page.getByTestId("condition-list")).toContainText("Indigestion and acidity"); // content stays as written
   });
   test("database content shows an English-only note in other languages", async ({ page }) => {
-    await page.goto("/hi/conditions/poor-sleep");
+    await page.goto("/hi/health-library/poor-sleep");
     await expect(page.getByTestId("english-only")).toBeVisible();
-    await page.goto("/conditions/poor-sleep");
+    await page.goto("/health-library/poor-sleep");
     await page.context().clearCookies();
-    await page.goto("/conditions/poor-sleep");
+    await page.goto("/health-library/poor-sleep");
     await expect(page.getByTestId("english-only")).toHaveCount(0);
   });
   test("the sitemap lists every language version", async ({ request }) => {
     const xml = await (await request.get("/sitemap.xml")).text();
-    expect(xml).toMatch(/hreflang="hi"[^>]*\/hi\/conditions/);
-    expect(xml).toMatch(/hreflang="pa"[^>]*\/pa\/conditions/);
+    expect(xml).toMatch(/hreflang="hi"[^>]*\/hi\/health-library/);
+    expect(xml).toMatch(/hreflang="pa"[^>]*\/pa\/health-library/);
   });
   test("protected areas stay protected under a language prefix", async ({ page, context }) => {
     await context.clearCookies();
@@ -245,7 +245,7 @@ test.describe("admin: languages and translations", () => {
 
 test.describe("mobile (languages)", () => {
   test.use({ viewport: { width: 375, height: 740 }, isMobile: true, hasTouch: true });
-  for (const url of ["/hi", "/pa", "/hi/conditions/indigestion-and-acidity", "/pa/appointments/book", "/hi/health-guidance", "/pa/shop", "/hi/ask-parmsukh", "/pa/register"]) {
+  for (const url of ["/hi", "/pa", "/hi/health-library/indigestion-and-acidity", "/pa/appointments/book", "/hi/health-guidance", "/pa/shop", "/hi/ask-parmsukh", "/pa/register"]) {
     test(`no horizontal overflow on ${url}`, async ({ page }) => {
       expect((await page.goto(url))?.status()).toBe(200);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
@@ -345,7 +345,7 @@ test.describe("Global Multilingual SRS", () => {
     await expect(page.getByText(/another person must approve/)).toBeVisible();
     await expect(page.getByTestId("content-draft").getByRole("button", { name: /Approve and publish/ })).toHaveCount(0);
 
-    await g.goto("/hi/conditions/indigestion-and-acidity");
+    await g.goto("/hi/health-library/indigestion-and-acidity");
     await expect(g.locator("h1")).toHaveText("Indigestion and acidity");
     await expect(g.getByTestId("english-only")).toBeVisible();
 
@@ -355,21 +355,21 @@ test.describe("Global Multilingual SRS", () => {
     await expect(page.getByTestId("content-draft")).toHaveCount(0); // the draft is gone: it is now the published version
     await expect(page.getByTestId("content-coverage")).toContainText("Published (1)");
 
-    await g.goto("/hi/conditions/indigestion-and-acidity");
+    await g.goto("/hi/health-library/indigestion-and-acidity");
     await expect(g.locator("h1")).toHaveText("अपच और एसिडिटी");
     await expect(g.getByTestId("english-only")).toHaveCount(0);
-    await g.goto("/hi/conditions");
+    await g.goto("/hi/health-library");
     await expect(g.getByTestId("condition-list")).toContainText("अपच और एसिडिटी");
     await g.goto(`/hi/search?q=${encodeURIComponent("अपच और एसिडिटी")}`);
     await expect(g.getByTestId("search-conditions")).toContainText("अपच और एसिडिटी");
     await guestCtx.clearCookies(); // a visitor who has not chosen Hindi sees the English
-    await g.goto("/conditions/indigestion-and-acidity");
+    await g.goto("/health-library/indigestion-and-acidity");
     await expect(g.locator("h1")).toHaveText("Indigestion and acidity");
     expect(await db.translationHistory.count({ where: { key: `content:condition:${c.id}`, action: { in: ["DRAFT", "APPROVE"] } } })).toBe(2);
 
     // The English is edited: the old translation is withdrawn from view until it is updated and approved again.
     await db.healthCondition.update({ where: { id: c.id }, data: { summary: c.summary + " Updated." } });
-    await g.goto("/hi/conditions/indigestion-and-acidity");
+    await g.goto("/hi/health-library/indigestion-and-acidity");
     await expect(g.locator("h1")).toHaveText("Indigestion and acidity");
     await expect(g.getByTestId("english-only")).toBeVisible();
     await page.goto(`/admin/translations/content?entity=condition&locale=hi&item=${c.id}`);

@@ -21,7 +21,7 @@ export default async function AnatomyHome() {
       <div className="mt-4"><AnatomyNote /></div>
       {systems.length === 0 ? (
         <ComingSoon testid="anatomy-coming-soon" title={t("anatomy.soonTitle")} text={t("anatomy.soonText")}
-          links={[{ href: "/treatments/physiotherapy/body-parts", label: t("anatomy.bodyExplorer") }, { href: "/conditions", label: t("anatomy.conditions") }]} />
+          links={[{ href: "/treatments/physiotherapy/body-parts", label: t("anatomy.bodyExplorer") }, { href: "/health-library", label: t("anatomy.conditions") }]} />
       ) : (
         <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="anatomy-systems">
           {systems.map((s) => (

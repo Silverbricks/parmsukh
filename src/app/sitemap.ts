@@ -22,7 +22,7 @@ export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
   const [conditions, entries, practitioners, products, locales, articles, kcats, anatomy, policies, storiesOn, stories, states] = await Promise.all([
-    db.healthCondition.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, updatedAt: true } }),
+    db.healthCondition.findMany({ where: { status: "PUBLISHED", linkTo: "" }, select: { slug: true, updatedAt: true } }),
     db.libraryEntry.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, updatedAt: true } }),
     db.doctor.findMany({ where: bookableWhere(), select: { slug: true } }),
     db.product.findMany({ where: SELLABLE_PRODUCT, select: { slug: true, updatedAt: true } }),
@@ -53,7 +53,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entry = (p: string, extra: Omit<MetadataRoute.Sitemap[number], "url" | "alternates">) => ({ url: `${base}${p}`, alternates: alternates(p), ...extra });
   const all: MetadataRoute.Sitemap = [
     ...PUBLIC_FIXED_PATHS.map((p) => (p === "/" ? "" : p)).map((p) => entry(p, { changeFrequency: "weekly" as const, priority: p === "" ? 1 : 0.7 })),
-    ...conditions.map((c) => entry(`/conditions/${c.slug}`, { lastModified: c.updatedAt, priority: 0.8 })),
+    ...conditions.map((c) => entry(`/health-library/${c.slug}`, { lastModified: c.updatedAt, priority: 0.8 })),
     ...entries.map((e) => entry(`/knowledge/${e.slug}`, { lastModified: e.updatedAt, priority: 0.6 })),
     ...practitioners.map((d) => entry(`/practitioners/${d.slug}`, { priority: 0.6 })),
     ...articles.map((a) => entry(articleHref(a.system, a), { lastModified: a.updatedAt, priority: 0.8 })),

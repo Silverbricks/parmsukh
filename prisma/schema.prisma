@@ -1026,10 +1026,91 @@ model HealthCondition {
   submittedAt         DateTime?
   publishedAt         DateTime?
   reviewDue           String?
+  // Natural Health & Treatment Library (owner request 22 Dec 2026, decisions 23 Dec 2026).
+  access              String    @default("FREE") // FREE | PREMIUM: premium sections need library access (src/lib/health-library.ts)
+  premiumGuide        String    @default("") // the detailed guide premium readers unlock
+  linkTo              String    @default("") // an existing page this entry stands for (Sexual Health): no duplicate page
+  extraCategories     String    @default("") // other categories that list it, comma-separated
+  featured            Boolean   @default(false) // shown in the homepage "Discover Natural Health" section
+  comingSoon          Boolean   @default(false) // listed by name as "Coming soon" while it is not published
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
 
   @@index([status, category])
+}
+
+/// Library formulas (owner request 22 Dec 2026): traditional references for a condition, never prescriptions. Each one
+/// needs practitioner approval (formulas:approve, never its author) before it is shown; potency is shown only once
+/// verified; contraindications, interactions and pregnancy safety are always free to read. Withdrawn, never deleted.
+model HealthFormula {
+  id                String    @id @default(cuid())
+  code              String    @unique // PF-0001
+  conditionId       String
+  name              String
+  system            String // HOMOEOPATHY | AYURVEDA | HERBAL
+  ingredients       String // one per line
+  preparation       String    @default("")
+  potency           String    @default("") // shown only when potencyVerified
+  potencyVerified   Boolean   @default(false)
+  traditionalUse    String    @default("")
+  evidenceLabel     String    @default("TRADITIONAL")
+  evidenceNote      String    @default("") // clinical evidence and its limitations
+  contraindications String    @default("")
+  interactions      String    @default("")
+  pregnancySafety   String    @default("NOT_REVIEWED") // NOT_REVIEWED | AVOID | CAUTION | NO_KNOWN_CONCERN
+  pregnancyNote     String    @default("")
+  safetyChecks      String    @default("") // purity and contamination checks (required for mineral preparations and shilajit)
+  sources           String    @default("")
+  enabled           Boolean   @default(true) // switched off at once by an approver or publisher, with a reason
+  status            String    @default("DRAFT") // DRAFT | IN_REVIEW | CHANGES_REQUESTED | APPROVED | WITHDRAWN
+  version           Int       @default(1)
+  authorId          String
+  approverId        String?
+  reviewNote        String    @default("")
+  submittedAt       DateTime?
+  approvedAt        DateTime?
+  reviewDue         String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([conditionId, status])
+}
+
+/// Premium library access (owner decision 23 Dec 2026): granted by the Super Admin while online payments are off; a
+/// purchase will create the same record later. Never deleted: revoked and expired grants stay as the unlock history.
+model LibraryAccess {
+  id           String    @id @default(cuid())
+  userId       String
+  scope        String // ALL | CONDITION
+  conditionId  String?
+  source       String // ADMIN_GRANT | REQUEST | PURCHASE
+  startsAt     DateTime  @default(now())
+  expiresAt    DateTime?
+  reason       String
+  grantedBy    String?
+  revokedAt    DateTime?
+  revokedBy    String?
+  revokeReason String    @default("")
+  renewedFrom  String?
+  createdAt    DateTime  @default(now())
+
+  @@index([userId])
+}
+
+/// A member asking for premium access ("Unlock complete guide" while payments are off). Handled by library:premium.
+model LibraryAccessRequest {
+  id          String    @id @default(cuid())
+  userId      String
+  conditionId String?
+  note        String    @default("")
+  status      String    @default("OPEN") // OPEN | GRANTED | DECLINED
+  handledBy   String?
+  handledAt   DateTime?
+  handlerNote String    @default("")
+  createdAt   DateTime  @default(now())
+
+  @@index([status])
+  @@index([userId])
 }
 
 /// Groups within a condition category (owner decision 13 Dec 2026: General 10, Digestive by organ 8, Bones/Joints/Muscles 6,

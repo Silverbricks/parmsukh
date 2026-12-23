@@ -58,7 +58,7 @@ export async function AnatomyPageView({ data }: { data: Data }) {
             <section className="card" data-testid="anatomy-conditions">
               <h2 className="font-semibold">{t("anatomy.related")}</h2>
               <ul className="mt-2 space-y-1">
-                {conditions.map((c) => <li key={c.slug}><Link className="text-forest-800 underline" href={`/conditions/${c.slug}`}>{c.name}</Link></li>)}
+                {conditions.map((c) => <li key={c.slug}><Link className="text-forest-800 underline" href={`/health-library/${c.slug}`}>{c.name}</Link></li>)}
               </ul>
               {sys && <Link className="mt-2 inline-block text-forest-800 underline" href={conditionCategoryHref(sys.category)}>{t("anatomy.moreConditions")}</Link>}
             </section>

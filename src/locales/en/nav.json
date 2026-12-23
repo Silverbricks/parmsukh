@@ -18,6 +18,7 @@
  "group": {
   "people": "People",
   "body-mind": "Body & mind",
+  "body-systems": "Body systems",
   "start-here": "Start here",
   "approaches": "Approaches",
   "understand-the-evidence": "Understand the evidence",
@@ -39,6 +40,10 @@
   "children-s-health": "Children's health",
   "healthy-ageing": "Healthy ageing",
   "stress-sleep-relationships": "Stress, sleep & relationships",
+  "brain-sleep-mental-wellbeing": "Brain, sleep & mental wellbeing",
+  "kidney-urinary-health": "Kidney & urinary health",
+  "heart-metabolic-health": "Heart & metabolic health",
+  "respiratory-health": "Respiratory health",
   "general-health": "General health",
   "digestive-health": "Digestive health",
   "skin-hair": "Skin & hair",

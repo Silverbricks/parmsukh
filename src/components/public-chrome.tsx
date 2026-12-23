@@ -69,7 +69,7 @@ export async function PublicFooter() {
   const col1: [string, string][] = [["/health-guidance", "healthGuidance"], ["/knowledge/health-library", "healthLibrary"], ["/find-care/practitioners", "findPractitioner"], ["/treatments/physiotherapy", "physioAppointments"],
     ["/appointments/book", "bookAppointment"], ["/shop/natural-products", "naturalProducts"], ["/shop/health-equipment", "equipmentStore"], ["/orders/track", "trackOrder"], ["/register", "createAccount"]];
   const col2: [string, string][] = [["/practitioners/join", "joinPractitioner"], ["/staff-login", "staffLogin"], ["/about", "about"], ["/contact", "contact"],
-    ["/conditions", "conditions"], ["/about/our-approach", "ourApproach"], ["/help/faqs", "faqs"]];
+    ["/health-library", "conditions"], ["/about/our-approach", "ourApproach"], ["/help/faqs", "faqs"]];
   return (
     <footer className="mt-16 bg-forest-900 text-ivory-100">
       <div className="container-p grid gap-8 py-12 md:grid-cols-4">

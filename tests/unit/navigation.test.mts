@@ -32,8 +32,12 @@ describe("header navigation", () => {
   test("Health Hub covers every condition category", async () => {
     const { CONDITION_CATEGORIES } = await import("../../src/lib/conditions.ts");
     const hub = nav.NAV_SECTIONS.find((s) => s.key === "health-hub")!.groups.flatMap((g) => g.items).map((i) => i.href);
-    const { conditionCategoryHref } = await import("../../src/lib/url-map.ts");
-    for (const k of Object.keys(CONDITION_CATEGORIES)) assert.ok(hub.includes(conditionCategoryHref(k)), k);
+    const { categoryMenuHref, conditionCategoryHref } = await import("../../src/lib/url-map.ts");
+    for (const k of Object.keys(CONDITION_CATEGORIES)) assert.ok(hub.includes(categoryMenuHref(k)), k);
+    // Men's health is the Sexual Health men's topic (20 Dec 2026); every other category is its health-library page.
+    assert.equal(categoryMenuHref("MENS"), "/sexual-health/mens-health");
+    for (const k of Object.keys(CONDITION_CATEGORIES).filter((x) => x !== "MENS")) assert.equal(categoryMenuHref(k), conditionCategoryHref(k), k);
+    assert.equal(conditionCategoryHref("RESPIRATORY"), "/health-library/respiratory-health");
   });
   test("items behind a country switch are hidden while it is off; empty groups disappear", () => {
     const off = nav.navFor((f) => f !== "storeEnabled" && f !== "equipmentEnabled");

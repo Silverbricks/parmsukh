@@ -29,18 +29,18 @@ test.describe("condition pages", () => {
     const finder = page.getByTestId("condition-finder");
     await finder.locator("input[name=q]").fill("acidity");
     await finder.getByRole("button", { name: "Find health information" }).click();
-    await expect(page).toHaveURL(/\/conditions\?/);
+    await expect(page).toHaveURL(/\/health-library\?/);
     await expect(page.getByTestId("condition-list")).toContainText("Indigestion and acidity");
     await expect(page.getByTestId("condition-list")).not.toContainText("Lower back discomfort");
   });
 
   test("no match offers safe next steps", async ({ page }) => {
-    await page.goto("/conditions?q=zzzz-nothing");
+    await page.goto("/health-library?q=zzzz-nothing");
     await expect(page.getByTestId("no-conditions")).toContainText("ask us");
   });
 
   test("a condition page shows emergency signs first, practitioners, library links and no products", async ({ page }) => {
-    await page.goto("/conditions/lower-back-discomfort");
+    await page.goto("/health-library/lower-back-discomfort");
     await expect(page).toHaveTitle(/Lower back discomfort/);
     await expect(page.getByTestId("emergency-signs")).toContainText("Call your local emergency number now");
     await expect(page.getByTestId("condition-practitioners")).toContainText("Physio Tester");
@@ -76,7 +76,7 @@ test.describe("condition pages", () => {
     await expect(wf).toContainText("another reviewer must approve");
     await expect(wf.getByRole("button", { name: "Approve", exact: true })).toHaveCount(0);
     const c = await db.healthCondition.findUniqueOrThrow({ where: { slug: "seasonal-sniffles" } });
-    expect((await page.goto(`/conditions/${c.slug}`))?.status()).toBe(404);
+    expect((await page.goto(`/health-library/${c.slug}`))?.status()).toBe(404);
 
     await staffLogin(page, "reviewer@example.com", "CONTENT_REVIEWER");
     await page.goto(`/admin/conditions/${c.id}`);
@@ -87,14 +87,14 @@ test.describe("condition pages", () => {
     const after = await db.healthCondition.findUniqueOrThrow({ where: { id: c.id } });
     expect(after.reviewerId).not.toBe(after.authorId);
     expect(after.reviewDue).not.toBeNull();
-    await page.goto(`/conditions/${c.slug}`);
+    await page.goto(`/health-library/${c.slug}`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Seasonal sniffles");
   });
 
   test("switching the library off for the country hides condition pages", async ({ page }) => {
     await db.country.update({ where: { code: "IN" }, data: { libraryEnabled: false } });
     try {
-      await page.goto("/conditions/poor-sleep");
+      await page.goto("/health-library/poor-sleep");
       await expect(page.getByTestId("feature-off")).toBeVisible();
     } finally {
       await db.country.update({ where: { code: "IN" }, data: { libraryEnabled: true } });
@@ -163,7 +163,7 @@ test.describe("Ask Parmsukh", () => {
 test.describe("search engines", () => {
   test("sitemap lists public pages and published conditions only", async ({ request }) => {
     const xml = await (await request.get("/sitemap.xml")).text();
-    expect(xml).toContain("/conditions/indigestion-and-acidity");
+    expect(xml).toContain("/health-library/indigestion-and-acidity");
     expect(xml).toContain("/practitioners/physio-tester");
     expect(xml).not.toContain("pending-practitioner");
     expect(xml).not.toContain("prescription-only-tablets");
@@ -180,7 +180,7 @@ test.describe("search engines", () => {
 
 test.describe("mobile (Health Hub)", () => {
   test.use({ viewport: { width: 375, height: 740 }, isMobile: true, hasTouch: true });
-  for (const url of ["/conditions", "/conditions/indigestion-and-acidity", "/ask-parmsukh"]) {
+  for (const url of ["/health-library", "/health-library/indigestion-and-acidity", "/ask-parmsukh"]) {
     test(`no horizontal overflow on ${url}`, async ({ page }) => {
       expect((await page.goto(url))?.status()).toBe(200);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);

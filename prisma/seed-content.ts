@@ -4,6 +4,7 @@
 import { PrismaClient } from "@prisma/client";
 import { seedKnowledge } from "./seed-knowledge";
 import { migrateSexualHealth } from "./sexual-health-migrate";
+import { seedHealthLibrary } from "./library-seed";
 import { COUNTRY_PACKS } from "../src/lib/country-packs";
 import { seedAddressData } from "./address-seed";
 import { seedAnatomy } from "./anatomy-seed";
@@ -22,4 +23,8 @@ crisisLines().catch(() => {})
   .then(() => migrateSexualHealth(db))
   .then((m) => { if (m && m.moved + m.refreshed + m.restored + m.faqs + m.categoriesOff) console.log(`Sexual Health: ${m.moved} pages moved, ${m.refreshed} drafts updated, ${m.restored} restored for review, ${m.faqs} FAQs moved, ${m.categoriesOff} old categories switched off.`); })
   .catch((e) => { console.error("Sexual Health move was not completed:", e instanceof Error ? e.message : e); })
+  // Natural Health & Treatment Library: catalogue drafts In review and the owner's formula lists as Drafts (never published).
+  .then(() => seedHealthLibrary(db))
+  .then((h) => { if (h && h.added + h.refreshed + h.formulas) console.log(`Health library: ${h.added} entries added for review, ${h.refreshed} drafts updated, ${h.formulas} formula drafts added.`); })
+  .catch((e) => { console.error("Health library content was not loaded:", e instanceof Error ? e.message : e); })
   .finally(() => db.$disconnect());

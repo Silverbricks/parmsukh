@@ -50,7 +50,11 @@ export type Permission =
   | "content:editorial"
   // Master CMS V2 (owner command 22 Dec 2026): the Feature Control Centre switches whole parts of the website on and off.
   // Super Admin only, and locked (no other role can be given it).
-  | "features:manage";
+  | "features:manage"
+  // Natural Health & Treatment Library (owner decisions 23 Dec 2026). formulas:approve: the practitioner sign-off a formula
+  // needs before it is shown (never its author). library:premium: granting and revoking premium library access, access
+  // requests and the premium setting. Super Admin by default; the roles editor can give them to other roles.
+  | "formulas:approve" | "library:premium";
 
 const ADMIN_ALL: Permission[] = [
   "admin:access", "doctors:manage", "staff:manage", "clinic:manage", "products:manage",
@@ -63,7 +67,7 @@ const ADMIN_ALL: Permission[] = [
 ];
 
 export const ROLE_PERMISSIONS: Record<BuiltInRole, Permission[]> = {
-  SUPER_ADMIN: [...ADMIN_ALL, "roles:manage", "features:manage"],
+  SUPER_ADMIN: [...ADMIN_ALL, "roles:manage", "features:manage", "formulas:approve", "library:premium"],
   // Private enquiries are limited to the Super Admin and Enquiry Coordinators (least privilege, SRS §7).
   DOCTOR_ADMIN: ADMIN_ALL.filter((p) => p !== "audit:view" && p !== "audit:export" && p !== "countries:manage" && p !== "languages:manage" && p !== "urls:manage" && p !== "seo:manage" && p !== "notifications:manage" && !p.startsWith("private:") && !p.startsWith("privacy:") && p !== "stories:source" && p !== "stories:privacy" && p !== "stories:publish"),
   DOCTOR: ["doctor:panel"],
@@ -102,7 +106,7 @@ export const ROLE_PERMISSIONS: Record<BuiltInRole, Permission[]> = {
 // ───────────── Roles editor (owner decision 18 Dec 2026: some permissions fixed, the rest editable, roles added or removed) ─────────────
 
 /** Every permission, in the order the editor lists them. */
-export const ALL_PERMISSIONS: Permission[] = [...ADMIN_ALL, "doctor:panel", "patient:portal", "roles:manage", "features:manage"];
+export const ALL_PERMISSIONS: Permission[] = [...ADMIN_ALL, "doctor:panel", "patient:portal", "roles:manage", "features:manage", "formulas:approve", "library:premium"];
 
 /**
  * Locked: never added to or removed from any role in the editor, and never held by a custom role. They stay exactly as the

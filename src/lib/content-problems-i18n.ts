@@ -46,6 +46,23 @@ const EXACT: Record<string, string> = {
   "You can only record attendance once the appointment time has passed.": "attendanceTooEarly",
   "This appointment time has already passed.": "timePassed",
   "Please give the patient a short reason.": "giveReason",
+  // Natural Health & Treatment Library (23 Dec 2026): linked entries and formulas.
+  "A linked entry must point to a Sexual Health page address (/sexual-health/topic/page).": "linkToInvalid",
+  "Write a library card description of at least 40 characters.": "linkSummary40",
+  "Linked entry text contains a dose or dosing schedule.": "linkDose",
+  'Linked entry text contains a claim that is not allowed (cure, guarantee, "no side effects", miracle).': "linkClaim",
+  "Formula name is required.": "formulaName",
+  "Choose the medicine system.": "formulaSystem",
+  "Choose the condition this formula is for.": "formulaCondition",
+  "List the ingredients, one per line.": "formulaIngredients",
+  "Describe the clinical evidence and its limitations.": "formulaEvidence",
+  "Describe the traditional use.": "formulaTraditional",
+  "State who should avoid it (contraindications).": "formulaContra",
+  'State known medicine interactions ("None known" is an answer).': "formulaInteractions",
+  "Choose the pregnancy safety status.": "formulaPregnancy",
+  "Mineral preparations and shilajit need documented purity and contamination checks.": "formulaMinerals",
+  "Pregnancy safety must be reviewed before approval.": "formulaPregnancyReview",
+  "The author of a formula cannot approve it. Another practitioner must.": "formulaAuthor",
 };
 
 const FIELD = (t: T, field: string) => t.label("adminContent.field", navId(field), field);
@@ -66,6 +83,8 @@ const PATTERNS: [RegExp, (t: T, m: RegExpMatchArray) => string][] = [
   [/^(.+) contains a dose or dosing schedule\. Say "follow the directions on the pack" instead\.$/, (t, m) => t("adminContent.problem.doseProduct", { field: FIELD(t, m[1]) })],
   [/^(.+) contains a claim that is not allowed \(cure, guarantee, "no side effects", miracle\)\.$/, (t, m) => t("adminContent.problem.claim", { field: FIELD(t, m[1]) })],
   [/^(.+) speaks as if diagnosing the reader \("you have…"\)\. Describe the condition in general terms\.$/, (t, m) => t("adminContent.problem.diagnosing", { field: FIELD(t, m[1]) })],
+  [/^(.+) contains a dose or dosing schedule\. Formulas must not give doses\.$/, (t, m) => t("adminContent.problem.doseFormula", { field: FIELD(t, m[1]) })],
+  [/^This formula is (.+); “(.+)” is not possible\.$/, (t, m) => t("adminContent.problem.formulaNotPossible", { status: statusText(t, m[1]), action: m[2] })],
   [/^Unknown practitioner category: (.+)\.$/, (t, m) => t("adminContent.problem.unknownSystem", { code: m[1] })],
   [/^This entry is (.+); “(.+)” is not possible\.$/, (t, m) => t("adminContent.problem.entryNotPossible", { status: statusText(t, m[1]), action: actionLabel(t, m[2]) })],
   [/^A product that is (.+) cannot be moved with “(.+)”\.$/, (t, m) => t("adminContent.problem.productNotPossible", { status: statusText(t, m[1]), action: actionLabel(t, m[2]) })],

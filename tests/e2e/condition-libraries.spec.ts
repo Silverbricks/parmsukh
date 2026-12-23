@@ -45,7 +45,7 @@ test("a grouped condition page with the new sections is reviewed by a second per
   await expect(page.getByTestId("condition-workflow")).toContainText("Published");
   const reviewer = await db.user.findUniqueOrThrow({ where: { email: "reviewer@example.com" } });
 
-  await page.goto(`/conditions/${c.slug}`);
+  await page.goto(`/health-library/${c.slug}`);
   await expect(page.getByTestId("condition-subgroup")).toContainText("Muscles");
   for (const h of ["Who is more likely to be affected", "How it is usually assessed", "How it is usually treated", "Prevention", "Frequently asked questions"]) {
     await expect(page.getByRole("heading", { level: 2, name: h })).toBeVisible();
@@ -56,16 +56,16 @@ test("a grouped condition page with the new sections is reviewed by a second per
 });
 
 test("category pages offer their groups and narrow the list to one group", async ({ page }) => {
-  await page.goto("/conditions/category/bones-joints-muscles");
+  await page.goto("/health-library/bones-joints-muscles");
   const groups = page.getByTestId("condition-groups");
   await expect(groups.getByRole("link")).toHaveCount(7); // All groups + six groups
   await groups.getByRole("link", { name: "Muscles" }).click();
   await expect(page).toHaveURL(/\?group=muscles$/);
   await expect(page.getByTestId("condition-list")).toContainText("E2E muscle strain test page");
-  await page.goto("/conditions/category/bones-joints-muscles?group=bones");
+  await page.goto("/health-library/bones-joints-muscles?group=bones");
   await expect(page.getByTestId("condition-list")).not.toContainText("E2E muscle strain test page");
-  await page.goto("/conditions/category/digestive-health");
+  await page.goto("/health-library/digestive-health");
   await expect(page.getByTestId("condition-groups")).toContainText("Liver and gallbladder");
-  await page.goto("/conditions/category/skin-hair");
+  await page.goto("/health-library/skin-hair");
   await expect(page.getByTestId("condition-groups")).toHaveCount(0);
 });

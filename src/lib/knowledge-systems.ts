@@ -67,7 +67,7 @@ export function knowledgeHref(system: string, slug?: string, section?: string, c
   if (system === "PHYSIOTHERAPY" && section === "exercises") return `/knowledge/exercises/${slug}`;
   if (system === "BLOG") return `/blogs/${slug}`;
   if (system === "SEXUAL_HEALTH") return `${SH_BASE}/${shTopic(category ?? "")}/${slug}`;
-  if (system === "MENS_HEALTH" && category !== MENS_LIFESTYLE_CATEGORY) return `/conditions/${slug}`;
+  if (system === "MENS_HEALTH" && category !== MENS_LIFESTYLE_CATEGORY) return `/health-library/${slug}`;
   return `/knowledge/${slug}`;
 }
 /** The address of an article row (anything with a slug and its category's slug and section). */

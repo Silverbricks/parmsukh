@@ -12,6 +12,7 @@ const NAV = [
   { href: "/account/care", key: "care" },
   { href: "/account/notifications", key: "notifications" },
   { href: "/account/guidance", key: "guidance" },
+  { href: "/account/health-library", key: "healthLibrary" },
   { href: "/account/private-enquiries", key: "privateEnquiries" },
   { href: "/knowledge/homoeopathy", key: "homoeopathy" },
   { href: "/treatments/ayurveda", key: "ayurveda" },

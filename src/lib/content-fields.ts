@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 
 export const CONTENT_FIELDS = {
-  condition: ["name", "altNames", "summary", "causes", "symptoms", "selfCare", "naturalApproaches", "homoeopathyInfo", "ayurvedaInfo", "herbalInfo", "evidenceNote", "precautions", "seekHelp", "emergencySigns", "seoTitle", "seoDescription", "riskFactors", "diagnosis", "conventionalCare", "prevention", "faqs", "homoeopathyInfo", "ayurvedaInfo", "herbalInfo"],
+  condition: ["name", "altNames", "summary", "causes", "symptoms", "selfCare", "naturalApproaches", "homoeopathyInfo", "ayurvedaInfo", "herbalInfo", "evidenceNote", "precautions", "seekHelp", "emergencySigns", "seoTitle", "seoDescription", "riskFactors", "diagnosis", "conventionalCare", "prevention", "faqs", "homoeopathyInfo", "ayurvedaInfo", "herbalInfo", "premiumGuide"],
   library: ["title", "altNames", "summary", "traditional", "evidenceNote", "safety", "forms", "partsUsed", "preparation", "contraindications", "interactions"],
   product: ["name", "description", "ingredients", "packSize", "usage", "warnings", "permittedClaims", "intendedUse"],
   category: ["name"],

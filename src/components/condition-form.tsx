@@ -13,6 +13,7 @@ type C = {
   sources: string; practitionerSystems: string; relatedEntries: string; seoTitle: string; seoDescription: string;
   riskFactors: string; diagnosis: string; conventionalCare: string; prevention: string; faqs: string;
   homoeopathyInfo: string; ayurvedaInfo: string; herbalInfo: string;
+  premiumGuide?: string; linkTo?: string; extraCategories?: string;
 };
 
 export async function ConditionForm({ c }: { c?: C }) {
@@ -31,6 +32,15 @@ export async function ConditionForm({ c }: { c?: C }) {
       </div>
       <Select label={t("adminContent.conditions.fSubgroup")} name="subgroup" defaultValue={c?.subgroup ?? ""}
         options={[["", t("adminContent.conditions.noSubgroup")] as [string, string], ...groups.map((g) => [g.key, `${t.label("labels.conditionCategory", g.category, CONDITION_CATEGORIES[g.category as keyof typeof CONDITION_CATEGORIES] ?? g.category)}: ${groupName(g, locale)}`] as [string, string])]} />
+      <div className="grid gap-4 md:grid-cols-2">
+        <Field label={t("healthLibrary.form.linkTo")} name="linkTo" defaultValue={c?.linkTo} hint={t("healthLibrary.form.linkToHint")} />
+        <fieldset className="rounded-lg border border-ivory-200 p-3">
+          <legend className="px-1 text-sm font-medium">{t("healthLibrary.form.extraCategories")}</legend>
+          <div className="flex flex-wrap gap-3 text-sm">
+            {Object.entries(CONDITION_CATEGORIES).map(([k, v]) => <label key={k} className="flex items-center gap-1"><input type="checkbox" name="extraCategories" value={k} defaultChecked={splitCsv(c?.extraCategories ?? "").includes(k)} /> {t.label("labels.conditionCategory", k, v)}</label>)}
+          </div>
+        </fieldset>
+      </div>
       <Area label={t("adminContent.conditions.fSummary")} name="summary" rows={4} defaultValue={c?.summary} />
       <div className="grid gap-4 md:grid-cols-2">
         <Area label={t("adminContent.conditions.fCauses")} name="causes" rows={4} defaultValue={c?.causes} />
@@ -43,6 +53,7 @@ export async function ConditionForm({ c }: { c?: C }) {
       <Area label={t("adminContent.conditions.fConventional")} name="conventionalCare" rows={4} defaultValue={c?.conventionalCare} />
       <Area label={t("adminContent.conditions.fSelfCare")} name="selfCare" rows={4} defaultValue={c?.selfCare} />
       <Area label={t("adminContent.conditions.fPrevention")} name="prevention" rows={3} defaultValue={c?.prevention} />
+      <Area label={t("healthLibrary.form.premiumGuide")} name="premiumGuide" rows={8} defaultValue={c?.premiumGuide} placeholder={t("healthLibrary.form.premiumGuideHint")} />
       <Area label={t("adminContent.conditions.fNatural")} name="naturalApproaches" rows={3} defaultValue={c?.naturalApproaches} />
       <div className="grid gap-4 md:grid-cols-3">
         <Area label={t("adminContent.conditions.fHomoeopathy")} name="homoeopathyInfo" rows={4} defaultValue={c?.homoeopathyInfo} />

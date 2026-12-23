@@ -52,7 +52,7 @@ test.describe("desktop header", () => {
     const nav = page.getByTestId("main-nav");
     await nav.getByRole("button", { name: "Health Hub" }).click();
     await page.getByTestId("mega-health-hub").getByRole("link", { name: "Digestive health" }).click();
-    await expect(page).toHaveURL(/\/conditions\/category\/digestive-health/);
+    await expect(page).toHaveURL(/\/health-library\/digestive-health/);
     await expect(page.getByTestId("condition-list")).toContainText("Indigestion and acidity");
     await expect(page.getByTestId("mega-health-hub")).toBeHidden();
   });

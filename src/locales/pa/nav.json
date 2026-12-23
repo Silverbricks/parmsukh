@@ -18,6 +18,7 @@
  "group": {
   "people": "ਲੋਕ",
   "body-mind": "ਸਰੀਰ ਅਤੇ ਮਨ",
+  "body-systems": "ਸਰੀਰ ਦੇ ਤੰਤਰ",
   "start-here": "ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ",
   "approaches": "ਪੱਧਤੀਆਂ",
   "understand-the-evidence": "ਸਬੂਤ ਨੂੰ ਸਮਝੋ",
@@ -39,6 +40,10 @@
   "children-s-health": "ਬੱਚਿਆਂ ਦੀ ਸਿਹਤ",
   "healthy-ageing": "ਸਿਹਤਮੰਦ ਬੁਢਾਪਾ",
   "stress-sleep-relationships": "ਤਣਾਅ, ਨੀਂਦ ਅਤੇ ਰਿਸ਼ਤੇ",
+  "brain-sleep-mental-wellbeing": "ਦਿਮਾਗ, ਨੀਂਦ ਅਤੇ ਮਾਨਸਿਕ ਤੰਦਰੁਸਤੀ",
+  "kidney-urinary-health": "ਗੁਰਦੇ ਅਤੇ ਪਿਸ਼ਾਬ ਦੀ ਸਿਹਤ",
+  "heart-metabolic-health": "ਦਿਲ ਅਤੇ ਮੈਟਾਬੋਲਿਕ ਸਿਹਤ",
+  "respiratory-health": "ਸਾਹ ਪ੍ਰਣਾਲੀ ਦੀ ਸਿਹਤ",
   "general-health": "ਆਮ ਸਿਹਤ",
   "digestive-health": "ਪਾਚਨ ਸਿਹਤ",
   "skin-hair": "ਚਮੜੀ ਅਤੇ ਵਾਲ",

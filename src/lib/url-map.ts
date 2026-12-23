@@ -7,7 +7,7 @@
  * already canonical. Addresses that depend on data (which Men's Health pages are lifestyle pages) take it from ctx.
  */
 export type LegacyContext = {
-  /** Slugs of Men's Health pages in the lifestyle category: they live at /knowledge/{slug}, not /conditions/{slug}. */
+  /** Slugs of Men's Health pages in the lifestyle category: they live at /knowledge/{slug}, not in the library. */
   mensLifestyle?: ReadonlySet<string>;
   /** Sexual Health pages by slug → their address (the Men's Health pages that moved there keep their old addresses as 301s). */
   sexualHealth?: ReadonlyMap<string, string>;
@@ -15,6 +15,11 @@ export type LegacyContext = {
 
 /** Old ?category= codes of /conditions → the approved category addresses. MENS has its own hub. */
 export const CONDITION_CATEGORY_SLUGS: Record<string, string> = {
+  // Natural Health & Treatment Library (owner decisions 23 Dec 2026): categories live at /health-library/{slug}.
+  MENS: "mens-health",
+  KIDNEY_URINARY: "kidney-urinary-health",
+  HEART_METABOLIC: "heart-metabolic-health",
+  RESPIRATORY: "respiratory-health",
   GENERAL: "general-health",
   DIGESTIVE: "digestive-health",
   JOINTS: "bones-joints-muscles",
@@ -26,7 +31,16 @@ export const CONDITION_CATEGORY_SLUGS: Record<string, string> = {
   CHILDREN: "childrens-health",
   SENIOR: "healthy-ageing",
 };
-export const conditionCategoryHref = (code: string) => (code === "MENS" ? "/sexual-health/mens-health" : CONDITION_CATEGORY_SLUGS[code] ? `/conditions/category/${CONDITION_CATEGORY_SLUGS[code]}` : "/conditions");
+/** The Natural Health & Treatment Library (owner decision 23 Dec 2026): it replaced /conditions, which redirects here. */
+export const LIBRARY_PATH = "/health-library";
+export const conditionCategoryHref = (code: string) => (CONDITION_CATEGORY_SLUGS[code] ? `${LIBRARY_PATH}/${CONDITION_CATEGORY_SLUGS[code]}` : LIBRARY_PATH);
+/** The menu's link for a category: Men's health is the Sexual Health men's topic (owner decision 20 Dec 2026). */
+export const categoryMenuHref = (code: string) => (code === "MENS" ? "/sexual-health/mens-health" : conditionCategoryHref(code));
+/** A library entry's address. Categories and entries share /health-library/{slug}: the CMS never gives an entry a category's slug. */
+export const conditionHref = (slug: string) => `${LIBRARY_PATH}/${slug}`;
+/** Where a library card leads: the page a linked entry stands for (Sexual Health), otherwise the entry's own page. */
+export const entryHref = (c: { slug: string; linkTo?: string | null }) => c.linkTo || conditionHref(c.slug);
+export const isCategorySlug = (slug: string) => Object.values(CONDITION_CATEGORY_SLUGS).includes(slug);
 export const conditionCategoryFromSlug = (slug: string) => Object.entries(CONDITION_CATEGORY_SLUGS).find(([, s]) => s === slug)?.[0] ?? null;
 
 /** "People" addresses from the URL SRS (row 15): each goes to the matching condition category. */
@@ -91,12 +105,16 @@ const RULES: Rule[] = [
   [/^\/guidance$/, (_m, q) => withQuery("/health-guidance", q)],
 
   // ---- Conditions (rows 1–13, 21)
+  // /conditions became the Natural Health & Treatment Library (owner decision 23 Dec 2026): every old address answers
+  // with one 301 to its library address. The old Men's Health category keeps its Sexual Health address (20 Dec 2026).
   [/^\/conditions$/, (_m, q) => {
     const c = q.get("category");
-    if (!c) return null;
-    return withQuery(conditionCategoryHref(c), q, ["category"]);
+    if (c === "MENS") return withQuery("/sexual-health/mens-health", q, ["category"]);
+    return c ? withQuery(conditionCategoryHref(c), q, ["category"]) : withQuery(LIBRARY_PATH, q);
   }],
   [/^\/conditions\/category\/mens-health$/, () => "/sexual-health/mens-health"],
+  [/^\/conditions\/category$/, (_m, q) => withQuery(LIBRARY_PATH, q)],
+  [new RegExp(`^/conditions/category/${SEG}$`), (m, q) => withQuery(isCategorySlug(m[1]) ? `${LIBRARY_PATH}/${m[1]}` : LIBRARY_PATH, q)],
 
   // ---- Men's Health moved into Sexual Health (owner decision 20 Dec 2026). Before the People rule, which also
   // matches /health/{segment}.
@@ -106,14 +124,14 @@ const RULES: Rule[] = [
   [new RegExp(`^/health/mens-health/category/${SEG}$`), () => "/sexual-health/mens-health"],
 
   // ---- People (rows 14–15)
-  [new RegExp(`^/health/${SEG}$`), (m) => (PEOPLE[m[1]] ? `/conditions/category/${PEOPLE[m[1]]}` : null)],
+  [new RegExp(`^/health/${SEG}$`), (m) => (PEOPLE[m[1]] ? `${LIBRARY_PATH}/${PEOPLE[m[1]]}` : null)],
 
   // ---- Men's Health (rows 16–21), now folded into their Sexual Health addresses (one hop).
   [/^\/mens-health$/, (_m, q) => withQuery("/sexual-health/mens-health", q)],
   [/^\/mens-health\/faq$/, () => "/sexual-health/faq"],
   [/^\/mens-health\/private-help$/, (_m, q) => withQuery("/sexual-health/private-help", q)],
   [new RegExp(`^/mens-health/categories/${SEG}$`), (_m, q) => withQuery("/sexual-health/mens-health", q)],
-  [new RegExp(`^/mens-health/${SEG}$`), (m, _q, ctx) => ctx.sexualHealth?.get(m[1]) ?? (ctx.mensLifestyle?.has(m[1]) ? `/knowledge/${m[1]}` : `/conditions/${m[1]}`)],
+  [new RegExp(`^/mens-health/${SEG}$`), (m, _q, ctx) => ctx.sexualHealth?.get(m[1]) ?? (ctx.mensLifestyle?.has(m[1]) ? `/knowledge/${m[1]}` : conditionHref(m[1]))],
   [/^\/knowledge\/mens-health-sexual-wellness$/, () => "/sexual-health/mens-health"],
   [/^\/account\/mens-health$/, () => "/account/private-enquiries"],
 
@@ -203,7 +221,9 @@ const RULES: Rule[] = [
 
   // ---- Pages that moved into Sexual Health (20 Dec 2026): the Men's Health conditions (/conditions/{slug}) and two
   // Men's Health lifestyle pages (/knowledge/{slug}). Last, so every fixed rule above wins.
-  [new RegExp(`^/(?:conditions|knowledge)/${SEG}$`), (m, _q, ctx) => ctx.sexualHealth?.get(m[1]) ?? null],
+  [new RegExp(`^/knowledge/${SEG}$`), (m, _q, ctx) => ctx.sexualHealth?.get(m[1]) ?? null],
+  // Every other condition address moved into the library (23 Dec 2026).
+  [new RegExp(`^/conditions/${SEG}$`), (m, _q, ctx) => ctx.sexualHealth?.get(m[1]) ?? conditionHref(m[1])],
 ];
 
 /** Paths are matched without a trailing slash (Next.js removes one itself with its own redirect). */

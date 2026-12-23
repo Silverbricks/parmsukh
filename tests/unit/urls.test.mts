@@ -108,7 +108,7 @@ describe("one canonical address per page", () => {
     assert.equal(S.knowledgeHref("LIFESTYLE", "x", "sleep"), "/knowledge/x");
     assert.equal(S.knowledgeHref("PHYSIOTHERAPY", "x", "posture"), "/knowledge/x");
     assert.equal(S.knowledgeHref("PHYSIOTHERAPY", "x", "exercises"), "/knowledge/exercises/x");
-    assert.equal(S.knowledgeHref("MENS_HEALTH", "x", "", "mh-sexual"), "/conditions/x");
+    assert.equal(S.knowledgeHref("MENS_HEALTH", "x", "", "mh-sexual"), "/health-library/x");
     assert.equal(S.knowledgeHref("MENS_HEALTH", "x", "", "mh-lifestyle"), "/knowledge/x");
     assert.equal(S.knowledgeHref("SEXUAL_HEALTH", "x", "", "sh-womens-health"), "/sexual-health/womens-health/x");
   });
@@ -153,9 +153,15 @@ describe("old route folders are gone (no duplicate pages)", () => {
   test("dashboard", () => assert.ok(!fs.existsSync(path.resolve("src/app/dashboard"))));
 });
 
-test("old Men's Health lifestyle addresses still go to /knowledge, other Men's Health pages to /conditions", () => {
+test("old Men's Health lifestyle addresses still go to /knowledge; /conditions pages move to the health library (owner, 23 Dec 2026)", () => {
   assert.equal(target(`/mens-health/${R.MENS_LIFESTYLE_EXAMPLE}`), `/knowledge/${R.MENS_LIFESTYLE_EXAMPLE}`);
   assert.equal(target("/mens-health/erectile-dysfunction"), "/sexual-health/mens-health/erectile-dysfunction");
   assert.equal(target("/conditions/erectile-dysfunction"), "/sexual-health/mens-health/erectile-dysfunction");
-  assert.equal(target("/conditions/back-pain"), null); // only moved pages leave /conditions
+  // Owner decision 23 Dec 2026: the condition library now lives at /health-library; every /conditions address answers with a 301.
+  assert.equal(target("/conditions/back-pain"), "/health-library/back-pain");
+  assert.equal(target("/conditions"), "/health-library");
+  assert.equal(target("/conditions/category/digestive-health"), "/health-library/digestive-health");
+  assert.equal(target("/conditions/category/mens-health"), "/sexual-health/mens-health");
+  // The new addresses are canonical: they are never redirected again.
+  for (const p of ["/health-library", "/health-library/back-pain", "/health-library/digestive-health"]) assert.equal(target(p), null, p);
 });

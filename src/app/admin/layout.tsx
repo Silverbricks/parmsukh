@@ -31,6 +31,7 @@ const NAV: (NavItem & { perm: Permission; perms?: Permission[]; key?: string; gr
   { href: "/admin/sexual-health", label: "Sexual Health desk", perm: "content:edit", group: "knowledge" },
   { href: "/admin/library", label: "Knowledge library", perm: "content:edit", group: "knowledge" },
   { href: "/admin/conditions", label: "Health conditions", perm: "content:edit", group: "knowledge" },
+  { href: "/admin/health-library", label: "Health library & formulas", perm: "content:edit", perms: ["content:edit", "content:review", "formulas:approve", "library:premium"], group: "knowledge" },
   { href: "/admin/anatomy", label: "Anatomy & diagrams", perm: "content:edit", group: "knowledge" },
   { href: "/admin/patients", label: "Patient registry", perm: "patients:read", group: "customers" },
   { href: "/admin/appointments", label: "Appointments", perm: "appointments:manage", group: "customers" },

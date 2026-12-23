@@ -8,19 +8,29 @@ import { SYSTEMS } from "./constants";
  */
 
 export const CONDITION_CATEGORIES = {
-  GENERAL: "General health",
-  DIGESTIVE: "Digestive health",
-  JOINTS: "Bones, joints & muscles",
-  SKIN_HAIR: "Skin & hair",
-  STRESS_SLEEP: "Stress, sleep & relationships",
-  WOMENS: "Women's health",
+  // The Natural Health & Treatment Library's nine categories (owner request 22 Dec 2026) come first.
   MENS: "Men's health",
+  WOMENS: "Women's health",
+  DIGESTIVE: "Digestive health",
+  KIDNEY_URINARY: "Kidney & urinary health",
+  HEART_METABOLIC: "Heart & metabolic health",
+  SKIN_HAIR: "Skin & hair",
+  STRESS_SLEEP: "Brain, sleep & mental wellbeing",
+  JOINTS: "Bones, joints & muscles",
+  RESPIRATORY: "Respiratory health",
+  GENERAL: "General health",
   SEXUAL: "Sexual & reproductive wellbeing",
   PREGNANCY: "Pregnancy & fertility",
   CHILDREN: "Children's health",
   SENIOR: "Healthy ageing",
 } as const;
 export type ConditionCategory = keyof typeof CONDITION_CATEGORIES;
+/** The library's nine categories, in the owner's order. The others stay available for pages that need them. */
+export const LIBRARY_CATEGORIES: ConditionCategory[] = ["MENS", "WOMENS", "DIGESTIVE", "KIDNEY_URINARY", "HEART_METABOLIC", "SKIN_HAIR", "STRESS_SLEEP", "JOINTS", "RESPIRATORY"];
+/** The categories an entry is listed in: its own and any others it is also shown in. */
+export const categoriesOf = (c: { category: string; extraCategories?: string }) => [c.category, ...(c.extraCategories ?? "").split(",").map((x) => x.trim()).filter((x) => x && x !== c.category && x in CONDITION_CATEGORIES)];
+/** An address on this website that a linked entry may stand for (a Sexual Health page today). */
+export const LINK_TO = /^\/sexual-health\/[a-z0-9-]+\/[a-z0-9-]+$/;
 
 /**
  * Groups within the three condition libraries (General, Digestive by organ, Bones/Joints/Muscles). A structural
@@ -74,10 +84,27 @@ export type ConditionForCheck = {
   name: string; category: string; subgroup?: string; summary: string; causes: string; symptoms: string; selfCare: string; naturalApproaches: string;
   evidenceLabel: string; precautions: string; seekHelp: string; emergencySigns: string; sources: string; practitionerSystems: string; seoDescription: string;
   riskFactors?: string; diagnosis?: string; conventionalCare?: string; prevention?: string; faqs?: string;
+  /** Library entry that is a link to an existing page (Sexual Health): only its card text is checked. */
+  linkTo?: string;
+  /** The detailed guide shown to premium readers (Natural Health & Treatment Library). */
+  premiumGuide?: string;
 };
 
 export function conditionProblems(c: ConditionForCheck): string[] {
   const out: string[] = [];
+  // A linked entry stands for an existing page (owner decision 23 Dec 2026: link, do not duplicate). Only its card is
+  // written here; the page it links to carries the full text and its own review.
+  if (c.linkTo) {
+    if (!c.name.trim()) out.push("Name is required.");
+    if (!(c.category in CONDITION_CATEGORIES)) out.push("Choose a category.");
+    if (!LINK_TO.test(c.linkTo)) out.push("A linked entry must point to a Sexual Health page address (/sexual-health/topic/page).");
+    if (c.summary.trim().length < 40) out.push("Write a library card description of at least 40 characters.");
+    for (const text of [c.summary, c.premiumGuide ?? "", c.homoeopathyInfo ?? "", c.ayurvedaInfo ?? "", c.herbalInfo ?? "", c.naturalApproaches]) {
+      if (DOSING_PATTERN.test(text)) { out.push("Linked entry text contains a dose or dosing schedule."); break; }
+      if (FORBIDDEN_CLAIMS.test(text)) { out.push("Linked entry text contains a claim that is not allowed (cure, guarantee, \"no side effects\", miracle)."); break; }
+    }
+    return out;
+  }
   if (!c.name.trim()) out.push("Name is required.");
   if (!(c.category in CONDITION_CATEGORIES)) out.push("Choose a category.");
   if (c.subgroup && !isSubgroup(c.category, c.subgroup, c.groups)) out.push("Choose a group that belongs to the category.");
@@ -98,7 +125,7 @@ export function conditionProblems(c: ConditionForCheck): string[] {
     ["Homoeopathy information", c.homoeopathyInfo ?? ""], ["Ayurveda information", c.ayurvedaInfo ?? ""], ["Herbal information", c.herbalInfo ?? ""],
     ["Precautions", c.precautions], ["When to see a doctor", c.seekHelp],
     ["Risk factors", c.riskFactors ?? ""], ["Diagnosis", c.diagnosis ?? ""], ["Conventional care", c.conventionalCare ?? ""],
-    ["Prevention", c.prevention ?? ""], ["FAQs", c.faqs ?? ""],
+    ["Prevention", c.prevention ?? ""], ["FAQs", c.faqs ?? ""], ["Complete guide", c.premiumGuide ?? ""],
   ];
   for (const [field, text] of fields) {
     if (DOSING_PATTERN.test(text)) out.push(`${field} contains a dose or dosing schedule. Condition pages must not give doses.`);

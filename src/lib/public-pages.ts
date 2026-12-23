@@ -1,5 +1,5 @@
 import { db } from "./db";
-import { CONDITION_CATEGORY_SLUGS, PHYSIO_TREATMENT_SECTIONS } from "./url-map";
+import { CONDITION_CATEGORY_SLUGS, LIBRARY_PATH, PHYSIO_TREATMENT_SECTIONS } from "./url-map";
 import { AYURVEDA_SECTIONS, LIFESTYLE_SECTIONS, articleHref, isKnowledgeSystem } from "./knowledge-systems";
 
 /**
@@ -8,7 +8,7 @@ import { AYURVEDA_SECTIONS, LIFESTYLE_SECTIONS, articleHref, isKnowledgeSystem }
  * tracking and token pages are never listed.
  */
 export const PUBLIC_FIXED_PATHS: readonly string[] = [
-  "/", "/conditions", ...Object.values(CONDITION_CATEGORY_SLUGS).map((s) => `/conditions/category/${s}`),
+  "/", LIBRARY_PATH, ...Object.values(CONDITION_CATEGORY_SLUGS).map((s) => `${LIBRARY_PATH}/${s}`),
   "/sexual-health", "/sexual-health/faq", "/sexual-health/private-help",
   "/treatments", "/treatments/homoeopathy", "/treatments/ayurveda", ...AYURVEDA_SECTIONS.map((s) => `/treatments/ayurveda/${s}`), "/treatments/herbal-care",
   "/treatments/natural-wellness", "/treatments/natural-wellness/faq", "/treatments/natural-wellness/tools",
@@ -28,7 +28,7 @@ export async function liveContentAt(path: string): Promise<boolean> {
   if (PUBLIC_FIXED_PATHS.includes(path)) return true;
   const an = path.match(/^\/anatomy\/(?:(organs)\/)?([a-z0-9-]+)$/);
   if (an) return (await db.anatomyPage.count({ where: { kind: an[1] ? "PART" : "SYSTEM", slug: an[2], status: "PUBLISHED" } })) > 0;
-  const m = path.match(/^\/(knowledge|knowledge\/exercises|conditions|shop\/products|practitioners|blogs)\/([a-z0-9-]+)$/);
+  const m = path.match(/^\/(knowledge|knowledge\/exercises|health-library|shop\/products|practitioners|blogs)\/([a-z0-9-]+)$/);
   if (!m) return false;
   const [, base, slug] = m;
   if (base === "shop/products") return (await db.product.count({ where: { slug, status: "PUBLISHED" } })) > 0;
@@ -36,6 +36,6 @@ export async function liveContentAt(path: string): Promise<boolean> {
   const a = await db.knowledgeArticle.findFirst({ where: { slug, status: "PUBLISHED" }, select: { system: true, slug: true, category: { select: { slug: true, section: true } } } });
   if (a && isKnowledgeSystem(a.system) && articleHref(a.system, a) === path) return true;
   if (base === "knowledge") return (await db.libraryEntry.count({ where: { slug, status: "PUBLISHED" } })) > 0;
-  if (base === "conditions") return (await db.healthCondition.count({ where: { slug, status: "PUBLISHED" } })) > 0;
+  if (base === "health-library") return (await db.healthCondition.count({ where: { slug, status: "PUBLISHED", linkTo: "" } })) > 0;
   return false;
 }

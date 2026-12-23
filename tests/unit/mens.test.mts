@@ -22,11 +22,11 @@ const FAQS = await optional("mens-en-faqs.ts", "MENS_FAQS");
 const cats = new Set(MENS_CATEGORIES.map((c) => c.slug));
 const SCOPE = await import("../../prisma/knowledge/mens-scope.ts");
 
-test("men's health addresses: hub is the Sexual Health men's topic (20 Dec 2026); pages not moved stay under /conditions", () => {
+test("men's health addresses: hub is the Sexual Health men's topic (20 Dec 2026); pages not moved live in the health library (23 Dec 2026)", () => {
   assert.equal(S.knowledgeHref("MENS_HEALTH"), "/sexual-health/mens-health");
-  assert.equal(S.knowledgeHref("MENS_HEALTH", "balanitis", "", "mh-genital"), "/conditions/balanitis");
+  assert.equal(S.knowledgeHref("MENS_HEALTH", "balanitis", "", "mh-genital"), "/health-library/balanitis");
   assert.equal(S.knowledgeHref("MENS_HEALTH", "healthy-eating-for-men", "", "mh-lifestyle"), "/knowledge/healthy-eating-for-men");
-  assert.equal(S.articleHref("MENS_HEALTH", { slug: "balanitis", category: { slug: "mh-genital", section: "" } }), "/conditions/balanitis");
+  assert.equal(S.articleHref("MENS_HEALTH", { slug: "balanitis", category: { slug: "mh-genital", section: "" } }), "/health-library/balanitis");
   assert.equal(S.knowledgeCategoryHref("MENS_HEALTH", "mh-sexual"), "/sexual-health/mens-health");
   assert.equal(S.knowledgeCategoryHref("SEXUAL_HEALTH", "sh-mens-health"), "/sexual-health/mens-health");
   for (const r of ["faq", "private-help", "categories"]) assert.ok(S.RESERVED_SLUGS.has(r), r);

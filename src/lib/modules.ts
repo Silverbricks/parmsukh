@@ -58,7 +58,7 @@ export const MODULES: ModuleDef[] = [
   { key: "physiotherapy", name: "Physiotherapy", paths: ["/treatments/physiotherapy", "/knowledge/physiotherapy-conditions", "/knowledge/exercise-library", "/knowledge/exercises", "/appointments/physiotherapy", "/find-care/physiotherapists"], admin: "/admin/knowledge?system=PHYSIOTHERAPY", systems: ["PHYSIOTHERAPY"] },
   { key: "lifestyle", name: "Lifestyle guidance", paths: ["/wellness"], admin: "/admin/knowledge?system=LIFESTYLE", systems: ["LIFESTYLE"] },
   { key: "sexual-health", name: "Sexual health & reproductive wellness", paths: ["/sexual-health"], admin: "/admin/sexual-health", systems: ["SEXUAL_HEALTH"] },
-  { key: "health-library", name: "Health library and conditions", paths: ["/conditions", "/knowledge/health-library", "/health-education", "/knowledge/evidence-guide"], admin: "/admin/conditions" },
+  { key: "health-library", name: "Natural Health & Treatment Library", paths: ["/health-library", "/conditions", "/knowledge/health-library", "/health-education", "/knowledge/evidence-guide"], admin: "/admin/health-library" },
   { key: "knowledge", name: "Knowledge Centre", paths: ["/knowledge"], admin: "/admin/knowledge" },
   { key: "anatomy", name: "Anatomy", paths: ["/anatomy"], admin: "/admin/anatomy" },
   { key: "blog", name: "Blog", paths: ["/blogs"], admin: "/admin/blog", systems: ["BLOG"] },

@@ -3,7 +3,7 @@ import { RESERVED_SLUGS, articleHref, isKnowledgeSystem, knowledgeCategoryHref }
 
 /**
  * Public addresses of CMS items (URL SRS §CMS). Knowledge articles, Health Library entries and health conditions
- * share address spaces (/knowledge/{slug}, /conditions/{slug}), so one slug is never used by two of them.
+ * share address spaces (/knowledge/{slug}, /health-library/{slug}), so one slug is never used by two of them.
  */
 export const ADDRESS_ENTITIES = ["KnowledgeArticle", "KnowledgeCategory", "HealthCondition", "LibraryEntry", "Product"] as const;
 export type AddressEntity = (typeof ADDRESS_ENTITIES)[number];
@@ -42,7 +42,7 @@ export async function addressOf(entity: AddressEntity, id: string): Promise<Addr
     }
     case "HealthCondition": {
       const c = await db.healthCondition.findUnique({ where: { id }, select: { slug: true, publishedAt: true, status: true } });
-      return c ? { slug: c.slug, path: `/conditions/${c.slug}`, everPublic: !!c.publishedAt || c.status === "PUBLISHED" } : null;
+      return c ? { slug: c.slug, path: `/health-library/${c.slug}`, everPublic: !!c.publishedAt || c.status === "PUBLISHED" } : null;
     }
     case "LibraryEntry": {
       const e = await db.libraryEntry.findUnique({ where: { id }, select: { slug: true, publishedAt: true, status: true } });

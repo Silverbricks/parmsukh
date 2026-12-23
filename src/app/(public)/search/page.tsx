@@ -10,6 +10,7 @@ import { ProductCard } from "@/components/product-card";
 import { getT } from "@/i18n/server";
 import { contentSelect, localizeRows, translatedMatches } from "@/lib/content-i18n";
 import { Rich } from "@/i18n/rich";
+import { entryHref } from "@/lib/url-map";
 
 export const dynamic = "force-dynamic";
 // Search results are personal: keep them out of search engines.
@@ -32,7 +33,7 @@ export default async function SiteSearch({ searchParams }: { searchParams: Promi
   const [trConditions, trEntries] = has ? await Promise.all([translatedMatches("condition", q), translatedMatches("library", q)]) : [[], []];
   const [conditions, entries, practitioners, natural, equipment] = has ? await Promise.all([
     live("libraryEnabled") ? db.healthCondition.findMany({
-      where: { status: "PUBLISHED", OR: [{ name: { contains: q } }, { altNames: { contains: q } }, { summary: { contains: q } }, { symptoms: { contains: q } }, { id: { in: trConditions } }] },
+      where: { status: "PUBLISHED", linkTo: "", OR: [{ name: { contains: q } }, { altNames: { contains: q } }, { summary: { contains: q } }, { symptoms: { contains: q } }, { id: { in: trConditions } }] },
       select: contentSelect("condition", { slug: true, category: true }), orderBy: { name: "asc" }, take: TAKE,
     }).then((r) => localizeRows("condition", r)) : [],
     live("libraryEnabled") ? db.libraryEntry.findMany({
@@ -68,14 +69,14 @@ export default async function SiteSearch({ searchParams }: { searchParams: Promi
       {has && total === 0 && (
         <div className="card mt-8 space-y-2 text-sm" data-testid="search-empty">
           <p>{t("search.noMatch", { q })}</p>
-          <p><Rich text={t("search.next")} tags={{ conditions: link("/conditions"), book: link("/appointments/book"), ask: link("/ask-parmsukh") }} /></p>
+          <p><Rich text={t("search.next")} tags={{ conditions: link("/health-library"), book: link("/appointments/book"), ask: link("/ask-parmsukh") }} /></p>
         </div>
       )}
 
       {conditions.length > 0 && (
         <Section icon={HeartPulse} title={t("search.sections.hub")} testid="search-conditions">
           <div className="grid gap-3 md:grid-cols-2">{conditions.map((c) => (
-            <Link key={c.slug} href={`/conditions/${c.slug}`} className="card block hover:border-forest-400">
+            <Link key={c.slug} href={entryHref(c)} className="card block hover:border-forest-400">
               <div className="text-xs uppercase tracking-wide text-charcoal-500">{t.label("labels.conditionCategory", c.category, CONDITION_CATEGORIES[c.category as ConditionCategory])}</div>
               <div className="font-semibold text-forest-800">{c.name}</div>
               <p className="mt-1 line-clamp-2 text-sm text-charcoal-600">{c.summary}</p>

@@ -3,13 +3,16 @@ import { NAV_SECTIONS, navId } from "@/lib/navigation";
 import { getT } from "@/i18n/server";
 import { NavIcon } from "./nav-icon";
 
+const GRID_GROUPS = new Set(["People", "Body & mind"]);
+
 /** Health Hub topic cards with icons, taken from the same menu settings as the header so the two never disagree. */
 export async function HealthHubGrid({ dark = false, withAll = false }: { dark?: boolean; withAll?: boolean }) {
   const t = await getT();
   const hub = NAV_SECTIONS.find((s) => s.key === "health-hub")!;
-  const topics = hub.groups.filter((g) => g.title !== "Start here").flatMap((g) => g.items);
+  // People and Body & mind: 11 topics plus "All" fill 2, 3 and 4 columns evenly; the other groups stay in the menu.
+  const topics = hub.groups.filter((g) => GRID_GROUPS.has(g.title)).flatMap((g) => g.items);
   if (withAll) {
-    const all = hub.groups.flatMap((g) => g.items).find((i) => i.href === "/conditions");
+    const all = hub.groups.flatMap((g) => g.items).find((i) => i.href === "/health-library");
     if (all) topics.push(all);
   }
   return (

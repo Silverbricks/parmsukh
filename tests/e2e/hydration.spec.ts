@@ -3,7 +3,7 @@
 // shows, which is why the ordinary page audit missed it. Each load uses a fresh browser context (no cached scripts).
 import { expect, test } from "@playwright/test";
 
-const PAGES = ["/conditions", "/find-care", "/knowledge/articles", "/shop"];
+const PAGES = ["/health-library", "/find-care", "/knowledge/articles", "/shop"];
 const ROUNDS = 8;
 
 test("pages hydrate cleanly over a slow connection (no React #418)", async ({ browser, baseURL }) => {

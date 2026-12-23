@@ -2,7 +2,7 @@
 import {
   Accessibility, Activity, Apple, BadgeCheck, Baby, Bone, BookOpen, Brain, CalendarDays, CircleHelp, Dumbbell, FileText, Flower2,
   Footprints, HeartHandshake, HeartPulse, House, Info, Leaf, Lock, Mail, Mars, MessageCircle, Package, PersonStanding, Scale, Search,
-  ShieldCheck, ShoppingBag, Smile, Sparkles, Sprout, Stethoscope, Truck, Users, Venus, type LucideIcon,
+  ShieldCheck, ShoppingBag, Smile, Sparkles, Sprout, Stethoscope, Truck, Users, Venus, Droplets, Wind, type LucideIcon,
 } from "lucide-react";
 import type { NavIconName } from "@/lib/navigation";
 
@@ -12,7 +12,7 @@ const ICONS: Record<NavIconName, LucideIcon> = {
   sparkles: Sparkles, bone: Bone, dumbbell: Dumbbell, users: Users, flower: Flower2, sprout: Sprout, "person-standing": PersonStanding,
   scale: Scale, calendar: CalendarDays, "message-circle": MessageCircle, "badge-check": BadgeCheck, search: Search, "file-text": FileText,
   "circle-help": CircleHelp, footprints: Footprints, accessibility: Accessibility, package: Package, truck: Truck,
-  "shield-check": ShieldCheck, mail: Mail, lock: Lock,
+  "shield-check": ShieldCheck, mail: Mail, lock: Lock, droplets: Droplets, wind: Wind,
 };
 
 /** Decorative icon: always shown next to a text label, so it is hidden from screen readers. */

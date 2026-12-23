@@ -7,6 +7,7 @@ import { bookableWhere } from "@/lib/practitioners";
 import { inr } from "@/lib/format";
 import { ProductCard } from "@/components/product-card";
 import { LotusMark } from "@/components/brand";
+import { HomeLibrary } from "@/components/health-library/home-library";
 import { ConditionFinder } from "@/components/condition-finder";
 import { HealthHubGrid } from "@/components/health-hub-grid";
 import { getT } from "@/i18n/server";
@@ -19,7 +20,7 @@ import type { HomeLayout, HomeSection } from "@/lib/homepage-rules";
 
 const CARDS = [["account", "/register"], ["existing", "/login"], ["guest", "/appointments/book"]] as const;
 const WHAT = [
-  ["conditions", "/conditions"], ["guidance", "/health-guidance"], ["library", "/knowledge/health-library"], ["practitioners", "/find-care/practitioners"],
+  ["conditions", "/health-library"], ["guidance", "/health-guidance"], ["library", "/knowledge/health-library"], ["practitioners", "/find-care/practitioners"],
   ["physio", "/treatments/physiotherapy"], ["store", "/shop"], ["equipment", "/shop/health-equipment"], ["ask", "/ask-parmsukh"],
 ] as const;
 
@@ -80,6 +81,7 @@ export async function HomeSections({ layout }: { layout: HomeLayout }) {
             <p className="mt-1 text-sm text-ivory-100/90">{t("home.hub.text")}</p>
           </div>
           <ConditionFinder dark />
+          <HomeLibrary />
           <HealthHubGrid dark withAll />
         </div>
       </section>

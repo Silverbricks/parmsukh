@@ -30,7 +30,7 @@ function revalidateKnowledge(system: string, slug?: string) {
   revalidatePath(`${base}/faq`);
   if (system === "HOMOEOPATHY") revalidatePath("/treatments/homoeopathy");
   // An article lives at one of these, depending on its system and category (URL SRS).
-  if (slug) for (const p of [`/knowledge/${slug}`, `/knowledge/exercises/${slug}`, `/conditions/${slug}`, `/blogs/${slug}`]) revalidatePath(p);
+  if (slug) for (const p of [`/knowledge/${slug}`, `/knowledge/exercises/${slug}`, `/health-library/${slug}`, `/blogs/${slug}`]) revalidatePath(p);
 }
 
 /**

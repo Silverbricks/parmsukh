@@ -15,6 +15,7 @@ import type { FormState } from "./auth";
 import { getT } from "@/i18n/server";
 import { translateProblem } from "@/lib/content-problems-i18n";
 import { slugTaken } from "@/lib/url-addresses";
+import { isCategorySlug } from "@/lib/url-map";
 
 /** Health condition pages: drafted by content editors, approved by a different reviewer (same rules as the library). */
 
@@ -29,6 +30,9 @@ function conditionData(fd: FormData) {
     practitionerSystems: fd.getAll("practitionerSystems").map(String).filter((s) => s in SYSTEMS).join(","),
     relatedEntries: splitCsv(str(fd, "relatedEntries").toLowerCase()).filter((s) => /^[a-z0-9-]{1,80}$/.test(s)).slice(0, 12).join(","),
     seoTitle: t("seoTitle", 70), seoDescription: t("seoDescription", 200),
+    // Natural Health & Treatment Library (23 Dec 2026).
+    premiumGuide: t("premiumGuide", 12000), linkTo: t("linkTo", 200),
+    extraCategories: fd.getAll("extraCategories").map(String).filter((k) => k in CONDITION_CATEGORIES && k !== str(fd, "category")).join(","),
   };
 }
 
@@ -52,7 +56,9 @@ export async function saveCondition(_: FormState, fd: FormData): Promise<FormSta
     return { message: problems.length ? tr("adminContent.common.draftSavedBut", { problem: translateProblem(tr, problems[0]) }) : tr("adminContent.common.draftSaved") };
   }
   let slug = slugify(data.name) || "condition";
-  // Condition pages share /conditions/{slug} with Men's Health condition pages (URL SRS): never reuse a slug.
+  // Library categories and entries share /health-library/{slug}: an entry never takes a category's address.
+  if (isCategorySlug(slug)) slug = `${slug}-condition`;
+  // Condition pages share /health-library/{slug} with Men's Health condition pages (URL SRS): never reuse a slug.
   if (await slugTaken("HealthCondition", slug)) slug = `${slug}-${Math.random().toString(36).slice(2, 6)}`;
   const c = await db.healthCondition.create({ data: { ...data, slug, authorId: s.uid } });
   await audit(s, "CONDITION_CREATED", "HealthCondition", c.id);
@@ -85,8 +91,8 @@ export async function conditionTransition(_: FormState, fd: FormData): Promise<F
   await audit(s, `CONDITION_${action}`, "HealthCondition", id, { from: c.status, to: t.to, ...(note ? { note } : {}) });
   await notifyReview(action, { title: c.name, authorId: c.authorId }, { uid: s.uid, name: s.name });
   revalidatePath(`/admin/conditions/${id}`);
-  revalidatePath("/conditions");
-  revalidatePath(`/conditions/${c.slug}`);
+  revalidatePath("/health-library", "layout");
+  revalidatePath(`/health-library/${c.slug}`);
   return { message: tr("adminContent.common.done", { action: tr.label("adminContent.entryAction", action, t.label) }) };
 }
 
@@ -119,6 +125,6 @@ export async function saveConditionGroup(_: FormState, fd: FormData): Promise<Fo
     await audit(s, "CONDITION_GROUP_CREATED", "ConditionGroup", g.id, { category, key });
   }
   revalidatePath("/admin/conditions/groups");
-  revalidatePath("/conditions", "layout");
+  revalidatePath("/health-library", "layout");
   return { message: tr("adminContent.groups.saved") };
 }

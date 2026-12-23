@@ -12,14 +12,15 @@ test("Health Hub tiles use the conditions page's category names and fill the gri
   await page.goto("/");
   const grid = page.getByTestId("home-health-hub").getByTestId("health-hub-grid");
   await expect(grid.locator("li")).toHaveCount(12); // 2, 3 and 4 columns all divide 12
-  for (const name of ["Pregnancy & fertility", "Healthy ageing", "Stress, sleep & relationships", "Bones, joints & muscles"]) {
+  for (const name of ["Pregnancy & fertility", "Healthy ageing", "Brain, sleep & mental wellbeing", "Bones, joints & muscles"]) {
     await expect(grid, name).toContainText(name);
   }
-  for (const old of ["Pregnancy & maternal health", "Senior health", "Mental wellness – stress & sleep", "Joint & bone health"]) {
+  // "Stress, sleep & relationships" was renamed for the health library's catalogue (23 Dec 2026).
+  for (const old of ["Pregnancy & maternal health", "Senior health", "Mental wellness – stress & sleep", "Joint & bone health", "Stress, sleep & relationships"]) {
     await expect(grid, old).not.toContainText(old);
   }
-  await expect(grid.locator("a[href='/conditions']")).toHaveCount(1);
-  await page.goto("/conditions");
+  await expect(grid.locator("a[href='/health-library']")).toHaveCount(1);
+  await page.goto("/health-library");
   await expect(page.getByTestId("health-hub-grid")).toContainText("Bones, joints & muscles");
 });
 
@@ -74,7 +75,7 @@ test("phone width: no sideways scrolling, grids stack, header fits", async ({ pa
 test("listing pages share one header style: breadcrumbs, hero card and the same column width", async ({ page }) => {
   await page.setViewportSize({ width: 1536, height: 900 });
   const edges: number[] = [];
-  for (const url of ["/treatments/homoeopathy", "/treatments/ayurveda", "/knowledge/health-library", "/shop/natural-products", "/shop/health-equipment", "/find-care/practitioners", "/conditions", "/sexual-health", "/treatments/physiotherapy"]) {
+  for (const url of ["/treatments/homoeopathy", "/treatments/ayurveda", "/knowledge/health-library", "/shop/natural-products", "/shop/health-equipment", "/find-care/practitioners", "/health-library", "/sexual-health", "/treatments/physiotherapy"]) {
     await page.goto(url);
     await expect(page.getByTestId("breadcrumbs").first(), url).toBeVisible();
     await expect(page.locator("main h1, h1").first(), url).toBeVisible();
@@ -87,7 +88,7 @@ test("listing pages share one header style: breadcrumbs, hero card and the same 
 
 test("filter chips look the same on conditions, library and practitioners", async ({ page }) => {
   const classes: string[] = [];
-  for (const [url, name] of [["/conditions", "Digestive health"], ["/knowledge/health-library", "Ayurveda"], ["/find-care/practitioners", "Ayurveda"]] as const) {
+  for (const [url, name] of [["/health-library", "Digestive health"], ["/knowledge/health-library", "Ayurveda"], ["/find-care/practitioners", "Ayurveda"]] as const) {
     await page.goto(url);
     const chip = page.locator("a.rounded-full", { hasText: name }).first();
     await expect(chip, url).toBeVisible();

@@ -3,31 +3,33 @@
 // Icons are Lucide names (see components/nav-icon.tsx) so they can later be stored in the admin CMS as plain text.
 import { CONDITION_CATEGORIES, type ConditionCategory } from "./conditions";
 import type { CountryFeature } from "./country-packs";
-import { conditionCategoryHref } from "./url-map";
+import { categoryMenuHref } from "./url-map";
 
 export type NavIconName =
   | "house" | "heart-pulse" | "leaf" | "stethoscope" | "book-open" | "shopping-bag" | "info"
   | "mars" | "venus" | "heart-handshake" | "baby" | "smile" | "brain" | "activity" | "apple" | "sparkles" | "bone" | "dumbbell" | "users"
   | "flower" | "sprout" | "person-standing" | "scale" | "calendar" | "message-circle" | "badge-check" | "search" | "file-text"
-  | "circle-help" | "footprints" | "accessibility" | "package" | "truck" | "shield-check" | "mail" | "lock";
+  | "circle-help" | "footprints" | "accessibility" | "package" | "truck" | "shield-check" | "mail" | "lock" | "droplets" | "wind";
 
 export type NavItem = { label: string; href: string; icon: NavIconName; note?: string; needs?: CountryFeature };
 export type NavGroup = { title: string; items: NavItem[] };
 export type NavSection = { key: string; label: string; icon: NavIconName; href: string; intro?: string; groups: NavGroup[] };
 
 const cond = (k: ConditionCategory, icon: NavIconName, label: string = CONDITION_CATEGORIES[k]): NavItem =>
-  ({ label, href: conditionCategoryHref(k), icon, needs: "libraryEnabled" });
+  ({ label, href: categoryMenuHref(k), icon, needs: "libraryEnabled" });
 
 export const NAV_SECTIONS: NavSection[] = [
   { key: "home", label: "Home", icon: "house", href: "/", groups: [] },
   {
-    key: "health-hub", label: "Health Hub", icon: "heart-pulse", href: "/conditions",
+    key: "health-hub", label: "Health Hub", icon: "heart-pulse", href: "/health-library",
     intro: "Plain-language health information, reviewed by our content team. Education only – not a diagnosis.",
     groups: [
       { title: "People", items: [cond("MENS", "mars"), cond("WOMENS", "venus"), cond("SEXUAL", "heart-handshake"), cond("PREGNANCY", "baby"), cond("CHILDREN", "smile"), cond("SENIOR", "users")] },
       { title: "Body & mind", items: [cond("STRESS_SLEEP", "brain"), cond("GENERAL", "activity"), cond("DIGESTIVE", "apple"), cond("SKIN_HAIR", "sparkles"), cond("JOINTS", "bone")] },
+      // Library categories added 23 Dec 2026 (owner's catalogue). Menu only: the homepage grid keeps People and Body & mind.
+      { title: "Body systems", items: [cond("KIDNEY_URINARY", "droplets"), cond("HEART_METABOLIC", "heart-pulse"), cond("RESPIRATORY", "wind")] },
       { title: "Start here", items: [
-        { label: "All health conditions A–Z", href: "/conditions", icon: "search", needs: "libraryEnabled" },
+        { label: "All health conditions A–Z", href: "/health-library", icon: "search", needs: "libraryEnabled" },
         { label: "Lifestyle & fitness", href: "/wellness", icon: "dumbbell" },
         { label: "Health guidance", href: "/health-guidance", icon: "stethoscope", note: "Find the right kind of care", needs: "guidanceEnabled" },
       ] },
@@ -78,7 +80,7 @@ export const NAV_SECTIONS: NavSection[] = [
         { label: "Lifestyle guidance", href: "/wellness", icon: "apple", note: "Nutrition, exercise, sleep and healthy habits" },
         { label: "Sexual health & reproductive wellness", href: "/sexual-health", icon: "heart-handshake", note: "Confidential education for men and women, with private help" },
         { label: "Health library", href: "/knowledge/health-library", icon: "book-open", needs: "libraryEnabled" },
-        { label: "Conditions A–Z", href: "/conditions", icon: "file-text", needs: "libraryEnabled" },
+        { label: "Conditions A–Z", href: "/health-library", icon: "file-text", needs: "libraryEnabled" },
         { label: "Daily wellness articles", href: "/knowledge/articles", icon: "sprout", needs: "libraryEnabled" },
       ] },
       { title: "Help", items: [
