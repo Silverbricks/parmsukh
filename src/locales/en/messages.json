@@ -89,7 +89,12 @@
     "englishAlwaysOn": "English is always on.",
     "switchedOn": "Language switched on for the public.",
     "switchedOff": "Language switched off. Visitors who chose it now see English.",
-    "safetyEnglish": "Safety wording in English (emergency, medical, consent, privacy, legal) must be approved by a clinical reviewer."
+    "safetyEnglish": "Safety wording in English (emergency, medical, consent, privacy, legal) must be approved by a clinical reviewer.",
+    "emailClinical": "Emails cannot carry health or clinical details. Remove: {words}",
+    "draftSavedProtected": "Draft saved. This is security or sign-in email wording: a Super Admin or Platform Admin who did not write it must approve it.",
+    "protectedEmailApprover": "Only a Super Admin or Platform Admin can approve wording used by security and sign-in emails.",
+    "approvalNeededTitle": "An email wording change waits for your approval",
+    "approvalNeededBody": "A change to security or sign-in email wording ({key}, {lang}) waits for a second administrator. Open Service emails to review it."
   },
   "email": {
     "recallSubject": "Product recall notice",

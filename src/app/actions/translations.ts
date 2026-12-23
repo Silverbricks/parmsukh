@@ -11,6 +11,8 @@ import { isSafetyKey, translationProblem } from "@/i18n/review";
 import { can } from "@/lib/rbac";
 import { TRANSLATIONS_TAG, getT } from "@/i18n/server";
 import { translateMessage } from "@/lib/messages-i18n";
+import { clinicalWords, isProtectedEmailKey, isSecurityEmailApprover, SECURITY_EMAIL_APPROVER_ROLES } from "@/lib/email-centre";
+import { notify } from "@/lib/notify";
 import type { FormState } from "./auth";
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "");
@@ -26,6 +28,9 @@ export async function saveTranslationDraft(_: FormState, fd: FormData): Promise<
   const locale = str(fd, "locale"), key = str(fd, "key"), value = str(fd, "value").trim();
   const problem = translationProblem(locale, key, value);
   if (problem) return { error: await problemText(problem) };
+  // AD-E6: no email may carry condition names, remedies or clinical details.
+  const clinical = key.startsWith("emails.") ? clinicalWords(value) : [];
+  if (clinical.length) return { error: await say("emailClinical", { words: clinical.join(", ") }) };
   const row = await db.translationEntry.findUnique({ where: { locale_key: { locale, key } } });
   if (value === current(row, locale, key)) return { error: await say("alreadyPublished") };
   await db.translationEntry.upsert({
@@ -34,10 +39,11 @@ export async function saveTranslationDraft(_: FormState, fd: FormData): Promise<
     create: { locale, key, draft: value, draftById: s.uid, draftAt: new Date() },
   });
   await db.translationHistory.create({ data: { locale, key, action: "DRAFT", oldValue: current(row, locale, key), newValue: value, userId: s.uid } });
-  await audit(s, "TRANSLATION_DRAFT", "Translation", `${locale}:${key}`);
+  await audit(s, "TRANSLATION_DRAFT", "Translation", `${locale}:${key}`, isProtectedEmailKey(key) ? { protectedEmail: true } : undefined);
+  if (isProtectedEmailKey(key)) await tellApprovers(s.uid, locale, key);
   revalidatePath("/admin/translations");
   revalidatePath("/admin/service-emails", "layout");
-  return { message: await say("draftSaved") };
+  return { message: await say(isProtectedEmailKey(key) ? "draftSavedProtected" : "draftSaved") };
 }
 
 /** Approve (publish) or reject a draft. The person who wrote the draft cannot approve it. */
@@ -55,6 +61,11 @@ export async function reviewTranslationDraft(_: FormState, fd: FormData): Promis
     return { message: await say("rejected") };
   }
   if (row.draftById === s.uid) return { error: await say("ownDraft") };
+  // AD02: wording used by security and sign-in emails is approved only by a second authorised administrator.
+  if (isProtectedEmailKey(key) && !isSecurityEmailApprover(s.role)) {
+    await audit(s, "PROTECTED_EMAIL_APPROVAL_REFUSED", "Translation", `${locale}:${key}`);
+    return { error: await say("protectedEmailApprover") };
+  }
   // English safety wording (emergency, medical, consent, privacy, legal) is approved only by someone who signs off clinical content.
   if (locale === DEFAULT_LOCALE && isSafetyKey(key) && !can(s.role, "content:review")) return { error: await say("safetyEnglish") };
   const problem = translationProblem(locale, key, row.draft);
@@ -66,7 +77,7 @@ export async function reviewTranslationDraft(_: FormState, fd: FormData): Promis
   });
   if (!r.count) return { error: await say("draftChanged") };
   await db.translationHistory.create({ data: { locale, key, action: "APPROVE", oldValue: current(row, locale, key), newValue: row.draft, userId: s.uid } });
-  await audit(s, "TRANSLATION_PUBLISH", "Translation", `${locale}:${key}`);
+  await audit(s, "TRANSLATION_PUBLISH", "Translation", `${locale}:${key}`, isProtectedEmailKey(key) ? { protectedEmail: true, author: row.draftById } : undefined);
   done();
   return { message: await say("published") };
 }
@@ -135,4 +146,16 @@ export async function setLanguageActive(_: FormState, fd: FormData): Promise<For
   await audit(s, active ? "LANGUAGE_ON" : "LANGUAGE_OFF", "Language", code);
   done();
   return { message: await say(active ? "switchedOn" : "switchedOff") };
+}
+
+/**
+ * AD02: tells the authorised administrators (other than the author) in the app that a security or sign-in email change
+ * waits for them. In-app only, and only the wording's key and language: never the wording itself.
+ */
+async function tellApprovers(authorId: string, locale: string, key: string) {
+  const t = await getT();
+  const admins = await db.user.findMany({ where: { role: { in: [...SECURITY_EMAIL_APPROVER_ROLES] }, active: true, id: { not: authorId } }, select: { id: true } });
+  for (const a of admins) {
+    await notify({ userId: a.id, channel: "IN_APP", category: "SECURITY", subject: t("messages.translationsAdmin.approvalNeededTitle"), message: t("messages.translationsAdmin.approvalNeededBody", { key, lang: locale.toUpperCase() }) });
+  }
 }

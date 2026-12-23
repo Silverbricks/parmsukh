@@ -180,7 +180,7 @@ async function sendCampaign(id: string) {
     const vars = { first_name: first, last_name: p.name.split(/\s+/).slice(1).join(" "), website_url: appUrl(), unsubscribe_url: unsubscribeUrl(p.email), support_email: "" };
     const subject = fillVariables(tpl.subject, vars), body = fillVariables(tpl.body, { ...vars, first_name: first || "there" });
     const button = tpl.ctaUrl && tpl.ctaLabel ? { label: tpl.ctaLabel, url: fillVariables(tpl.ctaUrl, vars).text } : undefined;
-    const res = await sendEmail(p.email, centreMessage(subject.text, body.text, { button, unsubscribeUrl: vars.unsubscribe_url }, await emailLang(p.locale)), {
+    const res = await sendEmail(p.email, centreMessage(subject.text, body.text, { button, unsubscribeUrl: vars.unsubscribe_url, preheader: fillVariables(tpl.previewText, vars).text, plainText: fillVariables(tpl.plainText, { ...vars, first_name: first || "there" }).text }, await emailLang(p.locale)), {
       idempotencyKey: `cmp-${c.id}-${r.toHash}`, tag: "campaign", listUnsubscribe: oneClickUrl(p.email),
     });
     await db.commRecipient.update({ where: { id: r.id }, data: res.ok ? { status: "SENT", providerMessageId: res.id, sentAt: new Date() } : { status: "FAILED", error: res.error.slice(0, 300) } });

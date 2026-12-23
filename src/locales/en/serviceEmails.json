@@ -4,7 +4,8 @@
   "f": {
     "email": "Email",
     "subject": "Subject (English)",
-    "pending": "Changes waiting for approval"
+    "pending": "Changes waiting for approval",
+    "approval": "Who approves"
   },
   "name": {
     "verify": "Email verification code",
@@ -48,6 +49,43 @@
     "notFound": "Email not found.",
     "noEmail": "Your account has no email address.",
     "sent": "Test sent to your email address.",
-    "failed": "The test could not be sent. Check Email delivery."
-  }
+    "failed": "The test could not be sent. Check Email delivery.",
+    "noRestore": "This change cannot be restored.",
+    "restored": "The earlier wording is proposed again and waits for approval."
+  },
+  "rules": "Every email PARMSUKH sends, by category. Wording changes are drafts until a different person approves them. Security and sign-in emails need a Super Admin or Platform Admin to approve. Emails never carry health details, and opens are never tracked.",
+  "cat": {
+    "AUTHENTICATION": "Sign-in and codes",
+    "ACCOUNT": "Account",
+    "SECURITY": "Security",
+    "SYSTEM": "System",
+    "HEALTHCARE_LOGISTICS": "Appointments and orders",
+    "FINANCE": "Payments and receipts",
+    "MARKETING": "Marketing",
+    "ADMINISTRATION": "Administration"
+  },
+  "guarded": "A second administrator (Super Admin or Platform Admin)",
+  "secondPerson": "A different person",
+  "marketingTemplate": "Marketing Centre template",
+  "marketingApproval": "Marketing approver",
+  "draftTemplate": "Draft, not approved",
+  "guardedNote": "This is a security or sign-in email. A change to its wording is published only after a Super Admin or Platform Admin who did not write it approves. The code and link placeholders can never be removed.",
+  "device": "Preview size",
+  "dev": {
+    "desktop": "Desktop",
+    "mobile": "Mobile"
+  },
+  "mustKeep": "Must keep",
+  "adminOnly": "Waiting for a Super Admin or Platform Admin to approve.",
+  "history": "Published changes",
+  "historyHelp": "Every approved change to this email's wording in this language. Restore proposes the earlier wording again; it still needs approval.",
+  "h": {
+    "when": "When",
+    "wording": "Wording",
+    "before": "Before",
+    "after": "After",
+    "by": "Approved by"
+  },
+  "restore": "Restore earlier wording",
+  "noHistory": "No changes have been published yet."
 }

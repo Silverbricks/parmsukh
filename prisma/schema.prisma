@@ -2120,6 +2120,9 @@ model MessageTemplate {
   body           String
   ctaLabel       String                   @default("")
   ctaUrl         String                   @default("")
+  // Addendum AD P2 (23 Dec 2026): the inbox preview line, and an optional hand-written plain-text version (empty = made from the body).
+  previewText    String                   @default("")
+  plainText      String                   @default("")
   status         String                   @default("DRAFT") // DRAFT | APPROVED | ARCHIVED
   version        Int                      @default(1)
   providerName   String                   @default("") // WhatsApp: the template name registered with Meta
@@ -2143,6 +2146,8 @@ model MessageTemplateVersion {
   body       String
   ctaLabel   String
   ctaUrl     String
+  previewText String         @default("")
+  plainText  String          @default("")
   savedById  String
   createdAt  DateTime        @default(now())
 

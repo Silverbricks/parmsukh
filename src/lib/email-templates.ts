@@ -144,14 +144,16 @@ export function accountInvite(k: "patientInvite" | "staffInvite", link: string, 
 
 /**
  * Communication Centre message (P3): the text staff wrote, already filled in for this person. Plain paragraphs only (no
- * HTML from staff), an optional button, and for marketing an unsubscribe line.
+ * HTML from staff), an optional button, and for marketing an unsubscribe line. Addendum AD P2: an optional inbox preview
+ * line (otherwise the start of the first paragraph) and an optional hand-written plain-text version (otherwise made from
+ * the body); the plain text still gets the button link, unsubscribe line and footer.
  */
-export function centreMessage(subject: string, body: string, o: { button?: { label: string; url: string }; unsubscribeUrl?: string } = {}, l: EmailLang = EMAIL_EN): EmailContent {
+export function centreMessage(subject: string, body: string, o: { button?: { label: string; url: string }; unsubscribeUrl?: string; preheader?: string; plainText?: string } = {}, l: EmailLang = EMAIL_EN): EmailContent {
   const paras = body.split(/\n{2,}/).map((x) => x.trim()).filter(Boolean);
   const unsub = o.unsubscribeUrl ? `${h(l, "emails.unsubscribe")} <a href="${esc(o.unsubscribeUrl)}" style="color:${BRAND.green}">${esc(o.unsubscribeUrl)}</a>` : undefined;
   return {
     subject: subject.startsWith("PARMSUKH") ? subject : `PARMSUKH: ${subject}`,
-    html: layout(l, { preheader: paras[0]?.slice(0, 120) ?? subject, heading: subject, paragraphs: paras.map((x) => esc(x).replace(/\n/g, "<br>")), button: o.button, note: unsub }),
-    text: text(l, [subject, ...paras, o.button && `${o.button.label}: ${o.button.url}`, o.unsubscribeUrl && `${l.t("emails.unsubscribe")} ${o.unsubscribeUrl}`]),
+    html: layout(l, { preheader: o.preheader?.trim() || (paras[0]?.slice(0, 120) ?? subject), heading: subject, paragraphs: paras.map((x) => esc(x).replace(/\n/g, "<br>")), button: o.button, note: unsub }),
+    text: text(l, [subject, ...(o.plainText?.trim() ? [o.plainText.trim()] : paras), o.button && `${o.button.label}: ${o.button.url}`, o.unsubscribeUrl && `${l.t("emails.unsubscribe")} ${o.unsubscribeUrl}`]),
   };
 }

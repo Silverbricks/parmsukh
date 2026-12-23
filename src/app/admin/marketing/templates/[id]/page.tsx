@@ -5,7 +5,7 @@ import { requirePermission } from "@/lib/auth";
 import { can } from "@/lib/rbac";
 import { ActionForm } from "@/components/action-form";
 import { Badge, Field, Notice, PageHeader, Select } from "@/components/ui";
-import { saveTemplate, templateAction, testTemplate } from "@/app/actions/marketing";
+import { saveTemplate, templateAction, testTemplate, restoreTemplateVersion } from "@/app/actions/marketing";
 import { claimWarnings, templateProblems } from "@/lib/marketing-rules";
 import { fillVariables, usedVariables } from "@/lib/comm-rules";
 import { centreMessage } from "@/lib/email-templates";
@@ -28,9 +28,9 @@ export default async function TemplatePage({ params }: { params: Promise<{ id: s
   const sample = { first_name: "Asha", last_name: "Test", patient_id: "PAR-000000", website_url: appUrl(), order_reference: "ORD-TEST", appointment_date: "1 January 2027", support_email: "support@example.com", blog_title: "Sample article", unsubscribe_url: `${appUrl()}/unsubscribe/sample` };
   const lang = await emailLang(tpl.locale);
   const preview = tpl.channel === "EMAIL"
-    ? centreMessage(fillVariables(tpl.subject, sample).text, fillVariables(tpl.body, sample).text, { button: tpl.ctaUrl && tpl.ctaLabel ? { label: tpl.ctaLabel, url: fillVariables(tpl.ctaUrl, sample).text } : undefined }, lang)
+    ? centreMessage(fillVariables(tpl.subject, sample).text, fillVariables(tpl.body, sample).text, { button: tpl.ctaUrl && tpl.ctaLabel ? { label: tpl.ctaLabel, url: fillVariables(tpl.ctaUrl, sample).text } : undefined, preheader: fillVariables(tpl.previewText, sample).text, plainText: fillVariables(tpl.plainText, sample).text }, lang)
     : null;
-  const claims = claimWarnings(`${tpl.subject} ${tpl.body}`);
+  const claims = claimWarnings(`${tpl.subject} ${tpl.body} ${tpl.previewText} ${tpl.plainText}`);
   const problems = templateProblems(tpl);
   const canApprove = can(s.role, "marketing:approve");
   const editable = tpl.status !== "ARCHIVED";
@@ -58,15 +58,21 @@ export default async function TemplatePage({ params }: { params: Promise<{ id: s
               <input type="hidden" name="id" value={tpl.id} />
               <Field label={t("marketing.f.name")} name="name" required maxLength={120} defaultValue={tpl.name} />
               {tpl.channel === "EMAIL" && <Field label={t("marketing.f.subject")} name="subject" required maxLength={150} defaultValue={tpl.subject} />}
+              {tpl.channel === "EMAIL" && <Field label={t("marketing.f.previewText")} name="previewText" maxLength={150} defaultValue={tpl.previewText} />}
               <label className="block"><span className="label">{t("marketing.f.body")} <span className="text-red-600">*</span></span>
                 <textarea name="body" required rows={10} maxLength={tpl.channel === "WHATSAPP" ? 1024 : 8000} className="input" defaultValue={tpl.body} /></label>
+              {tpl.channel === "EMAIL" && (
+                <label className="block"><span className="label">{t("marketing.f.plainText")}</span>
+                  <textarea name="plainText" rows={5} maxLength={8000} className="input" defaultValue={tpl.plainText} />
+                  <span className="text-xs text-charcoal-600">{t("marketing.plainTextHelp")}</span></label>
+              )}
               <Field label={t("marketing.f.ctaLabel")} name="ctaLabel" maxLength={60} defaultValue={tpl.ctaLabel} />
               <Field label={t("marketing.f.ctaUrl")} name="ctaUrl" maxLength={300} defaultValue={tpl.ctaUrl} />
               <p className="text-xs text-charcoal-600">{t("marketing.varsHelp")}</p>
               {tpl.status === "APPROVED" && <p className="text-xs text-charcoal-600">{t("marketing.editResets")}</p>}
             </ActionForm>
           ) : <p className="mt-2 text-sm">{t("marketing.archivedNote")}</p>}
-          <p className="mt-3 text-xs text-charcoal-600">{t("marketing.usesVars", { names: usedVariables(`${tpl.subject} ${tpl.body} ${tpl.ctaUrl}`).join(", ") || "—" })}</p>
+          <p className="mt-3 text-xs text-charcoal-600">{t("marketing.usesVars", { names: usedVariables(`${tpl.subject} ${tpl.body} ${tpl.ctaUrl} ${tpl.previewText} ${tpl.plainText}`).join(", ") || "—" })}</p>
         </div>
 
         <div className="card space-y-3" data-testid="template-preview">
@@ -120,9 +126,13 @@ export default async function TemplatePage({ params }: { params: Promise<{ id: s
         <h2 className="section-title">{t("marketing.versions")}</h2>
         {tpl.versions.length ? (
           <table className="table mt-2">
-            <thead><tr><th>{t("marketing.f.version")}</th><th>{t("marketing.f.subject")}</th><th>{t("marketing.savedBy")}</th><th>{t("marketing.f.when")}</th></tr></thead>
+            <thead><tr><th>{t("marketing.f.version")}</th><th>{t("marketing.f.subject")}</th><th>{t("marketing.savedBy")}</th><th>{t("marketing.f.when")}</th><th /></tr></thead>
             <tbody>{tpl.versions.map((v) => (
-              <tr key={v.id}><td>v{v.version}</td><td><details><summary>{v.subject || "—"}</summary><pre className="mt-2 whitespace-pre-wrap text-xs">{v.body}</pre></details></td><td>{who(v.savedById)}</td><td>{fmtDateTime(v.createdAt, intl)}</td></tr>))}</tbody>
+              <tr key={v.id}><td>v{v.version}</td><td><details><summary>{v.subject || "—"}</summary><pre className="mt-2 whitespace-pre-wrap text-xs">{v.body}</pre></details></td><td>{who(v.savedById)}</td><td>{fmtDateTime(v.createdAt, intl)}</td><td>{tpl.status !== "ARCHIVED" && (
+                <ActionForm action={restoreTemplateVersion} submit={t("marketing.restore")} submitClass="btn-ghost" className="inline">
+                  <input type="hidden" name="id" value={tpl.id} /><input type="hidden" name="versionId" value={v.id} />
+                </ActionForm>
+              )}</td></tr>))}</tbody>
           </table>
         ) : <p className="mt-2 text-sm text-charcoal-600">{t("marketing.noVersions")}</p>}
       </div>

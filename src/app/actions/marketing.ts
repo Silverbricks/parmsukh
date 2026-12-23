@@ -34,6 +34,7 @@ export async function saveTemplate(_: FormState, fd: FormData): Promise<FormStat
   const data = {
     name: str(fd, "name").slice(0, 120), subject: str(fd, "subject").slice(0, 150), body: String(fd.get("body") ?? "").trim().slice(0, 8000),
     ctaLabel: str(fd, "ctaLabel").slice(0, 60), ctaUrl: str(fd, "ctaUrl").slice(0, 300),
+    previewText: str(fd, "previewText").slice(0, 150), plainText: String(fd.get("plainText") ?? "").trim().slice(0, 8000),
   };
   if (data.name.length < 3) return { error: await m("name") };
   const cur = id ? await db.messageTemplate.findUnique({ where: { id } }) : null;
@@ -47,12 +48,12 @@ export async function saveTemplate(_: FormState, fd: FormData): Promise<FormStat
   if (problems.length) return { error: await problemText(problems) };
   if (cur) {
     if (cur.status === "ARCHIVED") return { error: await m("archived") };
-    const changed = (["subject", "body", "ctaLabel", "ctaUrl"] as const).some((k) => cur[k] !== data[k]);
+    const changed = (["subject", "body", "ctaLabel", "ctaUrl", "previewText", "plainText"] as const).some((k) => cur[k] !== data[k]);
     if (!changed && cur.name === data.name) return { message: await m("noChanges") };
     await db.$transaction([
       // The wording before this change is kept as a version (a rename alone is not a new version); an edit to approved
       // wording needs approving again.
-      ...(changed ? [db.messageTemplateVersion.create({ data: { templateId: cur.id, version: cur.version, subject: cur.subject, body: cur.body, ctaLabel: cur.ctaLabel, ctaUrl: cur.ctaUrl, savedById: cur.updatedById } })] : []),
+      ...(changed ? [db.messageTemplateVersion.create({ data: { templateId: cur.id, version: cur.version, subject: cur.subject, body: cur.body, ctaLabel: cur.ctaLabel, ctaUrl: cur.ctaUrl, previewText: cur.previewText, plainText: cur.plainText, savedById: cur.updatedById } })] : []),
       db.messageTemplate.update({ where: { id: cur.id }, data: { ...data, ...(changed ? { version: cur.version + 1, status: "DRAFT", approvedById: null, approvedAt: null, updatedById: s.uid, ...(channel === "WHATSAPP" ? { providerStatus: "NOT_SUBMITTED" } : {}) } : {}) } }),
     ]);
     await audit(s, "TEMPLATE_UPDATED", "MessageTemplate", cur.id, { version: changed ? cur.version + 1 : cur.version });
@@ -77,7 +78,7 @@ export async function templateAction(_: FormState, fd: FormData): Promise<FormSt
   if (op === "approve") {
     if (t.status !== "DRAFT") return { error: await m("wrongStatus") };
     if (t.updatedById === s.uid) return { error: await m("ownWork") };
-    const claims = claimWarnings(`${t.subject} ${t.body}`);
+    const claims = claimWarnings(`${t.subject} ${t.body} ${t.previewText} ${t.plainText}`);
     if (t.purpose === "MARKETING" && fd.get("compliance") !== "on") return { error: await m("compliance") };
     const problems = templateProblems(t);
     if (problems.length) return { error: await problemText(problems) };
@@ -96,6 +97,28 @@ export async function templateAction(_: FormState, fd: FormData): Promise<FormSt
   return { message: await m(`done.${op}`) };
 }
 
+/**
+ * AD-E4: restore an earlier version. The current wording is kept as a version first, the chosen wording becomes a new
+ * version, and it needs approving again (by someone other than the person who restored it).
+ */
+export async function restoreTemplateVersion(_: FormState, fd: FormData): Promise<FormState> {
+  const s = await requirePermission("marketing:manage");
+  const v = await db.messageTemplateVersion.findUnique({ where: { id: str(fd, "versionId") }, include: { template: true } });
+  if (!v || v.templateId !== str(fd, "id")) return { error: await m("notFound") };
+  const cur = v.template;
+  if (cur.status === "ARCHIVED") return { error: await m("archived") };
+  if ((["subject", "body", "ctaLabel", "ctaUrl", "previewText", "plainText"] as const).every((k) => cur[k] === v[k])) return { message: await m("noChanges") };
+  const problems = templateProblems({ channel: cur.channel, purpose: cur.purpose, subject: v.subject, body: v.body, ctaUrl: v.ctaUrl, previewText: v.previewText, plainText: v.plainText });
+  if (problems.length) return { error: await problemText(problems) };
+  await db.$transaction([
+    db.messageTemplateVersion.create({ data: { templateId: cur.id, version: cur.version, subject: cur.subject, body: cur.body, ctaLabel: cur.ctaLabel, ctaUrl: cur.ctaUrl, previewText: cur.previewText, plainText: cur.plainText, savedById: cur.updatedById } }),
+    db.messageTemplate.update({ where: { id: cur.id }, data: { subject: v.subject, body: v.body, ctaLabel: v.ctaLabel, ctaUrl: v.ctaUrl, previewText: v.previewText, plainText: v.plainText, version: cur.version + 1, status: "DRAFT", approvedById: null, approvedAt: null, updatedById: s.uid, ...(cur.channel === "WHATSAPP" ? { providerStatus: "NOT_SUBMITTED" } : {}) } }),
+  ]);
+  await audit(s, "TEMPLATE_VERSION_RESTORED", "MessageTemplate", cur.id, { from: v.version, version: cur.version + 1 });
+  revalidatePath(`/admin/marketing/templates/${cur.id}`);
+  return { message: await m("restored") };
+}
+
 /** Sends the template, filled with sample values and marked TEST, to the signed-in staff member only. */
 export async function testTemplate(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("marketing:manage");
@@ -108,7 +131,7 @@ export async function testTemplate(_: FormState, fd: FormData): Promise<FormStat
   if (!emailConfigured() || !me?.email) return { error: await m("emailOff") };
   const sample = { first_name: "Asha", last_name: "Test", patient_id: "PAR-000000", website_url: appUrl(), order_reference: "ORD-TEST", appointment_date: "1 January 2027", support_email: "support@example.com", blog_title: "Sample article", unsubscribe_url: `${appUrl()}/unsubscribe/test` };
   const button = t.ctaUrl && t.ctaLabel ? { label: t.ctaLabel, url: fillVariables(t.ctaUrl, sample).text } : undefined;
-  const r = await sendEmail(me.email, centreMessage(`[TEST] ${fillVariables(t.subject, sample).text}`, fillVariables(t.body, sample).text, { button }, await emailLang(me.locale)), { tag: "template_test" });
+  const r = await sendEmail(me.email, centreMessage(`[TEST] ${fillVariables(t.subject, sample).text}`, fillVariables(t.body, sample).text, { button, preheader: fillVariables(t.previewText, sample).text, plainText: fillVariables(t.plainText, sample).text }, await emailLang(me.locale)), { tag: "template_test" });
   await audit(s, "TEMPLATE_TEST_SENT", "MessageTemplate", t.id, { ok: r.ok });
   return r.ok ? { message: await m("testSent", { email: me.email }) } : { error: r.error };
 }
@@ -129,7 +152,7 @@ export async function saveCampaign(_: FormState, fd: FormData): Promise<FormStat
   // The form's date-time field has no time zone: it is read as UTC, as the field's hint says.
   const scheduledAt = at ? new Date(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(at) ? `${at}:00Z` : at) : null;
   if (scheduledAt && (Number.isNaN(scheduledAt.getTime()) || scheduledAt < new Date(Date.now() - 60_000))) return { error: await m("when") };
-  const data = { name, type, channel: "EMAIL", templateId: tpl.id, templateVersion: tpl.version, segment: JSON.stringify(seg), scheduledAt, claims: claimWarnings(`${tpl.subject} ${tpl.body}`).join(", ") };
+  const data = { name, type, channel: "EMAIL", templateId: tpl.id, templateVersion: tpl.version, segment: JSON.stringify(seg), scheduledAt, claims: claimWarnings(`${tpl.subject} ${tpl.body} ${tpl.previewText} ${tpl.plainText}`).join(", ") };
   if (id) {
     const cur = await db.campaign.findUnique({ where: { id } });
     if (!cur || !["DRAFT", "REJECTED"].includes(cur.status)) return { error: await m("wrongStatus") };

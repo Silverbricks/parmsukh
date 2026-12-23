@@ -37,13 +37,13 @@ export function claimWarnings(text: string): string[] {
 }
 
 /** Problems that stop a template being saved (or approved). */
-export function templateProblems(t: { channel: string; purpose: string; subject: string; body: string; ctaUrl?: string | null }) {
+export function templateProblems(t: { channel: string; purpose: string; subject: string; body: string; ctaUrl?: string | null; previewText?: string | null; plainText?: string | null }) {
   const out: string[] = [];
   if (!(TEMPLATE_CHANNELS as readonly string[]).includes(t.channel)) out.push("channel");
   if (!(TEMPLATE_PURPOSES as readonly string[]).includes(t.purpose)) out.push("purpose");
   if (t.channel === "EMAIL" && t.subject.trim().length < 3) out.push("subject");
   if (t.body.trim().length < 3) out.push("body");
-  const bad = variableProblems(`${t.subject}\n${t.body}\n${t.ctaUrl ?? ""}`, allowedVariables(t.purpose));
+  const bad = variableProblems(`${t.subject}\n${t.body}\n${t.ctaUrl ?? ""}\n${t.previewText ?? ""}\n${t.plainText ?? ""}`, allowedVariables(t.purpose));
   if (bad.length) out.push(`variables:${bad.join(",")}`);
   if (t.purpose === "MARKETING" && t.channel === "EMAIL" && !/\{\{\s*unsubscribe_url\s*\}\}/.test(t.body)) out.push("unsubscribe");
   if (t.ctaUrl && !/^(https:\/\/|\/|\{\{\s*website_url\s*\}\})/.test(t.ctaUrl)) out.push("ctaUrl");

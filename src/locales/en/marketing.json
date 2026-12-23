@@ -44,7 +44,9 @@
   "body": "Message",
   "ctaLabel": "Button text (optional)",
   "ctaUrl": "Button address (optional)",
-  "email": "Email address"
+  "email": "Email address",
+  "previewText": "Preview line (shown in the inbox after the subject)",
+  "plainText": "Plain-text version (optional)"
  },
  "type": {
   "EMAIL": "Email",
@@ -188,7 +190,8 @@
   "note": "Add a short note for the author.",
   "email": "Enter a valid email address.",
   "suppressed": "Added to the suppression list.",
-  "variables": "Unknown or not allowed merge fields: {names}."
+  "variables": "Unknown or not allowed merge fields: {names}.",
+  "restored": "This version is restored as a new draft. It needs approving again before it can be sent."
  },
  "problem": {
   "channel": "Choose email or WhatsApp.",
@@ -226,5 +229,7 @@
  "auto": {
   "templateChanged": "Not sent: the template changed or was no longer approved at sending time.",
   "noAudience": "Not sent: nobody in this audience could be sent marketing at sending time."
- }
+ },
+ "restore": "Restore this version",
+ "plainTextHelp": "Leave empty to make it from the body. The button link and the unsubscribe line are added either way."
 }
