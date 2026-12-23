@@ -102,7 +102,7 @@ log "started; waiting for health"
 log "== 7. health"
 OK=0; for i in $(seq 1 36); do [ "$(code http://127.0.0.1:3150/api/health)" = 200 ] && { OK=1; break; }; sleep 5; done
 [ "$OK" = 1 ] || { docker logs --tail 40 parmsukh-parmsukh-1 2>&1 | grep -viE "key|secret|password|token" >> "$LOG"; fail "no healthy answer in 3 minutes: roll back (§6)"; }
-for p in / /conditions /treatments/ayurveda /treatments/herbal-care /find-care/practitioners /knowledge /anatomy /staff-login /login; do
+for p in / /health-library /treatments/ayurveda /treatments/herbal-care /find-care/practitioners /knowledge /anatomy /staff-login /login; do
   c="$(code "http://127.0.0.1:3150$p")"; log "  $c $p"; [ "$c" = 200 ] || fail "$p answered $c: roll back (§6)"
 done
 
