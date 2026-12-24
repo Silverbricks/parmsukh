@@ -19,6 +19,7 @@ const NAV: (NavItem & { perm: Permission; perms?: Permission[]; key?: string; gr
   { href: "/admin/cms", label: "CMS control centre", perm: "features:manage", group: "overview" },
   // Addendum AD phase 6: managed fixed pages and the central content search.
   { href: "/admin/cms/pages", label: "Managed pages", key: "cmsPages", perm: "content:edit", perms: ["content:edit", "content:review"], group: "website" },
+  { href: "/admin/cms/languages", label: "Language status", key: "cmsLanguages", perm: "admin:access", perms: ["content:edit", "content:review", "announcements:manage", "marketing:manage", "translations:edit"], group: "website" },
   { href: "/admin/cms/search", label: "Search all content", key: "cmsSearch", perm: "admin:access", perms: ["content:edit", "content:review", "products:manage", "media:manage", "site:manage", "marketing:manage", "announcements:manage"], group: "overview" },
   { href: "/admin/approvals", label: "Review queue", perm: "products:approve", group: "overview" },
   { href: "/admin/reports", label: "Reports & analytics", perm: "reports:view", group: "overview" },

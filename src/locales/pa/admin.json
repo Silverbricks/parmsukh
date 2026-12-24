@@ -46,7 +46,8 @@
     "support": "ਸਹਾਇਤਾ ਗੱਲਬਾਤ",
     "retention": "ਸਹਾਇਤਾ ਸੰਭਾਲ ਮਿਆਦ ਅਤੇ ਕਾਨੂੰਨੀ ਰੋਕ",
     "cmsPages": "ਪ੍ਰਬੰਧਿਤ ਪੰਨੇ",
-    "cmsSearch": "ਸਮੱਗਰੀ ਲੱਭੋ"
+    "cmsSearch": "ਸਮੱਗਰੀ ਲੱਭੋ",
+    "cmsLanguages": "ਭਾਸ਼ਾ ਸਥਿਤੀ"
   },
   "role": {
     "SUPER_ADMIN": "ਸੁਪਰ ਐਡਮਿਨ",

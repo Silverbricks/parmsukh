@@ -330,5 +330,54 @@
    "announcement": "Announcements",
    "page": "Managed pages"
   }
+ },
+ "lang": {
+  "title": "Language status",
+  "sub": "Every language of every kind of managed text, side by side. Editing stays on each kind's own page.",
+  "rule": "A translation is never shown until it is approved: until then visitors and recipients get the English. If the English changes after approval, the English shows again until the translation is updated.",
+  "state": {
+   "live": "Live",
+   "approved": "Approved",
+   "draft": "Draft",
+   "missing": "Not written",
+   "outdated": "English changed",
+   "ended": "Ended"
+  },
+  "means": {
+   "live": "shown now",
+   "approved": "approved, waiting for its time or ready to send",
+   "draft": "not approved: English is shown",
+   "missing": "English is used",
+   "outdated": "English is shown until updated",
+   "ended": "archived, withdrawn or expired"
+  },
+  "pages": "Managed pages",
+  "announcements": "Announcements (latest 30)",
+  "templates": "Marketing message templates",
+  "content": "Health and shop content",
+  "contentHelp": "Live translations up to date with the English, out of all items. Open a language to translate.",
+  "text": "Website, email and notification wording",
+  "textHelp": "Keys a person has checked, out of all keys, per area. Email and notification wording is listed first.",
+  "item": "Item",
+  "kind": "Kind",
+  "area": "Area",
+  "none": "Nothing yet.",
+  "base": "{n} (base)",
+  "ofTotal": "{n} of {total} live",
+  "reviewed": "{n} of {total} checked",
+  "nDraft": "{n} waiting for approval",
+  "nOutdated": "{n} English changed",
+  "nMissing": "{n} not written",
+  "entity": {
+   "condition": "Health conditions",
+   "library": "Remedy library",
+   "product": "Products",
+   "category": "Shop categories",
+   "article": "Articles",
+   "faq": "FAQs",
+   "kcategory": "Article categories",
+   "anatomy": "Anatomy pages",
+   "diagram": "Anatomy diagrams"
+  }
  }
 }
