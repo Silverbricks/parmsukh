@@ -47,7 +47,8 @@
     "retention": "सहायता संग्रहण अवधि और कानूनी रोक",
     "cmsPages": "प्रबंधित पेज",
     "cmsSearch": "सामग्री खोजें",
-    "cmsLanguages": "भाषा स्थिति"
+    "cmsLanguages": "भाषा स्थिति",
+    "deliveryAnalytics": "डिलीवरी विश्लेषण"
   },
   "role": {
     "SUPER_ADMIN": "सुपर एडमिन",

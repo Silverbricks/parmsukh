@@ -47,7 +47,8 @@
     "retention": "ਸਹਾਇਤਾ ਸੰਭਾਲ ਮਿਆਦ ਅਤੇ ਕਾਨੂੰਨੀ ਰੋਕ",
     "cmsPages": "ਪ੍ਰਬੰਧਿਤ ਪੰਨੇ",
     "cmsSearch": "ਸਮੱਗਰੀ ਲੱਭੋ",
-    "cmsLanguages": "ਭਾਸ਼ਾ ਸਥਿਤੀ"
+    "cmsLanguages": "ਭਾਸ਼ਾ ਸਥਿਤੀ",
+    "deliveryAnalytics": "ਡਿਲੀਵਰੀ ਵਿਸ਼ਲੇਸ਼ਣ"
   },
   "role": {
     "SUPER_ADMIN": "ਸੁਪਰ ਐਡਮਿਨ",

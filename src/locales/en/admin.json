@@ -47,7 +47,8 @@
     "retention": "Support retention & legal holds",
     "cmsPages": "Managed pages",
     "cmsSearch": "Search content",
-    "cmsLanguages": "Language status"
+    "cmsLanguages": "Language status",
+    "deliveryAnalytics": "Delivery analytics"
   },
   "role": {
     "SUPER_ADMIN": "Super Admin",
