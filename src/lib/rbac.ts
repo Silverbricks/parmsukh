@@ -20,6 +20,12 @@ export type Permission =
   | "urls:manage"
   // Member announcements are a Super Admin task.
   | "notifications:manage"
+  // Addendum AD P4: scheduled announcements (write, send for approval, approve someone else's, withdraw). Health wording also
+  // needs content:review. Separate from notifications:manage so Content Administrators gain announcements only.
+  | "announcements:manage"
+  // Addendum AD P5 (AD01): support conversations (health questions allowed, encrypted). Locked: Super Admin and Customer
+  // Support only; a Communication or Marketing role never opens them. Retention and legal hold are privacy:cases.
+  | "support:manage"
   // Verification Team: review practitioner documents and decide on verification, without managing the practitioner.
   | "practitioners:verify"
   // Release readiness 13 Dec 2026: exporting the audit log (a copy leaves the system): Super Admin and Platform Admin.
@@ -63,13 +69,13 @@ const ADMIN_ALL: Permission[] = [
   "translations:edit", "languages:manage", "private:manage", "private:identity", "urls:manage",
   "notifications:manage", "practitioners:verify", "audit:export", "content:publish", "site:manage", "seo:manage", "content:editAll",
   "stories:edit", "stories:source", "stories:privacy", "stories:clinical", "stories:publish", "privacy:cases", "privacy:incidents",
-  "comms:send", "marketing:manage", "marketing:approve", "media:manage", "content:editorial",
+  "comms:send", "marketing:manage", "marketing:approve", "media:manage", "content:editorial", "announcements:manage",
 ];
 
 export const ROLE_PERMISSIONS: Record<BuiltInRole, Permission[]> = {
-  SUPER_ADMIN: [...ADMIN_ALL, "roles:manage", "features:manage", "formulas:approve", "library:premium"],
+  SUPER_ADMIN: [...ADMIN_ALL, "roles:manage", "features:manage", "formulas:approve", "library:premium", "support:manage"],
   // Private enquiries are limited to the Super Admin and Enquiry Coordinators (least privilege, SRS §7).
-  DOCTOR_ADMIN: ADMIN_ALL.filter((p) => p !== "audit:view" && p !== "audit:export" && p !== "countries:manage" && p !== "languages:manage" && p !== "urls:manage" && p !== "seo:manage" && p !== "notifications:manage" && !p.startsWith("private:") && !p.startsWith("privacy:") && p !== "stories:source" && p !== "stories:privacy" && p !== "stories:publish"),
+  DOCTOR_ADMIN: ADMIN_ALL.filter((p) => p !== "audit:view" && p !== "audit:export" && p !== "countries:manage" && p !== "languages:manage" && p !== "urls:manage" && p !== "seo:manage" && p !== "notifications:manage" && p !== "announcements:manage" && !p.startsWith("private:") && !p.startsWith("privacy:") && p !== "stories:source" && p !== "stories:privacy" && p !== "stories:publish"),
   DOCTOR: ["doctor:panel"],
   RECEPTIONIST: ["admin:access", "appointments:manage", "patients:read", "patients:create", "comms:send"],
   STORE_MANAGER: ["admin:access", "products:manage"],
@@ -81,7 +87,7 @@ export const ROLE_PERMISSIONS: Record<BuiltInRole, Permission[]> = {
   // organisation settings, content workflows as an editor, reports, audit log viewing). Clinical governance limits: no
   // content:review (cannot approve clinical content), no patient records or registry, no private enquiries, and audit
   // records are read-only for everyone (no role can erase them).
-  PLATFORM_ADMIN: ["admin:access", "staff:manage", "clinic:manage", "doctors:manage", "practitioners:verify", "products:manage", "countries:manage", "languages:manage", "translations:edit", "urls:manage", "notifications:manage", "reports:view", "audit:view", "audit:export", "content:edit", "content:editAll", "site:manage", "seo:manage", "media:manage"],
+  PLATFORM_ADMIN: ["admin:access", "staff:manage", "clinic:manage", "doctors:manage", "practitioners:verify", "products:manage", "countries:manage", "languages:manage", "translations:edit", "urls:manage", "notifications:manage", "reports:view", "audit:view", "audit:export", "content:edit", "content:editAll", "site:manage", "seo:manage", "media:manage", "announcements:manage"],
   // Practitioner verification only: qualifications, registration and documents, requesting more evidence, and the
   // verification decision (approve, send back, escalate). No patients, clinical records, prescriptions or finance.
   VERIFICATION_TEAM: ["admin:access", "practitioners:verify"],
@@ -89,7 +95,7 @@ export const ROLE_PERMISSIONS: Record<BuiltInRole, Permission[]> = {
   // No patient stories: drafts are built from patients' (de-identified) accounts, so drafting stays with reviewers and content administrators.
   CONTENT_WRITER: ["admin:access", "content:edit"],
   // Content Administrator: runs content and site parts, publishes approved content; clinical approval stays with reviewers.
-  CONTENT_ADMIN: ["admin:access", "content:edit", "content:editAll", "content:publish", "site:manage", "translations:edit", "reports:view", "stories:edit", "stories:publish", "media:manage", "content:editorial"],
+  CONTENT_ADMIN: ["admin:access", "content:edit", "content:editAll", "content:publish", "site:manage", "translations:edit", "reports:view", "stories:edit", "stories:publish", "media:manage", "content:editorial", "announcements:manage"],
   // SEO Manager: web addresses, redirects and (Phase 4) the SEO manager; no content editing.
   SEO_MANAGER: ["admin:access", "urls:manage", "seo:manage", "reports:view"],
   // Privacy Officer (Phase 16): privacy cases and incidents, the story consent register and source records, privacy and
@@ -97,7 +103,7 @@ export const ROLE_PERMISSIONS: Record<BuiltInRole, Permission[]> = {
   PRIVACY_OFFICER: ["admin:access", "privacy:cases", "privacy:incidents", "stories:source", "stories:privacy", "audit:view"],
   // P2 (18 Dec 2026). Customer Support: finds a patient's registration details (never clinical records) and sends them
   // individual support messages; no staff accounts, marketing, orders management or clinical access.
-  CUSTOMER_SUPPORT: ["admin:access", "patients:read", "comms:send"],
+  CUSTOMER_SUPPORT: ["admin:access", "patients:read", "comms:send", "support:manage"],
   // Marketing Team: templates, campaigns, promotions and newsletter drafts with aggregate counts only. No patient registry,
   // no clinical data and no approving their own campaigns (marketing:approve stays with administrators).
   MARKETING_MANAGER: ["admin:access", "marketing:manage", "media:manage"],
@@ -106,7 +112,7 @@ export const ROLE_PERMISSIONS: Record<BuiltInRole, Permission[]> = {
 // ───────────── Roles editor (owner decision 18 Dec 2026: some permissions fixed, the rest editable, roles added or removed) ─────────────
 
 /** Every permission, in the order the editor lists them. */
-export const ALL_PERMISSIONS: Permission[] = [...ADMIN_ALL, "doctor:panel", "patient:portal", "roles:manage", "features:manage", "formulas:approve", "library:premium"];
+export const ALL_PERMISSIONS: Permission[] = [...ADMIN_ALL, "doctor:panel", "patient:portal", "roles:manage", "features:manage", "formulas:approve", "library:premium", "support:manage"];
 
 /**
  * Locked: never added to or removed from any role in the editor, and never held by a custom role. They stay exactly as the
@@ -117,7 +123,7 @@ export const ALL_PERMISSIONS: Permission[] = [...ADMIN_ALL, "doctor:panel", "pat
 export const LOCKED_PERMISSIONS: readonly Permission[] = [
   "patients:read", "patients:create", "patients:manage", "private:manage", "private:identity", "privacy:cases", "privacy:incidents",
   "stories:source", "stories:privacy", "stories:clinical", "content:review", "audit:view", "audit:export", "staff:manage", "roles:manage",
-  "countries:manage", "clinic:manage", "doctor:panel", "patient:portal", "features:manage",
+  "countries:manage", "clinic:manage", "doctor:panel", "patient:portal", "features:manage", "support:manage",
 ];
 export const EDITABLE_PERMISSIONS: Permission[] = ALL_PERMISSIONS.filter((p) => !LOCKED_PERMISSIONS.includes(p));
 /** Roles nobody edits: the Super Admin always holds everything; Practitioner and Patient are the two portals. */

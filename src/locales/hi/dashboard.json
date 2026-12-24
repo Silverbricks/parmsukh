@@ -20,7 +20,8 @@
   "privacy": "गोपनीयता और सेटिंग्स",
   "help": "सहायता और समर्थन",
   "privateEnquiries": "निजी पूछताछ",
-  "notifications": "सूचनाएँ"
+  "notifications": "सूचनाएँ",
+  "support": "सहायता"
  },
  "home": {
   "welcome": "स्वागत है, {name}",

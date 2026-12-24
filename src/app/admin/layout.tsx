@@ -15,11 +15,16 @@ const GROUPS = ["overview", "website", "store", "knowledge", "customers", "priva
 const NAV: (NavItem & { perm: Permission; perms?: Permission[]; key?: string; group: (typeof GROUPS)[number] })[] = [
   { href: "/admin", label: "Dashboard", exact: true, perm: "admin:access", group: "overview" },
   // Addendum AD P1: the Communication & Content Control Centre home (cards only for modules the role may open).
-  { href: "/admin/control-centre", label: "Control Centre", perm: "notifications:manage", perms: ["notifications:manage", "translations:edit", "comms:send", "features:manage", "content:edit", "site:manage", "marketing:manage"], group: "overview" },
+  { href: "/admin/control-centre", label: "Control Centre", perm: "notifications:manage", perms: ["notifications:manage", "announcements:manage", "translations:edit", "comms:send", "features:manage", "content:edit", "site:manage", "marketing:manage"], group: "overview" },
   { href: "/admin/cms", label: "CMS control centre", perm: "features:manage", group: "overview" },
+  // Addendum AD phase 6: managed fixed pages and the central content search.
+  { href: "/admin/cms/pages", label: "Managed pages", key: "cmsPages", perm: "content:edit", perms: ["content:edit", "content:review"], group: "website" },
+  { href: "/admin/cms/search", label: "Search all content", key: "cmsSearch", perm: "admin:access", perms: ["content:edit", "content:review", "products:manage", "media:manage", "site:manage", "marketing:manage", "announcements:manage"], group: "overview" },
   { href: "/admin/approvals", label: "Review queue", perm: "products:approve", group: "overview" },
   { href: "/admin/reports", label: "Reports & analytics", perm: "reports:view", group: "overview" },
   { href: "/admin/notifications", label: "Notifications", perm: "notifications:manage", group: "overview" },
+  // Addendum AD P4: scheduled announcements (clinical reviewers open it to approve health announcements).
+  { href: "/admin/announcements", label: "Announcements", perm: "announcements:manage", perms: ["announcements:manage", "content:review"], group: "overview" },
   { href: "/admin/homepage", label: "Homepage", perm: "site:manage", group: "website" },
   { href: "/admin/banners", label: "Banners & posters", perm: "site:manage", group: "website" },
   { href: "/admin/media", label: "Media library", perm: "media:manage", group: "website" },
@@ -36,6 +41,8 @@ const NAV: (NavItem & { perm: Permission; perms?: Permission[]; key?: string; gr
   { href: "/admin/health-library", label: "Health library & formulas", perm: "content:edit", perms: ["content:edit", "content:review", "formulas:approve", "library:premium"], group: "knowledge" },
   { href: "/admin/anatomy", label: "Anatomy & diagrams", perm: "content:edit", group: "knowledge" },
   { href: "/admin/patients", label: "Patient registry", perm: "patients:read", group: "customers" },
+  // Addendum AD P5: support conversations (encrypted; Super Admin and Customer Support only).
+  { href: "/admin/support", label: "Support conversations", perm: "support:manage", group: "customers" },
   { href: "/admin/appointments", label: "Appointments", perm: "appointments:manage", group: "customers" },
   { href: "/admin/enquiries", label: "Enquiries", perm: "appointments:manage", group: "customers" },
   { href: "/admin/private-enquiries", label: "Private enquiries", perm: "private:manage", group: "customers" },
@@ -45,6 +52,7 @@ const NAV: (NavItem & { perm: Permission; perms?: Permission[]; key?: string; gr
   { href: "/admin/stories", label: "Patient stories", perm: "stories:edit", perms: ["stories:edit", "stories:source", "stories:privacy", "stories:clinical", "stories:publish"], group: "privacy" },
   { href: "/admin/privacy", label: "Privacy Centre cases", perm: "privacy:cases", group: "privacy" },
   { href: "/admin/privacy/incidents", label: "Privacy incidents", perm: "privacy:incidents", group: "privacy" },
+  { href: "/admin/support/retention", label: "Support retention & legal holds", perm: "privacy:cases", group: "privacy" },
   { href: "/admin/practitioners", label: "Practitioners", perm: "doctors:manage", group: "practitioners" },
   { href: "/admin/practitioners?status=SUBMITTED", label: "Practitioner verification", perm: "practitioners:verify", key: "verification", group: "practitioners" },
   { href: "/admin/redirects", label: "Web addresses & redirects", perm: "urls:manage", group: "seo" },

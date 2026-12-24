@@ -113,7 +113,9 @@
     "reports:view": "Reports",
     "audit:view": "View the audit log",
     "audit:export": "Export the audit log",
-    "media:manage": "Media library: upload and manage website pictures"
+    "media:manage": "Media library: upload and manage website pictures",
+    "announcements:manage": "Scheduled announcements (write, approve others', withdraw)",
+    "support:manage": "Support conversations (encrypted; may contain health questions)"
   },
   "msg": {
     "label": "Enter a name of at least 3 characters.",

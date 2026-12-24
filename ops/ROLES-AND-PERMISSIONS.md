@@ -9,7 +9,7 @@ The matrix shows the **built-in defaults**. Since 18 Dec 2026 the Super Admin ca
 
 ## Matrix
 
-Regenerated 2026-12-18 with `npx tsx ops/roles-matrix.mts`.
+Regenerated 2026-12-23 with `npx tsx ops/roles-matrix.mts`.
 
 | Permission | Super Admin | Clinic Admin | Practitioner | Receptionist | Store Manager | Order Manager | Clinical / Content Reviewer | Enquiry Coordinator | Patient | Platform Admin | Verification Team | Content Writer | Content Administrator | SEO Manager | Privacy Officer | Customer Support | Marketing Team |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -53,7 +53,12 @@ Regenerated 2026-12-18 with `npx tsx ops/roles-matrix.mts`.
 | `marketing:approve` | ✓ | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `media:manage` | ✓ | ✓ |  |  |  |  | ✓ |  |  | ✓ |  |  | ✓ |  |  |  | ✓ |
 | `content:editorial` | ✓ | ✓ |  |  |  |  | ✓ |  |  |  |  |  | ✓ |  |  |  |  |
+| `announcements:manage` | ✓ |  |  |  |  |  |  |  |  | ✓ |  |  | ✓ |  |  |  |  |
 | `roles:manage` 🔒 | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `features:manage` 🔒 | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `formulas:approve` | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `library:premium` | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `support:manage` 🔒 | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ✓ |  |
 | `doctor:panel` 🔒 |  |  | ✓ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `patient:portal` 🔒 |  |  |  |  |  |  |  |  | ✓ |  |  |  |  |  |  |  |  |
 

@@ -10,6 +10,8 @@ import { db } from "./db";
  * registered on the DLT portal first, whichever provider is used; the English texts below are the ones to register.
  * Every attempt is logged (SmsDelivery) with a masked number, the outcome and the provider's id – never the text or a code.
  * Sending never throws: a provider outage cannot break a booking or an order.
+ * Addendum AD P3 (AD-N9, 23 Dec 2026): SMS stays switched off until the owner approves it separately. Provider keys alone
+ * send nothing: the server setting SMS_SENDING=on is also needed, and no admin screen can set it.
  */
 
 /** Message types, their variables and the text sent through Twilio (MSG91 uses its own approved template with ##var##). */
@@ -29,12 +31,20 @@ const env = (k: string) => process.env[k]?.trim() || undefined;
 const twilioReady = () => !!(env("TWILIO_ACCOUNT_SID") && env("TWILIO_AUTH_TOKEN") && (env("TWILIO_FROM") || env("TWILIO_MESSAGING_SERVICE_SID")));
 const msg91Ready = () => !!env("MSG91_AUTHKEY");
 
-/** The provider in use, or null when none is set up. */
-export function smsProvider(): SmsProvider | null {
+/** SMS switched on by the owner (server setting SMS_SENDING=on). */
+export const smsSendingOn = () => env("SMS_SENDING")?.toLowerCase() === "on";
+
+/** The provider whose keys are set, whether or not SMS is switched on (for the settings page). */
+export function smsConfiguredProvider(): SmsProvider | null {
   const chosen = env("SMS_PROVIDER")?.toLowerCase();
   if (chosen === "twilio") return twilioReady() ? "twilio" : null;
   if (chosen === "msg91") return msg91Ready() ? "msg91" : null;
   return twilioReady() ? "twilio" : msg91Ready() ? "msg91" : null;
+}
+
+/** The provider in use, or null when none is set up or SMS is switched off. */
+export function smsProvider(): SmsProvider | null {
+  return smsSendingOn() ? smsConfiguredProvider() : null;
 }
 export const smsConfigured = () => smsProvider() !== null;
 export const templateId = (t: SmsTemplate) => env(`MSG91_TEMPLATE_${t}`);
@@ -48,7 +58,7 @@ export function checkSmsConfig() {
   if (chosen && chosen !== "twilio" && chosen !== "msg91") problems.push(`SMS_PROVIDER must be twilio or msg91 (is "${chosen}")`);
   if (chosen === "twilio" && !twilioReady()) problems.push("SMS_PROVIDER is twilio but TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN and TWILIO_FROM (or TWILIO_MESSAGING_SERVICE_SID) are not all set");
   if (chosen === "msg91" && !msg91Ready()) problems.push("SMS_PROVIDER is msg91 but MSG91_AUTHKEY is not set");
-  if (smsProvider() === "msg91") for (const t of Object.keys(SMS_TEMPLATES) as SmsTemplate[]) if (!templateId(t)) problems.push(`MSG91_TEMPLATE_${t} is not set`);
+  if (smsConfiguredProvider() === "msg91") for (const t of Object.keys(SMS_TEMPLATES) as SmsTemplate[]) if (!templateId(t)) problems.push(`MSG91_TEMPLATE_${t} is not set`);
   return problems;
 }
 

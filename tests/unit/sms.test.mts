@@ -10,7 +10,8 @@ type Sms = { provider: string; id: string; to: string; body?: string; template?:
 const texts: Sms[] = [];
 const { url } = createTestDb("sms");
 const BASE = `http://127.0.0.1:${PORT}`;
-const TWILIO = { SMS_PROVIDER: "twilio", TWILIO_ACCOUNT_SID: FAKE_TWILIO.sid, TWILIO_AUTH_TOKEN: FAKE_TWILIO.token, TWILIO_FROM: "+15005550006", TWILIO_API_BASE: BASE };
+// SMS_SENDING=on: the owner's switch (Addendum AD P3); these tests are about sending once it is on.
+const TWILIO = { SMS_SENDING: "on", SMS_PROVIDER: "twilio", TWILIO_ACCOUNT_SID: FAKE_TWILIO.sid, TWILIO_AUTH_TOKEN: FAKE_TWILIO.token, TWILIO_FROM: "+15005550006", TWILIO_API_BASE: BASE };
 Object.assign(process.env, { DATABASE_URL: url, AUTH_SECRET: "test-secret-0123456789abcdef0123456789abcdef", DEV_SHOW_OTP: "false", ...TWILIO });
 
 const server = await startFakeResend(PORT, () => {}, (m: Sms) => texts.push(m));
@@ -35,6 +36,18 @@ const newUser = async () => { const mobile = newMobile(); return db.user.create(
 const lastCodeTo = (e164: string) => texts.filter((t) => t.to === e164).at(-1)?.body?.match(/^(\d{6}) is your PARMSUKH verification code/)?.[1];
 
 describe("SMS provider selection and settings", () => {
+  test("AD P3: provider keys alone send nothing until the owner's switch SMS_SENDING=on", () => withEnv({ SMS_SENDING: undefined }, async () => {
+    assert.equal(sms.smsSendingOn(), false);
+    assert.equal(sms.smsConfiguredProvider(), "twilio");
+    assert.equal(sms.smsProvider(), null);
+    assert.equal(sms.smsCanSend("OTP"), false);
+    const before = texts.length;
+    assert.deepEqual(await sms.sendSms("9876543210", "ORDER_PLACED", { number: "1" }), { ok: false, error: "SMS is not set up", notConfigured: true });
+    assert.equal(texts.length, before);
+    process.env.SMS_SENDING = "off";
+    assert.equal(sms.smsProvider(), null);
+  }));
+
   test("no settings: nothing is sent and nothing breaks", () => withEnv(NO_SMS, async () => {
     assert.equal(sms.smsProvider(), null);
     assert.equal(sms.smsCanSend("OTP"), false);

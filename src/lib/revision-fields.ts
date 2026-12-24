@@ -7,6 +7,8 @@
 export const REVISION_FIELDS = {
   KnowledgeArticle: ["title", "summary", "body", "seoTitle", "seoDescription", "references", "imageAlt", "facts", "related", "sort", "tags", "correctionNote"],
   KnowledgeFaq: ["question", "answer", "references", "articleSlug", "sort"],
+  // Addendum AD phase 6: managed fixed pages keep their whole working copy (every language) per version.
+  ManagedPage: ["textsJson"],
 } as const;
 
 export type RevisionEntity = keyof typeof REVISION_FIELDS;

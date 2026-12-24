@@ -54,6 +54,16 @@
    "EMAIL": "Email",
    "SMS": "Text (SMS)",
    "PUSH": "Push"
+  },
+  "views": "Notification views",
+  "inbox": "Inbox ({count} unread)",
+  "archived": "Archived ({count})",
+  "noneArchived": "Nothing archived.",
+  "archive": "Archive",
+  "unarchive": "Move back to inbox",
+  "priority": {
+   "CRITICAL": "Urgent",
+   "HIGH": "Important"
   }
  },
  "admin": {
@@ -150,5 +160,45 @@
    "FAILED": "Failed"
   },
   "retryNow": "Retry now"
+ },
+ "push": {
+  "title": "PARMSUKH",
+  "body": "You have a new notification. Open PARMSUKH to read it.",
+  "heading": "Browser notifications",
+  "intro": "Get a short alert on this device when something new arrives. The alert never shows the message itself or any health details. You can turn it off at any time.",
+  "notReady": "Browser notifications are not switched on for this website yet.",
+  "unsupported": "This browser cannot show notifications from websites.",
+  "blocked": "Notifications are blocked for this website in your browser settings. Allow them there first.",
+  "off": "Off on this device.",
+  "on": "On for this device.",
+  "turnOn": "Turn on for this device",
+  "turnOff": "Turn off for this device",
+  "working": "Please wait…",
+  "saved": "Browser notifications are on for this device.",
+  "removed": "Browser notifications are off for this device.",
+  "failed": "That did not work. Please try again.",
+  "invalid": "This browser's notification service is not supported.",
+  "tooMany": "You already have 10 devices. Remove one below first.",
+  "denied": "You did not allow notifications, so nothing was turned on.",
+  "added": "added",
+  "lastUsed": "last alert",
+  "remove": "Remove",
+  "device": {
+   "MOBILE": "Phone",
+   "TABLET": "Tablet",
+   "DESKTOP": "Computer"
+  }
+ },
+ "sms": {
+  "title": "SMS settings",
+  "sub": "Text messages stay switched off until the owner approves them separately.",
+  "status": "Status",
+  "on": "On",
+  "off": "Off",
+  "provider": "Provider keys set",
+  "none": "None",
+  "last30": "Last 30 days",
+  "counts": "{sent} sent, {failed} failed",
+  "approvalNote": "SMS cannot be switched on from this screen. It needs the owner's separate approval, then a server setting (SMS_SENDING=on) changed by the person who manages the server. India also requires the sender name and every message text to be registered (DLT) first."
  }
 }

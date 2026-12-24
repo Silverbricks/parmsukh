@@ -9,10 +9,12 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const { id } = await params;
   const notFound = () => NextResponse.json({ error: "Not found" }, { status: 404 });
   if (!isMediaId(id)) return notFound();
-  const a = await db.mediaAsset.findUnique({ where: { id }, select: { storedName: true, mime: true, version: true } });
+  const a = await db.mediaAsset.findUnique({ where: { id }, select: { storedName: true, mime: true, version: true, kind: true, originalName: true } });
   if (!a) return notFound();
   const etag = `"${id}-${a.version}"`;
-  const headers = { "Cache-Control": "public, max-age=300", ETag: etag, "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; img-src 'self'" };
+  // Public PDF documents (Addendum AD phase 6) are downloaded, never opened on this site, and sandboxed if they are.
+  const doc: Record<string, string> = a.kind === "DOCUMENT" ? { "Content-Disposition": `attachment; filename="${(a.originalName || "document.pdf").replace(/[^\w.\- ]/g, "_")}"` } : {};
+  const headers: Record<string, string> = { "Cache-Control": "public, max-age=300", ETag: etag, "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; img-src 'self'; sandbox", ...doc };
   if (req.headers.get("if-none-match") === etag) return new NextResponse(null, { status: 304, headers });
   const buf = await readUpload(a.storedName).catch(() => null);
   if (!buf) return notFound();

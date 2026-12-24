@@ -56,6 +56,8 @@ export async function replaceMedia(_: FormState, fd: FormData): Promise<FormStat
   if (fd.get("rights") !== "on") return { error: await m("rights") };
   const f = await storeMediaFile(fd.get("file") as File);
   if ("error" in f) return { error: await m(f.error) };
+  // A picture is replaced by a picture and a document by a document: pages showing it expect the same kind.
+  if (f.kind !== a.kind) { await removeUpload(f.storedName); return { error: await m("kindChanged") }; }
   // Only if nobody replaced it meanwhile; otherwise the new file is discarded.
   const r = await db.mediaAsset.updateMany({ where: { id, version: a.version }, data: { ...f, version: { increment: 1 }, updatedById: s.uid } });
   if (!r.count) { await removeUpload(f.storedName); return { error: await m("changed") }; }

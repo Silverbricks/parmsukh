@@ -20,7 +20,8 @@
   "privacy": "Privacy & Settings",
   "help": "Help & Support",
   "privateEnquiries": "Private enquiries",
-  "notifications": "Notifications"
+  "notifications": "Notifications",
+  "support": "Support"
  },
  "home": {
   "welcome": "Welcome, {name}",

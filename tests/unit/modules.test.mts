@@ -30,11 +30,15 @@ test("an address belongs to the module with the longest matching prefix, on whol
 });
 
 test("core, credential-only and not-yet-built modules cannot be switched, and are always Active", () => {
-  for (const k of ["home", "accounts", "legal", "about", "search", "practitioner-portal", "online-payments", "sms", "ai-assistant", "spiritual-protection", "emergency-services"]) {
+  for (const k of ["home", "accounts", "legal", "about", "search", "practitioner-portal", "online-payments", "sms", "ai-assistant"]) {
     assert.equal(switchable(mod(k)), false, k);
     assert.equal(gate(mod(k), st({ status: "INACTIVE" }), "GUEST"), null, k);
   }
   assert.equal(switchable(mod("anatomy")), true);
+  // Reinstated as managed pages (owner answer 22 Dec 2026, Addendum AD phase 6): now real addresses that can be switched.
+  for (const k of ["spiritual-protection", "emergency-services"]) assert.equal(switchable(mod(k)), true, k);
+  assert.equal(moduleForPath("/emergency-information")?.key, "emergency-services");
+  assert.equal(moduleForPath("/emergency-services"), null, "the removed directory stays removed");
 });
 
 test("statuses: only Active modules open for visitors; staff always see the page", () => {

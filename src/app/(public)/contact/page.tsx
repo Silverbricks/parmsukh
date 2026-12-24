@@ -3,6 +3,7 @@ import { CLINIC } from "@/lib/constants";
 import { getLocale, getT } from "@/i18n/server";
 import { Rich } from "@/i18n/rich";
 import { PrivacyPromise } from "@/components/privacy-note";
+import { ManagedPageBody } from "@/components/cms/managed-page-body";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata() {
@@ -18,6 +19,7 @@ export default async function Contact() {
   return (
     <div className="container-p max-w-3xl py-12">
       <h1 className="text-4xl font-semibold">{t("contact.heading")}</h1>
+      <ManagedPageBody pageKey="CONTACT" />
       <div className="card mt-6 space-y-2 text-sm">
         <div><b>{english ? settings.clinic_name ?? CLINIC.name : t("common.clinicName")}</b></div>
         <div>{english ? settings.clinic_address ?? CLINIC.address : t("common.address")}</div>

@@ -52,7 +52,8 @@ test("the control centre lists every module; core parts cannot be switched; othe
   await expect(page.getByTestId("module-status-anatomy")).toHaveText("Active");
   await expect(page.getByTestId("module-status-home")).toContainText("Always on");
   await expect(page.getByTestId("module-status-online-payments")).toContainText("Needs:");
-  await expect(page.getByTestId("module-status-spiritual-protection")).toHaveText("Not built yet");
+  // Reinstated as a managed page (Addendum AD phase 6): a real, switchable module now.
+  await expect(page.getByTestId("module-status-spiritual-protection")).toHaveText("Active");
   await expect(page.getByTestId("module-edit-home")).toHaveCount(0);
   await page.goto("/admin/cms/features/home");
   await expect(page.getByText("This page could not be found").or(page.getByRole("heading", { name: /not found/i }))).toBeVisible();

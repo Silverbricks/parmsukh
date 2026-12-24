@@ -1,6 +1,7 @@
 import { requirePatient } from "@/lib/auth";
 import { PanelShell } from "@/components/panel";
 import { getT } from "@/i18n/server";
+import { AnnouncementBar } from "@/components/announcements/announcement-bar";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +12,7 @@ const NAV = [
   { href: "/account", key: "dashboard", exact: true },
   { href: "/account/care", key: "care" },
   { href: "/account/notifications", key: "notifications" },
+  { href: "/account/support", key: "support" },
   { href: "/account/guidance", key: "guidance" },
   { href: "/account/health-library", key: "healthLibrary" },
   { href: "/account/private-enquiries", key: "privateEnquiries" },
@@ -36,6 +38,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const nav = NAV.map(({ key, ...n }) => ({ ...n, label: t(`dashboard.nav.${key}`) }));
   return (
     <PanelShell portal={t("dashboard.portal")} nav={nav} user={{ name: `${patient.firstName} ${patient.lastName}`.trim(), sub: patient.patientCode }}>
+      <AnnouncementBar where="account" />
       {children}
     </PanelShell>
   );

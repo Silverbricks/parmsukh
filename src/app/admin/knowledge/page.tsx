@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
+import { ActionForm } from "@/components/action-form";
+import { bulkArticleTransition } from "@/app/actions/knowledge";
 import { can } from "@/lib/rbac";
 import { Badge, Empty, PageHeader } from "@/components/ui";
 import { KnowledgeTabs, adminSystem } from "@/components/knowledge/admin-tabs";
@@ -10,6 +12,8 @@ import { KNOWLEDGE_STATUSES, needsEditorialReview } from "@/lib/knowledge";
 import { fmtDate } from "@/lib/format";
 import { LOCALES } from "@/i18n/config";
 import { getLocale, getT } from "@/i18n/server";
+
+const BULK = ["SUBMIT", "PUBLISH", "ARCHIVE", "RESTORE"] as const;
 
 export default async function AdminKnowledge({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; category?: string; system?: string }> }) {
   const s = await requirePermission("content:edit");
@@ -44,11 +48,18 @@ export default async function AdminKnowledge({ searchParams }: { searchParams: P
         <button className="btn-primary">{t("adminContent.common.filter")}</button>
       </form>
       {rows.length === 0 ? <Empty>{t("adminKnowledge.none")}</Empty> : (
-        <div className="card overflow-x-auto">
+        <ActionForm action={bulkArticleTransition} submit={t("adminKnowledge.bulk.apply")} submitClass="btn-secondary btn-sm" className="card space-y-3 overflow-x-auto" id="bulk-articles">
+          {/* Addendum AD phase 6: bulk actions run each article's own checks; approval is always one by one. */}
+          <div className="flex flex-wrap items-center gap-2 text-sm" data-testid="bulk-bar">
+            <label className="flex items-center gap-2"><span>{t("adminKnowledge.bulk.label")}</span>
+              <select className="input w-56" name="bulkAction" defaultValue=""><option value="">{t("adminKnowledge.bulk.choose")}</option>{BULK.map((a) => <option key={a} value={a}>{t(`adminKnowledge.action.${a}`)}</option>)}</select></label>
+            <span className="text-xs text-charcoal-600">{t("adminKnowledge.bulk.help")}</span>
+          </div>
           <table className="table" data-testid="knowledge-articles">
-            <thead><tr><th>{t("adminKnowledge.colTitle")}</th><th>{t("adminKnowledge.colCategory")}</th><th>{t("adminKnowledge.colStatus")}</th><th>{t("adminKnowledge.colReviewDue")}</th><th>{t("adminKnowledge.colUpdated")}</th><th /></tr></thead>
+            <thead><tr><th className="w-8"><span className="sr-only">{t("adminKnowledge.bulk.select")}</span></th><th>{t("adminKnowledge.colTitle")}</th><th>{t("adminKnowledge.colCategory")}</th><th>{t("adminKnowledge.colStatus")}</th><th>{t("adminKnowledge.colReviewDue")}</th><th>{t("adminKnowledge.colUpdated")}</th><th /></tr></thead>
             <tbody>{rows.map((a) => { const st = kStatus(a); return (
               <tr key={a.id}>
+                <td><input type="checkbox" name="ids" value={a.id} aria-label={t("adminKnowledge.bulk.selectOne", { title: a.title })} data-testid={`bulk-${a.slug}`} /></td>
                 <td>{a.title}<div className="text-xs text-charcoal-500">{articleHref(system, a)}</div></td>
                 <td className="text-xs">{a.category.name}</td>
                 <td><Badge s={KSTATUS_BADGE[st] ?? "PENDING"} text={kStatusLabel(t, st, system)} /></td>
@@ -57,7 +68,7 @@ export default async function AdminKnowledge({ searchParams }: { searchParams: P
                 <td className="whitespace-nowrap"><Link href={`/admin/knowledge/${a.id}`} className="text-forest-700 underline">{t("adminKnowledge.open")}</Link></td>
               </tr>); })}</tbody>
           </table>
-        </div>
+        </ActionForm>
       )}
     </div>
   );

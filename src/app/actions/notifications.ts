@@ -7,6 +7,8 @@ import { audit } from "@/lib/audit";
 import { clearNotificationRuleCache, notify } from "@/lib/notify";
 import { retryNotificationNow } from "@/lib/notification-retry";
 import { getT } from "@/i18n/server";
+import { headers } from "next/headers";
+import { removePushSubscriptionByEndpoint, savePushSubscription, type SaveResult, type SubscriptionInput } from "@/lib/push";
 import { NOTIFICATION_CATEGORIES, NOTIFICATION_CHANNELS, checkRule, ruleFromRow, type NotificationCategory } from "@/lib/notification-rules";
 
 type State = { error?: string; message?: string } | null;
@@ -21,8 +23,50 @@ export async function markNotificationRead(fd: FormData) {
 
 export async function markAllNotificationsRead() {
   const { session } = await requirePatient();
-  await db.notification.updateMany({ where: { userId: session.uid, channel: "IN_APP", readAt: null }, data: { readAt: new Date() } });
+  await db.notification.updateMany({ where: { userId: session.uid, channel: "IN_APP", readAt: null, archivedAt: null }, data: { readAt: new Date() } });
   revalidatePath("/account", "layout");
+}
+
+/** Addendum AD P3 (AD-N8): the member archives one of their own messages (it is also marked read), or brings it back. */
+export async function archiveNotification(fd: FormData) {
+  const { session } = await requirePatient();
+  const id = String(fd.get("id") ?? "");
+  const now = new Date();
+  if (fd.get("undo") === "1") await db.notification.updateMany({ where: { id, userId: session.uid, channel: "IN_APP", archivedAt: { not: null } }, data: { archivedAt: null } });
+  else {
+    await db.notification.updateMany({ where: { id, userId: session.uid, channel: "IN_APP", archivedAt: null, readAt: null }, data: { readAt: now } });
+    await db.notification.updateMany({ where: { id, userId: session.uid, channel: "IN_APP", archivedAt: null }, data: { archivedAt: now } });
+  }
+  revalidatePath("/account", "layout");
+}
+
+/**
+ * Addendum AD P3 (AD-N6): this browser's push subscription, sent by the opt-in button after the member allowed
+ * notifications. Only for the signed-in member; the subscription is encrypted before it is stored.
+ */
+export async function savePushDevice(sub: SubscriptionInput): Promise<SaveResult> {
+  const { session } = await requirePatient();
+  const ua = (await headers()).get("user-agent") ?? "";
+  const r = await savePushSubscription(session.uid, sub ?? {}, ua);
+  if (r === "saved") await audit(session, "PUSH_DEVICE_ADDED", "PushSubscription", session.uid);
+  revalidatePath("/account/notifications/settings");
+  return r;
+}
+
+/** Turns push off for this browser (by its endpoint). removePushDeviceById removes one listed device. */
+export async function removePushDevice(endpoint: string): Promise<boolean> {
+  const { session } = await requirePatient();
+  const n = await removePushSubscriptionByEndpoint(session.uid, String(endpoint ?? ""));
+  if (n) await audit(session, "PUSH_DEVICE_REMOVED", "PushSubscription", session.uid);
+  revalidatePath("/account/notifications/settings");
+  return n > 0;
+}
+
+export async function removePushDeviceById(fd: FormData) {
+  const { session } = await requirePatient();
+  const n = (await db.pushSubscription.deleteMany({ where: { id: String(fd.get("id") ?? ""), userId: session.uid } })).count;
+  if (n) await audit(session, "PUSH_DEVICE_REMOVED", "PushSubscription", session.uid);
+  revalidatePath("/account/notifications/settings");
 }
 
 /**

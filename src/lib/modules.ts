@@ -72,8 +72,10 @@ export const MODULES: ModuleDef[] = [
   { key: "online-payments", name: "Online payments", paths: [], admin: "/admin/payments", requires: "Live payment keys (Razorpay, Stripe or PayPal)" },
   { key: "sms", name: "Text messages", paths: [], requires: "SMS provider keys (Twilio or MSG91)" },
   { key: "ai-assistant", name: "AI writing assistant", paths: [], requires: "AI API key" },
-  { key: "spiritual-protection", name: "Spiritual protection", paths: [], planned: true },
-  { key: "emergency-services", name: "Emergency services information", paths: [], planned: true },
+  // Owner answer 22 Dec 2026, built in Addendum AD phase 6: managed pages, public only once a version is approved and
+  // published (they answer "not found" until then). The old Emergency Services directory stays removed (410 Gone).
+  { key: "spiritual-protection", name: "Spiritual protection", paths: ["/spiritual-protection"], admin: "/admin/cms/pages/SPIRITUAL_PROTECTION" },
+  { key: "emergency-services", name: "Emergency information", paths: ["/emergency-information"], admin: "/admin/cms/pages/EMERGENCY_INFORMATION" },
 ];
 
 export const moduleByKey = (key: string) => MODULES.find((m) => m.key === key);

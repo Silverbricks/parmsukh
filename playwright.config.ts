@@ -1,5 +1,6 @@
 import { defineConfig } from "@playwright/test";
 import path from "node:path";
+import crypto from "node:crypto";
 import { FAKE_PAY } from "./tests/helpers/fake-pay.mjs";
 
 // Browser tests run the production build against an isolated database and a local fake Resend API.
@@ -7,6 +8,10 @@ import { FAKE_PAY } from "./tests/helpers/fake-pay.mjs";
 const PORT = 3100, EMAIL_MODE_PORT = 3101, RESEND_PORT = 2632;
 const root = path.resolve("tmp-e2e");
 const dbUrl = `file:${path.join(root, "e2e.db").split(path.sep).join("/")}`;
+
+// Browser push (Addendum AD P3): a throwaway key pair made for each test run, and pushes go to the local stand-in only.
+const vapid = crypto.createECDH("prime256v1");
+vapid.generateKeys();
 
 // The site as tested: every server below runs it with these settings.
 const SERVER_ENV: Record<string, string> = {
@@ -19,7 +24,8 @@ const SERVER_ENV: Record<string, string> = {
   RESEND_API_KEY: "re_test_0123456789abcdef", RESEND_FROM_EMAIL: "Parmsukh <noreply@parmsukh.com>",
   RESEND_API_BASE: `http://127.0.0.1:${RESEND_PORT}`,
   // Text messages go to the same local stand-in (tests/helpers/fake-resend.mjs), as Twilio.
-  SMS_PROVIDER: "twilio", TWILIO_ACCOUNT_SID: "ACtest0000000000000000000000000000", TWILIO_AUTH_TOKEN: "twilio-test-token",
+  // SMS_SENDING=on is the owner's switch (Addendum AD P3); the tests exercise SMS against the local stand-in only.
+  SMS_SENDING: "on", SMS_PROVIDER: "twilio", TWILIO_ACCOUNT_SID: "ACtest0000000000000000000000000000", TWILIO_AUTH_TOKEN: "twilio-test-token",
   TWILIO_FROM: "+15005550006", TWILIO_API_BASE: `http://127.0.0.1:${RESEND_PORT}`,
   // Online payments: TEST keys against the local Razorpay/Stripe stand-ins (tests/helpers/fake-pay.mjs).
   PAYMENTS_ALLOW_TEST: "on", PAYMENT_EXPIRY_INTERVAL_MINUTES: "0",
@@ -31,10 +37,12 @@ const SERVER_ENV: Record<string, string> = {
   DEV_SHOW_OTP: "false",
   REMINDER_INTERVAL_MINUTES: "0",
   STORY_ENFORCE_INTERVAL_MINUTES: "0",
-  COMM_QUEUE_INTERVAL_MINUTES: "0", CAMPAIGN_INTERVAL_MINUTES: "0", COMM_SEND_GAP_MS: "0", NOTIFY_RETRY_INTERVAL_MINUTES: "0",
+  COMM_QUEUE_INTERVAL_MINUTES: "0", CAMPAIGN_INTERVAL_MINUTES: "0", COMM_SEND_GAP_MS: "0", NOTIFY_RETRY_INTERVAL_MINUTES: "0", ANNOUNCEMENT_INTERVAL_MINUTES: "0", SUPPORT_PURGE_INTERVAL_MINUTES: "0",
   STORAGE_DIR: path.join(root, "storage"),
   // Every test visitor shares one address; per-IP limits stay on but 100x looser (unit tests cover the limiter).
   RATE_LIMIT_MULTIPLIER: "100",
+  VAPID_PUBLIC_KEY: vapid.getPublicKey().toString("base64url"), VAPID_PRIVATE_KEY: vapid.getPrivateKey().toString("base64url"), VAPID_SUBJECT: "mailto:push-test@example.com",
+  PUSH_TEST_ENDPOINT_PREFIX: `http://127.0.0.1:${RESEND_PORT}/push/`,
 };
 
 export default defineConfig({

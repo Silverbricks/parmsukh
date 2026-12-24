@@ -179,6 +179,32 @@ async function transition(kind: "article" | "faq", fd: FormData): Promise<FormSt
 export async function articleTransition(_: FormState, fd: FormData) { return transition("article", fd); }
 export async function faqTransition(_: FormState, fd: FormData) { return transition("faq", fd); }
 
+/**
+ * Addendum AD phase 6: bulk actions on articles. Each one goes through exactly the same checks as its own button
+ * (transition above: permissions, author rules, required fields, the guarded update and its audit entry), so nothing is
+ * skipped. Approval is never offered in bulk: the clinical sign-off is always given article by article.
+ */
+const BULK_ARTICLE_ACTIONS = ["SUBMIT", "PUBLISH", "ARCHIVE", "RESTORE"] as const;
+export async function bulkArticleTransition(_: FormState, fd: FormData): Promise<FormState> {
+  const s = await requirePermission("content:edit");
+  const t = await getT();
+  const action = str(fd, "bulkAction");
+  const ids = [...new Set(fd.getAll("ids").map(String))].filter((x) => /^c[a-z0-9]{20,32}$/.test(x)).slice(0, 50);
+  if (!(BULK_ARTICLE_ACTIONS as readonly string[]).includes(action)) return { error: t("adminKnowledge.bulk.chooseAction") };
+  if (!ids.length) return { error: t("adminKnowledge.bulk.chooseItems") };
+  let done = 0;
+  const refused: string[] = [];
+  for (const id of ids) {
+    const one = new FormData();
+    one.set("id", id); one.set("action", action);
+    const r = await transition("article", one);
+    if (r && "error" in r && r.error) refused.push(r.error); else done++;
+  }
+  await audit(s, "KNOWLEDGE_BULK_ACTION", "KnowledgeArticle", undefined, { action, chosen: ids.length, done, refused: refused.length });
+  const msg = t("adminKnowledge.bulk.result", { done, refused: refused.length });
+  return refused.length ? { error: `${msg} ${[...new Set(refused)].slice(0, 3).join(" ")}` } : { message: msg };
+}
+
 export async function saveFaq(_: FormState, fd: FormData): Promise<FormState> {
   const s = await requirePermission("content:edit");
   const t = await getT();

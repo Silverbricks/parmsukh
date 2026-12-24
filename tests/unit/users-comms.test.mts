@@ -60,7 +60,7 @@ describe("rules", () => {
 
 describe("roles (least privilege)", () => {
   test("Customer Support: registry details and messages only", () => {
-    assert.deepEqual([...ROLE_PERMISSIONS.CUSTOMER_SUPPORT].sort(), ["admin:access", "comms:send", "patients:read"]);
+    assert.deepEqual([...ROLE_PERMISSIONS.CUSTOMER_SUPPORT].sort(), ["admin:access", "comms:send", "patients:read", "support:manage"]); // Addendum AD P5: gains support conversations
     for (const p of ["patients:manage", "staff:manage", "marketing:manage", "private:identity", "stories:source", "orders:manage"] as const) assert.equal(can("CUSTOMER_SUPPORT", p), false, p);
   });
   test("Marketing Team: no patient registry, cannot approve their own campaigns", () => {

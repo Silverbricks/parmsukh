@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { BadgeCheck, Scale, ShieldCheck } from "lucide-react";
 import { getT } from "@/i18n/server";
+import { ManagedPageBody } from "@/components/cms/managed-page-body";
+
+// The managed text (Admin › CMS › Pages, Addendum AD phase 6) can be published or scheduled at any time.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
   const t = await getT();
@@ -22,6 +26,7 @@ export default async function About() {
       <script dangerouslySetInnerHTML={{ __html: `(function(){var m=${JSON.stringify(MOVED_PARTS)};var to=m[location.hash];if(to)location.replace(to);})();` }} />
       <h1 className="text-4xl font-semibold">{t("about.title")}</h1>
       <p className="mt-4 text-charcoal-700">{t("about.intro", { address: t("common.address") })}</p>
+      <ManagedPageBody pageKey="ABOUT" />
       <ul className="mt-8 space-y-4" data-testid="about-parts">
         {parts.map(({ href, title, text, Icon }) => (
           <li key={href}>

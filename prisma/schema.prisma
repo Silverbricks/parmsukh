@@ -883,6 +883,7 @@ model Notification {
   failureReason     String? // short, addresses masked; never message text or codes
   locale            String?
   archivedAt        DateTime? // the member archived it in their notification centre (P3)
+  device            String? // PUSH rows (AD-N7): MOBILE | TABLET | DESKTOP, so a future app is one more channel
   createdAt         DateTime  @default(now())
 
   @@index([status, nextAttemptAt])
@@ -1384,11 +1385,55 @@ model Banner {
   startsAt    DateTime?
   endsAt      DateTime?
   active      Boolean   @default(true)
+  device      String    @default("BOTH") // BOTH | DESKTOP | MOBILE (Addendum AD phase 4)
   updatedById String?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
   @@index([placement, active])
+}
+
+// ── Announcements (Addendum AD phase 4, owner decision AD04) ─────────────────────────────────────────────────────────
+// Draft → In review → Approved (shown as Scheduled / Live / Expired by its dates) or Withdrawn. The author never approves
+// their own; health wording needs the clinical reviewer. Each translation is approved on its own (textsJson).
+model ScheduledAnnouncement {
+  id             String                 @id @default(cuid())
+  textsJson      String // { en: { heading, body, approved }, hi: …, pa: … }
+  health         Boolean                @default(false)
+  status         String                 @default("DRAFT")
+  device         String                 @default("BOTH")
+  frequency      String                 @default("ALWAYS") // ALWAYS | SESSION | ONCE (dismissal remembered in the browser)
+  href           String                 @default("")
+  linkLabel      String                 @default("")
+  startsAt       DateTime?
+  endsAt         DateTime?
+  inApp          Boolean                @default(false)
+  deliveredAt    DateTime?
+  deliveredCount Int                    @default(0)
+  authorId       String
+  approvedById   String?
+  approvedAt     DateTime?
+  rejectedReason String                 @default("")
+  withdrawnById  String?
+  withdrawnAt    DateTime?
+  withdrawReason String                 @default("")
+  createdAt      DateTime               @default(now())
+  updatedAt      DateTime               @updatedAt
+  audience       AnnouncementAudience?
+
+  @@index([status, startsAt])
+}
+
+/// Who an announcement is for: chosen by rule, never a list of people (AD-A5).
+model AnnouncementAudience {
+  id             String                @id @default(cuid())
+  announcementId String                @unique
+  announcement   ScheduledAnnouncement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+  level          String // EVERYONE | MEMBERS | GROUP
+  language       String?
+  country        String?
+  premium        Boolean               @default(false)
+  role           String?
 }
 
 // ── Private health enquiries (Men's Health SRS §5–§8) ───────────────────────────────────────────────────
@@ -1514,6 +1559,24 @@ model UserAddress {
 /**
  * Notification preferences: a row only when the user switched a category/channel off (or back on).
  */
+// Addendum AD P3 (owner decision AD03, 23 Dec 2026): browser push, opted in per member and per device. The endpoint is a
+// secret address that lets anyone push to that browser, so it and its keys are encrypted with the health-data key; the
+// hash finds a device again without decrypting. Removed when the member turns push off or the push service says it is gone.
+model PushSubscription {
+  id           String    @id @default(cuid())
+  userId       String
+  endpointHash String    @unique
+  endpointEnc  String
+  p256dhEnc    String
+  authEnc      String
+  deviceType   String // MOBILE | TABLET | DESKTOP
+  failures     Int       @default(0)
+  createdAt    DateTime  @default(now())
+  lastUsedAt   DateTime?
+
+  @@index([userId])
+}
+
 model NotificationPreference {
   userId    String
   category  String
@@ -2258,6 +2321,7 @@ model MediaAsset {
   title        String
   alt          String   @default("")
   tags         String   @default("") // ",tag one,tag two," (lower case, wrapped in commas for exact search)
+  kind         String   @default("IMAGE") // IMAGE | DOCUMENT (public PDF leaflets; Addendum AD phase 6)
   version      Int      @default(1)
   uploadedById String
   updatedById  String?
@@ -2265,4 +2329,81 @@ model MediaAsset {
   updatedAt    DateTime @updatedAt
 
   @@index([createdAt])
+}
+
+// ── Support conversations (Addendum AD phase 5, owner decision AD01) ────────────────────────────────────────────────
+// Health questions are allowed, so subject, bodies, attachments and file names are encrypted with HEALTH_DATA_KEY
+// (src/lib/secure-data.ts). Only the member and staff with support:manage see them; every staff opening is audited.
+// Closed conversations are deleted after the retention period (ClinicSetting support.retention_days, default 90) unless
+// on legal hold; the audit log keeps only the reference and dates. Never sent to an AI provider.
+model SupportConversation {
+  id              String           @id @default(cuid())
+  ref             String           @unique // SUP-XXXXXXX
+  userId          String
+  subjectEnc      String
+  status          String           @default("OPEN") // OPEN | PENDING | IN_PROGRESS | RESOLVED | CLOSED
+  assignedToId    String?
+  legalHold       Boolean          @default(false)
+  legalHoldReason String           @default("")
+  legalHoldById   String?
+  legalHoldAt     DateTime?
+  closedAt        DateTime?
+  lastActivityAt  DateTime         @default(now())
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  messages        SupportMessage[]
+
+  @@index([userId, lastActivityAt])
+  @@index([status, lastActivityAt])
+}
+
+model SupportMessage {
+  id             String              @id @default(cuid())
+  conversationId String
+  conversation   SupportConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  author         String // MEMBER | STAFF
+  authorUserId   String?
+  internal       Boolean             @default(false) // staff note: never shown to the member
+  bodyEnc        String
+  readAt         DateTime? // read by the other side
+  createdAt      DateTime            @default(now())
+  attachments    SupportAttachment[]
+
+  @@index([conversationId, createdAt])
+}
+
+model SupportAttachment {
+  id          String         @id @default(cuid())
+  messageId   String
+  message     SupportMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  storedName  String // encrypted file under STORAGE_DIR (<32 hex>.enc)
+  mime        String
+  size        Int
+  fileNameEnc String
+  createdAt   DateTime       @default(now())
+
+  @@index([messageId])
+}
+
+// ── Managed fixed pages (Addendum AD phase 6, AD-C1–C3) ─────────────────────────────────────────────────────────────
+// About, Contact, Spiritual Protection and Emergency information. textsJson is the working copy; publishedJson the version
+// the public sees (only approved languages), so editing never changes the live page until it is approved and published.
+// Earlier versions are kept in ContentRevision (entity "ManagedPage"). Rows start empty: no content is invented.
+model ManagedPage {
+  id            String    @id @default(cuid())
+  key           String    @unique // ABOUT | CONTACT | SPIRITUAL_PROTECTION | EMERGENCY_INFORMATION
+  status        String    @default("DRAFT") // DRAFT | IN_REVIEW | APPROVED | PUBLISHED | ARCHIVED
+  textsJson     String    @default("{}")
+  publishedJson String    @default("")
+  publishAt     DateTime?
+  version       Int       @default(1)
+  authorId      String?
+  reviewerId    String?
+  reviewedAt    DateTime?
+  reviewNote    String    @default("")
+  publishedById String?
+  publishedAt   DateTime?
+  updatedById   String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 }

@@ -30,9 +30,10 @@ const nextConfig = {
       { source: "/:path*", headers: common },
       ...noindex,
       // Every page except checkout: strict CSP and an isolated window. Checkout gets its own policy (Razorpay's
-      // script, frames and payment pop-ups) from middleware – see src/lib/csp.mjs.
+      // script, frames and payment pop-ups) from middleware – see src/lib/csp.mjs. Media files (/api/media/…) set their
+      // own, stricter policy in their route (nothing may run; PDFs sandboxed), which this rule would otherwise replace.
       {
-        source: "/((?!checkout|hi/checkout|pa/checkout).*)",
+        source: "/((?!checkout|hi/checkout|pa/checkout|api/media/).*)",
         headers: [{ key: "Content-Security-Policy", value: siteCsp(isProd) }, { key: "Cross-Origin-Opener-Policy", value: "same-origin" }, { key: "Permissions-Policy", value: SITE_PERMISSIONS }],
       },
     ];

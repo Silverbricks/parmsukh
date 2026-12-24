@@ -1,0 +1,111 @@
+{
+ "title": "Support",
+ "sub": "Write to the PARMSUKH support team about your account, orders, bookings or questions. Only you and the support team can read these messages.",
+ "new": "Start a conversation",
+ "send": "Send to support",
+ "back": "All conversations",
+ "reply": "Send reply",
+ "close": "Close this conversation",
+ "unread": "{n} new",
+ "you": "You",
+ "member": "Member",
+ "team": "PARMSUKH support",
+ "internal": "Internal note – the member never sees this",
+ "closedNote": "This conversation is closed. Start a new one if you need more help.",
+ "closedDeletion": "This conversation is closed. It will be deleted {days} days after it was closed. Start a new one if you need more help.",
+ "notice": {
+  "title": "This is not an emergency or medical service.",
+  "body": "Support messages are not a medical consultation and are not watched around the clock. You may ask health questions, but the team cannot diagnose or treat you here. Messages are stored encrypted and deleted after the retention period.",
+  "emergency": "In an emergency call your local emergency number (112 in India) or go to the nearest emergency department."
+ },
+ "f": {
+  "subject": "Subject",
+  "body": "Message",
+  "reply": "Your message",
+  "files": "Attachments (optional)",
+  "filesHint": "Up to {n} pictures (JPG, PNG, WEBP) or PDF files, 5 MB each. They are stored encrypted."
+ },
+ "status": {
+  "OPEN": "Open",
+  "PENDING": "Waiting for you",
+  "IN_PROGRESS": "In progress",
+  "RESOLVED": "Resolved",
+  "CLOSED": "Closed"
+ },
+ "notify": {
+  "subject": "You have a new reply from support",
+  "message": "There is a new reply in your support conversation {ref}. Sign in to your PARMSUKH account to read it.",
+  "staffSubject": "Support {ref}",
+  "memberReplied": "The member has replied.",
+  "assigned": "A support conversation was assigned to you."
+ },
+ "msg": {
+  "notReady": "Support messages are not available right now because secure storage is not set up. Please contact us by phone or email instead.",
+  "tooMany": "Too many messages in a short time. Please wait a little and try again.",
+  "failed": "The conversation could not be started. Please try again.",
+  "notFound": "That conversation could not be found.",
+  "closed": "This conversation is closed.",
+  "sent": "Sent.",
+  "started": "Your message is with the support team. You will be told here and by email when they reply.",
+  "closedByYou": "Closed. Thank you.",
+  "wrongStatus": "That change is not possible now.",
+  "noteSaved": "Internal note saved. The member does not see it.",
+  "replySent": "Reply sent. The member is told there is a new reply (the email does not contain your message).",
+  "statusSaved": "Status saved.",
+  "badAssignee": "That person cannot handle support conversations.",
+  "assigned": "Assignment saved.",
+  "reasonNeeded": "Give a short reason.",
+  "holdPlaced": "Legal hold placed. This conversation will not be deleted until the hold is lifted.",
+  "holdLifted": "Legal hold lifted. The normal retention period applies again.",
+  "retentionRange": "Choose a whole number of days between 30 and 3650.",
+  "retentionSaved": "Retention period saved.",
+  "problem": {
+   "subject": "Add a subject (at least 3 characters).",
+   "subjectLong": "The subject is too long (120 characters at most).",
+   "body": "Write a message or attach a file.",
+   "bodyLong": "The message is too long (4000 characters at most).",
+   "tooManyFiles": "Attach at most 3 files.",
+   "tooLarge": "A file is larger than 5 MB.",
+   "badType": "Only pictures (JPG, PNG, WEBP) and PDF files can be attached.",
+   "empty": "A file is empty."
+  }
+ },
+ "admin": {
+  "title": "Support conversations",
+  "sub": "Members' messages to support. Every opening is recorded in the audit log. Never copy messages into other tools or AI services.",
+  "active": "Active",
+  "mine": "Assigned to me",
+  "search": "Find reference",
+  "col": {
+   "ref": "Reference",
+   "subject": "Subject",
+   "status": "Status",
+   "assigned": "Assigned to",
+   "activity": "Last activity"
+  },
+  "unassigned": "Nobody",
+  "none": "No conversations here.",
+  "closedStaff": "This conversation is closed and read-only.",
+  "send": "Send",
+  "internal": "Internal note (the member never sees it, and is not told)",
+  "emailNote": "The member gets an in-app notice and an email saying only that there is a new reply. Your message is never in the email.",
+  "saveStatus": "Save status",
+  "assign": "Save assignment"
+ },
+ "retention": {
+  "title": "Support retention & legal holds",
+  "sub": "References, statuses and dates only. Message content is never shown here.",
+  "rule": "Closed conversations are deleted {days} days after closing, with their attachments. The audit log keeps only the reference and the dates. A legal hold stops deletion until it is lifted.",
+  "days": "Retention period after closing (days)",
+  "range": "Between {min} and {max} days. Agree any change with the privacy officer.",
+  "save": "Save retention period",
+  "deleted": "{n} conversation(s) deleted under the retention period so far.",
+  "deletes": "Deleted on",
+  "hold": "Legal hold",
+  "onHold": "Not deleted while on hold",
+  "whenClosed": "Counted from closing",
+  "lift": "Lift legal hold",
+  "place": "Place legal hold",
+  "reason": "Reason (recorded in the audit log)"
+ }
+}

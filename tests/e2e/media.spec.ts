@@ -26,7 +26,7 @@ test("Content Admin uploads a picture: refused if not a picture; otherwise resiz
   await form.getByLabel(/^Description for people/).fill("Rows of green herbs in a garden bed");
   await form.getByRole("checkbox").check();
   await form.getByRole("button", { name: "Upload" }).click();
-  await expect(form).toContainText("Only JPG, PNG or WEBP pictures can be uploaded.");
+  await expect(form).toContainText("Only JPG, PNG or WEBP pictures, or PDF documents, can be uploaded.");
   expect(await db.mediaAsset.count({ where: { title: TITLE } })).toBe(0);
 
   const photo = await colour(3000, 1000, 150).jpeg({ quality: 95 }).withExif({ IFD0: { Make: "TestCam" }, IFD3: { GPSLatitudeRef: "N", GPSLatitude: "30/1 54/1 0/1" } }).toBuffer();
@@ -43,6 +43,8 @@ test("Content Admin uploads a picture: refused if not a picture; otherwise resiz
   expect(res.status()).toBe(200);
   expect(res.headers()["content-type"]).toBe("image/jpeg");
   expect(res.headers()["x-content-type-options"]).toBe("nosniff");
+  // The media route's own policy (nothing may run), not the site-wide page policy.
+  expect(res.headers()["content-security-policy"]).toBe("default-src 'none'; img-src 'self'; sandbox");
   const meta = await sharp(Buffer.from(await res.body())).metadata();
   expect([meta.width, meta.height, meta.exif]).toEqual([2400, 800, undefined]);
   expect(await db.auditLog.count({ where: { action: "MEDIA_UPLOADED", entityId: assetId } })).toBe(1);

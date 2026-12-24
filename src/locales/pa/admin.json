@@ -41,7 +41,12 @@
     "account": "ਮੇਰਾ ਖਾਤਾ",
     "cms": "ਸੀਐਮਐਸ ਕੰਟਰੋਲ ਕੇਂਦਰ",
     "features": "ਫੀਚਰ ਕੰਟਰੋਲ",
-    "control-centre": "ਕੰਟਰੋਲ ਕੇਂਦਰ"
+    "control-centre": "ਕੰਟਰੋਲ ਕੇਂਦਰ",
+    "announcements": "ਐਲਾਨ",
+    "support": "ਸਹਾਇਤਾ ਗੱਲਬਾਤ",
+    "retention": "ਸਹਾਇਤਾ ਸੰਭਾਲ ਮਿਆਦ ਅਤੇ ਕਾਨੂੰਨੀ ਰੋਕ",
+    "cmsPages": "ਪ੍ਰਬੰਧਿਤ ਪੰਨੇ",
+    "cmsSearch": "ਸਮੱਗਰੀ ਲੱਭੋ"
   },
   "role": {
     "SUPER_ADMIN": "ਸੁਪਰ ਐਡਮਿਨ",

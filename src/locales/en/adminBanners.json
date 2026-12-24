@@ -34,7 +34,8 @@
   "imageAlt": "Image description",
   "startsAt": "Show from",
   "endsAt": "Show until",
-  "active": "Active"
+  "active": "Active",
+  "device": "Devices"
  },
  "err": {
   "heading": "Add a heading.",
@@ -46,5 +47,10 @@
   "alt": "Describe the image for people who cannot see it.",
   "image": "The image must be a JPG, PNG or WebP file under the size limit.",
   "notFound": "That banner no longer exists."
+ },
+ "device": {
+  "BOTH": "Desktop and mobile",
+  "DESKTOP": "Desktop only",
+  "MOBILE": "Mobile only"
  }
 }

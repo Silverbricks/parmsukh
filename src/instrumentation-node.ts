@@ -139,3 +139,27 @@ if (Number.isFinite(campaignMinutes) && campaignMinutes > 0) {
   setTimeout(run, 90_000).unref?.();
   setInterval(run, campaignMinutes * 60_000).unref?.();
 }
+
+// Addendum AD P4: approved members and group announcements send their in-app notification once when they go live (each
+// claimed first, so it is never sent twice). ANNOUNCEMENT_INTERVAL_MINUTES=0 turns it off (the browser tests). Counts only.
+const announceMinutes = Number(process.env.ANNOUNCEMENT_INTERVAL_MINUTES?.trim() || 1);
+if (Number.isFinite(announceMinutes) && announceMinutes > 0) {
+  const run = () => import("./lib/announcements").then((m) => m.deliverDueAnnouncements()).then(
+    (r) => { if (r.announcements) console.log(`[announcements] ${r.announcements} announcement(s) delivered to ${r.people} member(s).`); },
+    (e) => console.error(`[announcements] Delivery run failed: ${(e as Error).name}`),
+  );
+  setTimeout(run, 80_000).unref?.();
+  setInterval(run, announceMinutes * 60_000).unref?.();
+}
+
+// Addendum AD P5 (AD-M8): closed support conversations past the retention period (default 90 days) are deleted, unless on
+// legal hold; the audit log keeps only the reference and dates. Every 6 hours; SUPPORT_PURGE_INTERVAL_MINUTES=0 turns it off.
+const supportMinutes = Number(process.env.SUPPORT_PURGE_INTERVAL_MINUTES?.trim() || 360);
+if (Number.isFinite(supportMinutes) && supportMinutes > 0) {
+  const run = () => import("./lib/support").then((m) => m.purgeExpiredSupport()).then(
+    (r) => { if (r.deleted) console.log(`[support] Deleted ${r.deleted} closed conversation(s) past the ${r.retentionDays}-day retention period.`); },
+    (e) => console.error(`[support] Retention run failed: ${(e as Error).name}`),
+  );
+  setTimeout(run, 100_000).unref?.();
+  setInterval(run, supportMinutes * 60_000).unref?.();
+}

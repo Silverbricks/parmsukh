@@ -214,5 +214,121 @@
   "alertNotLive": "{n} modules are not live for visitors.",
   "alertReview": "{n} pages are waiting for review.",
   "inventory": "Website inventory"
+ },
+ "pages": {
+  "title": "Managed pages",
+  "sub": "About, Contact, Spiritual Protection and Emergency information, edited here and published only after review.",
+  "rules": "Draft → In review → Approved → Published (now or at a set time) → Archived. Saving changes the working copy only: the public keeps the last published version until a new one is approved and published. The author never approves their own page. Emergency information needs a clinical reviewer. Each translation is approved on its own; until then visitors see English. Every earlier version is kept and can be restored.",
+  "col": {
+   "page": "Page",
+   "status": "Status",
+   "live": "On the site"
+  },
+  "key": {
+   "ABOUT": "About",
+   "CONTACT": "Contact",
+   "SPIRITUAL_PROTECTION": "Spiritual Protection",
+   "EMERGENCY_INFORMATION": "Emergency information"
+  },
+  "health": "health page: clinical approval",
+  "status": {
+   "EMPTY": "Not started",
+   "DRAFT": "Draft",
+   "IN_REVIEW": "In review",
+   "APPROVED": "Approved",
+   "PUBLISHED": "Published",
+   "ARCHIVED": "Archived"
+  },
+  "liveSince": "Live since {when}",
+  "scheduled": "Goes live on {when}",
+  "notLive": "Not on the site",
+  "liveNow": "A published version is on the site now.",
+  "lang": {
+   "live": "Published",
+   "approved": "Approved",
+   "draft": "Draft",
+   "missing": "—"
+  },
+  "back": "All managed pages",
+  "healthRule": "This is a health page: only a clinical reviewer can approve it, and it is published only after that approval. PARMSUKH does not write its content.",
+  "empty": "Nothing has been written for this page yet. Until a version is published, its address answers \"not found\".",
+  "sentBack": "Sent back by the reviewer: {note}",
+  "action": {
+   "SUBMIT": "Send for review",
+   "APPROVE": "Approve",
+   "REJECT": "Send back to the author",
+   "PUBLISH": "Publish",
+   "ARCHIVE": "Archive (take off the site)",
+   "RESTORE": "Restore as draft"
+  },
+  "approveLang": "The {lang} translation is checked and approved",
+  "publishAt": "Publish at (India time, optional)",
+  "publishAtHint": "Leave empty to publish now.",
+  "note": "Note for the author",
+  "published": "Published version (English)",
+  "edit": "Working copy",
+  "format": "Plain text. A blank line starts a new paragraph, \"## \" starts a heading and \"- \" a list item. No HTML.",
+  "save": "Save working copy",
+  "f": {
+   "title": "Title",
+   "body": "Text"
+  },
+  "versionLine": "Version {v} · {when} · {who}",
+  "restoreMark": "restore",
+  "restore": "Restore this version",
+  "msg": {
+   "notFound": "That page could not be found.",
+   "archived": "This page is archived. Restore it as a draft first.",
+   "noChanges": "Nothing changed.",
+   "saved": "Saved.",
+   "savedBackToDraft": "Saved. It is back in Draft and needs review again; the published version stays on the site meanwhile.",
+   "reasonNeeded": "Write a short note for the author.",
+   "dates": "Check the publishing time.",
+   "changed": "The page changed while you were looking at it. Open it again.",
+   "restored": "That version is back as the working copy (Draft).",
+   "done": {
+    "SUBMIT": "Sent for review.",
+    "APPROVE": "Approved. A publisher can now put it on the site.",
+    "REJECT": "Sent back to the author.",
+    "PUBLISH": "Published.",
+    "ARCHIVE": "Archived: it is off the site.",
+    "RESTORE": "Restored as a draft."
+   },
+   "problem": {
+    "title": "Add an English title.",
+    "body": "Add the English text (at least 20 characters).",
+    "language": "Unknown language.",
+    "titleLong": "A title is too long (120 characters at most).",
+    "bodyLong": "A text is too long.",
+    "unknownAction": "Unknown step.",
+    "wrongStatus": "That step is not possible in the page's current state.",
+    "noPermission": "You cannot change managed pages.",
+    "clinicalOnly": "This is a health page: only a clinical reviewer can approve it.",
+    "reviewerOnly": "Only a reviewer can approve or send back.",
+    "ownWork": "You wrote this version, so someone else must approve it.",
+    "publisherOnly": "Only a publisher can publish, archive or restore."
+   }
+  }
+ },
+ "search": {
+  "title": "Search all content",
+  "sub": "Titles and names across the content you can manage. Member records, support conversations and enquiries are never searched here.",
+  "placeholder": "At least 2 letters",
+  "go": "Search",
+  "scope": "Searching: {kinds}",
+  "count": "{n} result(s)",
+  "kind": {
+   "article": "Articles",
+   "faq": "FAQs",
+   "condition": "Conditions",
+   "library": "Remedy library",
+   "anatomy": "Anatomy",
+   "product": "Products",
+   "media": "Media",
+   "banner": "Banners",
+   "template": "Marketing templates",
+   "announcement": "Announcements",
+   "page": "Managed pages"
+  }
  }
 }

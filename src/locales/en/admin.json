@@ -41,7 +41,12 @@
     "account": "My account",
     "cms": "CMS control centre",
     "features": "Feature control",
-    "control-centre": "Control Centre"
+    "control-centre": "Control Centre",
+    "announcements": "Announcements",
+    "support": "Support conversations",
+    "retention": "Support retention & legal holds",
+    "cmsPages": "Managed pages",
+    "cmsSearch": "Search content"
   },
   "role": {
     "SUPER_ADMIN": "Super Admin",

@@ -21,11 +21,13 @@ export default async function ControlCentrePage() {
   const week = new Date(Date.now() - 7 * 864e5);
   const cards: Card[] = [
     {
-      key: "notifications", perms: ["notifications:manage"],
+      key: "notifications", perms: ["notifications:manage", "announcements:manage"],
       links: [
-        { href: "/admin/notifications", perm: "notifications:manage", label: t("controlCentre.link.announcements") },
+        { href: "/admin/announcements", perm: "announcements:manage", label: t("announcements.title") },
+        { href: "/admin/notifications", perm: "notifications:manage", label: t("notifications.admin.notifTitle") },
         { href: "/admin/notifications/rules", perm: "notifications:manage", label: t("notifications.rules.title") },
         { href: "/admin/notifications/history", perm: "notifications:manage", label: t("notifications.history.title") },
+        { href: "/admin/notifications/sms", perm: "notifications:manage", label: t("notifications.sms.title") },
       ],
       facts: async () => [t("controlCentre.fact.failedNotifications", { count: await db.notification.count({ where: { status: "FAILED" } }) })],
     },

@@ -35,7 +35,7 @@ export async function saveBanner(_: FormState, fd: FormData): Promise<FormState>
   const data = {
     placement, locale: isLocale(locale) ? locale : "", heading: str(fd, "heading").slice(0, 120), description: str(fd, "description").slice(0, 300),
     buttonLabel: str(fd, "buttonLabel").slice(0, 40), href, imageAlt: str(fd, "imageAlt").slice(0, 200),
-    sort: Math.max(0, Math.min(999, Math.round(Number(str(fd, "sort")) || 0))), startsAt, endsAt, active: fd.get("active") === "on", updatedById: s.uid,
+    sort: Math.max(0, Math.min(999, Math.round(Number(str(fd, "sort")) || 0))), startsAt, endsAt, active: fd.get("active") === "on", device: ["DESKTOP", "MOBILE"].includes(str(fd, "device")) ? str(fd, "device") : "BOTH", updatedById: s.uid,
   };
   if (!data.heading) return { error: t("adminBanners.err.heading") };
   if (data.buttonLabel && !data.href) return { error: t("adminBanners.err.buttonLink") };

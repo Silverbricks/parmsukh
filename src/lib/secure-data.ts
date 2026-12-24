@@ -55,6 +55,13 @@ export function emailLookupHash(email: string) {
   return createHmac("sha256", key).update(`email:${email.trim().toLowerCase()}`).digest("hex");
 }
 
+/** Keyed one-way lookup value for any secret identifier (Addendum AD P3: a push subscription's address). */
+export function lookupHash(kind: string, value: string) {
+  const key = keyBytes();
+  if (!key) throw new Error("HEALTH_DATA_KEY is not set");
+  return createHmac("sha256", key).update(`${kind}:${value}`).digest("hex");
+}
+
 const FILE_MAGIC = Buffer.from("PSF1");
 /** Encrypts a file (AES-256-GCM): "PSF1" + 12-byte IV + 16-byte tag + data. Used for patient clinical documents. */
 export function sealBytes(plain: Buffer): Buffer {

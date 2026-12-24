@@ -7,11 +7,11 @@ import type { T } from "@/i18n/format";
  */
 export const PERMISSION_GROUPS: { key: string; perms: Permission[] }[] = [
   { key: "portal", perms: ["admin:access", "doctor:panel", "patient:portal"] },
-  { key: "patients", perms: ["patients:read", "patients:create", "patients:manage", "appointments:manage", "comms:send"] },
+  { key: "patients", perms: ["patients:read", "patients:create", "patients:manage", "appointments:manage", "comms:send", "support:manage"] },
   { key: "privacy", perms: ["private:manage", "private:identity", "privacy:cases", "privacy:incidents", "stories:source", "stories:privacy", "stories:clinical", "stories:edit", "stories:publish"] },
   { key: "content", perms: ["content:edit", "content:editAll", "content:editorial", "content:review", "content:publish", "site:manage", "translations:edit", "languages:manage", "seo:manage", "urls:manage", "media:manage", "formulas:approve", "library:premium"] },
   { key: "store", perms: ["products:manage", "products:approve", "orders:manage", "countries:manage"] },
-  { key: "marketing", perms: ["marketing:manage", "marketing:approve", "notifications:manage"] },
+  { key: "marketing", perms: ["marketing:manage", "marketing:approve", "notifications:manage", "announcements:manage"] },
   { key: "practitioners", perms: ["doctors:manage", "practitioners:verify"] },
   { key: "administration", perms: ["clinic:manage", "staff:manage", "roles:manage", "features:manage", "reports:view", "audit:view", "audit:export"] },
 ];

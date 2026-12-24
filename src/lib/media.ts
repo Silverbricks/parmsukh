@@ -1,8 +1,8 @@
 import "server-only";
 import sharp from "sharp";
 import { db } from "./db";
-import { sniff, storeCheckedBuffer } from "./files";
-import { MEDIA_MAX_BYTES, MEDIA_MAX_EDGE, MEDIA_TYPES, mediaPath } from "./media-rules";
+import { sniff, storeCheckedBuffer, storePublicPdf } from "./files";
+import { MEDIA_MAX_BYTES, MEDIA_MAX_EDGE, MEDIA_TYPES, mediaPath, pdfProblem } from "./media-rules";
 
 /**
  * Media library processing and usage (master command phase 4, 18 Dec 2026).
@@ -28,14 +28,25 @@ export async function processImage(raw: Buffer): Promise<Processed | { error: "t
   }
 }
 
-export async function storeMediaFile(file: File) {
+export type StoredMedia = { storedName: string; mime: string; kind: "IMAGE" | "DOCUMENT"; size: number; originalSize: number; width: number; height: number; originalName: string };
+export type MediaFileError = "broken" | "size" | "type" | "pdfActive" | "pdfPacked";
+
+export async function storeMediaFile(file: File): Promise<StoredMedia | { error: MediaFileError }> {
   if (!file || !file.size) return { error: "broken" as const };
   if (file.size > MEDIA_MAX_BYTES) return { error: "size" as const };
   const raw = Buffer.from(await file.arrayBuffer());
+  const originalName = file.name.replace(/[^\p{L}\p{N}.\- ]/gu, "_").slice(0, 120);
+  // Addendum AD phase 6: public PDF documents, screened for active content and stored as uploaded.
+  if (sniff(raw) === "application/pdf") {
+    const problem = pdfProblem(raw);
+    if (problem) return { error: problem === "active" ? "pdfActive" as const : problem === "packed" ? "pdfPacked" as const : "broken" as const };
+    const storedName = await storePublicPdf(raw);
+    return { storedName, mime: "application/pdf", kind: "DOCUMENT" as const, size: raw.length, originalSize: raw.length, width: 0, height: 0, originalName };
+  }
   const r = await processImage(raw);
   if ("error" in r) return r;
   const storedName = await storeCheckedBuffer(r.buf, r.mime);
-  return { storedName, mime: r.mime, size: r.buf.length, originalSize: raw.length, width: r.width, height: r.height, originalName: file.name.replace(/[^\p{L}\p{N}.\- ]/gu, "_").slice(0, 120) };
+  return { storedName, mime: r.mime, kind: "IMAGE" as const, size: r.buf.length, originalSize: raw.length, width: r.width, height: r.height, originalName };
 }
 
 export type MediaUse = { kind: string; label: string; href: string | null };
@@ -79,11 +90,11 @@ export async function mediaUsage(id: string): Promise<MediaUse[]> {
 
 /** Library pictures for a picker: [id, "title (width×height)"], newest first. */
 export async function mediaOptions(): Promise<[string, string][]> {
-  const rows = await db.mediaAsset.findMany({ orderBy: { createdAt: "desc" }, take: 500, select: { id: true, title: true, width: true, height: true } });
+  const rows = await db.mediaAsset.findMany({ where: { kind: "IMAGE" }, orderBy: { createdAt: "desc" }, take: 500, select: { id: true, title: true, width: true, height: true } });
   return rows.map((r) => [r.id, `${r.title} (${r.width}×${r.height})`]);
 }
 
 /** A picture to show publicly, only if it still exists (an older reference never renders a broken image). */
 export async function mediaPicture(id: string | null | undefined) {
-  return id ? db.mediaAsset.findUnique({ where: { id }, select: { id: true, version: true, alt: true } }) : null;
+  return id ? db.mediaAsset.findFirst({ where: { id, kind: "IMAGE" }, select: { id: true, version: true, alt: true } }) : null;
 }

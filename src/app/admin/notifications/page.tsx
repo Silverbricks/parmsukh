@@ -18,7 +18,7 @@ export default async function AdminNotifications() {
   return (
     <div className="space-y-6">
       <PageHeader title={t("notifications.admin.notifTitle")} sub={t("notifications.admin.notifSub")}
-        actions={<div className="flex flex-wrap gap-2"><Link href="/admin/notifications/rules" className="btn-secondary">{t("notifications.rules.title")}</Link><Link href="/admin/notifications/history" className="btn-secondary">{t("notifications.history.title")}</Link></div>} />
+        actions={<div className="flex flex-wrap gap-2"><Link href="/admin/announcements" className="btn-secondary">{t("announcements.title")}</Link><Link href="/admin/notifications/rules" className="btn-secondary">{t("notifications.rules.title")}</Link><Link href="/admin/notifications/history" className="btn-secondary">{t("notifications.history.title")}</Link><Link href="/admin/notifications/sms" className="btn-secondary">{t("notifications.sms.title")}</Link></div>} />
       <Notice tone="warn">{t("notifications.admin.notifRule")}</Notice>
       <div className="card">
         <h2 className="section-title">{t("notifications.admin.announce")}</h2>

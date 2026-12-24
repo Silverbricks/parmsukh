@@ -11,7 +11,7 @@ import type { T } from "@/i18n/format";
 export const dynamic = "force-dynamic";
 const toLocalInput = (d: Date | null) => (d ? new Date(d.getTime() + 330 * 60000).toISOString().slice(0, 16) : "");
 
-type B = { id: string; placement: string; locale: string; heading: string; description: string; buttonLabel: string; href: string; imageFile: string | null; imageAlt: string; sort: number; startsAt: Date | null; endsAt: Date | null; active: boolean };
+type B = { id: string; placement: string; locale: string; heading: string; description: string; buttonLabel: string; href: string; imageFile: string | null; imageAlt: string; sort: number; startsAt: Date | null; endsAt: Date | null; active: boolean; device: string };
 
 function BannerForm({ t, b, placement }: { t: T; b?: B; placement: string }) {
   const placements = Object.entries(BANNER_PLACEMENTS).map(([k, v]) => [k, t.label("adminBanners.placement", k, v)] as [string, string]);
@@ -31,6 +31,7 @@ function BannerForm({ t, b, placement }: { t: T; b?: B; placement: string }) {
         <Field label={t("adminBanners.f.imageAlt")} name="imageAlt" maxLength={200} defaultValue={b?.imageAlt} className="md:col-span-2" />
         <Field label={t("adminBanners.f.startsAt")} name="startsAt" type="datetime-local" defaultValue={toLocalInput(b?.startsAt ?? null)} />
         <Field label={t("adminBanners.f.endsAt")} name="endsAt" type="datetime-local" defaultValue={toLocalInput(b?.endsAt ?? null)} />
+        <Select label={t("adminBanners.f.device")} name="device" options={[["BOTH", t("adminBanners.device.BOTH")], ["DESKTOP", t("adminBanners.device.DESKTOP")], ["MOBILE", t("adminBanners.device.MOBILE")]]} defaultValue={b?.device ?? "BOTH"} />
         <label className="flex items-center gap-2 pt-6 text-sm"><input type="checkbox" name="active" defaultChecked={b?.active ?? true} /> {t("adminBanners.f.active")}</label>
       </div>
     </ActionForm>

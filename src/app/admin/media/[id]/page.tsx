@@ -30,14 +30,18 @@ export default async function MediaAssetPage({ params }: { params: Promise<{ id:
       <PageHeader title={a.title} sub={t("media.detailSub")} actions={<Link href="/admin/media" className="btn-ghost">{t("media.back")}</Link>} />
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="card">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${mediaPath(a.id)}?v=${a.version}`} alt={a.alt} className="w-full rounded object-contain" data-testid="media-preview" />
+          {a.kind === "DOCUMENT"
+            ? <a href={mediaPath(a.id)} className="flex h-40 items-center justify-center rounded bg-ivory-100 font-medium text-forest-700 underline" data-testid="media-preview">{t("media.pdfDownload")}</a>
+            : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={`${mediaPath(a.id)}?v=${a.version}`} alt={a.alt} className="w-full rounded object-contain" data-testid="media-preview" />
+            )}
         </div>
         <div className="card text-sm" data-testid="media-details">
           <table className="table"><tbody>
             <tr><th className="text-left">{t("media.f.address")}</th><td><input className="input font-mono text-xs" readOnly value={mediaPath(a.id)} aria-label={t("media.f.address")} data-testid="media-address" /></td></tr>
             <tr><th className="text-left">{t("media.f.type")}</th><td>{a.mime}</td></tr>
-            <tr><th className="text-left">{t("media.f.dimensions")}</th><td>{a.width}×{a.height}</td></tr>
+            {a.kind === "IMAGE" && <tr><th className="text-left">{t("media.f.dimensions")}</th><td>{a.width}×{a.height}</td></tr>}
             <tr><th className="text-left">{t("media.f.size")}</th><td data-testid="media-size">{humanSize(a.size)}{saved > 0 && ` (${t("media.smaller", { pct: saved, before: humanSize(a.originalSize) })})`}</td></tr>
             <tr><th className="text-left">{t("media.f.original")}</th><td>{a.originalName || "—"}</td></tr>
             <tr><th className="text-left">{t("media.f.version")}</th><td>{a.version}</td></tr>
@@ -68,8 +72,8 @@ export default async function MediaAssetPage({ params }: { params: Promise<{ id:
         <p className="mt-1 text-xs text-charcoal-600">{t("media.replaceHelp")}</p>
         <ActionForm action={replaceMedia} encType="multipart/form-data" submit={t("media.replaceButton")} resetOnSuccess className="mt-3 space-y-3">
           <input type="hidden" name="id" value={a.id} />
-          <label className="block"><span className="label">{t("media.f.file")} <span className="text-red-600">*</span></span>
-            <input className="input" type="file" name="file" required accept="image/jpeg,image/png,image/webp" /></label>
+          <label className="block"><span className="label">{a.kind === "DOCUMENT" ? t("media.kind.DOCUMENT") : t("media.f.file")} <span className="text-red-600">*</span></span>
+            <input className="input" type="file" name="file" required accept={a.kind === "DOCUMENT" ? "application/pdf" : "image/jpeg,image/png,image/webp"} /></label>
           <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="rights" required className="mt-1" /> {t("media.f.rights")}</label>
         </ActionForm>
       </div>

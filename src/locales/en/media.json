@@ -20,7 +20,8 @@
     "original": "Original file name",
     "version": "Version",
     "uploaded": "Uploaded",
-    "updated": "Last changed"
+    "updated": "Last changed",
+    "kind": "Type"
   },
   "search": "Search title, description or file name",
   "allTags": "All tags",
@@ -63,15 +64,25 @@
     "title": "Enter a title of at least 2 characters.",
     "alt": "Describe the picture (at least 3 characters): it is shown to people who cannot see it.",
     "rights": "Confirm it is not a patient photo and PARMSUKH may use it.",
-    "type": "Only JPG, PNG or WEBP pictures can be uploaded.",
+    "type": "Only JPG, PNG or WEBP pictures, or PDF documents, can be uploaded.",
     "size": "The picture is larger than 8 MB.",
-    "broken": "This file could not be read as a picture.",
+    "broken": "This file could not be read as a picture or a PDF.",
     "notFound": "Picture not found.",
     "noChanges": "Nothing changed.",
     "saved": "Saved.",
     "changed": "Someone else replaced this picture meanwhile. Reload and try again.",
     "replaced": "Replaced. Pages using it now show the new picture.",
     "confirm": "Tick the box to confirm.",
-    "inUse": "This picture is used in {n} places and cannot be deleted."
+    "inUse": "This picture is used in {n} places and cannot be deleted.",
+    "pdfActive": "This PDF contains scripts, automatic actions or embedded files, so it was refused.",
+    "pdfPacked": "This PDF uses compressed object streams, which cannot be checked. Save it again as a standard PDF (for example \"Print to PDF\") and upload that.",
+    "kindChanged": "A picture can only be replaced by a picture, and a PDF by a PDF."
+  },
+  "pdfDownload": "Open the PDF",
+  "pdfHelp": "Pictures (JPEG, PNG, WebP) or PDF documents. A PDF containing scripts, forms that run actions or embedded files is refused; so is one saved with compressed object streams — save it again as a standard PDF.",
+  "kind": {
+    "ALL": "All types",
+    "IMAGE": "Picture",
+    "DOCUMENT": "PDF document"
   }
 }

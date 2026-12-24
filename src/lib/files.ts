@@ -149,6 +149,15 @@ export async function storeSealedVideo(file: File | null) {
 }
 
 /** Writes bytes already checked and processed by the caller (for example the media library) under a new random name. */
+/** A public PDF for the media library (Addendum AD phase 6), already screened by the caller (media-rules pdfProblem). */
+export async function storePublicPdf(buf: Buffer) {
+  if (sniff(buf) !== "application/pdf") throw new Error("bad type");
+  await mkdir(DIR, { recursive: true });
+  const storedName = `${randomBytes(16).toString("hex")}.pdf`;
+  await writeFile(path.join(DIR, storedName), buf);
+  return storedName;
+}
+
 export async function storeCheckedBuffer(buf: Buffer, mime: string) {
   const ext = ALLOWED[mime];
   if (!ext || ext === "pdf") throw new Error("bad type");

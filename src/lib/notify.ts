@@ -56,6 +56,7 @@ export async function notify(n: {
       if (ok("EMAIL")) await deliverEmail({ ...base, email, channel: "EMAIL", category, priority }, locale);
     } else if (ok(n.channel)) {
       await db.notification.create({ data: { ...base, email, category, priority, userId: base.userId ?? userId } });
+      if (n.channel === "IN_APP" && userId && ok("PUSH")) await pushToDevices({ userId, category, priority, locale });
     }
     return;
   }
@@ -66,6 +67,17 @@ export async function notify(n: {
     await deliverEmail({ ...base, email, channel: "EMAIL" }, locale);
   } else {
     await db.notification.create({ data: { ...base, email } });
+    if (n.channel === "IN_APP" && n.userId) await pushToDevices({ userId: n.userId, locale });
+  }
+}
+
+/** Addendum AD P3: an in-app notification also reaches the member's opted-in browsers. Never blocks or throws. */
+async function pushToDevices(p: { userId: string; category?: string; priority?: string; locale?: string | null }) {
+  try {
+    const { deliverPush } = await import("./push");
+    await deliverPush(p);
+  } catch (e) {
+    console.warn("[push] delivery skipped:", e instanceof Error ? e.message.slice(0, 120) : "error");
   }
 }
 

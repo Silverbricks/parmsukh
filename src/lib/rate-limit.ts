@@ -87,6 +87,8 @@ export const LIMITS = {
   upload: { max: 10, windowMs: 15 * 60_000 },
   story: { max: 5, windowMs: 60 * 60_000 },
   privacyRequest: { max: 8, windowMs: 60 * 60_000 },
+  /** Addendum AD P5: member support messages (new conversations and replies). */
+  support: { max: 20, windowMs: 60 * 60_000 },
 } as const;
 export type LimitName = keyof typeof LIMITS;
 

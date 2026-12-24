@@ -6,6 +6,8 @@
 // Usage as a script: node tests/helpers/fake-resend.mjs <port> <outDir>   (one JSON file per accepted email)
 // It also stands in for the SMS providers (16 Dec 2026): Twilio POST /2010-04-01/Accounts/<sid>/Messages.json and
 // MSG91 POST /flow. And Razorpay/Stripe (17 Dec 2026): see fake-pay.mjs. Accepted texts are written as JSON files to <outDir>/../sms ({ provider, to, body | vars }).
+// And a Web Push service (Addendum AD P3, 23 Dec 2026): POST /push/<id> is recorded to <outDir>/../push ({ id, headers, body
+// base64 }) and answered 201, or with the status set by POST /__push {"status": 410, "times": n}.
 export const FAKE_TWILIO = { sid: "ACtest0000000000000000000000000000", token: "twilio-test-token" };
 import http from "node:http";
 import fs from "node:fs";
@@ -16,14 +18,25 @@ import { handlePay } from "./fake-pay.mjs";
 
 export const FAKE_KEY = "re_test_0123456789abcdef";
 
-export function startFakeResend(port, onMail, onSms = () => {}) {
+export function startFakeResend(port, onMail, onSms = () => {}, onPush = () => {}) {
+  const push = { status: 201, times: 0 };
   const byKey = new Map();
   const state = { mode: "ok", times: 0, requests: 0 };
   const json = (res, status, body, headers = {}) => { res.writeHead(status, { "content-type": "application/json", ...headers }); res.end(JSON.stringify(body)); };
   const server = http.createServer((req, res) => {
-    let raw = "";
-    req.on("data", (d) => (raw += d));
+    const chunks = [];
+    req.on("data", (d) => chunks.push(d));
     req.on("end", () => {
+      const bytes = Buffer.concat(chunks);
+      const raw = bytes.toString("utf8");
+      if (req.method === "POST" && req.url === "/__push") { Object.assign(push, JSON.parse(raw)); return json(res, 200, push); }
+      if (req.method === "POST" && req.url.startsWith("/push/")) {
+        const h = req.headers;
+        onPush({ id: req.url.slice(6), headers: { authorization: h.authorization, "content-encoding": h["content-encoding"], "content-type": h["content-type"], ttl: h.ttl, urgency: h.urgency }, body: bytes.toString("base64") });
+        const failing = push.times !== 0 && push.status !== 201;
+        if (failing && push.times > 0) push.times--;
+        res.writeHead(failing ? push.status : 201); return res.end();
+      }
       if (req.method === "POST" && req.url === "/__mode") { Object.assign(state, JSON.parse(raw), { requests: 0 }); return json(res, 200, state); }
       if (handlePay(req, res, raw)) return; // Razorpay and Stripe stand-ins (tests/helpers/fake-pay.mjs)
       if (req.method === "GET" && req.url === "/__state") return json(res, 200, { ...state, accepted: byKey.size });
@@ -74,10 +87,12 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const [port, dir] = [Number(process.argv[2] ?? 2632), process.argv[3] ?? "tmp-mail"];
   fs.mkdirSync(dir, { recursive: true });
   let n = 0;
-  const smsDir = path.join(dir, "..", "sms");
+  const smsDir = path.join(dir, "..", "sms"), pushDir = path.join(dir, "..", "push");
   fs.mkdirSync(smsDir, { recursive: true });
+  fs.mkdirSync(pushDir, { recursive: true });
   await startFakeResend(port,
     (m) => fs.writeFileSync(path.join(dir, `${Date.now()}-${String(++n).padStart(4, "0")}.json`), JSON.stringify(m)),
-    (s) => fs.writeFileSync(path.join(smsDir, `${Date.now()}-${String(++n).padStart(4, "0")}.json`), JSON.stringify(s)));
+    (s) => fs.writeFileSync(path.join(smsDir, `${Date.now()}-${String(++n).padStart(4, "0")}.json`), JSON.stringify(s)),
+    (p) => fs.writeFileSync(path.join(pushDir, `${Date.now()}-${String(++n).padStart(4, "0")}.json`), JSON.stringify(p)));
   console.log(`fake Resend API listening on ${port}, writing to ${dir}`);
 }

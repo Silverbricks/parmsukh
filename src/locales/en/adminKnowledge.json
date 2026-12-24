@@ -210,5 +210,16 @@
     "seoText": "{done} of {total} pages have a search title, search description and focus keyword.",
     "templateOk": "All {n} pages meet the medical template.",
     "recent": "Recently changed"
+  },
+  "bulk": {
+    "apply": "Apply to selected",
+    "label": "With the selected articles:",
+    "choose": "Choose a step…",
+    "help": "Up to 50 at a time. Each article follows the normal rules: approval is never done in bulk, and any article a step does not suit is left as it is.",
+    "select": "Select",
+    "selectOne": "Select \"{title}\"",
+    "chooseAction": "Choose a step for the selected articles.",
+    "chooseItems": "Select at least one article (50 at most).",
+    "result": "{done} article(s) changed; {refused} left unchanged because the step did not suit them."
   }
 }
