@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AuthForm, AuthLayout } from "@/components/auth/auth-layout";
 import { ResendVerificationForm, VerifyCodeForm } from "@/components/account-forms";
 import { getT } from "@/i18n/server";
 
@@ -11,17 +12,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   const practitioner = (await searchParams).practitioner === "1";
   const t = await getT();
   return (
-    <div className="container-p max-w-md py-12">
-      <div className="card space-y-4">
-        <h1 className="text-3xl font-semibold">{t("auth.verify.heading")}</h1>
-        <p className="text-sm text-charcoal-700">{t("auth.verify.codeIntro")}</p>
+    <AuthLayout variant={practitioner ? "professional" : "patient"}>
+      <AuthForm title={t("auth.verify.heading")} intro={t("auth.verify.codeIntro")} testid="verify-page">
         <VerifyCodeForm practitioner={practitioner} />
         <div className="space-y-2 border-t border-ivory-200 pt-4">
           <p className="text-sm text-charcoal-700">{t("auth.verify.resendIntro")}</p>
           <ResendVerificationForm practitioner={practitioner} />
         </div>
-        <p className="text-sm"><Link href={practitioner ? "/staff-login" : "/login"} className="hover:underline">{t("auth.backToLogin")}</Link></p>
-      </div>
-    </div>
+        <p className="text-sm"><Link href={practitioner ? "/staff-login" : "/login"} className="inline-flex min-h-11 items-center text-forest-700 underline">{t("auth.backToLogin")}</Link></p>
+      </AuthForm>
+    </AuthLayout>
   );
 }

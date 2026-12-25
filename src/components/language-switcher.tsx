@@ -89,7 +89,8 @@ export function LanguageMenu({ tone = "light", testid = "language-menu" }: { ton
 }
 
 /** Full list of choices, for login/registration pages and profile settings. */
-export function LanguageChoices({ testid = "language-choices" }: { testid?: string }) {
+/** `compact`: the pill row only (the "Choose language" legend stays for screen readers), as on the sign-in pages. */
+export function LanguageChoices({ testid = "language-choices", compact = false }: { testid?: string; compact?: boolean }) {
   const t = useT();
   const locale = useLocale();
   const active = useActiveLocales();
@@ -97,12 +98,12 @@ export function LanguageChoices({ testid = "language-choices" }: { testid?: stri
   if (active.length < 2) return null;
   return (
     <fieldset className="space-y-2" data-testid={testid} disabled={pending}>
-      <legend className="flex items-center gap-1.5 text-sm font-medium text-charcoal-700"><Languages size={16} aria-hidden="true" />{t("i18n.chooseLanguage")}</legend>
+      <legend className={compact ? "sr-only" : "flex items-center gap-1.5 text-sm font-medium text-charcoal-700"}><Languages size={16} aria-hidden="true" />{t("i18n.chooseLanguage")}</legend>
       <div className="flex flex-wrap gap-2">
         {active.map((l) => (
           <button key={l} type="button" lang={l} aria-pressed={l === locale} onClick={() => l !== locale && go(l)} data-locale={l}
             className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm ${l === locale ? "border-forest-700 bg-forest-700 text-white" : "border-ivory-200 bg-white hover:border-forest-500"}`}>
-            <LanguageFlag locale={l} />{LOCALES[l].native}{l !== "en" && locale === "en" && <span className="opacity-70">({LOCALES[l].name})</span>}
+            <LanguageFlag locale={l} />{LOCALES[l].native}{!compact && l !== "en" && locale === "en" && <span className="opacity-70">({LOCALES[l].name})</span>}
           </button>
         ))}
       </div>

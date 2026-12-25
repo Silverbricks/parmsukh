@@ -248,13 +248,35 @@ function CodeSignInRound({ next, email, setEmail, remember, onSubmit, restart }:
   );
 }
 
+/**
+ * The three registration steps as they really happen (authentication redesign, 24 Dec 2026): 1. your details (this
+ * form), 2. verify the email with the 6-digit code, 3. registration completes when the code is confirmed (the
+ * Patient ID is created then, on the server, exactly as before). Shown above the form and above the code step.
+ */
+export function RegisterSteps({ at }: { at: 1 | 2 | 3 }) {
+  const t = useT();
+  const steps = [t("auth.ui.reg.step1"), t("auth.ui.reg.step2"), t("auth.ui.reg.step3")];
+  return (
+    <ol className="grid grid-cols-3 gap-2" aria-label={t("auth.ui.reg.stepsLabel")} data-testid="register-steps" data-step={at}>
+      {steps.map((label, n) => (
+        <li key={label} aria-current={n + 1 === at ? "step" : undefined} className="min-w-0">
+          <span className={`block h-1.5 rounded-full ${n + 1 <= at ? "bg-forest-700" : "bg-ivory-200"}`} />
+          <span className={`mt-2 block text-xs ${n + 1 === at ? "font-semibold text-forest-800" : "text-charcoal-600"}`}>
+            <span className="sr-only">{t("auth.ui.reg.stepOf", { n: n + 1, total: 3 })}: </span>{n + 1}. {label}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export function RegisterForm({ countries, regions }: { countries: AddressCountry[]; regions: RegionsByCountry }) {
   const t = useT();
   const [state, action] = useActionState(registerPatient, null);
   const f = state?.fields;
   const [country, setCountry] = useState(f?.country ?? "");
   const [other, setOther] = useState(f?.otherConcern ? true : false);
-  if (state?.step === "code") return <CodeStep state={state} />;
+  if (state?.step === "code") return <div className="space-y-6"><RegisterSteps at={2} /><CodeStep state={state} /></div>;
   const sel = (name: string, codes: readonly string[], prefix: string, placeholder: string) => (
     <label className="block">
       <span className="label">{t(`registry.form.${name}`)}<span className="text-red-600"> *</span></span>
@@ -266,6 +288,7 @@ export function RegisterForm({ countries, regions }: { countries: AddressCountry
   );
   return (
     <form action={action} className="space-y-6" data-testid="register-form">
+      <RegisterSteps at={1} />
       <fieldset className="space-y-4">
         <legend className="text-lg font-semibold">{t("registry.form.personal")}</legend>
         <div className="grid gap-4 sm:grid-cols-2">

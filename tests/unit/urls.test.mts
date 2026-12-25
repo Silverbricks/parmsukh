@@ -23,7 +23,9 @@ function routeExists(href: string) {
     const dyn = fs.existsSync(dir) ? fs.readdirSync(dir).filter((d) => /^\[[^.]+\]$/.test(d)) : [];
     return dyn.some((d) => walk(path.join(dir, d), i + 1));
   };
-  return walk(path.resolve("src/app/(public)"), 0) || walk(path.resolve("src/app"), 0);
+  // Route groups such as (public) and (auth) do not appear in the address, so each one is a place a route can live.
+  const groups = fs.readdirSync(path.resolve("src/app")).filter((d) => /^\(.+\)$/.test(d)).map((d) => path.resolve("src/app", d));
+  return groups.some((g) => walk(g, 0)) || walk(path.resolve("src/app"), 0);
 }
 
 describe("approved migration sheet", () => {

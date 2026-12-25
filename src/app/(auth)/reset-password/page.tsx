@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AuthForm, AuthLayout } from "@/components/auth/auth-layout";
 import { ResetPasswordForm } from "@/components/account-forms";
 import { getT } from "@/i18n/server";
 
@@ -10,13 +11,11 @@ export async function generateMetadata() {
 export default async function Page() {
   const t = await getT();
   return (
-    <div className="container-p max-w-md py-12">
-      <div className="card space-y-4">
-        <h1 className="text-3xl font-semibold">{t("auth.reset.title")}</h1>
-        <p className="text-sm text-charcoal-700">{t("auth.reset.codeIntro")}</p>
+    <AuthLayout>
+      <AuthForm title={t("auth.reset.title")} intro={t("auth.reset.codeIntro")} testid="reset-page">
         <ResetPasswordForm />
-        <p className="text-sm"><Link href="/forgot-password" className="font-medium text-forest-700 hover:underline">{t("auth.reset.newCode")}</Link></p>
-      </div>
-    </div>
+        <p className="text-sm"><Link href="/forgot-password" className="inline-flex min-h-11 items-center font-medium text-forest-700 underline">{t("auth.reset.newCode")}</Link></p>
+      </AuthForm>
+    </AuthLayout>
   );
 }

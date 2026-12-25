@@ -53,3 +53,23 @@
   .no-print { display: none !important; }
   body { background: white; }
 }
+
+/* HopePanel (authentication redesign, 24 Dec 2026): slow, subtle motion only. Transform and opacity only (no layout
+   work), paused by the panel's Pause button, and switched off entirely for people who ask for reduced motion. */
+@keyframes hope-drift { 0% { transform: translate(0, 0) rotate(0deg); opacity: 0; } 10% { opacity: 0.9; } 50% { transform: translate(-18px, 26px) rotate(25deg); } 90% { opacity: 0.9; } 100% { transform: translate(10px, 60px) rotate(-10deg); opacity: 0; } }
+@keyframes hope-zoom { from { transform: scale(1); } to { transform: scale(1.06); } }
+@keyframes hope-glow { 0%, 100% { opacity: 0.85; } 50% { opacity: 1; } }
+@keyframes hope-sway { 0%, 100% { transform: translate(150px, 455px) rotate(-2deg); } 50% { transform: translate(150px, 455px) rotate(2deg); } }
+@keyframes hope-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.hope-leaf { animation: hope-drift 12s ease-in-out infinite; will-change: transform, opacity; }
+.hope-zoom { animation: hope-zoom 24s ease-in-out infinite alternate; transform-origin: 70% 80%; }
+.hope-glow { animation: hope-glow 6s ease-in-out infinite; }
+.hope-sway { animation: hope-sway 7s ease-in-out infinite; transform-box: view-box; }
+.hope-rise { animation: hope-rise 900ms ease-out both; }
+.hope-panel[data-paused="true"] .hope-leaf, .hope-panel[data-paused="true"] .hope-zoom,
+.hope-panel[data-paused="true"] .hope-glow, .hope-panel[data-paused="true"] .hope-sway { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .hope-leaf, .hope-zoom, .hope-glow, .hope-sway, .hope-rise { animation: none !important; }
+  .hope-leaf { opacity: 0.8; }
+  .hope-panel * { transition: none !important; }
+}
