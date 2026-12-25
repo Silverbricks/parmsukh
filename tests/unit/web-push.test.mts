@@ -69,3 +69,20 @@ describe("AD P3 Web Push", () => {
     assert.equal(wp.deviceType("Mozilla/5.0 (Windows NT 10.0; Win64; x64)"), "DESKTOP");
   });
 });
+
+// 24 Dec 2026 audit: a push can only ever open a page on this site, whatever address it carries.
+describe("service worker: push clicks stay on this site", async () => {
+  const { readFileSync } = await import("node:fs");
+  const vm = await import("node:vm");
+  const src = readFileSync("public/sw.js", "utf8").match(/function sameSite[\s\S]*?\n}\n/)![0];
+  const box: { self: { location: { origin: string } }; sameSite?: (v: unknown) => string } = { self: { location: { origin: "https://www.parmsukh.com" } } };
+  vm.runInNewContext(`${src}; this.sameSite = sameSite;`, Object.assign(box, { URL }));
+  const same = box.sameSite!;
+  test("pages on this site are kept", () => {
+    assert.equal(same("/account/notifications"), "/account/notifications");
+    assert.equal(same("/a?b=1#c"), "/a?b=1#c");
+  });
+  test("anything that would leave the site is refused", () => {
+    for (const v of ["//evil.example", "/\\evil.example", "https://evil.example/", "javascript:alert(1)", "", 5, null]) assert.equal(same(v), "", String(v));
+  });
+});
