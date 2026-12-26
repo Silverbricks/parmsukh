@@ -81,5 +81,60 @@
       "link_redirect": "{href} sends visitors to another address or to a sign-in page. Use the final address of a public page.",
       "link_unreachable": "The site could not check {href} just now. Try again in a minute."
     }
+  },
+  "seo": {
+    "title": "SEO Centre",
+    "sub": "Search engine verification, a check of every published page's search title and description, and a broken-link check.",
+    "sitemap": "Open the sitemap",
+    "verifyTitle": "Search engine verification",
+    "verifyHelp": "Paste the code Google Search Console or Bing Webmaster Tools gives you (the code, or the whole meta tag). It only proves PARMSUKH owns the site: no tracking script is added and no visitor data is sent.",
+    "google": "Google Search Console code",
+    "bing": "Bing Webmaster Tools code",
+    "codeHint": "Letters, digits, - and _ only.",
+    "verifySave": "Save codes",
+    "saved": "Verification codes saved.",
+    "noChanges": "Nothing changed.",
+    "checkTitle": "Page check",
+    "checkHelp": "Published pages with their own search fields. Search results show about {title} characters of a title and {desc} of a description. A page without its own SEO title or description still uses its normal title and summary.",
+    "pages": "Pages checked",
+    "allGood": "No issues on the published pages.",
+    "edit": "Edit",
+    "more": "{n} more not shown. Choose an issue above to narrow the list.",
+    "issue": {
+      "noTitle": "No SEO title",
+      "titleLong": "Title too long",
+      "noDescription": "No description",
+      "descriptionLong": "Description too long",
+      "noindex": "Hidden from search"
+    },
+    "kind": {
+      "condition": "Health condition",
+      "article": "Article",
+      "category": "Category"
+    },
+    "col": {
+      "page": "Page",
+      "kind": "Type",
+      "issues": "Issues",
+      "link": "Link",
+      "foundOn": "Found on",
+      "answer": "Answer"
+    },
+    "linksTitle": "Broken-link check",
+    "linksHelp": "Opens every public page in the sitemap on this server and checks each link to another page of this site. It changes nothing and sends nothing outside the server. It takes a few minutes.",
+    "runCheck": "Check links now",
+    "started": "The link check has started. Refresh this page in a few minutes to see the result.",
+    "running": "Checking links (started {date}).",
+    "refresh": "Refresh",
+    "result": "Checked {date}: {pages} pages, {links} different links, {broken} broken.",
+    "inSitemap": "Listed in the sitemap",
+    "noAnswer": "No answer",
+    "failed": "The last check stopped with an error. Try again; if it keeps failing, tell the developer.",
+    "redirectsNote": "Moved a page? Add a redirect so old links keep working.",
+    "redirectsLink": "Open Web addresses & redirects",
+    "err": {
+      "code": "The {name} code may only contain letters, digits, - and _ (8 to 100 characters).",
+      "running": "A link check is already running. Wait for it to finish."
+    }
   }
 }

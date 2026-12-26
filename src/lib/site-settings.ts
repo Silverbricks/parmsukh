@@ -3,6 +3,7 @@ import { cache } from "react";
 import { db } from "./db";
 import { MENU_DRAFT_KEY, MENU_HISTORY_KEY, MENU_LIVE_KEY, parseMenu, parseMenuHistory } from "./menu-rules";
 import { SITE_SETTINGS_KEY, parseSiteSettings } from "./site-settings-rules";
+import { SEO_VERIFICATION_KEY, parseVerification } from "./seo-rules";
 import { mediaPicture } from "./media";
 import { mediaPath } from "./media-rules";
 
@@ -10,6 +11,9 @@ const read = async (key: string) => (await db.clinicSetting.findUnique({ where: 
 
 /** Global site settings (logo, footer text, social links, default description). Read once per request. */
 export const getSiteSettings = cache(async () => parseSiteSettings(await read(SITE_SETTINGS_KEY)));
+
+/** Google and Bing verification codes for the site's <head> (SEO Centre). */
+export const getVerification = cache(async () => parseVerification(await read(SEO_VERIFICATION_KEY)));
 
 /** The published menu changes (what visitors see). */
 export const getMenuLive = cache(async () => parseMenu(await read(MENU_LIVE_KEY)));

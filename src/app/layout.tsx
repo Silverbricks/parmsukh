@@ -8,7 +8,7 @@ import { can } from "@/lib/rbac";
 import { LOCALES, LOCALE_CODES, localePath } from "@/i18n/config";
 import { activeLocales, getLocale, getMessages, getPathname, getT } from "@/i18n/server";
 import { I18nProvider } from "@/i18n/client";
-import { getSiteSettings } from "@/lib/site-settings";
+import { getSiteSettings, getVerification } from "@/lib/site-settings";
 import { pickLang } from "@/lib/site-settings-rules";
 
 // Brand fonts served from this site (next/font downloads them when the site is built): no request to Google from a
@@ -21,7 +21,7 @@ const gurmukhi = Noto_Sans_Gurmukhi({ subsets: ["gurmukhi"], weight: ["400", "50
 const FONT_VARS = [inter.variable, lora.variable, devanagari.variable, gurmukhi.variable].join(" ");
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [t, locale, path, active, site] = await Promise.all([getT(), getLocale(), getPathname(), activeLocales(), getSiteSettings()]);
+  const [t, locale, path, active, site, verify] = await Promise.all([getT(), getLocale(), getPathname(), activeLocales(), getSiteSettings(), getVerification()]);
   return {
     // Absolute base for canonical and social links (APP_URL in production).
     metadataBase: new URL(siteUrl()),
@@ -34,6 +34,8 @@ export async function generateMetadata(): Promise<Metadata> {
       languages: Object.fromEntries([...active.map((l) => [LOCALES[l].hreflang, localePath(l, path)]), ["x-default", path]]),
     },
     openGraph: { locale: LOCALES[locale].intl.replace("-", "_") },
+    // SEO Centre: ownership proof for Google Search Console and Bing (meta tags only; no tracking script).
+    verification: { ...(verify.google ? { google: verify.google } : {}), ...(verify.bing ? { other: { "msvalidate.01": verify.bing } } : {}) },
   };
 }
 

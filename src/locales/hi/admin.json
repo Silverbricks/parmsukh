@@ -50,7 +50,8 @@
     "cmsLanguages": "भाषा स्थिति",
     "deliveryAnalytics": "डिलीवरी विश्लेषण",
     "siteSettings": "साइट सेटिंग्स",
-    "menus": "मेनू"
+    "menus": "मेनू",
+    "seo": "SEO केंद्र"
   },
   "role": {
     "SUPER_ADMIN": "सुपर एडमिन",

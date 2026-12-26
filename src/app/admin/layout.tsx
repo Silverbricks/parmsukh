@@ -59,6 +59,8 @@ const NAV: (NavItem & { perm: Permission; perms?: Permission[]; key?: string; gr
   { href: "/admin/support/retention", label: "Support retention & legal holds", perm: "privacy:cases", group: "privacy" },
   { href: "/admin/practitioners", label: "Practitioners", perm: "doctors:manage", group: "practitioners" },
   { href: "/admin/practitioners?status=SUBMITTED", label: "Practitioner verification", perm: "practitioners:verify", key: "verification", group: "practitioners" },
+  // Growth Centre phase 2: SEO Centre (verification codes, page check, broken-link check).
+  { href: "/admin/seo", label: "SEO Centre", perm: "seo:manage", group: "seo" },
   { href: "/admin/redirects", label: "Web addresses & redirects", perm: "urls:manage", group: "seo" },
   { href: "/admin/marketing", label: "Marketing Centre", perm: "marketing:manage", group: "seo" },
   { href: "/admin/staff", label: "Staff & permissions", perm: "staff:manage", group: "users" },
