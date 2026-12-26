@@ -33,6 +33,11 @@ describe("AD P3 Web Push", () => {
     assert.throws(() => wp.encryptPush(Buffer.alloc(5000), sub));
   });
 
+  test("generated VAPID keys are always usable, even when the private key starts with zero bytes", () => {
+    // Node drops leading zero bytes from the private key about once in 256 keys; the generator pads them back.
+    for (let i = 0; i < 3000; i++) assert.ok(wp.validVapidKeys({ ...wp.generateVapidKeys(), subject: "mailto:test@example.com" }));
+  });
+
   test("VAPID: a valid ES256 token for the push service's origin, verifiable with the public key", () => {
     const keys = { ...wp.generateVapidKeys(), subject: "mailto:test@example.com" };
     assert.ok(wp.validVapidKeys(keys));

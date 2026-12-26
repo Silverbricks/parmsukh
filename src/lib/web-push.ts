@@ -63,7 +63,9 @@ export type VapidKeys = { publicKey: string; privateKey: string; subject: string
 export function generateVapidKeys() {
   const ecdh = crypto.createECDH("prime256v1");
   ecdh.generateKeys();
-  return { publicKey: b64u.enc(ecdh.getPublicKey()), privateKey: b64u.enc(ecdh.getPrivateKey()) };
+  // getPrivateKey drops leading zero bytes (about 1 key in 256), so pad back to the fixed 32 bytes VAPID needs.
+  const d = ecdh.getPrivateKey();
+  return { publicKey: b64u.enc(ecdh.getPublicKey()), privateKey: b64u.enc(Buffer.concat([Buffer.alloc(32 - d.length), d])) };
 }
 
 /** Checks a key pair from the environment: right lengths, and the private key really belongs to the public key. */
