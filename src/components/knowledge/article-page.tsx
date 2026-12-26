@@ -112,7 +112,8 @@ export async function KnowledgeArticleView({ system, slug }: { system: Knowledge
             <div><dt className="inline">{t("knowledge.article.reviewedBy")}: </dt><dd className="inline font-medium">{a.reviewerName || t("knowledge.article.notReviewed")}</dd></div>
             {a.publishedAt && <div><dt className="inline">{t("knowledge.article.published")}: </dt><dd className="inline">{date(a.publishedAt)}</dd></div>}
             <div><dt className="inline">{t("knowledge.article.updated")}: </dt><dd className="inline">{date(modified)}</dd></div>
-            {blog && <div data-testid="blog-reading-time">{t("blog.minutes", { n: readingMinutes(a.body) })}</div>}
+            {/* Growth Centre phase 3: reading time on every article, not only blog posts. */}
+            <div data-testid={blog ? "blog-reading-time" : "reading-time"}>{t("blog.minutes", { n: readingMinutes(a.body) })}</div>
             {a.reviewDue && <div><dt className="inline">{t("knowledge.article.nextReview")}: </dt><dd className="inline">{date(new Date(`${a.reviewDue}T12:00:00Z`))}</dd></div>}
           </dl>
           <div className="mt-4"><SafetyBanner t={t} number={emergency} textKey={chrome.safetyKey} /></div>

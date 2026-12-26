@@ -51,7 +51,8 @@
     "deliveryAnalytics": "डिलीवरी विश्लेषण",
     "siteSettings": "साइट सेटिंग्स",
     "menus": "मेनू",
-    "seo": "SEO केंद्र"
+    "seo": "SEO केंद्र",
+    "reviewsDue": "समीक्षा बाकी"
   },
   "role": {
     "SUPER_ADMIN": "सुपर एडमिन",

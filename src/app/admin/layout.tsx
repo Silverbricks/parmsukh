@@ -4,6 +4,7 @@ import { requirePermission } from "@/lib/auth";
 import { PanelShell, type NavItem } from "@/components/panel";
 import { can, roleName, type Permission } from "@/lib/rbac";
 import { getT } from "@/i18n/server";
+import { overdueReviewCount } from "@/lib/review-due";
 import { staffMfaEnabled } from "@/lib/staff-mfa";
 
 export const dynamic = "force-dynamic";
@@ -44,6 +45,8 @@ const NAV: (NavItem & { perm: Permission; perms?: Permission[]; key?: string; gr
   { href: "/admin/conditions", label: "Health conditions", perm: "content:edit", group: "knowledge" },
   { href: "/admin/health-library", label: "Health library & formulas", perm: "content:edit", perms: ["content:edit", "content:review", "formulas:approve", "library:premium"], group: "knowledge" },
   { href: "/admin/anatomy", label: "Anatomy & diagrams", perm: "content:edit", group: "knowledge" },
+  // Growth Centre phase 3: review dates across all published health content.
+  { href: "/admin/reviews-due", label: "Reviews due", key: "reviewsDue", perm: "content:edit", perms: ["content:edit", "content:review"], group: "knowledge" },
   { href: "/admin/patients", label: "Patient registry", perm: "patients:read", group: "customers" },
   // Addendum AD P5: support conversations (encrypted; Super Admin and Customer Support only).
   { href: "/admin/support", label: "Support conversations", perm: "support:manage", group: "customers" },
@@ -83,6 +86,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // Email delivery monitoring (release readiness 13 Dec 2026): failed emails in the last 7 days, for those who manage delivery.
   const failedEmails = can(s.role, "notifications:manage") || can(s.role, "clinic:manage")
     ? await db.emailDelivery.count({ where: { status: { in: ["FAILED", "BOUNCED", "COMPLAINED"] }, createdAt: { gte: new Date(Date.now() - 7 * 864e5) } } }) : 0;
+  // Growth Centre phase 3: clinical reviewers see how many published health pages are past their review date.
+  const overdueReviews = can(s.role, "content:review") ? await overdueReviewCount() : 0;
   const nav = NAV.filter((n) => (n.perms ?? [n.perm]).some((p) => can(s.role, p))).map((n) => ({ ...n, label: t.label("admin.nav", n.key ?? n.href.split("/").pop()!, n.label) }));
   return (
     <PanelShell portal={t("admin.portal")} nav={nav} groups={GROUPS.map((key) => ({ key, label: t(`admin.navGroup.${key}`) }))} user={{ name: s.name, sub: roleName(t, s.role) }}>
@@ -92,6 +97,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       {failedEmails > 0 && (
         <p role="alert" className="mb-4 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-900" data-testid="email-failures">
           {t("admin.emailFailures", { n: String(failedEmails) })} {can(s.role, "notifications:manage") && <Link href="/admin/email?failed=1" className="underline">{t("admin.emailFailuresLink")}</Link>}
+        </p>
+      )}
+      {overdueReviews > 0 && (
+        <p role="status" className="mb-4 rounded-lg border border-gold-300 bg-gold-50 px-3 py-2 text-sm text-charcoal-900" data-testid="reviews-overdue-banner">
+          {t("growth.reviews.banner", { n: String(overdueReviews) })} <Link href="/admin/reviews-due" className="underline">{t("growth.reviews.bannerLink")}</Link>
         </p>
       )}
       {children}

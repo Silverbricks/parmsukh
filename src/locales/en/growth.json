@@ -136,5 +136,30 @@
       "code": "The {name} code may only contain letters, digits, - and _ (8 to 100 characters).",
       "running": "A link check is already running. Wait for it to finish."
     }
+  },
+  "reviews": {
+    "title": "Reviews due",
+    "sub": "Published health pages whose review date has passed or falls within {days} days: conditions, library entries, formulas and articles.",
+    "overdue": "Overdue",
+    "soon": "Due soon",
+    "none": "No health page is overdue or due for review in the next 60 days.",
+    "note": "Each page keeps its review date in its own editor. After a review, set the next review date there (at most 24 months ahead).",
+    "open": "Open editor",
+    "daysOver": "{n} days overdue",
+    "daysLeft": "in {n} days",
+    "banner": "{n} published health page(s) are past their review date.",
+    "bannerLink": "See reviews due",
+    "kind": {
+      "condition": "Health condition",
+      "library": "Library entry",
+      "formula": "Formula",
+      "article": "Article"
+    },
+    "col": {
+      "page": "Page",
+      "kind": "Type",
+      "due": "Review by",
+      "state": "Status"
+    }
   }
 }
