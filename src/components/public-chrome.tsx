@@ -10,7 +10,10 @@ import { localizeNav, navFor, withoutHidden } from "@/lib/navigation";
 import { featureStates } from "@/lib/features";
 import { DEFAULT_STATE, gate, moduleForPath } from "@/lib/modules";
 import { isAdminPortalRole } from "@/lib/session";
-import { getT } from "@/i18n/server";
+import { getLocale, getT } from "@/i18n/server";
+import { applyMenu } from "@/lib/menu-rules";
+import { getMenuLive, getSiteSettings, logoSrc } from "@/lib/site-settings";
+import { pickLang, socialLinks } from "@/lib/site-settings-rules";
 import { Rich } from "@/i18n/rich";
 import { LanguageMenu, LanguageSuggestion } from "./language-switcher";
 import { BrandBlock, Logo } from "./brand";
@@ -19,7 +22,7 @@ import { publishedPolicies } from "@/lib/policies";
 import { DesktopNav, MobileNav } from "./main-nav";
 
 export async function PublicHeader() {
-  const [s, country, t] = await Promise.all([getSession(), db.country.findUnique({ where: { code: DEFAULT_COUNTRY } }), getT()]);
+  const [s, country, t, locale, menu, logo] = await Promise.all([getSession(), db.country.findUnique({ where: { code: DEFAULT_COUNTRY } }), getT(), getLocale(), getMenuLive(), logoSrc()]);
   const states = await featureStates();
   const viewer = !s ? "GUEST" : isAdminPortalRole(s.role) ? "STAFF" : "MEMBER";
   const hidden = (href: string) => {
@@ -27,7 +30,8 @@ export async function PublicHeader() {
     const g = m && gate(m, states.get(m.key) ?? DEFAULT_STATE, viewer);
     return !!g && (g.status === "INACTIVE" || g.status === "ARCHIVED" || g.status === "STAFF_ONLY");
   };
-  const sections = localizeNav(withoutHidden(navFor((f) => !!country?.enabled && !!country[f]), hidden), t);
+  // Admin → Menus changes on top of the base menu; the feature filter runs again for links the admin added.
+  const sections = withoutHidden(applyMenu(localizeNav(withoutHidden(navFor((f) => !!country?.enabled && !!country[f]), hidden), t), menu, locale), hidden);
   const account = !s ? { href: "/login", label: t("nav.header.login") }
     : s.role === "PATIENT" ? { href: "/account", label: t("nav.header.myAccount") }
     : s.role === "DOCTOR" ? { href: "/practitioner", label: t("nav.header.practitionerPortal") } : { href: "/admin", label: t("nav.header.adminPanel") };
@@ -40,7 +44,7 @@ export async function PublicHeader() {
         </div>
       </div>
       <div className="container-p relative flex items-center justify-between gap-2 py-2 sm:gap-4">
-        <Logo />
+        <Logo src={logo} />
         <form action="/search" role="search" className="hidden max-w-md flex-1 lg:flex" data-testid="site-search">
           <label className="relative w-full">
             <span className="sr-only">{t("nav.header.searchLabel")}</span>
@@ -63,7 +67,9 @@ export async function PublicHeader() {
 }
 
 export async function PublicFooter() {
-  const t = await getT();
+  const [t, locale, site, logo] = await Promise.all([getT(), getLocale(), getSiteSettings(), logoSrc()]);
+  const footerText = pickLang(site.footerText, locale);
+  const social = socialLinks(site);
   // The blog link appears once a post is published (no empty page is advertised).
   const [policies, storiesOn, blogPosts] = await Promise.all([publishedPolicies(), storiesPublic(), listKnowledgeArticles({ system: "BLOG" }).then((r) => r.length).catch(() => 0)]);
   const col1: [string, string][] = [["/health-guidance", "healthGuidance"], ["/knowledge/health-library", "healthLibrary"], ["/find-care/practitioners", "findPractitioner"], ["/treatments/physiotherapy", "physioAppointments"],
@@ -74,9 +80,15 @@ export async function PublicFooter() {
     <footer className="mt-16 bg-forest-900 text-ivory-100">
       <div className="container-p grid gap-8 py-12 md:grid-cols-4">
         <div className="md:col-span-2">
-          <BrandBlock light />
+          <BrandBlock light src={logo} />
+          {footerText && <p className="mt-3 whitespace-pre-line text-sm text-ivory-100/90" data-testid="footer-text">{footerText}</p>}
           <p className="mt-4 text-sm text-ivory-100/90">{t("common.clinicName")}<br />{t("common.address")}</p>
           <div className="mt-4"><PrivacyPromise compact tone="dark" /></div>
+          {social.length > 0 && (
+            <ul className="mt-4 flex flex-wrap gap-2 text-sm" data-testid="footer-social" aria-label={t("growth.site.followUs")}>
+              {social.map((x) => <li key={x.network}><a href={x.url} target="_blank" rel="noopener noreferrer me" className="inline-flex min-h-11 items-center rounded-full border border-ivory-100/40 px-3 hover:bg-forest-800" data-testid={`footer-social-${x.network}`}>{x.name}<span className="sr-only"> {t("growth.site.newTab")}</span></a></li>)}
+            </ul>
+          )}
           <div className="mt-4 text-sm" data-testid="footer-language"><LanguageMenu tone="dark" testid="footer-language-menu" /></div>
         </div>
         <div className="text-sm">

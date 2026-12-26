@@ -48,7 +48,9 @@
     "cmsPages": "ਪ੍ਰਬੰਧਿਤ ਪੰਨੇ",
     "cmsSearch": "ਸਮੱਗਰੀ ਲੱਭੋ",
     "cmsLanguages": "ਭਾਸ਼ਾ ਸਥਿਤੀ",
-    "deliveryAnalytics": "ਡਿਲੀਵਰੀ ਵਿਸ਼ਲੇਸ਼ਣ"
+    "deliveryAnalytics": "ਡਿਲੀਵਰੀ ਵਿਸ਼ਲੇਸ਼ਣ",
+    "siteSettings": "ਸਾਈਟ ਸੈਟਿੰਗਾਂ",
+    "menus": "ਮੀਨੂ"
   },
   "role": {
     "SUPER_ADMIN": "ਸੁਪਰ ਐਡਮਿਨ",

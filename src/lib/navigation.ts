@@ -11,8 +11,8 @@ export type NavIconName =
   | "flower" | "sprout" | "person-standing" | "scale" | "calendar" | "message-circle" | "badge-check" | "search" | "file-text"
   | "circle-help" | "footprints" | "accessibility" | "package" | "truck" | "shield-check" | "mail" | "lock" | "droplets" | "wind";
 
-export type NavItem = { label: string; href: string; icon: NavIconName; note?: string; needs?: CountryFeature };
-export type NavGroup = { title: string; items: NavItem[] };
+export type NavItem = { id?: string; label: string; href: string; icon: NavIconName; note?: string; needs?: CountryFeature };
+export type NavGroup = { id?: string; title: string; items: NavItem[] };
 export type NavSection = { key: string; label: string; icon: NavIconName; href: string; intro?: string; groups: NavGroup[] };
 
 const cond = (k: ConditionCategory, icon: NavIconName, label: string = CONDITION_CATEGORIES[k]): NavItem =>
@@ -133,7 +133,10 @@ export const NAV_SECTIONS: NavSection[] = [
 export function navFor(live: (f: CountryFeature) => boolean): NavSection[] {
   return NAV_SECTIONS.map((s) => ({
     ...s,
-    groups: s.groups.map((g) => ({ ...g, items: g.items.filter((i) => !i.needs || live(i.needs)) })).filter((g) => g.items.length > 0),
+    // Stable ids from the English wording: Admin → Menus stores its changes against them (lib/menu-rules.ts).
+    groups: s.groups
+      .map((g) => ({ ...g, id: `${s.key}|${navId(g.title)}`, items: g.items.filter((i) => !i.needs || live(i.needs)).map((i) => ({ ...i, id: i.id ?? `${s.key}|${navId(i.label)}` })) }))
+      .filter((g) => g.items.length > 0),
   }));
 }
 
@@ -158,6 +161,7 @@ export function localizeNav(sections: NavSection[], t: Translator): NavSection[]
     label: t.label("nav.section", s.key, s.label),
     intro: s.intro && t.label("nav.intro", s.key, s.intro),
     groups: s.groups.map((g) => ({
+      ...g,
       title: t.label("nav.group", navId(g.title), g.title),
       items: g.items.map((i) => ({ ...i, label: t.label("nav.item", navId(i.label), i.label), note: i.note && t.label("nav.note", navId(i.label), i.note) })),
     })),

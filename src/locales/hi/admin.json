@@ -48,7 +48,9 @@
     "cmsPages": "प्रबंधित पेज",
     "cmsSearch": "सामग्री खोजें",
     "cmsLanguages": "भाषा स्थिति",
-    "deliveryAnalytics": "डिलीवरी विश्लेषण"
+    "deliveryAnalytics": "डिलीवरी विश्लेषण",
+    "siteSettings": "साइट सेटिंग्स",
+    "menus": "मेनू"
   },
   "role": {
     "SUPER_ADMIN": "सुपर एडमिन",

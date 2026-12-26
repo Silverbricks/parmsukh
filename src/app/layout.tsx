@@ -8,6 +8,8 @@ import { can } from "@/lib/rbac";
 import { LOCALES, LOCALE_CODES, localePath } from "@/i18n/config";
 import { activeLocales, getLocale, getMessages, getPathname, getT } from "@/i18n/server";
 import { I18nProvider } from "@/i18n/client";
+import { getSiteSettings } from "@/lib/site-settings";
+import { pickLang } from "@/lib/site-settings-rules";
 
 // Brand fonts served from this site (next/font downloads them when the site is built): no request to Google from a
 // visitor's browser, and no outside stylesheet in the page, which React sometimes failed to hydrate (error #418, about
@@ -19,12 +21,13 @@ const gurmukhi = Noto_Sans_Gurmukhi({ subsets: ["gurmukhi"], weight: ["400", "50
 const FONT_VARS = [inter.variable, lora.variable, devanagari.variable, gurmukhi.variable].join(" ");
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [t, locale, path, active] = await Promise.all([getT(), getLocale(), getPathname(), activeLocales()]);
+  const [t, locale, path, active, site] = await Promise.all([getT(), getLocale(), getPathname(), activeLocales(), getSiteSettings()]);
   return {
     // Absolute base for canonical and social links (APP_URL in production).
     metadataBase: new URL(siteUrl()),
     title: { default: t("common.siteTitle"), template: `%s · ${t("common.brand")}` },
-    description: t("common.siteDescription"),
+    // Admin → Site settings can replace the default description (per language; English is the fallback).
+    description: pickLang(site.seoDescription, locale) || t("common.siteDescription"),
     // SRS LANG-011: each page's address in every public language, so search engines show the right one.
     alternates: {
       canonical: localePath(locale, path),

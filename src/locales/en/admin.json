@@ -48,7 +48,9 @@
     "cmsPages": "Managed pages",
     "cmsSearch": "Search content",
     "cmsLanguages": "Language status",
-    "deliveryAnalytics": "Delivery analytics"
+    "deliveryAnalytics": "Delivery analytics",
+    "siteSettings": "Site settings",
+    "menus": "Menus"
   },
   "role": {
     "SUPER_ADMIN": "Super Admin",

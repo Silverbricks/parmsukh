@@ -24,7 +24,14 @@ export function LotusMark({ className = "h-9 w-9" }: { className?: string }) {
  * (AYURVEDA · HERBAL · NATURAL WELLNESS · HOMOEOPATHY) is shown as real text where there is room (see BrandBlock).
  * Green on light backgrounds; `light` gives the ivory copy for the dark footer and staff panel.
  */
-export function Logo({ href = "/", light = false, className = "h-6 sm:h-8 lg:h-9" }: { href?: string; light?: boolean; className?: string }) {
+export function Logo({ href = "/", light = false, className = "h-6 sm:h-8 lg:h-9", src = null }: { href?: string; light?: boolean; className?: string; src?: string | null }) {
+  // An uploaded logo (Admin → Site settings) replaces the wordmark; on the dark footer it sits on a light tile.
+  if (src) return (
+    <Link href={href} className={`flex shrink-0 items-center ${light ? "rounded-md bg-ivory-50 p-1.5" : ""}`} data-testid="site-logo" data-custom-logo="true">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt={`${CLINIC.brand} Natural Cure Centre`} className={`w-auto ${className}`} />
+    </Link>
+  );
   return (
     <Link href={href} className="flex shrink-0 items-center" data-testid="site-logo">
       <Image
@@ -38,11 +45,11 @@ export function Logo({ href = "/", light = false, className = "h-6 sm:h-8 lg:h-9
 }
 
 /** Full brand lock-up for roomy places (footer): wordmark, brand line and tagline. Wording must stay exactly as supplied. */
-export function BrandBlock({ light = false }: { light?: boolean }) {
+export function BrandBlock({ light = false, src = null }: { light?: boolean; src?: string | null }) {
   const t = useT();
   return (
     <div data-testid="brand-block">
-      <Logo light={light} className="h-11 md:h-12" />
+      <Logo light={light} src={src} className="h-11 md:h-12" />
       <p className={`mt-3 text-xs font-semibold tracking-[0.12em] ${light ? "text-gold-300" : "text-forest-700"}`}>{t("common.brandLine")}</p>
       <p className={`mt-1 font-serif text-lg italic ${light ? "text-ivory-50" : "text-forest-800"}`}>{t("common.tagline")}</p>
     </div>

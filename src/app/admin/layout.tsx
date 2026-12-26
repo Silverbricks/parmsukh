@@ -27,6 +27,9 @@ const NAV: (NavItem & { perm: Permission; perms?: Permission[]; key?: string; gr
   // Addendum AD P4: scheduled announcements (clinical reviewers open it to approve health announcements).
   { href: "/admin/announcements", label: "Announcements", perm: "announcements:manage", perms: ["announcements:manage", "content:review"], group: "overview" },
   { href: "/admin/homepage", label: "Homepage", perm: "site:manage", group: "website" },
+  // Growth Centre phase 1: global site settings and the editable main menu.
+  { href: "/admin/site-settings", label: "Site settings", key: "siteSettings", perm: "site:manage", group: "website" },
+  { href: "/admin/menus", label: "Menus", perm: "site:manage", group: "website" },
   { href: "/admin/banners", label: "Banners & posters", perm: "site:manage", group: "website" },
   { href: "/admin/media", label: "Media library", perm: "media:manage", group: "website" },
   { href: "/admin/products", label: "Products & equipment", perm: "products:manage", group: "store" },
