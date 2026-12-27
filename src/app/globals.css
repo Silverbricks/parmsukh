@@ -73,3 +73,13 @@
   .hope-leaf { opacity: 0.8; }
   .hope-panel * { transition: none !important; }
 }
+
+/* Growth Centre phase 9: builder pages lay out by their own width (container queries), so the editor's phone, tablet
+   and desktop previews show exactly what visitors see at those sizes. */
+.pb-root { container-type: inline-size; overflow-wrap: break-word; }
+.pb-title { font-size: 1.875rem; }
+.pb-button { width: 100%; justify-content: center; }
+@container (min-width: 640px) {
+  .pb-title { font-size: 2.25rem; }
+  .pb-button { width: auto; }
+}

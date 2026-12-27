@@ -67,6 +67,8 @@ export const MODULES: ModuleDef[] = [
   { key: "knowledge", name: "Knowledge Centre", paths: ["/knowledge"], admin: "/admin/knowledge" },
   { key: "anatomy", name: "Anatomy", paths: ["/anatomy"], admin: "/admin/anatomy" },
   { key: "blog", name: "Blog", paths: ["/blogs"], admin: "/admin/blog", systems: ["BLOG"] },
+  // Growth Centre phase 9: pages made with the block builder (Admin › CMS › Pages), at /pages/{address}.
+  { key: "pages", name: "Builder pages", paths: ["/pages"], admin: "/admin/cms/pages" },
   // Growth Centre phase 7: Health News, built switched off until the owner turns it on in the Feature Control Centre.
   { key: "news", name: "Health news", paths: ["/news"], admin: "/admin/knowledge?system=NEWS", systems: ["NEWS"], defaultStatus: "INACTIVE" },
   { key: "health-guidance", name: "Health guidance", paths: ["/health-guidance", "/ask-parmsukh"] },

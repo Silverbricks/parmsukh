@@ -1,3 +1,4 @@
+import { customPath, parseSettings } from "@/lib/page-blocks";
 import type { MetadataRoute } from "next";
 import { db } from "@/lib/db";
 import { siteUrl } from "@/lib/site";
@@ -21,7 +22,7 @@ export const dynamic = "force-dynamic";
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
-  const [conditions, entries, practitioners, products, locales, articles, kcats, anatomy, policies, storiesOn, stories, states] = await Promise.all([
+  const [conditions, entries, practitioners, products, locales, articles, kcats, anatomy, policies, storiesOn, stories, states, builderPages] = await Promise.all([
     db.healthCondition.findMany({ where: { status: "PUBLISHED", linkTo: "" }, select: { slug: true, updatedAt: true } }),
     db.libraryEntry.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, updatedAt: true } }),
     db.doctor.findMany({ where: bookableWhere(), select: { slug: true } }),
@@ -36,6 +37,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     storiesPublic(),
     publicStories(),
     featureStates(),
+    // Growth Centre phase 9: published public builder pages that are not set to noindex.
+    db.managedPage.findMany({ where: { slug: { not: null }, audience: "PUBLIC", status: "PUBLISHED", publishedJson: { not: "" }, OR: [{ publishAt: null }, { publishAt: { lte: new Date() } }] }, select: { slug: true, settingsJson: true, updatedAt: true } }),
   ]);
   // Feature Control Centre: pages of a module that visitors cannot open right now are left out.
   const open = (u: { url: string }) => {
@@ -61,6 +64,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...anatomy.map((a) => entry(a.href, { lastModified: a.updatedAt, priority: 0.6 })),
     ...products.map((p) => entry(`/shop/products/${p.slug}`, { lastModified: p.updatedAt, priority: 0.5 })),
     ...policies.map((p) => entry(`/policies/${p}`, { changeFrequency: "monthly" as const, priority: 0.3 })),
+    ...builderPages.filter((b) => !parseSettings(b.settingsJson).noindex).map((b) => entry(customPath(b.slug!), { lastModified: b.updatedAt, priority: 0.5 })),
     ...(storiesOn ? [entry("/health-stories", { changeFrequency: "weekly" as const, priority: 0.5 }), ...stories.map((x) => entry(`/health-stories/${x.slug}`, { lastModified: x.updatedAt, priority: 0.5 }))] : []),
   ];
   return all.filter(open);

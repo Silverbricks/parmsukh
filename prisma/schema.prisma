@@ -2404,7 +2404,12 @@ model SupportAttachment {
 // Earlier versions are kept in ContentRevision (entity "ManagedPage"). Rows start empty: no content is invented.
 model ManagedPage {
   id            String    @id @default(cuid())
-  key           String    @unique // ABOUT | CONTACT | SPIRITUAL_PROTECTION | EMERGENCY_INFORMATION
+  key           String    @unique // ABOUT | CONTACT | SPIRITUAL_PROTECTION | EMERGENCY_INFORMATION | c-{slug} (block builder)
+  /// Growth Centre phase 9: pages made with the block builder live at /pages/{slug}; health pages need clinical sign-off.
+  slug          String?   @unique
+  health        Boolean   @default(false)
+  audience      String    @default("PUBLIC") // PUBLIC | MEMBERS | STAFF (builder pages)
+  settingsJson  String    @default("{}") // builder pages: SEO (canonical, OG image, noindex) and description per language
   status        String    @default("DRAFT") // DRAFT | IN_REVIEW | APPROVED | PUBLISHED | ARCHIVED
   textsJson     String    @default("{}")
   publishedJson String    @default("")

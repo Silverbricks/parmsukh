@@ -259,7 +259,8 @@
    "REJECT": "Send back to the author",
    "PUBLISH": "Publish",
    "ARCHIVE": "Archive (take off the site)",
-   "RESTORE": "Restore as draft"
+   "RESTORE": "Restore as draft",
+   "UNPUBLISH": "Unpublish (take off the site, keep approval)"
   },
   "approveLang": "The {lang} translation is checked and approved",
   "publishAt": "Publish at (India time, optional)",
@@ -292,7 +293,8 @@
     "REJECT": "Sent back to the author.",
     "PUBLISH": "Published.",
     "ARCHIVE": "Archived: it is off the site.",
-    "RESTORE": "Restored as a draft."
+    "RESTORE": "Restored as a draft.",
+    "UNPUBLISH": "Unpublished: the page is off the site and can be published again."
    },
    "problem": {
     "title": "Add an English title.",
@@ -306,8 +308,25 @@
     "clinicalOnly": "This is a health page: only a clinical reviewer can approve it.",
     "reviewerOnly": "Only a reviewer can approve or send back.",
     "ownWork": "You wrote this version, so someone else must approve it.",
-    "publisherOnly": "Only a publisher can publish, archive or restore."
-   }
+    "publisherOnly": "Only a publisher can publish, archive or restore.",
+    "slug": "The address must be 3–60 lower-case letters, numbers and single hyphens.",
+    "slugTaken": "That address is already used by another page.",
+    "audience": "Choose who may open the page.",
+    "canonical": "The canonical address must be a page of this site (for example /pages/my-page).",
+    "blockEmpty": "Fill in or remove the empty blocks before sending the page for review.",
+    "blocksNone": "Add at least one block with content before sending the page for review.",
+    "blocksTooMany": "A page can have at most 40 blocks.",
+    "blockLink": "Each button needs a label and a link to a page of this site (starting with /) or an https address.",
+    "blockImage": "Choose a picture from the media library.",
+    "blockAlt": "Describe each picture in at least 3 characters, for people who cannot see it.",
+    "wasPublished": "This page has been on the site, so it cannot be deleted: archive it instead.",
+    "confirm": "Tick the box to confirm.",
+    "notYours": "Only the author or a content administrator can delete this draft."
+   },
+   "created": "Page created as a draft. Add its blocks, then send it for review.",
+   "duplicated": "Copy created as a new draft.",
+   "settings": "Page settings saved.",
+   "deleted": "Draft page deleted."
   }
  },
  "search": {
@@ -378,6 +397,69 @@
    "kcategory": "Article categories",
    "anatomy": "Anatomy pages",
    "diagram": "Anatomy diagrams"
+  }
+ },
+ "builder": {
+  "title": "Builder pages",
+  "sub": "Pages you build from blocks, at /pages/…. They follow the same review, approval and publishing steps as every managed page; pages with health information need the clinical sign-off.",
+  "none": "No builder pages yet.",
+  "create": "Create page",
+  "newTitle": "Page title (English)",
+  "newAddress": "Address",
+  "slugHint": "The page will be at /pages/your-address. Lower-case words joined by hyphens.",
+  "healthBox": "This page contains health information: it needs the clinical reviewer's approval before it can be published.",
+  "format": "Each language has its own blocks. Change the position numbers to reorder, tick Remove to delete a block, and choose a block under \"Add a block\" (it is added when you save). Nothing is published until the page is approved and published.",
+  "position": "Position",
+  "remove": "Remove",
+  "noBlocks": "No blocks yet.",
+  "add": "Add a block",
+  "addNone": "— none —",
+  "preview": "Preview of the working copy (English)",
+  "previewHint": "Exactly as the page lays out on a phone, a tablet and a desktop. Only staff see this; the public sees the published version.",
+  "settings": "Page settings",
+  "settingsHint": "These apply at once, because they hold no content. Only publishers and the SEO team can change them, and every change is recorded.",
+  "saveSettings": "Save settings",
+  "audience": "Who can open the page",
+  "canonical": "Canonical address (optional)",
+  "canonicalHint": "Leave empty to use the page's own address.",
+  "ogImage": "Picture when shared (optional)",
+  "noindex": "Keep this page out of search engines",
+  "duplicate": "Duplicate to a new address",
+  "delete": "Delete this draft",
+  "deleteConfirm": "Yes, delete this draft for good (it has never been on the site)",
+  "device": {
+   "mobile": "Phone",
+   "tablet": "Tablet",
+   "desktop": "Desktop"
+  },
+  "type": {
+   "heading": "Heading",
+   "text": "Text",
+   "image": "Picture",
+   "button": "Button",
+   "notice": "Notice"
+  },
+  "tone": {
+   "info": "Information",
+   "safety": "Safety warning"
+  },
+  "f": {
+   "heading": "Heading",
+   "text": "Text",
+   "textHint": "A blank line starts a new paragraph; lines starting with \"- \" make a list; \"## \" starts a small heading.",
+   "tone": "Kind",
+   "image": "Picture from the media library",
+   "chooseImage": "— choose a picture —",
+   "alt": "Picture description",
+   "altHint": "What the picture shows, for people using screen readers.",
+   "caption": "Caption (optional)",
+   "label": "Button text",
+   "href": "Link",
+   "hrefHint": "A page of this site (for example /contact) or an https address.",
+   "seoTitle": "Search title (optional)",
+   "seoTitleHint": "Up to 70 characters. Leave empty to use the page title.",
+   "description": "Search description (optional)",
+   "descriptionHint": "One or two sentences shown in search results."
   }
  }
 }
