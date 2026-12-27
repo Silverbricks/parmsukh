@@ -69,8 +69,8 @@ test("category page lists its articles; unknown categories are 404", async ({ pa
 });
 
 test("tools: breathing guide runs; checklist ticks stay in this browser only", async ({ page }) => {
-  const posts: string[] = [];
-  page.on("request", (r) => { if (r.method() === "POST") posts.push(r.url()); });
+  const posts: { url: string; body: string }[] = [];
+  page.on("request", (r) => { if (r.method() === "POST") posts.push({ url: r.url(), body: r.postData() ?? "" }); });
   await page.goto("/treatments/natural-wellness/tools");
   await page.getByTestId("breathing-guide").getByRole("button", { name: "Start" }).click();
   await expect(page.getByTestId("breathing-phase")).toHaveText("Breathe in");
@@ -82,7 +82,10 @@ test("tools: breathing guide runs; checklist ticks stay in this browser only", a
   await expect(page.getByTestId("checklist-count")).toHaveText("Today: 2 of 8");
   await page.getByRole("button", { name: "Clear my ticks" }).click();
   await expect(page.getByTestId("checklist-count")).toHaveText("Today: 0 of 8");
-  expect(posts).toEqual([]);
+  // Nothing about the ticks is sent. The only request allowed is the first-party visit count (Growth Centre phase 6),
+  // and it carries the page address and nothing else.
+  expect(posts.filter((x) => !x.url.endsWith("/api/visit"))).toEqual([]);
+  for (const x of posts) expect(x.body).toBe("/treatments/natural-wellness/tools");
 });
 
 test("FAQs page and the Ask link pre-select the Natural wellness topic", async ({ page }) => {

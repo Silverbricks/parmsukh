@@ -78,6 +78,20 @@ const practitionerJobs = () => import("./lib/practitioner-admin").then(async (m)
   if (alerts) console.log(`[practitioners] ${alerts} registration expiry alert(s) raised.`);
 }).catch((e) => console.error(`[practitioners] Run failed: ${(e as Error).name}`));
 setTimeout(practitionerJobs, 30_000).unref?.();
+// Growth Centre phase 4: one in-app reminder to members whose premium library access ends within 14 days. Counts only.
+const memberJobs = () => import("./lib/members").then(async (m) => {
+  const n = await m.accessExpiryReminders();
+  if (n) console.log(`[members] ${n} premium access expiry reminder(s) sent.`);
+}).catch((e) => console.error(`[members] Reminder run failed: ${(e as Error).name}`));
+setTimeout(memberJobs, 45_000).unref?.();
+setInterval(memberJobs, 6 * 3600_000).unref?.();
+// Growth Centre phase 6: visit totals are kept about 13 months, then deleted. Counts only in the log.
+const visitJobs = () => import("./lib/visits").then(async (m) => {
+  const n = await m.purgeOldVisits();
+  if (n) console.log(`[visits] ${n} old daily total(s) deleted.`);
+}).catch((e) => console.error(`[visits] Clean-up failed: ${(e as Error).name}`));
+setTimeout(visitJobs, 110_000).unref?.();
+setInterval(visitJobs, 24 * 3600_000).unref?.();
 setInterval(practitionerJobs, 6 * 3600_000).unref?.();
 
 // Patient stories (Privacy release P1): every hour, expire lapsed story consents, take down any published story whose

@@ -42,7 +42,12 @@ export type ModuleDef = {
   requires?: string;
   /** Not built yet: listed so nothing is missed, but there is nothing to switch on. */
   planned?: boolean;
+  /** The status before anyone changes it (default Active). New modules that wait for approval start Inactive. */
+  defaultStatus?: FeatureStatus;
 };
+
+/** A module's state before anyone has saved one. */
+export const defaultState = (m: ModuleDef | null | undefined): FeatureState => (m?.defaultStatus ? { ...DEFAULT_STATE, status: m.defaultStatus } : DEFAULT_STATE);
 
 export const MODULES: ModuleDef[] = [
   { key: "home", name: "Homepage", paths: ["/"], admin: "/admin/homepage", core: true },
@@ -62,6 +67,8 @@ export const MODULES: ModuleDef[] = [
   { key: "knowledge", name: "Knowledge Centre", paths: ["/knowledge"], admin: "/admin/knowledge" },
   { key: "anatomy", name: "Anatomy", paths: ["/anatomy"], admin: "/admin/anatomy" },
   { key: "blog", name: "Blog", paths: ["/blogs"], admin: "/admin/blog", systems: ["BLOG"] },
+  // Growth Centre phase 7: Health News, built switched off until the owner turns it on in the Feature Control Centre.
+  { key: "news", name: "Health news", paths: ["/news"], admin: "/admin/knowledge?system=NEWS", systems: ["NEWS"], defaultStatus: "INACTIVE" },
   { key: "health-guidance", name: "Health guidance", paths: ["/health-guidance", "/ask-parmsukh"] },
   { key: "find-care", name: "Find a practitioner", paths: ["/find-care", "/practitioners"], admin: "/admin/practitioners" },
   { key: "booking", name: "Appointment booking", paths: ["/appointments"], admin: "/admin/appointments" },

@@ -52,7 +52,9 @@
     "siteSettings": "Site settings",
     "menus": "Menus",
     "seo": "SEO Centre",
-    "reviewsDue": "Reviews due"
+    "reviewsDue": "Reviews due",
+    "members": "Members",
+    "visits": "Visits"
   },
   "role": {
     "SUPER_ADMIN": "Super Admin",

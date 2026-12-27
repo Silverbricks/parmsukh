@@ -33,6 +33,7 @@ function BannerForm({ t, b, placement }: { t: T; b?: B; placement: string }) {
         <Field label={t("adminBanners.f.endsAt")} name="endsAt" type="datetime-local" defaultValue={toLocalInput(b?.endsAt ?? null)} />
         <Select label={t("adminBanners.f.device")} name="device" options={[["BOTH", t("adminBanners.device.BOTH")], ["DESKTOP", t("adminBanners.device.DESKTOP")], ["MOBILE", t("adminBanners.device.MOBILE")]]} defaultValue={b?.device ?? "BOTH"} />
         <label className="flex items-center gap-2 pt-6 text-sm"><input type="checkbox" name="active" defaultChecked={b?.active ?? true} /> {t("adminBanners.f.active")}</label>
+        <label className="flex items-start gap-2 text-sm md:col-span-2" data-testid="banner-claims-checked"><input type="checkbox" name="claimsChecked" className="mt-1" /> <span>{t("growth.promo.claimsChecked")}</span></label>
       </div>
     </ActionForm>
   );
@@ -68,7 +69,7 @@ export default async function AdminBanners({ searchParams }: { searchParams: Pro
         </div>
       ))}
       {rows.length === 0 && <p className="text-sm text-charcoal-600">{t("adminBanners.none")}</p>}
-      <div className="card"><h2 className="section-title mb-3">{t("adminBanners.new")}</h2><BannerForm t={t} placement={placement} /></div>
+      <div className="card" data-testid="banner-new"><h2 className="section-title mb-3">{t("adminBanners.new")}</h2><BannerForm t={t} placement={placement} /></div>
     </div>
   );
 }

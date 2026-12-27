@@ -108,7 +108,8 @@
   "sms": "Text messages",
   "ai-assistant": "AI writing assistant",
   "spiritual-protection": "Spiritual protection",
-  "emergency-services": "Emergency services information"
+  "emergency-services": "Emergency services information",
+  "news": "Health news"
  },
  "notice": {
   "comingSoon": "{name} is coming soon",

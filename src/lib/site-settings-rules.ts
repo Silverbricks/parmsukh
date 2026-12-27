@@ -33,11 +33,13 @@ export type SiteSettings = {
   footerText: Lang3;
   seoDescription: Lang3;
   social: Record<SocialNetwork, string>;
+  /** Growth Centre phase 4: a newsletter sign-up box at the end of articles (off until switched on). */
+  newsletterOnArticles: boolean;
 };
 
 const emptyLang = (): Lang3 => ({ en: "", hi: "", pa: "" });
 const emptySocial = () => Object.fromEntries(SOCIAL_NETWORKS.map((n) => [n, ""])) as Record<SocialNetwork, string>;
-export const DEFAULT_SITE_SETTINGS: SiteSettings = { logo: null, footerText: emptyLang(), seoDescription: emptyLang(), social: emptySocial() };
+export const DEFAULT_SITE_SETTINGS: SiteSettings = { logo: null, footerText: emptyLang(), seoDescription: emptyLang(), social: emptySocial(), newsletterOnArticles: false };
 
 const clean = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").trim().slice(0, max) : "");
 const lang3 = (v: unknown, max: number): Lang3 => {
@@ -61,7 +63,7 @@ export function parseSiteSettings(json: string | null | undefined): SiteSettings
   const s = (o.social && typeof o.social === "object" ? o.social : {}) as Record<string, unknown>;
   for (const n of SOCIAL_NETWORKS) { const v = clean(s[n], 300); if (v && socialUrlOk(n, v)) social[n] = v; }
   const logo = typeof o.logo === "string" && /^[a-z0-9]{8,40}$/i.test(o.logo) ? o.logo : null;
-  return { logo, footerText: lang3(o.footerText, FOOTER_TEXT_MAX), seoDescription: lang3(o.seoDescription, SEO_DESCRIPTION_MAX), social };
+  return { logo, footerText: lang3(o.footerText, FOOTER_TEXT_MAX), seoDescription: lang3(o.seoDescription, SEO_DESCRIPTION_MAX), social, newsletterOnArticles: o.newsletterOnArticles === true };
 }
 
 export type SettingsProblem = { field: string; code: "social" | "tooLong" };
@@ -87,6 +89,7 @@ export function settingsFromForm(get: (name: string) => string | null): { settin
     footerText: { en: text("footer_en", FOOTER_TEXT_MAX), hi: text("footer_hi", FOOTER_TEXT_MAX), pa: text("footer_pa", FOOTER_TEXT_MAX) },
     seoDescription: { en: text("seo_en", SEO_DESCRIPTION_MAX), hi: text("seo_hi", SEO_DESCRIPTION_MAX), pa: text("seo_pa", SEO_DESCRIPTION_MAX) },
     social,
+    newsletterOnArticles: get("newsletter_articles") === "on",
   };
   return { settings, problems };
 }

@@ -39,6 +39,9 @@ export const KNOWLEDGE_SYSTEMS = {
   AYURVEDA: { base: "/treatments/ayurveda", sections: AYURVEDA_SECTIONS, ns: "ayurveda" },
   // P5 (18 Dec 2026): blog posts. Same review workflow as every health article; their own address /blogs/{slug}.
   BLOG: { base: "/blogs", sections: [] },
+  // Growth Centre phase 7 (owner decision 25 Dec 2026): Health News, built switched off. Every item cites trusted sources
+  // (WHO, NHS, TGA, CDC, NIH or a peer-reviewed journal) and gets the clinical sign-off. Address /news/{slug}.
+  NEWS: { base: "/news", sections: [] },
 } as const satisfies Record<string, SystemConfig>;
 
 export type KnowledgeSystem = keyof typeof KNOWLEDGE_SYSTEMS;
@@ -66,6 +69,7 @@ export function knowledgeHref(system: string, slug?: string, section?: string, c
   if (!slug) return base;
   if (system === "PHYSIOTHERAPY" && section === "exercises") return `/knowledge/exercises/${slug}`;
   if (system === "BLOG") return `/blogs/${slug}`;
+  if (system === "NEWS") return `/news/${slug}`;
   if (system === "SEXUAL_HEALTH") return `${SH_BASE}/${shTopic(category ?? "")}/${slug}`;
   if (system === "MENS_HEALTH" && category !== MENS_LIFESTYLE_CATEGORY) return `/health-library/${slug}`;
   return `/knowledge/${slug}`;
@@ -87,6 +91,7 @@ export function knowledgeCategoryHref(system: string, slug: string, section?: st
   if (system === "HOMOEOPATHY") return `${knowledgeHref(system)}#topic-${slug}`;
   // Blog categories are a filter of the blog list (P5).
   if (system === "BLOG") return `/blogs?category=${encodeURIComponent(slug)}`;
+  if (system === "NEWS") return `/news?category=${encodeURIComponent(slug)}`;
   if (systemSections(system).length) return section && systemSections(system).includes(section) ? `${sectionHref(system, section)}#cat-${slug}` : knowledgeHref(system);
   if (system === "SEXUAL_HEALTH") return `${SH_BASE}/${shTopic(slug)}`;
   // Men's Health categories folded into Sexual Health (20 Dec 2026): every old category lands on the men's topic.
@@ -125,3 +130,16 @@ export function parseFacts(s: string): { label: string; value: string }[] {
     return i > 0 ? { label: l.slice(0, i).trim(), value: l.slice(i + 1).trim() } : { label: "", value: l };
   }).filter((f) => f.value);
 }
+
+/**
+ * Private topics (sexual and men's health): no share buttons, no newsletter box and no visit counting, because any of
+ * them could reveal what someone is reading (Growth Centre decision, 25 Dec 2026).
+ */
+export const PRIVATE_SYSTEMS = ["SEXUAL_HEALTH", "MENS_HEALTH"] as const;
+export const isPrivateSystem = (system: string): boolean => (PRIVATE_SYSTEMS as readonly string[]).includes(system);
+
+/**
+ * Systems listed in the shared library list and its search. Health News is its own module (switched off until the
+ * owner turns it on), so its items never appear through the library while /news is closed.
+ */
+export const LISTED_SYSTEM_KEYS = KNOWLEDGE_SYSTEM_KEYS.filter((k) => k !== "NEWS");

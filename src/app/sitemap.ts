@@ -11,7 +11,7 @@ import { publishedAnatomyHrefs } from "@/lib/anatomy";
 import { publishedPolicies } from "@/lib/policies";
 import { publicStories, storiesPublic } from "@/lib/stories";
 import { featureStates } from "@/lib/features";
-import { DEFAULT_STATE, gate, moduleForPath } from "@/lib/modules";
+import { defaultState, gate, moduleForPath } from "@/lib/modules";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +41,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const open = (u: { url: string }) => {
     const p = u.url.slice(base.length) || "/";
     const m = moduleForPath(p);
-    return !m || !gate(m, states.get(m.key) ?? DEFAULT_STATE, "GUEST");
+    return !m || !gate(m, states.get(m.key) ?? defaultState(m), "GUEST");
   };
   // Only languages switched on for the public are listed; English is always on.
   const alternates = (p: string) => ({

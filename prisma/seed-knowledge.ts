@@ -16,6 +16,7 @@ import { LIFESTYLE_CATEGORIES, LIFESTYLE_CATEGORIES_HI, LIFESTYLE_CATEGORIES_PA 
 import { WELLNESS_CATEGORIES, WELLNESS_CATEGORIES_HI, WELLNESS_CATEGORIES_PA } from "./knowledge/wellness-categories";
 import { AYURVEDA_CATEGORIES, AYURVEDA_CATEGORIES_HI, AYURVEDA_CATEGORIES_PA } from "./knowledge/ayurveda-categories";
 import { BLOG_CATEGORIES, BLOG_CATEGORIES_HI, BLOG_CATEGORIES_PA } from "./knowledge/blog-categories";
+import { NEWS_CATEGORIES, NEWS_CATEGORIES_HI, NEWS_CATEGORIES_PA } from "./knowledge/news-categories";
 
 /**
  * Loads the starter content of every knowledge system (Homoeopathy Knowledge Centre, Natural Wellness, Physiotherapy, Lifestyle Guidance, Men's Health). Idempotent: an item that already exists is never
@@ -99,6 +100,11 @@ async function packs(): Promise<Pack[]> {
       // P5 Blogs (owner decision 18 Dec 2026): the twelve approved categories only. No posts are ever seeded.
       system: "BLOG", faqKey: "blog-faq", categories: BLOG_CATEGORIES, articles: [], faqs: [],
       translations: [["hi", mergeTr([BLOG_CATEGORIES_HI])], ["pa", mergeTr([BLOG_CATEGORIES_PA])]],
+    },
+    {
+      // Growth Centre phase 7 (owner decision 25 Dec 2026): Health News topic categories only. No news items are ever seeded.
+      system: "NEWS", faqKey: "news-faq", categories: NEWS_CATEGORIES, articles: [], faqs: [],
+      translations: [["hi", mergeTr([NEWS_CATEGORIES_HI])], ["pa", mergeTr([NEWS_CATEGORIES_PA])]],
     },
   ];
 }

@@ -6,7 +6,7 @@ import { fmtDateTime, label } from "@/lib/format";
 import { getLocale, getT } from "@/i18n/server";
 import { LOCALES } from "@/i18n/config";
 import { featureStates } from "@/lib/features";
-import { DEFAULT_STATE, MODULES, effectiveStatus, switchable, type ModuleDef } from "@/lib/modules";
+import { defaultState, MODULES, effectiveStatus, switchable, type ModuleDef } from "@/lib/modules";
 import { statusText } from "@/components/cms/status-text";
 
 const REVIEW = ["IN_REVIEW", "CLINICAL_REVIEW", "APPROVED", "CHANGES_REQUESTED"];
@@ -32,7 +32,7 @@ export default async function CmsDashboard() {
   const published = count((r) => r.status === "PUBLISHED"), drafts = count((r) => r.status === "DRAFT"), review = count((r) => REVIEW.includes(r.status));
   const archived = count((r) => r.status === "ARCHIVED");
   const usersOn = users.find((u) => u.active)?._count._all ?? 0, usersOff = users.find((u) => !u.active)?._count._all ?? 0;
-  const stateOf = (m: ModuleDef) => states.get(m.key) ?? DEFAULT_STATE;
+  const stateOf = (m: ModuleDef) => states.get(m.key) ?? defaultState(m);
   const notLive = MODULES.filter((m) => switchable(m) && effectiveStatus(m, stateOf(m)) !== "ACTIVE");
   const content = (m: ModuleDef) => {
     if (!m.systems) return "";

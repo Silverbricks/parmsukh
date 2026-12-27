@@ -7,7 +7,7 @@ import { DEFAULT_COUNTRY, featureLive } from "@/lib/countries";
 import { FeatureOff } from "@/components/feature-off";
 import { getT } from "@/i18n/server";
 import { localizeRows, translatedMatches } from "@/lib/content-i18n";
-import { KNOWLEDGE_SYSTEM_KEYS, articleHref, knowledgeHref } from "@/lib/knowledge-systems";
+import { LISTED_SYSTEM_KEYS, articleHref, knowledgeHref } from "@/lib/knowledge-systems";
 import { FilterChip, PAGE_CLASS, PageHero } from "@/components/page-hero";
 
 /** Order of the knowledge hubs on the main library page. */
@@ -39,10 +39,10 @@ export async function LibraryList({ system, q: rawQ, letter: rawLetter }: { syst
   const shown = letter ? entries.filter((e) => e.title.toUpperCase().startsWith(letter)) : entries;
   const sys = (k: string) => t.label("labels.librarySystem", k, LIBRARY_SYSTEMS[k as LibrarySystem]);
   // The main library also shows the knowledge hubs (their articles live in the knowledge engine, not library entries).
-  const counts = system ? [] : await db.knowledgeArticle.groupBy({ by: ["system"], where: { status: "PUBLISHED", system: { in: KNOWLEDGE_SYSTEM_KEYS } }, _count: { _all: true } });
+  const counts = system ? [] : await db.knowledgeArticle.groupBy({ by: ["system"], where: { status: "PUBLISHED", system: { in: LISTED_SYSTEM_KEYS } }, _count: { _all: true } });
   const hubs = HUB_ORDER.map((k) => ({ k, n: counts.find((c) => c.system === k)?._count._all ?? 0 })).filter((h) => h.n > 0);
   const articles = !system && q ? await db.knowledgeArticle.findMany({
-    where: { status: "PUBLISHED", system: { in: KNOWLEDGE_SYSTEM_KEYS }, OR: [{ title: { contains: q } }, { summary: { contains: q } }] },
+    where: { status: "PUBLISHED", system: { in: LISTED_SYSTEM_KEYS }, OR: [{ title: { contains: q } }, { summary: { contains: q } }] },
     orderBy: { title: "asc" }, take: 30, select: { id: true, slug: true, system: true, title: true, summary: true, category: { select: { slug: true, section: true } } },
   }) : [];
   const nothing = entries.length === 0 && articles.length === 0 && (q || hubs.length === 0);

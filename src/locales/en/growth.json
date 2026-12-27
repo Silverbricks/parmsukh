@@ -30,7 +30,9 @@
     "clinicNote": "Clinic name, address, phone and opening hours are in Clinic settings.",
     "clinicLink": "Open Clinic settings",
     "followUs": "PARMSUKH on social media",
-    "newTab": "(opens in a new tab)"
+    "newTab": "(opens in a new tab)",
+    "newsletter": "Newsletter sign-up",
+    "newsletterArticles": "Show a newsletter sign-up box at the end of articles (never on sexual or men's health pages). Sign-ups are confirmed by email before anything is sent."
   },
   "menu": {
     "title": "Menus",
@@ -161,5 +163,84 @@
       "due": "Review by",
       "state": "Status"
     }
+  },
+  "promo": {
+    "claims": "This wording may be a health claim ({words}). Promotions must not claim to cure, treat or guarantee results. Change the wording, or tick the box to confirm it was checked with the clinical team.",
+    "claimsChecked": "I have checked any health-related wording with the clinical team: it makes no claim to cure, treat or guarantee results (TGA and Ahpra advertising rules). This confirmation is recorded."
+  },
+  "members": {
+    "title": "Members",
+    "sub": "Everyone with premium health library access. \"Expiring\" means ending within {soon} days; members get one in-app reminder {remind} days before their access ends.",
+    "manage": "Grant or revoke access",
+    "search": "Name, email or PAR number",
+    "searchButton": "Search",
+    "filters": "Show",
+    "none": "No members match.",
+    "all": "Whole library",
+    "oneGuide": "One guide",
+    "noEnd": "no end date",
+    "daysLeft": "({n} days left)",
+    "reminded": "Reminder sent",
+    "f": {
+      "active": "Active",
+      "expiring": "Expiring",
+      "expired": "Expired",
+      "revoked": "Revoked",
+      "all": "All"
+    },
+    "state": {
+      "active": "Active",
+      "expiring": "Expiring",
+      "expired": "Expired",
+      "revoked": "Revoked",
+      "scheduled": "Starts later"
+    },
+    "src": {
+      "ADMIN_GRANT": "Granted by staff",
+      "REQUEST": "Request approved",
+      "PURCHASE": "Purchase"
+    },
+    "col": {
+      "member": "Member",
+      "access": "Access",
+      "source": "How",
+      "period": "Period",
+      "state": "Status",
+      "reminder": "Reminder"
+    },
+    "notify": {
+      "subject": "Your premium health library access ends soon",
+      "message": "Your PARMSUKH premium health library access ends on {date}. To keep reading, contact the clinic or ask for more time from the health library."
+    },
+    "remindNow": "Send due reminders now",
+    "sent": "Reminders sent: {n}. Each member gets at most one reminder per grant."
+  },
+  "share": {
+    "page": "Share this page"
+  },
+  "visits": {
+    "title": "Visits",
+    "sub": "How many times each public page was opened, counted on this site only. Daily totals are kept for about {keep} months.",
+    "range": "Period",
+    "days": "Last {n} days",
+    "total": "Visits, last {n} days",
+    "previous": "The {n} days before",
+    "perDay": "Average per day",
+    "daily": "Visits per day",
+    "top": "Most visited pages",
+    "none": "No visits counted yet.",
+    "page": "Page",
+    "count": "Visits",
+    "privacy": "Privacy: only a daily total per page is kept. No cookies, visitor IDs or IP addresses are stored, and no outside tracker is used. Sexual and men's health pages, private help, the member area, sign-in, checkout and staff areas are never counted, and visitors whose browser asks not to be tracked are not counted."
+  },
+  "news": {
+    "title": "Health news",
+    "sub": "Short, clinically reviewed summaries of public health news, each linked to its sources.",
+    "categories": "News topics",
+    "all": "All news",
+    "empty": "No news items have been published yet.",
+    "pages": "News pages",
+    "sourcesNote": "Every item is checked by our clinical team and links to its sources: the World Health Organization, the NHS, the TGA, the CDC, the NIH or a peer-reviewed journal. News is general information, not advice for your own health: speak to your doctor or practitioner first.",
+    "safetyBanner": "Health news is general information about public health and research. It is not advice for your own health: talk to your doctor or practitioner before changing anything."
   }
 }

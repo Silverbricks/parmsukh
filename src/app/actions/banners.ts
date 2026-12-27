@@ -1,4 +1,5 @@
 "use server";
+import { claimWarnings } from "@/lib/marketing-rules";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth";
@@ -39,6 +40,11 @@ export async function saveBanner(_: FormState, fd: FormData): Promise<FormState>
   };
   if (!data.heading) return { error: t("adminBanners.err.heading") };
   if (data.buttonLabel && !data.href) return { error: t("adminBanners.err.buttonLink") };
+  // Growth Centre phase 4: promotions must not make health claims (TGA / Ahpra advertising rules). Wording that may be a
+  // claim needs the editor to confirm it was checked with the clinical team; that confirmation is audited.
+  const claims = claimWarnings([data.heading, data.description, data.buttonLabel].join(" "));
+  const claimsChecked = claims.length > 0 && fd.get("claimsChecked") === "on";
+  if (claims.length && !claimsChecked) return { error: t("growth.promo.claims", { words: claims.join(", ") }) };
   const photo = fd.get("image");
   let image: { imageFile: string; imageMime: string } | null = null;
   if (photo instanceof File && photo.size > 0) {
@@ -53,10 +59,10 @@ export async function saveBanner(_: FormState, fd: FormData): Promise<FormState>
     if (!image && old.imageFile && !data.imageAlt) return { error: t("adminBanners.err.alt") };
     await db.banner.update({ where: { id }, data: { ...data, ...(image ?? {}) } });
     if (image && old.imageFile) await removeUpload(old.imageFile);
-    await audit(s, "BANNER_UPDATED", "Banner", id, { placement, active: data.active });
+    await audit(s, "BANNER_UPDATED", "Banner", id, { placement, active: data.active, ...(claimsChecked ? { claimsChecked: claims } : {}) });
   } else {
     const b = await db.banner.create({ data: { ...data, ...(image ?? {}) } });
-    await audit(s, "BANNER_CREATED", "Banner", b.id, { placement });
+    await audit(s, "BANNER_CREATED", "Banner", b.id, { placement, ...(claimsChecked ? { claimsChecked: claims } : {}) });
   }
   revalidateBanners();
   return { message: t("adminBanners.saved") };

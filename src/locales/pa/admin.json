@@ -52,7 +52,9 @@
     "siteSettings": "ਸਾਈਟ ਸੈਟਿੰਗਾਂ",
     "menus": "ਮੀਨੂ",
     "seo": "SEO ਕੇਂਦਰ",
-    "reviewsDue": "ਸਮੀਖਿਆ ਬਾਕੀ"
+    "reviewsDue": "ਸਮੀਖਿਆ ਬਾਕੀ",
+    "members": "ਮੈਂਬਰ",
+    "visits": "ਵਿਜ਼ਿਟ"
   },
   "role": {
     "SUPER_ADMIN": "ਸੁਪਰ ਐਡਮਿਨ",

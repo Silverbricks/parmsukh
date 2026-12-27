@@ -24,6 +24,8 @@ const NAV: (NavItem & { perm: Permission; perms?: Permission[]; key?: string; gr
   { href: "/admin/cms/search", label: "Search all content", key: "cmsSearch", perm: "admin:access", perms: ["content:edit", "content:review", "products:manage", "media:manage", "site:manage", "marketing:manage", "announcements:manage"], group: "overview" },
   { href: "/admin/approvals", label: "Review queue", perm: "products:approve", group: "overview" },
   { href: "/admin/reports", label: "Reports & analytics", perm: "reports:view", group: "overview" },
+  // Growth Centre phase 6: first-party visit counts (no cookies, no outside tracker, private pages never counted).
+  { href: "/admin/visits", label: "Visits", perm: "reports:view", group: "overview" },
   { href: "/admin/notifications", label: "Notifications", perm: "notifications:manage", group: "overview" },
   // Addendum AD P4: scheduled announcements (clinical reviewers open it to approve health announcements).
   { href: "/admin/announcements", label: "Announcements", perm: "announcements:manage", perms: ["announcements:manage", "content:review"], group: "overview" },
@@ -48,6 +50,8 @@ const NAV: (NavItem & { perm: Permission; perms?: Permission[]; key?: string; gr
   // Growth Centre phase 3: review dates across all published health content.
   { href: "/admin/reviews-due", label: "Reviews due", key: "reviewsDue", perm: "content:edit", perms: ["content:edit", "content:review"], group: "knowledge" },
   { href: "/admin/patients", label: "Patient registry", perm: "patients:read", group: "customers" },
+  // Growth Centre phase 4: premium library members, with expiry and reminder status.
+  { href: "/admin/members", label: "Members", perm: "library:premium", group: "customers" },
   // Addendum AD P5: support conversations (encrypted; Super Admin and Customer Support only).
   { href: "/admin/support", label: "Support conversations", perm: "support:manage", group: "customers" },
   { href: "/admin/appointments", label: "Appointments", perm: "appointments:manage", group: "customers" },

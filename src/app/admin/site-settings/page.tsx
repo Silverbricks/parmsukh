@@ -46,6 +46,11 @@ export default async function SiteSettingsPage() {
           </div>
         </section>
 
+        <section className="card space-y-3" data-testid="site-newsletter-settings">
+          <h2 className="section-title">{t("growth.site.newsletter")}</h2>
+          <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="newsletter_articles" defaultChecked={s.newsletterOnArticles} className="mt-1" /> <span>{t("growth.site.newsletterArticles")}</span></label>
+        </section>
+
         <section className="card space-y-3" data-testid="site-seo-settings">
           <h2 className="section-title">{t("growth.site.seo")}</h2>
           <p className="text-sm text-charcoal-700">{t("growth.site.seoHelp", { ideal: String(SEO_DESCRIPTION_IDEAL), max: String(SEO_DESCRIPTION_MAX) })}</p>

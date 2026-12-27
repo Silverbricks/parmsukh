@@ -48,6 +48,14 @@ export function systemChrome(system: KnowledgeSystem, t: T): { root?: Crumb[]; a
       otherSystems: null,
     };
   }
+  if (system === "NEWS") {
+    return {
+      root: [{ name: t("growth.news.title"), href: "/news" }],
+      askHref: "/ask-parmsukh",
+      safetyKey: "growth.news.safetyBanner",
+      otherSystems: null,
+    };
+  }
   if (system === "AYURVEDA") {
     return {
       root: [{ name: t("ayurveda.title"), href: "/treatments/ayurveda" }],

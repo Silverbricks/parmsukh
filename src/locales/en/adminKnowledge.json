@@ -136,7 +136,8 @@
     "unknownAction": "Unknown action.",
     "notYours": "You can only change content you wrote.",
     "editorialFirst": "Blog posts need the editorial review before the clinical review.",
-    "editorOnly": "Only an editorial reviewer can do this."
+    "editorOnly": "Only an editorial reviewer can do this.",
+    "newsSource": "Every source of a news item must link to WHO, NHS, TGA, CDC, NIH or a peer-reviewed journal (or its DOI)."
   },
   "categoriesSub": "Topic groups on the Knowledge Centre page. Turning a category off hides its articles.",
   "categorySaved": "Category saved.",
@@ -164,7 +165,8 @@
     "AYURVEDA": "Ayurveda Knowledge Centre",
     "MENS_HEALTH": "Men’s Health",
     "BLOG": "Blog",
-    "SEXUAL_HEALTH": "Sexual Health"
+    "SEXUAL_HEALTH": "Sexual Health",
+    "NEWS": "Health news"
   },
   "imageMissing": "That picture is no longer in the media library. Choose another.",
   "giveWithdrawReason": "Give the reason for withdrawing the post. It is shown on the post's address.",

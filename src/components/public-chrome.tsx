@@ -8,7 +8,7 @@ import { db } from "@/lib/db";
 import { DEFAULT_COUNTRY } from "@/lib/countries";
 import { localizeNav, navFor, withoutHidden } from "@/lib/navigation";
 import { featureStates } from "@/lib/features";
-import { DEFAULT_STATE, gate, moduleForPath } from "@/lib/modules";
+import { defaultState, gate, moduleForPath } from "@/lib/modules";
 import { isAdminPortalRole } from "@/lib/session";
 import { getLocale, getT } from "@/i18n/server";
 import { applyMenu } from "@/lib/menu-rules";
@@ -27,7 +27,7 @@ export async function PublicHeader() {
   const viewer = !s ? "GUEST" : isAdminPortalRole(s.role) ? "STAFF" : "MEMBER";
   const hidden = (href: string) => {
     const m = moduleForPath(href);
-    const g = m && gate(m, states.get(m.key) ?? DEFAULT_STATE, viewer);
+    const g = m && gate(m, states.get(m.key) ?? defaultState(m), viewer);
     return !!g && (g.status === "INACTIVE" || g.status === "ARCHIVED" || g.status === "STAFF_ONLY");
   };
   // Admin → Menus changes on top of the base menu; the feature filter runs again for links the admin added.

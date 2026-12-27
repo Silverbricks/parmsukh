@@ -26,6 +26,8 @@ export type BlogCategorySlug =
   | "blog-homoeopathy" | "blog-ayurveda" | "blog-herbal-wellness" | "blog-skin-hair" | "blog-digestive-health" | "blog-womens-wellness"
   | "blog-childrens-wellness" | "blog-mens-wellness" | "blog-lifestyle-wellness" | "blog-nutrition" | "blog-health-research" | "blog-natural-health-awareness";
 
+export type NewsCategorySlug = "news-public-health" | "news-research" | "news-medicine-safety" | "news-prevention";
+
 export type AyurvedaCategorySlug =
   | "ay-about" | "ay-doshas" | "ay-daily-routine" | "ay-diet" | "ay-herbs" | "ay-therapies" | "ay-evidence" | "ay-safety";
 

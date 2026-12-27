@@ -14,10 +14,12 @@ import { EnglishOnlyNote } from "@/components/english-only";
 import { mediaPicture } from "@/lib/media";
 import { mediaPath } from "@/lib/media-rules";
 import { PrintButton } from "@/components/print-button";
-import { articleHref, knowledgeCategoryHref, parseFacts, type KnowledgeSystem } from "@/lib/knowledge-systems";
+import { articleHref, isPrivateSystem, knowledgeCategoryHref, parseFacts, type KnowledgeSystem } from "@/lib/knowledge-systems";
 import { localEmergency, systemChrome, PrivateHelpCard } from "./system-chrome";
 import { readingMinutes, shareLinks, tagList } from "@/lib/blog";
 import { BlogViewBeacon } from "@/components/blog-view-beacon";
+import { NewsletterBox } from "@/components/newsletter-box";
+import { getSiteSettings } from "@/lib/site-settings";
 
 /** Metadata for an article page of any knowledge system. */
 export async function knowledgeArticleMetadata(system: KnowledgeSystem, slug: string): Promise<Metadata> {
@@ -60,7 +62,7 @@ export async function KnowledgeArticleView({ system, slug }: { system: Knowledge
   const chrome = systemChrome(system, t);
   // Men's Health: "Request confidential help" starts with this page's concern already chosen.
   const askHref = (system === "MENS_HEALTH" || system === "SEXUAL_HEALTH") ? `${chrome.askHref}?concern=${a.slug}` : chrome.askHref;
-  const [countries, all] = await Promise.all([helpCountries(intl), listKnowledgeArticles({ system })]);
+  const [countries, all, site] = await Promise.all([helpCountries(intl), listKnowledgeArticles({ system }), getSiteSettings()]);
   const blocks = parseBody(a.body);
   const toc = outline(blocks);
   const relatedSlugs = a.related.split(",").map((s) => s.trim()).filter(Boolean);
@@ -158,15 +160,19 @@ export async function KnowledgeArticleView({ system, slug }: { system: Knowledge
               {tags.map((x) => <Link key={x} href={`/blogs?tag=${encodeURIComponent(x)}`} className="rounded-full bg-ivory-100 px-3 py-1 text-forest-800 hover:underline">{x}</Link>)}
             </nav>
           )}
-          {blog && (
-            <div className="no-print mt-6" data-testid="blog-share">
-              <BlogViewBeacon slug={a.slug} />
-              <div className="text-sm font-medium">{t("blog.share")}</div>
+          {blog && <BlogViewBeacon slug={a.slug} />}
+          {/* Growth Centre phase 5: plain share links (no outside scripts) on every article, except sexual and men's
+              health pages, where sharing could reveal what someone is reading. */}
+          {!isPrivateSystem(system) && (
+            <div className="no-print mt-6" data-testid={blog ? "blog-share" : "article-share"}>
+              <div className="text-sm font-medium">{t(blog ? "blog.share" : "growth.share.page")}</div>
               <ul className="mt-2 flex flex-wrap gap-2">
                 {shareLinks(pageUrl, a.title).map((l) => <li key={l.key}><a href={l.href} target="_blank" rel="noopener noreferrer" className="btn-outline btn-sm">{t(`blog.shareTo.${l.key}`)}</a></li>)}
               </ul>
             </div>
           )}
+          {/* Growth Centre phase 4: newsletter box when switched on; never on sexual or men's health pages. */}
+          {site.newsletterOnArticles && !isPrivateSystem(system) && <NewsletterBox t={t} />}
           <div className="no-print mt-8 flex flex-wrap gap-2">
             <PrintButton label={t("knowledge.article.print")} />
             <Link href={askHref} className="btn-outline">{t("knowledge.article.ask")}</Link>

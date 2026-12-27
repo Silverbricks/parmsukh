@@ -1117,8 +1117,21 @@ model LibraryAccess {
   revokeReason String    @default("")
   renewedFrom  String?
   createdAt    DateTime  @default(now())
+  /// Growth Centre phase 4: when the holder got the one in-app reminder that this access ends soon.
+  reminderSentAt DateTime?
 
   @@index([userId])
+}
+
+/// Growth Centre phase 6 (owner decision 25 Dec 2026): first-party visit counts. Only a daily total per public page:
+/// no cookie, visitor ID or IP address is stored, and private pages are never counted (src/lib/visit-rules.ts).
+model PageVisit {
+  day   String // UTC date, YYYY-MM-DD
+  path  String
+  count Int    @default(0)
+
+  @@id([day, path])
+  @@index([path])
 }
 
 /// A member asking for premium access ("Unlock complete guide" while payments are off). Handled by library:premium.

@@ -35,7 +35,27 @@ export const SEO_DESCRIPTION_MAX = 160;
 export const FORBIDDEN_KNOWLEDGE_CLAIMS =
   /\bguarantee(d|s)?\b|\b(cures?|cured) (every|all|any)\b|\bmiracle\b|\b100\s?% (safe|effective|natural cure)\b|\bno side[- ]?effects?\b|\bstop (taking )?your (prescribed )?medicines?\b(?! without)|\breplaces? (your )?(vaccines?|vaccinations|antibiotics|chemotherapy|insulin)\b/i;
 
-export type ArticleForCheck = { title: string; summary: string; body: string; references: string; seoTitle?: string; seoDescription?: string };
+export type ArticleForCheck = { title: string; summary: string; body: string; references: string; seoTitle?: string; seoDescription?: string; system?: string };
+
+/**
+ * Health News sources (Growth Centre phase 7, owner defaults 25 Dec 2026): WHO, NHS, TGA, CDC, NIH and peer-reviewed
+ * journals. Every reference of a news item must link to one of these sites (or a DOI), so news never rests on a blog,
+ * a press release or social media.
+ */
+export const NEWS_SOURCE_HOSTS = [
+  "who.int", "nhs.uk", "tga.gov.au", "cdc.gov", "nih.gov", "doi.org",
+  "thelancet.com", "bmj.com", "nejm.org", "jamanetwork.com", "nature.com", "cochranelibrary.com", "sciencedirect.com",
+  "springer.com", "wiley.com", "plos.org", "frontiersin.org", "oup.com", "tandfonline.com", "sagepub.com",
+] as const;
+/** Is this https address on a trusted news source (the site itself or one of its subdomains)? */
+export function newsSourceOk(url: string): boolean {
+  try {
+    const u = new URL(url);
+    if (u.protocol !== "https:" || u.username || u.password || u.port) return false;
+    const h = u.hostname.toLowerCase();
+    return NEWS_SOURCE_HOSTS.some((d) => h === d || h.endsWith(`.${d}`));
+  } catch { return false; }
+}
 
 /** Problems that stop an article being submitted for review or published. */
 export function articleProblems(a: ArticleForCheck, opts: { forPublish: boolean }): string[] {
@@ -50,6 +70,8 @@ export function articleProblems(a: ArticleForCheck, opts: { forPublish: boolean 
   const text = [a.title, a.summary, a.body, a.seoTitle ?? "", a.seoDescription ?? ""].join("\n");
   if (FORBIDDEN_KNOWLEDGE_CLAIMS.test(text)) p.push("forbiddenClaim");
   for (const l of referenceList(a.references)) if (l.url && !/^https:\/\//.test(l.url)) p.push("referenceUrl");
+  // Health News: every reference must link to a trusted source.
+  if (a.system === "NEWS" && referenceList(a.references).some((l) => !l.url || !newsSourceOk(l.url))) p.push("newsSource");
   return [...new Set(p)];
 }
 
