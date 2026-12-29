@@ -251,7 +251,7 @@ Each feature is built, tested on desktop, tablet and mobile, verified on staging
 | Phase 8: Patient Voice | COMPLETE by reuse | Health Stories (owner decision 27 Dec) |
 | F1 Feature Registry | NOT STARTED | |
 | F2 Platform Management screen | NOT STARTED | |
-| F3 Page Builder core | TESTING | Built: 5 core blocks, editor, device previews, /pages/{address}, settings, unpublish, duplicate, delete draft, sitemap. Unit 748/748; builder browser test 6/6; full suite running. The SEO manager can now open managed pages (needed for settings). Staging after the full suite; production waits for approval. |
+| F3 Page Builder core | VERIFIED on staging (production awaits approval) | Commit 3dc3079. Unit 748/748; lint and type check clean; builder browser test 9/9; full browser suite 439 passed, 1 timeout (media.spec, computer asleep; rerun with the builder test 14/14). Staging: backup staging-data-20261227-0631.tgz restore-checked; 3dc3079 deployed; role journey passed (writer, Content Admin, clinical reviewer, SEO manager) with screenshots; TEST page archived. Not in F3: drag-and-drop (position numbers instead; F4), menu placement (F6), full screen-reader audit (no tool added; basic structure checked). |
 | F4 Builder blocks II | NOT STARTED | testimonials / video / design wait for D1–D3 |
 | F5 Templates | NOT STARTED | |
 | F6 Menus | NOT STARTED | |
