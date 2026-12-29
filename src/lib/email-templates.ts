@@ -42,7 +42,7 @@ ${code}${button}
 ${o.note ? `<p style="margin:0;font-size:13px;line-height:20px;color:${BRAND.muted}">${o.note}</p>` : ""}
 </td></tr>
 <tr><td style="border-top:3px solid ${BRAND.gold};padding:16px 28px;font-size:12px;line-height:18px;color:${BRAND.muted}">
-${h(l, "emails.footerHtml")}</td></tr>
+${h(l, "emails.footerBrand")}<br>${h(l, "emails.footerHtml")}</td></tr>
 </table></td></tr></table></body></html>`;
 }
 
@@ -107,11 +107,16 @@ export function guestCode(code: string, ttlMin: number, l: EmailLang = EMAIL_EN)
 }
 
 /** Booking / order updates (appointment confirmations etc.). The message must contain no clinical details. Caller supplies subject/message in the recipient's language. */
+/**
+ * A notification (order, booking, enquiry): heading = subject; the message is plain text. A blank line starts a new
+ * paragraph and a single line break stays a line break (29 Dec 2026, so an acknowledgement reads as a letter). Escaped.
+ */
 export function notification(subject: string, message: string, l: EmailLang = EMAIL_EN): EmailContent {
   const s = subject.startsWith("PARMSUKH") ? subject : `PARMSUKH: ${subject}`;
+  const paragraphs = message.replace(/^PARMSUKH:\s*/, "").split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean).map((x) => esc(x).replace(/\n/g, "<br>"));
   return {
     subject: s,
-    html: layout(l, { preheader: message.slice(0, 120), heading: subject.replace(/^PARMSUKH:\s*/, ""), paragraphs: [esc(message.replace(/^PARMSUKH:\s*/, ""))] }),
+    html: layout(l, { preheader: message.replace(/\s+/g, " ").slice(0, 120), heading: subject.replace(/^PARMSUKH:\s*/, ""), paragraphs }),
     text: text(l, [message]),
   };
 }

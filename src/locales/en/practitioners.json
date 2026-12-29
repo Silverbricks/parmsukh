@@ -104,7 +104,7 @@
   "symptoms": "Symptoms or concern",
   "symptomsHint": "e.g. back pain, poor sleep",
   "place": "Suburb, city or postcode",
-  "placeHint": "e.g. Bathinda or 151001",
+  "placeHint": "e.g. your city or postcode",
   "category": "Practitioner type",
   "specialty": "Speciality",
   "service": "Service",

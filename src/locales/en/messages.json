@@ -127,11 +127,11 @@
     "practitionerSUSPEND": "PARMSUKH: your practitioner account has been suspended and patients cannot book you: {note}. Please contact PARMSUKH.",
     "practitionerREINSTATE": "PARMSUKH: your practitioner account has been reinstated. Patients can book appointments with you again.",
     "enquirySubject": "We received your enquiry {ref}",
-    "enquiry": "Dear {name}, thank you for contacting PARMSUKH. Your reference is {ref}. We usually reply within one working day. We cannot give medical advice by email: for an emergency call your local emergency number.",
+    "enquiry": "Dear {name},\n\nThank you for contacting PARMSUKH.\n\nWe have successfully received your enquiry, and your reference number is {ref}.\n\nOur team will review your message and usually respond within one working day.\n\nPlease keep your reference number for future correspondence.\n\nImportant: We cannot provide medical diagnosis or treatment advice through email. If you are experiencing a medical emergency, please contact your local emergency services immediately.\n\nKind regards,\nPARMSUKH Support Team",
     "testSubject": "Test email",
     "test": "This is a test email from PARMSUKH. Email delivery through Resend is working.",
     "enquiryUpdateSubject": "Your PARMSUKH enquiry {ref}",
-    "enquiryUpdate": "Hello {name}, the status of your enquiry {ref} is now: {status}. Reply to this email if you need anything else. – PARMSUKH",
+    "enquiryUpdate": "Hello {name}, the status of your enquiry {ref} is now: {status}. If you need anything else, please use the Contact Us page on our website and quote your reference. – PARMSUKH",
     "practitionerMoreInfoSubject": "PARMSUKH: more information needed for your practitioner verification",
     "practitionerMoreInfo": "PARMSUKH: to finish verifying your practitioner registration we need more information about \"{document}\": {note}. Sign in and upload the document from your profile.",
     "orderCancelledSubject": "Order cancelled",
@@ -143,7 +143,7 @@
     "payInstructionsSubject": "How to pay for order {number}",
     "payInstructions": "PARMSUKH: please pay {amount} for order {number} by {method} by {due}, quoting the reference {number}. Payment details, and a place to upload your receipt: {link}. Your order is confirmed when the payment reaches our account.",
     "enquiryReplySubject": "Reply to your enquiry {ref}",
-    "enquiryReply": "{reply}\n\nReference: {ref}. Reply to this email if you need anything else. – PARMSUKH"
+    "enquiryReply": "{reply}\n\nReference: {ref}. If you need anything else, please use the Contact Us page on our website and quote your reference.\n\nKind regards,\nPARMSUKH Support Team"
   },
   "notice": {
     "accountLink": "Account link email (link not stored).",
