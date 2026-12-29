@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { submitEnquiry, type EnquiryState } from "@/app/actions/enquiry";
 import { Submit } from "@/components/submit";
+import { useKeepingSubmit } from "@/components/action-form";
 import { ENQUIRY_MAX_LENGTH, topicLabelNs, topicsFor } from "@/lib/enquiries";
 import { LOCALES } from "@/i18n/config";
 import { Rich, useLocale, useT } from "@/i18n/client";
@@ -18,7 +19,8 @@ export function KnowledgeAskForm({ name, email, countries, topic, source = "know
   const lifestyle = source === "lifestyle";
   const t = useT();
   const locale = useLocale();
-  const [state, action] = useActionState<EnquiryState, FormData>(submitEnquiry, null);
+  const [state, action, pending] = useActionState<EnquiryState, FormData>(submitEnquiry, null);
+  const onSubmit = useKeepingSubmit(action, pending);
   const [country, setCountry] = useState("IN");
   const emergency = t("common.localEmergencyNumber");
   if (state && "ok" in state) {
@@ -33,7 +35,7 @@ export function KnowledgeAskForm({ name, email, countries, topic, source = "know
   }
   const err = state && "error" in state ? state : null;
   return (
-    <form action={action} className="space-y-4" encType="multipart/form-data">
+    <form onSubmit={onSubmit} aria-busy={pending} className="space-y-4" encType="multipart/form-data">
       <input type="hidden" name="source" value={source} />
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block"><span className="label">{t("ask.name")} *</span><input className="input" name="name" required maxLength={120} defaultValue={name} autoComplete="name" /></label>
@@ -77,7 +79,7 @@ export function KnowledgeAskForm({ name, email, countries, topic, source = "know
       )}
       <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="consent" required className="mt-1" /> <Rich text={t("ask.consent")} tags={{ link: (c) => <Link href="/privacy/policy" className="underline">{c}</Link> }} /></label>
       {err && !err.emergency && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">{err.error}</p>}
-      <Submit className="btn-primary w-full" pendingText={t("ask.k.sending")}>{t("ask.k.send")}</Submit>
+      <Submit pending={pending} className="btn-primary w-full" pendingText={t("ask.k.sending")}>{t("ask.k.send")}</Submit>
     </form>
   );
 }

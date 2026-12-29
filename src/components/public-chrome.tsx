@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { listKnowledgeArticles } from "@/lib/knowledge-data";
+import { contactDetails } from "@/lib/contact-details";
 import { PrivacyPromise } from "./privacy-note";
 import { storiesPublic } from "@/lib/stories";
 import { CalendarDays, Search, ShieldCheck, ShoppingCart, User } from "lucide-react";
@@ -67,7 +68,7 @@ export async function PublicHeader() {
 }
 
 export async function PublicFooter() {
-  const [t, locale, site, logo] = await Promise.all([getT(), getLocale(), getSiteSettings(), logoSrc()]);
+  const [t, locale, site, logo, contact] = await Promise.all([getT(), getLocale(), getSiteSettings(), logoSrc(), contactDetails()]);
   const footerText = pickLang(site.footerText, locale);
   const social = socialLinks(site);
   // The blog link appears once a post is published (no empty page is advertised).
@@ -82,7 +83,12 @@ export async function PublicFooter() {
         <div className="md:col-span-2">
           <BrandBlock light src={logo} />
           {footerText && <p className="mt-3 whitespace-pre-line text-sm text-ivory-100/90" data-testid="footer-text">{footerText}</p>}
-          <p className="mt-4 text-sm text-ivory-100/90">{t("common.clinicName")}<br />{t("common.address")}</p>
+          {/* No street address in public (SRS-PAR-BOOK-001 §2): the contact email and office hours instead. */}
+          <div className="mt-4 space-y-1 text-sm text-ivory-100/90" data-testid="footer-contact">
+            <p>{t("common.clinicName")}</p>
+            <p>{t("contact.footerEmail")} <a href={`mailto:${contact.email}`} className="underline">{contact.email}</a></p>
+            <p className="whitespace-pre-line">{t("contact.footerHours")} {contact.hours || t("contact.hoursDefault")}</p>
+          </div>
           <div className="mt-4"><PrivacyPromise compact tone="dark" /></div>
           {social.length > 0 && (
             <ul className="mt-4 flex flex-wrap gap-2 text-sm" data-testid="footer-social" aria-label={t("growth.site.followUs")}>

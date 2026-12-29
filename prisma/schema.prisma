@@ -392,6 +392,9 @@ model Appointment {
   declineReason   String?
   rescheduleCount Int                   @default(0)
   reminderSentAt  DateTime?
+  /// SRS-PAR-BOOK-001 §4: when the location's full address was first shown or sent to this appointment's patient
+  /// (only after the practitioner's approval). Set once, with an audit entry LOCATION_DISCLOSED.
+  locationDisclosedAt DateTime?
 
   consultation Consultation?
 }

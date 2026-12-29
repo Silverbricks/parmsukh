@@ -59,7 +59,8 @@ export default async function PractitionerProfile({ params }: { params: Promise<
         </dl>
         {d.locations.length > 0 && (
           <div className="mt-6"><h2 className="section-title">{t("practitioners.locations")}</h2>
-            <ul className="mt-2 space-y-1 text-sm">{d.locations.map((l) => <li key={l.id}><b>{l.name}</b> – {l.address}, {l.city} {l.pinCode}</li>)}</ul></div>
+            <ul className="mt-2 space-y-1 text-sm" data-testid="practitioner-locations">{d.locations.map((l) => <li key={l.id}><b>{l.name}</b> – {l.city}</li>)}</ul>
+            <p className="mt-1 text-xs text-charcoal-500">{t("practitioners.addressLater")}</p></div>
         )}
         {d.practiceType === "PHYSIOTHERAPY" && <p className="mt-6 text-xs text-charcoal-500">{t("practitioners.physioNote")}</p>}
       </div>

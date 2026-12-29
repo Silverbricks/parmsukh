@@ -285,11 +285,14 @@ test.describe("Global Multilingual SRS", () => {
   });
 
   for (const [l, script] of [["hi", DEVANAGARI], ["pa", GURMUKHI]] as const) {
-    test(`/${l}: header, navigation and footer have no stray English (brand name and logo excepted)`, async ({ page }) => {
+    test(`/${l}: header, navigation and footer have no stray English (brand name, logo and email address excepted)`, async ({ page }) => {
       // Punjabi was switched off and on by the admin test above; the language list is cached for up to 30 s.
       await expect.poll(async () => { await page.goto(`/${l}`); return page.locator("html").getAttribute("lang"); }, { timeout: 45_000, intervals: [2_000] }).toBe(l);
       for (const part of ["header", "footer"]) {
-        const text = (await page.locator(part).first().innerText()).replace(/PARMSUKH|Parmsukh/g, "");
+        // The footer shows the contact email (owner decision 29 Dec 2026, SRS-PAR-BOOK-001 §2); an address cannot be translated.
+        const footer = await page.locator(part).first().innerText();
+        if (part === "footer") expect(footer).toContain("care@parmsukh.com");
+        const text = footer.replace(/PARMSUKH|Parmsukh/g, "").replace(/care@parmsukh\.com/g, "");
         expect(text, part).toMatch(script);
         expect(text.match(/[A-Za-z]{3,}/g) ?? [], `${part} in ${l}`).toEqual([]);
       }

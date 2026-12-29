@@ -29,7 +29,7 @@ export default async function Enquiries({ searchParams }: { searchParams: Promis
       <PageHeader title={t("admin.enquiries.title")} sub={t("admin.enquiries.sub")} />
       <form className="card flex flex-wrap gap-2">
         <select className="input w-48" name="status" defaultValue={sp.status ?? ""}><option value="">{t("admin.enquiries.open")}</option>{Object.entries(ENQUIRY_STATUSES).map(([k, v]) => <option key={k} value={k}>{t.label("labels.enquiryStatus", k, v)}</option>)}</select>
-        <select className="input w-48" name="source" defaultValue={sp.source ?? ""}><option value="">{t("adminKnowledge.enquiries.source")}: —</option><option value="ask">{t("adminKnowledge.enquiries.ask")}</option><option value="knowledge">{t("adminKnowledge.enquiries.knowledge")}</option><option value="lifestyle">{t("adminKnowledge.enquiries.lifestyle")}</option></select>
+        <select className="input w-48" name="source" defaultValue={sp.source ?? ""}><option value="">{t("adminKnowledge.enquiries.source")}: —</option><option value="ask">{t("adminKnowledge.enquiries.ask")}</option><option value="knowledge">{t("adminKnowledge.enquiries.knowledge")}</option><option value="lifestyle">{t("adminKnowledge.enquiries.lifestyle")}</option><option value="contact">{t("adminKnowledge.enquiries.contact")}</option></select>
         <button className="btn-primary">{t("admin.enquiries.show")}</button>
         <a href={exportHref} className="btn-outline ml-auto" data-testid="enquiry-export">{t("adminKnowledge.enquiries.export")}</a>
       </form>
@@ -40,7 +40,7 @@ export default async function Enquiries({ searchParams }: { searchParams: Promis
               <div className="flex flex-wrap items-center gap-3">
                 <b>{e.ref}</b><Badge s={TONE[e.status] ?? "PENDING"} text={t.label("labels.enquiryStatus", e.status, ENQUIRY_STATUSES[e.status as keyof typeof ENQUIRY_STATUSES] ?? e.status)} />
                 <span className="text-sm">{t.label(topicLabelNs(e.source), e.topic, ALL_ENQUIRY_TOPICS[e.topic as keyof typeof ALL_ENQUIRY_TOPICS] ?? e.topic)}</span>
-                {e.source !== "ask" && <span className="badge bg-forest-50 text-forest-800">{t(`adminKnowledge.enquiries.${e.source === "lifestyle" ? "lifestyle" : "knowledge"}`)}</span>}
+                {e.source !== "ask" && <span className="badge bg-forest-50 text-forest-800">{t(`adminKnowledge.enquiries.${e.source === "lifestyle" || e.source === "contact" ? e.source : "knowledge"}`)}</span>}
                 <span className="text-xs text-charcoal-500">{fmtDateTime(e.createdAt, intl)} · {e.patientId ? t("admin.enquiries.registered") : t("admin.enquiries.guest")}</span>
               </div>
               <div className="text-sm"><b>{e.name}</b> · <a className="underline" href={`mailto:${e.email}?subject=${encodeURIComponent(`Your enquiry ${e.ref}`)}`}>{e.email}</a>{e.mobile && <> · {e.mobile}</>}</div>

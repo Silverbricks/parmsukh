@@ -121,5 +121,6 @@
  "onlineFee": "ਔਨਲਾਈਨ",
  "registrationValid": "PARMSUKH ਵੱਲੋਂ {date} ਨੂੰ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਤਸਦੀਕ",
  "registrationUntil": "{date} ਤੱਕ ਵੈਧ",
- "verificationHistory": "ਤਸਦੀਕ"
+ "verificationHistory": "ਤਸਦੀਕ",
+ "addressLater": "ਪਤੇ ਪ੍ਰਕਾਸ਼ਿਤ ਨਹੀਂ ਕੀਤੇ ਜਾਂਦੇ। ਤੁਹਾਡੀ ਆਹਮੋ-ਸਾਹਮਣੇ ਅਪਾਇੰਟਮੈਂਟ ਮਨਜ਼ੂਰ ਹੋਣ ਤੋਂ ਬਾਅਦ ਪਤਾ ਤੁਹਾਨੂੰ ਦੱਸਿਆ ਜਾਂਦਾ ਹੈ।"
 }

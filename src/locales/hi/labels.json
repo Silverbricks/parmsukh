@@ -210,5 +210,15 @@
   "CONTENT_CORRECTION": "जानकारी में सुधार",
   "TECHNICAL_SUPPORT": "तकनीकी सहायता",
   "LIFESTYLE_OTHER": "अन्य"
+ },
+ "contactTopic": {
+  "CONTACT_APPOINTMENT": "अपॉइंटमेंट और बुकिंग",
+  "CONTACT_PRACTITIONER": "चिकित्सक संबंधी पूछताछ",
+  "CONTACT_TRADITIONAL": "आयुर्वेद, होम्योपैथी या हर्बल देखभाल",
+  "CONTACT_PHYSIO": "फिजियोथेरेपी अपॉइंटमेंट",
+  "CONTACT_ORDERS": "उत्पाद और ऑर्डर",
+  "CONTACT_ACCOUNT": "खाता और पंजीकरण",
+  "CONTACT_BUSINESS": "व्यवसाय और साझेदारी",
+  "CONTACT_OTHER": "अन्य पूछताछ"
  }
 }

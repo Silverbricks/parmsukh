@@ -210,5 +210,15 @@
   "CONTENT_CORRECTION": "ਜਾਣਕਾਰੀ ਵਿੱਚ ਸੁਧਾਰ",
   "TECHNICAL_SUPPORT": "ਤਕਨੀਕੀ ਸਹਾਇਤਾ",
   "LIFESTYLE_OTHER": "ਹੋਰ"
+ },
+ "contactTopic": {
+  "CONTACT_APPOINTMENT": "ਅਪਾਇੰਟਮੈਂਟ ਅਤੇ ਬੁਕਿੰਗ",
+  "CONTACT_PRACTITIONER": "ਪ੍ਰੈਕਟੀਸ਼ਨਰ ਬਾਰੇ ਪੁੱਛਗਿੱਛ",
+  "CONTACT_TRADITIONAL": "ਆਯੁਰਵੇਦ, ਹੋਮਿਓਪੈਥੀ ਜਾਂ ਜੜੀ-ਬੂਟੀ ਦੇਖਭਾਲ",
+  "CONTACT_PHYSIO": "ਫਿਜ਼ੀਓਥੈਰੇਪੀ ਅਪਾਇੰਟਮੈਂਟ",
+  "CONTACT_ORDERS": "ਉਤਪਾਦ ਅਤੇ ਆਰਡਰ",
+  "CONTACT_ACCOUNT": "ਖਾਤਾ ਅਤੇ ਰਜਿਸਟ੍ਰੇਸ਼ਨ",
+  "CONTACT_BUSINESS": "ਕਾਰੋਬਾਰ ਅਤੇ ਭਾਈਵਾਲੀ",
+  "CONTACT_OTHER": "ਹੋਰ ਪੁੱਛਗਿੱਛ"
  }
 }

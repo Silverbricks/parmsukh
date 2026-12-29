@@ -3,6 +3,20 @@ import { startTransition, useActionState, useEffect, useRef } from "react";
 import { FormMessage, Submit } from "./submit";
 import { useT } from "@/i18n/client";
 
+/**
+ * Submit handler that keeps what the person typed when the server refuses the form (see ActionForm). Use it with
+ * useActionState: <form onSubmit={useKeepingSubmit(act, pending)}>, and pass pending to <Submit>.
+ */
+export function useKeepingSubmit(act: (fd: FormData) => void, pending: boolean) {
+  return (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (pending) return;
+    const submitter = (e.nativeEvent as SubmitEvent).submitter;
+    const fd = new FormData(e.currentTarget, submitter instanceof HTMLButtonElement || submitter instanceof HTMLInputElement ? submitter : undefined);
+    startTransition(() => act(fd));
+  };
+}
+
 type State = { error?: string; message?: string; ok?: boolean } | null;
 
 /**
@@ -18,13 +32,7 @@ export function ActionForm({ action, children, submit, pendingText, className = 
   const [state, act, pending] = useActionState(action, null);
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => { if (resetOnSuccess && state?.message) ref.current?.reset(); }, [state, resetOnSuccess]);
-  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (pending) return;
-    const submitter = (e.nativeEvent as SubmitEvent).submitter;
-    const fd = new FormData(e.currentTarget, submitter instanceof HTMLButtonElement || submitter instanceof HTMLInputElement ? submitter : undefined);
-    startTransition(() => act(fd));
-  };
+  const onSubmit = useKeepingSubmit(act, pending);
   return (
     <form ref={ref} id={id} onSubmit={onSubmit} className={className} encType={encType} aria-busy={pending}>
       {children}

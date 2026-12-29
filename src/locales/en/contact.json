@@ -1,9 +1,48 @@
 {
- "title": "Contact",
- "heading": "Contact us",
+ "title": "Contact PARMSUKH",
+ "heading": "Contact PARMSUKH",
  "phone": "Phone: {phone}",
  "email": "Email: {email}",
  "hours": "Hours: {hours}",
  "ask": "Questions about appointments, practitioners or orders? <link>Send us a message through Ask Parmsukh</link>.",
- "emergency": "For medical emergencies call <b>your local emergency number</b>. PARMSUKH is not an emergency service."
+ "emergency": "For medical emergencies call <b>your local emergency number</b>. PARMSUKH is not an emergency service.",
+ "metaDescription": "Questions about appointments, practitioners, natural wellness services, orders or your account? Send PARMSUKH a message.",
+ "sub": "We're here to help you.",
+ "intro": "Have questions about appointments, practitioners, natural wellness services, orders or your account? Our team would be happy to hear from you.",
+ "emailLabel": "Email:",
+ "hoursLabel": "Office hours",
+ "hoursDefault": "Monday–Friday: 10:00 AM–1:00 PM and 4:00 PM–7:00 PM\nSaturday: 10:00 AM–1:00 PM\nSunday: Closed",
+ "formTitle": "Send us a message",
+ "formIntro": "Please complete the form below. Our team will review your enquiry and respond using your preferred contact method.",
+ "done": "Thank you. Your enquiry has been received. Your reference is <ref>{ref}</ref>. Our team will reply using your preferred contact method.",
+ "f": {
+  "name": "Full name",
+  "email": "Email address",
+  "mobile": "Mobile number",
+  "mobileHint": "Needed if you would like a phone call. Include the country code if you are outside India.",
+  "topic": "What is your enquiry about?",
+  "subject": "Subject",
+  "message": "Your message",
+  "noMedical": "Please avoid including detailed medical records or highly sensitive health information in general enquiries.",
+  "reply": "Preferred response method",
+  "replyEmail": "Email",
+  "replyPhone": "Phone call",
+  "consent": "I agree that PARMSUKH may use my contact information to respond to this enquiry in accordance with its <link>Privacy Policy</link>.",
+  "send": "Submit enquiry"
+ },
+ "err": {
+  "subject": "Please add a subject.",
+  "phone": "Add a mobile number so we can call you, or choose a reply by email."
+ },
+ "privacy": {
+  "title": "Your Privacy. Your Identity. Your Trust.",
+  "p1": "At PARMSUKH, we respect your privacy and treat your personal information, identity and private concerns confidentially.",
+  "p2": "Information submitted through our Contact Us form will only be accessed by authorised team members who need it to respond to your enquiry.",
+  "p3": "We do not publicly disclose your identity or private information without your consent or another lawful basis.",
+  "p4": "Please avoid including detailed medical records or highly sensitive health information in general enquiries.",
+  "more": "For more information, please read our <policy>Privacy Policy</policy> and visit our <centre>Privacy Centre</centre>."
+ },
+ "emergencyNotice": "PARMSUKH is not an emergency medical service. For emergencies, contact your local emergency number or visit your nearest hospital emergency department.",
+ "footerEmail": "Contact Us:",
+ "footerHours": "Office Hours:"
 }

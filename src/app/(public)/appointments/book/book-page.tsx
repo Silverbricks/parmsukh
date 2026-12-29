@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { PrivacyNote } from "@/components/privacy-note";
+import { publicPlace } from "@/lib/location-privacy";
 import { getSession } from "@/lib/auth";
 import { featureLive } from "@/lib/countries";
 import { bookableWhere } from "@/lib/practitioners";
@@ -34,7 +35,7 @@ export async function BookPage({ searchParams }: { searchParams: Promise<{ docto
     systems: d.systems.split(",").filter((x) => x in SYSTEMS && (x === "PHYSIOTHERAPY" ? live[i].physio : live[i].natural)),
     modes: [d.inPersonAvailable && "IN_PERSON", d.onlineAvailable && "ONLINE", d.phoneAvailable && "PHONE"].filter(Boolean) as string[],
     requests: d.bookingMode === "REQUEST",
-    locations: d.locations.map((l) => ({ id: l.id, label: `${l.name} – ${l.address}, ${l.city}` })),
+    locations: d.locations.map((l) => ({ id: l.id, label: publicPlace(l) })),
   })).filter((d) => d.systems.length > 0);
   return (
     <div className="container-p max-w-4xl py-10">

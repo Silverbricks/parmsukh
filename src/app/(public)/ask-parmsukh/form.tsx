@@ -3,12 +3,14 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { submitEnquiry, type EnquiryState } from "@/app/actions/enquiry";
 import { Submit } from "@/components/submit";
+import { useKeepingSubmit } from "@/components/action-form";
 import { ENQUIRY_MAX_LENGTH, ENQUIRY_TOPICS } from "@/lib/enquiries";
 import { Rich, useT } from "@/i18n/client";
 
 export function AskForm({ name, email, topic }: { name?: string; email?: string; topic?: string }) {
   const t = useT();
-  const [state, action] = useActionState<EnquiryState, FormData>(submitEnquiry, null);
+  const [state, action, pending] = useActionState<EnquiryState, FormData>(submitEnquiry, null);
+  const onSubmit = useKeepingSubmit(action, pending);
   if (state && "ok" in state) {
     return (
       <div className="space-y-3 rounded-lg bg-forest-50 p-4 text-sm text-forest-900" role="status" data-testid="enquiry-done">
@@ -20,7 +22,7 @@ export function AskForm({ name, email, topic }: { name?: string; email?: string;
   }
   const err = state && "error" in state ? state : null;
   return (
-    <form action={action} className="space-y-4">
+    <form onSubmit={onSubmit} aria-busy={pending} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block"><span className="label">{t("ask.name")} *</span><input className="input" name="name" required maxLength={120} defaultValue={name} autoComplete="name" /></label>
         <label className="block"><span className="label">{t("ask.email")} *</span><input className="input" type="email" name="email" required defaultValue={email} autoComplete="email" /></label>
@@ -46,7 +48,7 @@ export function AskForm({ name, email, topic }: { name?: string; email?: string;
       )}
       <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="consent" required className="mt-1" /> <Rich text={t("ask.consent")} tags={{ link: (c) => <Link href="/privacy/policy" className="underline">{c}</Link> }} /></label>
       {err && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">{err.error}</p>}
-      <Submit className="btn-primary w-full" pendingText={t("ask.sending")}>{t("ask.send")}</Submit>
+      <Submit pending={pending} className="btn-primary w-full" pendingText={t("ask.sending")}>{t("ask.send")}</Submit>
     </form>
   );
 }

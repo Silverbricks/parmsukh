@@ -8,13 +8,15 @@ import { needsReminder, REMINDER_HOURS } from "./practitioners";
 import { emailLang } from "./email";
 import { EMAIL_EN, type EmailLang } from "./email-templates";
 import { LOCALES, isLocale } from "@/i18n/config";
+import { audit } from "./audit";
+import { addressVisible } from "./location-privacy";
 
 /**
  * Booking emails. They carry booking logistics only (reference, practitioner, date, time, place): never the
  * reason for the visit or any other health information (SRS §19).
  */
 type ApptForEmail = {
-  id: string; ref: string; date: string; time: string; mode: string; system: string; guestEmail: string | null;
+  id: string; ref: string; date: string; time: string; mode: string; status?: string; system: string; guestEmail: string | null;
   patient: { email: string | null; user?: { locale: string | null } | null } | null; doctor: { user: { name: string } };
   location?: { name: string; address: string; city: string } | null; familyMember?: { firstName: string } | null;
 };
@@ -23,8 +25,9 @@ type ApptForEmail = {
 export function describe(a: ApptForEmail, l: EmailLang = EMAIL_EN) {
   const { t } = l;
   const intl = isLocale(l.lang) ? LOCALES[l.lang].intl : "en-IN";
+  // The street address only after the practitioner's approval; before that, name and city (SRS-PAR-BOOK-001 §4).
   const where = a.mode === "IN_PERSON" && a.location
-    ? t("notifications.appt.at", { place: a.location.name, address: a.location.address, city: a.location.city })
+    ? addressVisible(a) ? t("notifications.appt.at", { place: a.location.name, address: a.location.address, city: a.location.city }) : t("notifications.appt.atCity", { place: a.location.name, city: a.location.city })
     : t("notifications.appt.mode", { mode: t.label("labels.mode", a.mode, MODES[a.mode as keyof typeof MODES] ?? a.mode) });
   const forWhom = a.familyMember ? t("notifications.appt.forWhom", { name: a.familyMember.firstName }) : "";
   return t("notifications.appt.describe", {
@@ -60,6 +63,16 @@ export async function sendAppointmentEmail(a: ApptForEmail, kind: ApptEmailKind,
     confirm: o.needsConfirm ? l.t("notifications.appt.needsConfirm") : "",
   };
   await emailAboutAppointment(a, l.t(`notifications.appt.${SUBJECT[kind]}`), l.t(`notifications.appt.${kind}`, vars), l.lang);
+  if (a.location && addressVisible(a)) await recordLocationDisclosure(a.id, "EMAIL");
+}
+
+/**
+ * Records, once per appointment, that the location's full address was shown or sent to its patient
+ * (SRS-PAR-BOOK-001 §4, audit LOCATION_DISCLOSED). The guarded update makes it a single entry.
+ */
+export async function recordLocationDisclosure(appointmentId: string, via: "EMAIL" | "ACCOUNT") {
+  const r = await db.appointment.updateMany({ where: { id: appointmentId, locationDisclosedAt: null }, data: { locationDisclosedAt: new Date() } });
+  if (r.count) await audit(null, "LOCATION_DISCLOSED", "Appointment", appointmentId, { via });
 }
 
 export const APPT_INCLUDE = { patient: { select: { email: true, user: { select: { locale: true } } } }, doctor: { include: { user: { select: { name: true } } } }, location: true, familyMember: { select: { firstName: true } } } as const;

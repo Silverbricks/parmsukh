@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { addressVisible, fullPlace, publicPlace } from "@/lib/location-privacy";
+import { recordLocationDisclosure } from "@/lib/appointments";
 import { requirePatient } from "@/lib/auth";
 import { cancelMyAppointment } from "@/app/actions/booking";
 import { ActionForm } from "@/components/action-form";
@@ -23,6 +25,8 @@ export default async function MyAppointments() {
   });
   const upcoming = appts.filter((a) => ["REQUESTED", "CONFIRMED"].includes(a.status) && a.date >= now.date).reverse();
   const past = appts.filter((a) => !upcoming.includes(a));
+  // The first time an approved in-person appointment's address is shown to its patient, it is recorded (SRS-PAR-BOOK-001 §4).
+  await Promise.all(upcoming.filter((a) => a.location && addressVisible(a)).map((a) => recordLocationDisclosure(a.id, "ACCOUNT")));
   return (
     <div className="space-y-6">
       <PageHeader title={t("dashboard.appointments.title")} actions={<Link href="/appointments/book" className="btn-primary">{t("dashboard.home.bookAppointment")}</Link>} />
@@ -38,7 +42,8 @@ export default async function MyAppointments() {
                 <div>
                   <div className="font-serif text-2xl text-forest-800">{fmtDate(a.date, intl)} · {a.time}</div>
                   <div className="text-sm"><Rich text={t("dashboard.appointments.line", { system: sys(a.system), service: t.label("labels.service", a.service, SERVICE_LABELS[a.service] ?? a.service), name: a.doctor.user.name })} tags={{ b: (s) => <b>{s}</b> }} />{a.familyMember ? t("dashboard.appointments.forName", { name: a.familyMember.firstName }) : null}</div>
-                  <div className="text-sm text-charcoal-600">{a.location ? `${a.location.name}, ${a.location.address}, ${a.location.city}` : t.label("labels.mode", a.mode, MODES[a.mode as keyof typeof MODES])}</div>
+                  <div className="text-sm text-charcoal-600" data-testid="appointment-place">{a.location ? (addressVisible(a) ? fullPlace(a.location) : publicPlace(a.location)) : t.label("labels.mode", a.mode, MODES[a.mode as keyof typeof MODES])}</div>
+                  {a.location && a.mode === "IN_PERSON" && !addressVisible(a) && <p className="text-xs text-charcoal-500" data-testid="address-after-approval">{t("dashboard.appointments.addressLater")}</p>}
                   <div className="mt-1 flex items-center gap-2 text-xs text-charcoal-500">{t("dashboard.appointments.refLine", { ref: a.ref, amount: inr(a.fee - a.discount) })} <Badge s={a.status} /></div>
                   {a.status === "REQUESTED" && <p className="mt-1 text-xs text-charcoal-600">{t("dashboard.appointments.waiting")}</p>}
                   {a.mode === "ONLINE" && a.videoLink && <a className="mt-1 inline-block text-xs underline" href={a.videoLink} target="_blank" rel="noreferrer">{t("dashboard.home.joinVideo")}</a>}

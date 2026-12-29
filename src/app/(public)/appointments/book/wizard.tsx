@@ -139,6 +139,7 @@ export function BookingWizard({ doctors, loggedIn, family, initial }: { doctors:
               ))}
             </div>
           </div>
+          {mode === "IN_PERSON" && <p className="text-xs text-charcoal-600" data-testid="in-person-approval">{t("booking.inPersonApproval")}</p>}
           {mode === "IN_PERSON" && doctor && doctor.locations.length > 0 && (
             <label className="block sm:col-span-2"><span className="label">{t("booking.location")}</span>
               <select className="input" value={locationId} onChange={(e) => setLocationId(e.target.value)} aria-label={t("booking.location")}>
@@ -222,7 +223,7 @@ export function BookingWizard({ doctors, loggedIn, family, initial }: { doctors:
         </div>
         <div className="mt-4 space-y-3">
           <FormMessage state={state && "error" in state ? state : null} />
-          <Submit className="btn-primary w-full py-3" pendingText={t("booking.booking")}>{doctor?.requests ? t("booking.sendRequest") : t("booking.confirm")}</Submit>
+          <Submit className="btn-primary w-full py-3" pendingText={t("booking.booking")}>{doctor?.requests || mode === "IN_PERSON" ? t("booking.sendRequest") : t("booking.confirm")}</Submit>
           {(!system || !doctorId || !mode || !time) && <p className="text-center text-xs text-charcoal-500">{t("booking.completeSteps")}</p>}
         </div>
       </Step>

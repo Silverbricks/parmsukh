@@ -25,7 +25,7 @@ export default async function About() {
     <div className="container-p max-w-3xl py-12">
       <script dangerouslySetInnerHTML={{ __html: `(function(){var m=${JSON.stringify(MOVED_PARTS)};var to=m[location.hash];if(to)location.replace(to);})();` }} />
       <h1 className="text-4xl font-semibold">{t("about.title")}</h1>
-      <p className="mt-4 text-charcoal-700">{t("about.intro", { address: t("common.address") })}</p>
+      <p className="mt-4 text-charcoal-700">{t("about.intro")}</p>
       <ManagedPageBody pageKey="ABOUT" />
       <ul className="mt-8 space-y-4" data-testid="about-parts">
         {parts.map(({ href, title, text, Icon }) => (

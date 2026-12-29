@@ -21,7 +21,8 @@
   "rescheduled": "your booking has moved. New details: {appointment}.{confirm}",
   "needsConfirm": " The practitioner will confirm the new time.",
   "declinedSubject": "Booking request declined",
-  "declined": "your request for a {appointment} could not be accepted. Reason: {note}. Please choose another time or practitioner."
+  "declined": "your request for a {appointment} could not be accepted. Reason: {note}. Please choose another time or practitioner.",
+  "atCity": " at {place}, {city} (the address is shared once the practitioner approves)"
  },
  "centre": {
   "title": "Notifications",

@@ -121,5 +121,6 @@
  "onlineFee": "Online",
  "registrationValid": "Registration verified by PARMSUKH on {date}",
  "registrationUntil": "valid until {date}",
- "verificationHistory": "Verification"
+ "verificationHistory": "Verification",
+ "addressLater": "Addresses are not published. The address is shared with you after your in-person appointment is approved."
 }

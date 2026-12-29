@@ -35,15 +35,16 @@ async function asPatient(page: Page) {
 }
 
 /** Books the first free slot tomorrow through the wizard and returns the booking reference. */
-async function book(page: Page, o: { service: RegExp; practitioner: string; forWhom?: string }) {
+async function book(page: Page, o: { service: RegExp; practitioner: string; forWhom?: string; online?: boolean }) {
   await page.goto("/appointments/book");
   await page.locator("button", { hasText: o.service }).first().click();
   await page.locator("button", { hasText: o.practitioner }).first().click();
-  await page.locator("button", { hasText: /^In-person$/ }).click();
+  await page.locator("button", { hasText: o.online ? /^Online \(video\)$/ : /^In-person$/ }).click();
   await page.locator("button[class*='min-w-[68px]']").nth(1).click();
   const slot = page.locator("button", { hasText: /^\d{2}:\d{2}$/ }).first();
   await expect(slot).toBeVisible();
   await slot.click();
+  if (o.online) await page.locator("input[name=teleconsent]").check();
   if (o.forWhom) await page.selectOption("select[name=familyMemberId]", { label: o.forWhom });
   await page.locator("button[type=submit]", { hasText: /Confirm booking|Send booking request/ }).click();
   await expect(page.getByTestId("booking-status")).toBeVisible();
@@ -101,13 +102,16 @@ test.describe("excluded modules", () => {
 });
 
 test.describe("booking", () => {
-  test("natural practitioner, instant: confirmed, logistics-only email, cancel from the dashboard", async ({ page }) => {
+  // Owner decision 29 Dec 2026 (SRS-PAR-BOOK-001 §4): in-person bookings always wait for the practitioner, so instant
+  // confirmation is checked online and the same practitioner's in-person booking must become a request.
+  test("natural practitioner, instant online: confirmed, logistics-only email, cancel; in person: a request", async ({ page }) => {
     await asPatient(page);
-    const ref = await book(page, { service: /^Homoeopathy/, practitioner: "Dr Test" });
+    const ref = await book(page, { service: /^Homoeopathy/, practitioner: "Dr Test", online: true });
     await expect(page.getByTestId("booking-status")).toHaveText(/Booking confirmed/);
     const a = await db.appointment.findUniqueOrThrow({ where: { ref } });
     expect(a.status).toBe("CONFIRMED");
-    expect(a.locationId).not.toBeNull();
+    expect(a.mode).toBe("ONLINE");
+    expect(a.locationId).toBeNull();
     expect(a.paymentMethod).toBe("PAY_AT_CLINIC");
     await expect.poll(() => mailsTo("booker@example.com").some((m) => m.subject.includes("Booking confirmed") && m.text.includes(ref))).toBe(true);
 
@@ -116,6 +120,13 @@ test.describe("booking", () => {
     await card.getByRole("button", { name: "Cancel booking" }).click();
     await expect.poll(async () => (await db.appointment.findUniqueOrThrow({ where: { ref } })).status).toBe("CANCELLED");
     expect((await db.appointment.findUniqueOrThrow({ where: { ref } })).slotKey).toBeNull();
+
+    const inPerson = await book(page, { service: /^Homoeopathy/, practitioner: "Dr Test" });
+    await expect(page.getByTestId("booking-status")).toHaveText(/Booking requested/);
+    const b = await db.appointment.findUniqueOrThrow({ where: { ref: inPerson } });
+    expect(b.status).toBe("REQUESTED");
+    expect(b.locationId).not.toBeNull();
+    expect(b.paymentMethod).toBe("PAY_AT_CLINIC");
   });
 
   test("physiotherapy request: practitioner declines with a reason; second request accepted, then rescheduled by the patient", async ({ page }) => {

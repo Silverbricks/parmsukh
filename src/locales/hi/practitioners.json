@@ -121,5 +121,6 @@
  "onlineFee": "ऑनलाइन",
  "registrationValid": "PARMSUKH द्वारा {date} को पंजीकरण सत्यापित",
  "registrationUntil": "{date} तक मान्य",
- "verificationHistory": "सत्यापन"
+ "verificationHistory": "सत्यापन",
+ "addressLater": "पते प्रकाशित नहीं किए जाते। आपका व्यक्तिगत अपॉइंटमेंट स्वीकृत होने पर पता आपको बताया जाता है।"
 }

@@ -149,7 +149,8 @@ export async function appointmentDecision(_: FormState, fd: FormData): Promise<F
   });
   if (r.count !== 1) return { error: await M("bookingChanged") };
   await audit(session, `APPOINTMENT_${action}`, "Appointment", a.id);
-  if (action === "ACCEPT") await sendAppointmentEmail(a, "confirmed");
+  // The row was read before the update; the email follows the new status (the address is sent once accepted).
+  if (action === "ACCEPT") await sendAppointmentEmail({ ...a, status: t.to }, "confirmed");
   if (action === "DECLINE") await sendAppointmentEmail(a, "declined", { note });
   if (action === "CANCEL") await sendAppointmentEmail(a, "cancelledByPractitioner", { note });
   refresh();

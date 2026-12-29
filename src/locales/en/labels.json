@@ -210,5 +210,15 @@
   "CONTENT_CORRECTION": "Content correction",
   "TECHNICAL_SUPPORT": "Technical support",
   "LIFESTYLE_OTHER": "Other"
+ },
+ "contactTopic": {
+  "CONTACT_APPOINTMENT": "Appointment and booking",
+  "CONTACT_PRACTITIONER": "Practitioner enquiry",
+  "CONTACT_TRADITIONAL": "Ayurveda, Homoeopathy or Herbal Care",
+  "CONTACT_PHYSIO": "Physiotherapy appointments",
+  "CONTACT_ORDERS": "Products and orders",
+  "CONTACT_ACCOUNT": "Account and registration",
+  "CONTACT_BUSINESS": "Business and partnerships",
+  "CONTACT_OTHER": "Other enquiry"
  }
 }

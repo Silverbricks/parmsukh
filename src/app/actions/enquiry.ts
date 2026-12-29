@@ -8,7 +8,7 @@ import { audit } from "@/lib/audit";
 import { notify } from "@/lib/notify";
 import { normaliseEmail, normaliseMobile } from "@/lib/otp";
 import { evaluateSafety } from "@/lib/safety";
-import { ALL_ENQUIRY_TOPICS, ENQUIRY_LANGUAGES, ENQUIRY_LIMIT_PER_HOUR, ENQUIRY_MAX_LENGTH, ENQUIRY_SOURCES, ENQUIRY_STATUSES, enquiryProblem, type EnquirySource } from "@/lib/enquiries";
+import { ALL_ENQUIRY_TOPICS, CONTACT_SUBJECT_MAX, tooFast, ENQUIRY_LANGUAGES, ENQUIRY_LIMIT_PER_HOUR, ENQUIRY_MAX_LENGTH, ENQUIRY_SOURCES, ENQUIRY_STATUSES, enquiryProblem, type EnquirySource } from "@/lib/enquiries";
 import { COUNTRY_PACKS } from "@/lib/country-packs";
 import { removeUpload, storeImageUpload } from "@/lib/files";
 import { str } from "@/lib/format";
@@ -24,6 +24,8 @@ const PROBLEM_KEYS: Record<string, string> = {
   "Please write a little more about your enquiry.": "ask.err.short",
   "Please agree that we may use your details to reply.": "ask.err.consent",
   "Enter a phone number with 7 to 15 digits, including the country code.": "ask.err.intlPhone",
+  "Please add a subject.": "contact.err.subject",
+  "Add a phone number so we can call you.": "contact.err.phone",
 };
 
 const ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -44,8 +46,12 @@ export async function submitEnquiry(_: EnquiryState, fd: FormData): Promise<Enqu
   const rawMobile = str(fd, "mobile");
   const rawSource = str(fd, "source");
   const source: EnquirySource = (ENQUIRY_SOURCES as readonly string[]).includes(rawSource) ? (rawSource as EnquirySource) : "ask";
+  // Contact Us: a form sent faster than a person could fill it is treated like the honeypot (quietly ignored).
+  if (source === "contact" && tooFast(Number(str(fd, "startedAt")), Date.now())) return { ok: true, ref: "ENQ-000000", emergency: false };
   const countryRaw = str(fd, "country");
-  const country = COUNTRY_PACKS.some((c) => c.code === countryRaw) || countryRaw === "OTHER" ? countryRaw : "IN";
+  // The Contact Us form has no country field: a number written with + is then taken as international ("OTHER").
+  const country = COUNTRY_PACKS.some((c) => c.code === countryRaw) || countryRaw === "OTHER" ? countryRaw
+    : source === "contact" && rawMobile.startsWith("+") ? "OTHER" : "IN";
   const langRaw = str(fd, "language");
   const language = (ENQUIRY_LANGUAGES as readonly string[]).includes(langRaw) ? langRaw : await getLocale();
   const e = {
@@ -53,6 +59,7 @@ export async function submitEnquiry(_: EnquiryState, fd: FormData): Promise<Enqu
     mobile: !rawMobile ? "" : country === "IN" ? normaliseMobile(rawMobile) ?? rawMobile : rawMobile.replace(/[\s\-()]/g, "").slice(0, 16),
     country, source,
     topic: str(fd, "topic"), message: str(fd, "message").slice(0, ENQUIRY_MAX_LENGTH + 1), consent: fd.get("consent") === "on",
+    subject: str(fd, "subject").slice(0, CONTACT_SUBJECT_MAX), callBack: source === "contact" && str(fd, "reply") === "phone",
   };
   const t = await getT();
   const problem = enquiryProblem(e);
@@ -80,8 +87,8 @@ export async function submitEnquiry(_: EnquiryState, fd: FormData): Promise<Enqu
   const ref = enquiryRef();
   const row = await db.enquiry.create({
     data: {
-      ref, name: e.name, email: e.email!, mobile: e.mobile, topic: e.topic, message: e.message, callBack: e.topic === "CALL_BACK", patientId: patient?.id ?? null,
-      source, country, language, medicineName: source === "knowledge" ? str(fd, "medicineName").slice(0, 120) : "", subject: source === "lifestyle" ? str(fd, "subject").slice(0, 150) : "",
+      ref, name: e.name, email: e.email!, mobile: e.mobile, topic: e.topic, message: e.message, callBack: e.topic === "CALL_BACK" || e.callBack, patientId: patient?.id ?? null,
+      source, country, language, medicineName: source === "knowledge" ? str(fd, "medicineName").slice(0, 120) : "", subject: source === "lifestyle" || source === "contact" ? e.subject : "",
       labelFile: label?.storedName ?? null, labelMime: label?.mime ?? null,
     },
   });

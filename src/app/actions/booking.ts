@@ -1,4 +1,5 @@
 "use server";
+import { needsApproval, publicPlace } from "@/lib/location-privacy";
 import { feeFor } from "@/lib/practitioner-rules";
 import { limited } from "@/lib/rate-limit";
 import { Prisma } from "@prisma/client";
@@ -96,7 +97,8 @@ export async function bookAppointment(_: BookingState, fd: FormData): Promise<Bo
   const coupon = await findCoupon(str(fd, "coupon"), "CONSULTATION");
   const discount = couponDiscount(fee, coupon);
   const safety = evaluateSafety({ text: concern }).map((r) => r.id);
-  const requested = doctor.bookingMode === "REQUEST";
+  // In person always waits for the practitioner's approval: the address is shared only after it (SRS-PAR-BOOK-001 §4).
+  const requested = needsApproval(mode, doctor.bookingMode);
 
   let appt;
   try {
@@ -118,7 +120,8 @@ export async function bookAppointment(_: BookingState, fd: FormData): Promise<Bo
   await audit(s, "APPOINTMENT_BOOKED", "Appointment", appt.id, { guest: !patientId, requested });
   const t = await getT();
   const modeLabel = t.label("labels.mode", mode, MODES[mode as keyof typeof MODES]);
-  const place = appt.location ? `${appt.location.name}, ${appt.location.address}, ${appt.location.city}` : modeLabel;
+  // Name and city only: the address follows once the practitioner approves.
+  const place = appt.location ? publicPlace(appt.location) : modeLabel;
   return { ok: true, ref: appt.ref, date, time, doctor: doctor.user.name, mode: modeLabel, total: fee - discount, requested, safety, guest: !patientId, place };
 }
 
@@ -157,7 +160,7 @@ export async function rescheduleMyAppointment(_: FormState, fd: FormData): Promi
       where: { id: a.id, status: a.status, rescheduleCount: a.rescheduleCount },
       data: {
         date, time, slotKey: slotKey(a.doctorId, date, time), rescheduleCount: { increment: 1 }, reminderSentAt: null,
-        status: a.doctor.bookingMode === "REQUEST" ? "REQUESTED" : a.status,
+        status: needsApproval(a.mode, a.doctor.bookingMode) ? "REQUESTED" : a.status,
       },
     });
     if (r.count !== 1) return { error: (await getT())("booking.err.changed") };

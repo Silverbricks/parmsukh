@@ -68,7 +68,8 @@
   "newTime": "New time",
   "noTimes": "No times free on this day.",
   "moving": "Moving…",
-  "move": "Move booking"
+  "move": "Move booking",
+  "addressLater": "The address is shared here once the practitioner approves your appointment."
  },
  "family": {
   "title": "My Family",
