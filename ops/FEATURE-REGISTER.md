@@ -80,6 +80,12 @@ Each feature has one status, from the owner's list:
 | B11 | Appointments and booking, reminders | Production Live (code) | scope-v12, scope-v13, functional-review | Nothing bookable until practitioners exist | B8 |
 | B12 | Support conversations (Addendum AD P5) | Production Live | support | — | — |
 | B13 | Privacy Centre: cases, incidents, export, deletion | Production Live | privacy-stories, navigation | — | — |
+| B14 | Address privacy (SRS-PAR-BOOK-001 L1): no street address on public pages, the footer, the sitemap or the page translation bundle; in-person bookings always wait for the practitioner; the address is shown and emailed only after approval, recorded once (LOCATION_DISCLOSED) | Tested (local, 29 Dec), committed cc66648 | location-privacy (4), scope-v13 (updated), unit location-privacy (5) | Not deployed. The GST order page for staff still shows the clinic address (staff-only; invoices may need it) | Owner release approval |
+| B15 | English Contact Us page and form (SRS-PAR-BOOK-001 §5): 8 enquiry types, subject, reply by email or phone, privacy statement, office hours, care@parmsukh.com, timing check and honeypot; saved in the Enquiries inbox (source Contact Us) | Tested (local, 29 Dec), committed cc66648 | location-privacy, knowledge, lifestyle | Inbox upgrades (assign, reply, priority, templates, reports) are L2, Not Started. Also fixed: the Ask and Knowledge forms cleared what people typed after an error | Owner release approval |
+| B16 | Organisation & Locations in Super Admin (L3) | Not Started | — | Production location row count to check before any schema change | — |
+| B17 | Booking request, matching, free first consultation (B1–B5) | Not Started | — | Free offer built OFF; B-D1–B-D3, B-D7 before it can be switched on | B8 |
+| B18 | Form 1: Appointment Booking Form (relationship selector, third-party and minor rules) | Not Started | — | Decisions B-D8–B-D10 | B17 |
+| B19 | Form 2: Patient Information Form (11 sections, drafts, versions, Section 5 restricted, uploads, practitioner access only while an appointment is confirmed) | Not Started | — | Decisions B-D8, B-D11–B-D13. Unlocks only on CONFIRMED | B18 |
 
 ## C. Store and payments
 
@@ -162,6 +168,7 @@ Each feature has one status, from the owner's list:
 | D5 | Admin-created modules | Registry records only; new behaviour is always a development task | E3 (proceeding as recommended unless the owner says otherwise) |
 | D6 | Privacy "Website Usage Statistics" wording | Approve the two clarifications in ops/SRS-FEATURE-MANAGEMENT-2026-12-27.md §12, then legal review | A16 |
 | D7 | Per-page editors ("Admin: manage permitted pages") | Keep role-wide permissions for now; add `pages:manage` per-page assignment later if needed | — |
+| B-D1 – B-D14 | Booking, free consultation and patient forms | See ops/SRS-PAR-BOOK-001.md §7 | B16–B19 |
 
 ## Proposed workstream order (owner's list, mapped to the SRS)
 
