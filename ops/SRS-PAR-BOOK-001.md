@@ -177,7 +177,7 @@ The owner's "Complete Patient Booking Form & Patient Information Form" specifica
 - Section 5:
   - Starts collapsed with its own confidentiality notice.
   - Has its own consent (SENSITIVE_DATA).
-  - Is never shown for profiles under 18.
+  - Is never shown in the ordinary PIF of a profile under 18 (that profile gets the guardian-assisted, age-appropriate form).
   - Skipping it never affects appointment access.
 - The post-submission message is the owner's wording.
 - Layout tested at 360, 768 and 1280 px.
@@ -198,6 +198,8 @@ The owner's "Complete Patient Booking Form & Patient Information Form" specifica
 - Switches for the optional sections.
 - The retention setting (B-D12).
 - The question set is fixed in code in version 1 (decision B-D13).
+
+**Under-18 profiles (owner correction, 29 Dec).** Minors are not excluded from Form 2. They get a guardian-assisted, age-appropriate PIF. The adult Section 5 questionnaire never appears in the ordinary minor PIF. Any specialist minor-care workflow needs legal and professional review before it is built.
 
 ### 6A.3 Build order
 
@@ -223,13 +225,13 @@ The owner's "Complete Patient Booking Form & Patient Information Form" specifica
 | B-D5 | Direct slot booking (`/appointments/book`) beside the new request flow | Keep both: direct booking stays for practitioners who publish slots; "Book Appointment" opens the request flow | B1 |
 | B-D6 | Physiotherapy in the request form (it is in the Contact form list, not in the booking list) | **Answered (29 Dec):** the owner's form specification lists Physiotherapy appointment as a service | — |
 | B-D7 | Professional advertising review of the free offer (Ahpra advertising guidelines: an offer must state its terms clearly) | Offer stays OFF until the review is done | Switching the offer ON |
-| B-D8 | Independent profiles for family members and others | Keep `FamilyMember` as the profile record and add `familyMemberId` to forms, consents and documents (additive). Making each person a separate Patient would need `Patient.mobile` to stop being required and unique, which is a table rebuild (a risky database change) | F1, F2 |
-| B-D9 | Consent of an adult booked by someone else | The adult confirms by an emailed link before their PIF opens. With no email for them, the practitioner records their consent at the first contact | F1, F2a |
-| B-D10 | Guardian verification for minors and wards | Booking person's declaration plus date of birth. The practitioner checks identity and authority at the first consultation (existing identity check). For "legal guardianship", an optional upload of the guardianship document | F1 |
-| B-D11 | Malware scanning of uploads | There is no scanner in the stack, and adding one (such as ClamAV) is a new third-party dependency that needs approval. Until then: file-signature checks, images re-encoded (which removes hidden content), PDF size limit, private storage, download only | F2d |
-| B-D12 | Keeping a PIF after a cancellation or account closure | Practitioner access ends at once (built). How long the patient's own form is kept is a retention period for the owner to set (suggest: until the patient deletes it, or the account deletion rules) | F2f |
-| B-D13 | Editing PIF questions in Super Admin | Version 1: questions fixed in code (word for word from the specification, translated), with switches for optional sections. A full question editor later through the CMS | F2f |
-| B-D14 | The line "thesamarpan.co.in" in the pasted specification | Taken as stray text copied with the design; not used anywhere | — |
+| B-D8 | Independent profiles for family members and others | **Decided 29 Dec: approved.** Additive approach: separate family-member profiles with their own booking information, consents and PIF; no rebuild of the patients table | F1, F2 |
+| B-D9 | Consent of an adult booked by someone else | **Decided 29 Dec:** the adult patient's own permission is required before their health information is processed or their PIF is opened. A friend or relative never gets automatic access to another adult's private information | F1, F2a |
+| B-D10 | Guardian verification for minors and wards | **Decided 29 Dec:** guardian identity and authority verification is required for children and for people with a legal representative | F1 |
+| B-D11 | Malware scanning of uploads | **Decided 29 Dec: scanning approved.** Files stay unavailable to practitioners until the security checks pass | F2d |
+| B-D12 | Keeping a PIF after a cancellation or account closure | **Decided 29 Dec:** configurable retention following legal, privacy and clinical record rules. A cancellation never deletes clinical records automatically | F2f |
+| B-D13 | Editing PIF questions in Super Admin | **Decided 29 Dec: approved.** Super Admin manages questions, optional fields, sections and descriptions, with version history, permissions and audit. A change never alters a form already submitted | F2f |
+| B-D14 | The line "thesamarpan.co.in" in the pasted specification | **Decided 29 Dec:** ignore; never introduce the domain | — |
 
 ## 8. Testing (per phase)
 
