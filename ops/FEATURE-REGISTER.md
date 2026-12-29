@@ -1,147 +1,179 @@
-# PARMSUKH Software Feature Register
+# PARMSUKH Master Feature Register
 
-Started 18 Dec 2026 under the owner's "Ultimate Software Completion Command". It is a living document, updated with every release.
+Full platform audit, 29 Dec 2026, on production commit **9562c5d** (live since 29 Dec 2026, 01:04 UTC). This is the one master register; it replaces the 18 Dec 2026 version (kept in git history).
 
-## How to read this register
+## Statuses
 
-Each feature carries three separate statuses, as the owner asked:
+Each feature has one status, from the owner's list:
 
-1. **Development:** the code and features are built.
-2. **Operational:** real workflows and integrations have been tested, with evidence.
-3. **Production:** legal, business, security and deployment approval is complete, and the feature is live.
-
-Nothing is marked complete without evidence. "Evidence" means a named automated test that drives the real workflow through to the database, or a recorded live check (see ops/PROGRESS.md).
-
-Implementation status uses the owner's nine values:
-
-- Complete and verified
-- Implemented but not verified
-- Partially implemented
-- UI only
-- Backend missing
-- Integration missing
-- Broken
-- Not implemented
-- Blocked by external dependency
-
-**Inventory (generated from the code on 18 Dec 2026):**
-
-| Item | Count |
+| Status | Meaning |
 |---|---|
-| Pages | 180 |
-| API routes | 20 |
-| Server actions | 187, in 35 files |
-| Database models | 89 (86 before P2/P3) |
-| Browser test files | 38 |
-| Unit test files | 37 |
+| Not Started | No code yet. |
+| Partially Built | Some of the approved scope exists; the rest is listed under "Missing". |
+| Built | Code complete, not yet covered by passing tests. |
+| Tested | Automated tests pass (unit and browser). |
+| Verified | Tested, plus a real role journey or release check passed, but **not usable in production** (switched off, or waiting for keys or approval). |
+| Production Live | Deployed **and** switched on in production, and checked there. |
+| Blocked | Cannot go further without an owner decision or an outside party (named in the row). |
 
-The generated route-by-route table, with each route's access check and the browser tests that open it, is in ops/FEATURE-INVENTORY.md. Regenerate it with `node ops/feature-inventory.cjs ops/FEATURE-INVENTORY.md`.
+"Production Live" does not mean content exists. Where a live module is still empty in production (no products, no practitioners, articles still in review), the row says so.
 
-**Access-control check of the inventory:**
+## How this audit was done
 
-- Every server action and API route was checked for a server-side guard. Most use a permission check.
-- These use a token, a one-time code, a webhook signature or a patient session inside a helper instead: `requireClinical`, `myAppointment`, `findInvite`, `checkCode`, signed story links, order tracking by email code, and the email-change flow through `requirePatient`.
-- These are public by design: registration, sign-in, `/api/health`, and `privateStatusList` (it returns status names only).
-- No unguarded sensitive action was found.
+- **Code inventory:** regenerated from the code with `node ops/feature-inventory.cjs ops/FEATURE-INVENTORY.md`.
+  - 239 pages, 25 API routes and 265 server actions, each with its server-side access check and the browser tests that open it.
+  - 107 database models.
+- **Tests:**
+  - 748 unit tests in 63 files.
+  - 66 browser test files.
+  - Last full browser run (27–28 Dec): 439 passed, 1 timeout, 3 not run. The timeout was `media.spec` while the computer slept: the run took 2 h instead of about 37 min. Independently rechecked 3 times with a fresh database: 9/9 each time. No unresolved failures.
+- **Devices:** `site-audit.spec` opens every sitemap page and every page in the Super Admin menu at 375, 768 and 1280 px. It fails on errors, broken requests and sideways scrolling, and it passed in the last full run.
+- **Production facts:** read-only queries on 29 Dec, with no personal data:
+  - 1 user (the Super Admin).
+  - 0 patients, practitioners, products, orders, appointments, banners, stories and campaigns.
+  - Articles: 27 published (Homoeopathy 15, Wellness 12) and 317 in review (Sexual Health 125, Lifestyle 126, Physiotherapy 58, Ayurveda 8). Men's Health: 25 archived.
+  - FAQs: 41 published and 66 in review.
+  - Health Library conditions: 82, all in review. Anatomy pages: 13 drafts.
+  - Managed pages: 0. Feature switches: none changed from the defaults.
+  - Server keys present: email (Resend) and its webhook secret, and the health-data encryption key. No payment, SMS, push (VAPID), WhatsApp or AI keys.
 
-## Module register
+## A. Public website and content
 
-The "Evidence" column names the browser (e2e) and unit tests.
+| # | Feature | Status | Evidence | Missing / notes | Depends on |
+|---|---|---|---|---|---|
+| A1 | Public pages: home, about, contact, help, treatments, policies, search | Production Live | home, navigation, site-audit (all sitemap pages, 3 widths), release health checks | `/about/our-approach`, `/about/practitioner-standards`, `/medical-disclaimer`, `/privacy/policy`, `/wellness/faq`, `/knowledge/evidence-guide` and the six `/shop/<category>` pages are only reached by site-audit through the sitemap, with no journey test | — |
+| A2 | Homepage manager: section order and visibility, hero picture, draft, preview, publish, roll back | Production Live | homepage (3 e2e, 4 unit) | — | — |
+| A3 | Knowledge Centre: articles and FAQs, six-state review workflow, revisions, scheduling, SEO fields | Production Live | knowledge, cms-phase0, owner-decisions, growth-reviews | Content: 317 articles and 66 FAQs await clinical review (unpublished by rule) | Clinical reviewer |
+| A4 | Natural Health & Treatment Library: 82 conditions, premium access (manual grants), formula review | Production Live (code) | health-library, condition-libraries | 0 conditions published; 4 formula drafts await practitioner approval; paid unlock waits for payments (C2) | Clinical and practitioner review; C2 |
+| A5 | Sexual Health and reproductive wellness | Production Live (code) | sexual-health, mens | 125 articles in review, 0 published | Clinical reviewer |
+| A6 | Anatomy | Production Live (code) | anatomy | 13 drafts, 0 published | Clinical reviewer |
+| A7 | Blog with editorial and clinical review, desk, corrections, withdrawals | Production Live (code) | blog (10 e2e, 8 unit) | 0 posts; Hindi and Punjabi category names are machine drafts | Owner writes posts |
+| A8 | **Builder pages (F3)**: blocks, previews, settings, unpublish, duplicate, delete draft, versions, edit-conflict protection | Production Live | growth-builder (9 e2e, 8 unit); staging role journey; production read-only checks | 0 pages. Owner's own create-and-delete check pending | — |
+| A9 | Managed fixed pages: About, Contact, Spiritual protection, Emergency information | Production Live (code) | managed-pages | 0 managed rows in production. About and Contact show their built-in text; Spiritual protection and Emergency information answer "not found" until content is written and (for emergency) clinically approved | Owner content |
+| A10 | Health News (sources, clinical sign-off) | Verified, **off by owner decision** | growth-news | 4 categories, 0 items. Correction and removal workflow not built (E9) | Owner: editorial readiness |
+| A11 | Health Stories (Patient Voice) with consent register | Verified, **off** | privacy-stories | Public stories off | **Blocked:** owner's written legal approval |
+| A12 | Languages: Hindi and Punjabi, translation editor, English wording with second-person approval | Production Live | languages, english-wording, i18n unit | Hindi and Punjabi texts are machine drafts | **Blocked:** native-speaker review |
+| A13 | SEO Centre, sitemap, robots, canonical, redirects, noindex for private pages | Production Live | growth-seo, urls, seo-report | Search Console and Bing submission is an owner task | — |
+| A14 | Review-due dates and reading time | Production Live | growth-reviews | — | — |
+| A15 | Share links (no third-party scripts) | Production Live | growth-site, blog | — | — |
+| A16 | First-party visit counts (no cookies, private pages excluded) | Production Live | growth-visits | Privacy policy paragraph not published | **Blocked:** D6 |
+| A17 | Media library: processed uploads, tags, usage tracking, safe delete | Production Live | media (5 e2e, 7 unit) | Product pictures and practitioner photos are not yet connected (C6) | — |
+| A18 | Menus: header and footer editor, draft, history | Production Live | growth-site | Member, mobile and sidebar menus and Coming Soon items are not built (E5) | — |
+| A19 | Site settings | Production Live | growth-site | — | — |
+| A20 | Banners and promotions | Partially Built | home, cms-phase0, growth-members (banner claim check) | Approval step, preview and click counts (Platform plan P6) are not built; banners go live at once | — |
+| A21 | Newsletter sign-up with double opt-in | Production Live | marketing | The newsletter box on articles is built but **off by owner decision** | — |
 
-| # | Module / feature | Implementation | Development | Operational (evidence) | Production | Outstanding |
-|---|---|---|---|---|---|---|
-| 1 | Public website: home, about, treatments, wellness, knowledge, anatomy, conditions, search | Complete and verified | Done | home, navigation, knowledge, wellness, physio, ayurveda, anatomy, seo-report, urls; 197 live pages returned 200 (16 Dec) | Live | 238 articles await clinical review (unpublished by rule) |
-| 2 | Patient registration, email code, login, password reset, email change | Complete and verified | Done | patient-auth, release-security | Live | Production email depends on Resend domain DNS (owner, PROGRESS row 26) |
-| 3 | Mobile confirmation by SMS | Blocked by external dependency | Done (Twilio and MSG91) | Unit tests (sms), plus e2e against the Twilio stand-in | Off | SMS provider credentials and DLT templates |
-| 4 | Patient dashboard: profile, orders, appointments, notifications, privacy, export, deletion request | Complete and verified | Done | care-portal, navigation, privacy-stories | Live | — |
-| 5 | Patient Registry: manual registration, duplicate check, edit with reason, identity check, login on/off, history | Complete and verified | Done | patient-registry, registry unit tests | Live | — |
-| 6 | **P2: patient invitation** (single and bulk, email, single-use 7-day link, resend, revoke; no login until accepted; separate marketing choice) | Complete and verified (test database) | Done (18 Dec) | users-comms e2e (scenarios B and C, bulk, revoke), users-comms unit tests | Not deployed | Staging check; production needs approval. WhatsApp invitations wait for credentials and an approved template |
-| 7 | **P2: staff invitation** (single and bulk, account off until accepted, resend, revoke, own password, two-step sign-in at first login) | Complete and verified (test database) | Done (18 Dec) | users-comms e2e | Not deployed | as row 6 |
-| 8 | Staff management: create, suspend and reactivate, password reset, sign out everywhere, authenticator reset, **P2 staff detail page (edit name/role, login history, activity, messages, invitations)** | Complete and verified | Done | admin-roles, release-security, users-comms | Live, except P2 parts | — |
-| 9 | Roles and permissions (17 roles incl. **P2 Customer Support and Marketing Team**); **roles editor (18 Dec, owner decision "some fixed, some editable, add or remove roles"):** 19 locked permissions, editable permissions per built-in role, new `CUSTOM_` roles, retire/restore, delete when unused, live enforcement, audit + per-role history + security alert | Complete and verified (test database) | Done (editor 18 Dec) | admin-roles, cms-phase0, stories and users-comms unit tests; users-comms scenario K; **roles-editor unit (12) and e2e (6: create, tampered locked permission refused, assign, live removal on next page, retire/delete refused with members, Platform Admin denied)** | Live, except new roles and the editor | Owner to confirm the new role scopes and the locked list (ops/ROLES-AND-PERMISSIONS.md) |
-| 10 | **P3: Communication Centre** (individual and group email, drafts, send, cancel, statuses Draft → Queued → Sending → Sent / Partly failed / Failed / Cancelled, per-recipient Delivered from Resend webhook, masked addresses, preference opt-outs, merge-field validation) | Complete and verified (email) | Done (18 Dec) | users-comms e2e and unit tests | Not deployed | Delivered status needs RESEND_WEBHOOK_SECRET in production |
-| 11 | WhatsApp channel | Blocked by external dependency | Provider layer written (Meta Cloud API, templates only); off without credentials | Not tested against Meta | Off | WhatsApp Business account, token, phone number ID, approved templates |
-| 12 | Notifications centre and preferences, member announcements | Complete and verified | Done | navigation, address-notifications unit tests | Live | — |
-| 13 | Practitioners: invite, verify, approve, profile, Find a Practitioner | Complete and verified | Done | practitioner-management, find-practitioner | Live | No practitioners live yet (owner data) |
-| 14 | Clinical management: consent, case history, consultations, plans, follow-ups, break-glass | Complete and verified | Done | clinical, care-portal | Live (code) | Legal review, retention policy, shared-care policy |
-| 15 | Appointments and booking, reminders | Complete and verified | Done | scope-v12, scope-v13, functional-review | Live | — |
-| 16 | Store: catalogue, categories, product workflow, inventory and expiry, cart, checkout, orders, COD per country, store policies | Complete and verified | Done | scope-v12, policies-cod, functional-review | Live | No products live yet (owner data) |
-| 17 | Online payments: Razorpay, Stripe, PayPal, bank transfer, PayID; webhooks, de-duplication, reconciliation, refunds | Complete and verified (sandbox and stand-ins) | Done | payments, payments-methods | **Off in production** | Live credentials, webhook secrets, owner approval |
-| 18 | Shipping: flat fee with free-shipping threshold; courier and tracking number on orders; order tracking by email code | Partially implemented | Basic only | scope-v12 (tracking) | Live | Shipping methods and zones, carrier integration, dispatch email check (to build) |
-| 19 | Returns and refunds: customer return request status, staff refund through provider or manual record | Partially implemented | Refunds done; return approval workflow minimal | payments (refunds) | Live (refunds off with payments) | Return approve/reject workflow with reasons and notifications (to build) |
-| 20 | Coupons: percentage, maximum discount, expiry, store/consultation scope | Partially implemented | Basic only | scope-v12 | Live | Fixed-amount, usage limits, minimum order, single use per customer, abuse limits (to build) |
-| 21 | Knowledge Centre, library, conditions, anatomy, FAQs: six-state review workflow, writer, reviewer, publisher | Complete and verified | Done | knowledge, cms-phase0, owner-decisions, condition-libraries | Live | Clinical approval of content |
-| 22 | **Blogs (P5, owner decision 18 Dec):** Blog system in the Knowledge Centre engine (no new tables). 12 approved categories seeded (no posts). Workflow Draft → Editorial review (content:editorial, editable permission) → Clinical review (content:review, locked) → Approved → Published (content:publish); nobody passes or approves their own post; blog-only state never used by other systems. Tags, automatic address with duplicates refused, reading time, search/tag/category filters, featured posts, author + clinical reviewer + dates shown, blog disclaimer, share links (no third-party scripts), Open Graph, canonical, BlogPosting JSON-LD, sitemap; corrections (public note, first publication date kept, re-review of both steps) and withdrawals (public reason at the old address); internal AI-assisted mark; reading counts (no personal data); Blog desk (queues, 60-day calendar, overdue clinical reviews, most read, featured, AI-marked, withdrawn, 10-rule editorial policy editable with second-person approval); category delete only when unused and switch-off refused with live posts. /health-education → Health Library | Complete and verified (test database) | Done (18 Dec) | blog unit (8) and e2e (10: empty state, category + auto address + duplicate refused, editorial corrections → editorial pass → clinical-only approval → publish, public list/search/tag/meta/JSON-LD/views/sitemap/footer, featured + desk + category safeguards, correction re-review, withdrawal + restore + category delete, tampered-form bypass refused, access refused, script shown as text) | Staging after P5 commit | **AI writing assistant not built: OFF until an Anthropic API key is configured on the server and tested.** Search terms and referral tracking not built. Owner: writing the posts; Hindi/Punjabi category names are machine drafts awaiting a language reviewer |
-| 23 | Banners and promotions (placement, schedule, language) | Partially implemented | Banners done; approval, previews and click tracking are P6 | home, cms-phase0 | Live | — |
-| 24 | **P4 Marketing Centre:** 7 marketing email templates (versioned, previews, test send to self, approval by a second person with compliance confirmation, TGA claim-word flags); campaigns Draft → In review → Approved → Sent (no self-approval); consent-only audiences (registering is never a yes); newsletter double opt-in; signed unsubscribe page and RFC 8058 one-click unsubscribe; suppression list (unsubscribe, bounce, complaint, staff) re-checked at the moment of sending; delivery report (counts only) | Complete and verified (test database) | Done (18 Dec) | marketing e2e (scenario G, newsletter, unsubscribe, one-click, no self-approval), marketing and marketing-rules unit tests (incl. send-time suppression, queue isolation, template changed before sending) | Not deployed | Owner: wording of the 7 templates (seeded as unapproved English drafts with placeholders), who approves campaigns, Hindi/Punjabi review. Service emails are edited in the Service emails library (row 39), not in the Marketing Centre. WhatsApp campaigns wait for Meta credentials and approved templates |
-| 25 | Health Stories, story consent, consent register | Complete and verified | Done | privacy-stories, stories unit tests | Live, **public stories OFF** | Owner's written legal approval |
-| 26 | Privacy Centre cases, incidents, data export, deletion requests | Complete and verified | Done | privacy-stories, navigation | Live | — |
-| 27 | Reports and dashboard | Implemented but not verified (widgets) | Basic reports done; P7 widgets to build | admin-roles (access) | Live | P7 dashboard widgets with filters |
-| 28 | Add-on Management Centre | Not implemented | P7 | — | — | — |
-| 29 | AI content assistant | Not implemented | Architecture only (ops/ARCHITECTURE-PAYMENTS-AI.md) | — | — | AI provider credentials, owner approval |
-| 30 | Languages: English, Hindi, Punjabi; admin translation editor | Complete and verified | Done | languages, i18n unit tests | Live (hi/pa off publicly) | Native-speaker review of Hindi and Punjabi |
-| 31 | SEO: titles, canonical, sitemap, robots, redirects, noindex for private pages | Complete and verified | Done | seo-report, urls, monitoring | Live | — |
-| 32 | Security: headers, rate limits, staff two-step sign-in, session versioning, audit log, encryption at rest for health data | Complete and verified | Done | security, release-security, auth-lib unit tests | Live | Independent penetration test (recommended) |
-| 33 | Email delivery log, failure banner, Resend webhook | Complete and verified | Done | monitoring, resend-webhook unit tests | Live | Resend domain DNS; webhook secret |
-| 34 | Background jobs: reminders, payment expiry, story enforcement, **P3 message queue** | Complete and verified | Done | unit tests per job | Live, except P3 queue | Job failure alerting (to build with monitoring) |
-| 35 | Backups and restore | Complete and verified | Every production deploy backs up and test-restores | Deploy logs 16 and 17 Dec | Live | Off-server backup copy (owner decision) |
-| 36 | Staging environment with mail and SMS sandbox | Complete and verified | Done | PROGRESS row 28 | Live (staging) | — |
-| 38 | **Media library (18 Dec):** public website pictures; processing on upload; tags and search; usage across articles, FAQs, anatomy, products, banners, translations, templates, sent messages and saved versions; replace keeps the address; delete blocked while used; uploader confirms it is not a patient photo; `media:manage` permission (editable) | Complete and verified (test database) | Done (18 Dec) | media unit (7: resize, EXIF/GPS removed, rotation, PNG/WEBP kept, fake/broken/oversize/decompression-bomb refused, tags, text) and e2e (5: upload refused/accepted with metadata check, search and tags, article picture + usage blocks delete + replace, delete when unused → 404, permission) | Not deployed | Connect product and practitioner pictures; public article page with a picture not yet opened by a browser test |
-| 39 | **Template library, service emails (18 Dec):** 13 account and service emails (verification, reset and new-address codes, guest code, welcome, security notice, patient/staff/practitioner invitations, practitioner reset, newsletter confirmation, notification frame for orders/payments/appointments, Communication Centre frame) previewed in EN/HI/PA with fictional data, as sent or with pending changes; wording proposed per language (English included) and approved by a different person (the existing translations workflow, placeholders and tags protected); test send to yourself; audited | Complete and verified (test database) | Done (18 Dec) | service-emails unit (4: all 13 render in 3 languages without missing text, wording lists, draft preview, placeholder rules) and e2e (3: list and permission, placeholder refused + own draft not approvable + pending preview, second-person approval + test email received + change put back) | Not deployed | Owner: who approves service email wording. The subject and message of order, payment and appointment notifications come from other text groups (notifications, store, booking): editable in every language, English included, in Languages & translations (row 40) |
-| 40 | **English website wording (18 Dec):** Languages & translations now edits the built-in English text too (all site and email text), as drafts approved by a different person; English safety wording (emergency, medical, consent, privacy, legal) needs a clinical reviewer's approval; history and audit as for translations | Complete and verified (test database) | Done (18 Dec) | english-wording e2e (2: editor shows original, safety wording refused for Content Admin and approved by Clinical Reviewer, put back) | Not deployed | — |
-| 41 | **Website manager › Homepage (18 Dec, extended for P5):** order of the 7 homepage sections, show/hide (welcome and booking always first), hero picture from the media library (live and draft count as a use). Changes saved as a draft visitors do not see; staff preview; publish; discard; roll back to any of the last 10 published versions (rolling back is itself undoable); every step audited with before/after. Organisation JSON-LD on the homepage; title and description edited as wording | Complete and verified (test database) | Done (18 Dec) | homepage unit (4) and e2e (3: draft hidden from visitors + preview + publish + picture protected; discard + roll back + picture deleted + writer refused; phone/tablet/desktop without sideways scrolling) | Staging after P5 commit | Header menu and footer links are still fixed in code (wording editable) |
-| 37 | Monitoring: /api/health, uptime | Partially implemented | Health endpoint exists | monitoring | Live | External uptime monitor and error alerting (owner choice of service) |
+## B. Accounts, patients, practitioners and care
 
-## Routes no browser test opens yet (to close)
+| # | Feature | Status | Evidence | Missing / notes | Depends on |
+|---|---|---|---|---|---|
+| B1 | Patient registration, password or email-code sign-in, reset, email change | Production Live | patient-auth, easy-login, release-security | Real email delivery from production should be confirmed with one real sign-up (Resend domain status) | Owner test |
+| B2 | Patient account: profile, orders, appointments, notifications, privacy, export, deletion request | Production Live | care-portal, navigation, responsive-report | 0 patients. `/account/address` and `/account/guidance` have no browser test | — |
+| B3 | Patient Registry, patient invitations | Production Live | patient-registry, users-comms | WhatsApp invitations wait for Meta (D6 of the comms list, external) | — |
+| B4 | Members and premium-access reminders | Production Live | growth-members | — | — |
+| B5 | Staff management, invitations, staff detail, login history | Production Live | admin-roles, users-comms | Only the Super Admin exists in production | Owner invites staff |
+| B6 | Roles and permissions editor (locked core, editable permissions, custom roles) | Production Live | roles-editor, admin-roles | — | — |
+| B7 | Staff two-step sign-in, step-up for high-risk actions, sign-in limits | Production Live | security, staff-email-mode, release-security | — | — |
+| B8 | Practitioners: invite, verify, approve, Find a Practitioner | Production Live (code) | practitioner-management, find-practitioner | 0 practitioners | Owner data |
+| B9 | Practitioner portal | Production Live (code) | care-portal, clinical | `/practitioner/availability` and `/practitioner/locations` have no browser test | B8 |
+| B10 | Clinical records: consent, case history, consultations, plans, follow-ups, break-glass | Production Live (code) | clinical, care-portal, owner-decisions | Legal review, retention and shared-care policy | Owner and legal |
+| B11 | Appointments and booking, reminders | Production Live (code) | scope-v12, scope-v13, functional-review | Nothing bookable until practitioners exist | B8 |
+| B12 | Support conversations (Addendum AD P5) | Production Live | support | — | — |
+| B13 | Privacy Centre: cases, incidents, export, deletion | Production Live | privacy-stories, navigation | — | — |
 
-These were found by the inventory. Each will get a browser test or be confirmed covered under another address:
+## C. Store and payments
 
-- **Token pages opened only through emailed links** (covered by the marketing e2e, which the inventory cannot see): /unsubscribe/[token], /newsletter/confirm/[token]. The public `unsubscribeAction` is guarded by a signed (HMAC) token, not a session.
-- **Public pages:** /about/our-approach, /about/practitioner-standards, /medical-disclaimer, /privacy/policy, /knowledge/articles, /knowledge/evidence-guide, /wellness/faq, /appointments/physiotherapy, /confirm-email-change/[token], and the six /shop/<category> pages.
-- **Patient account:** /account/address, /account/guidance.
-- **Admin:** /admin/coupons, /admin/inventory, /admin/countries/addresses, /admin/knowledge/faqs/new.
-- **Practitioner portal:** /practitioner/availability, /practitioner/locations.
-- **Restricted APIs:** /api/banners/[id], /api/documents/[id], /api/practitioner-documents/[id].
+| # | Feature | Status | Evidence | Missing / notes | Depends on |
+|---|---|---|---|---|---|
+| C1 | Store: catalogue, product workflow, inventory, cart, checkout, orders, cash on delivery per country, store policies | Production Live (code) | scope-v12, policies-cod, functional-review | 0 products. `/admin/coupons` and `/admin/inventory` have no browser test | Owner data |
+| C2 | Online payments: Razorpay, Stripe, PayPal, bank transfer, PayID, webhooks, refunds | Verified (sandbox), **off** | payments, payments-methods | — | **Blocked:** live keys, webhook secrets and owner approval |
+| C3 | Shipping | Partially Built | scope-v12 (tracking) | Fee 60 and free-shipping threshold 999 are fixed in code (`src/lib/pricing.ts`); no zones, methods or carrier integration | — |
+| C4 | Returns | Partially Built | payments (refunds) | Return request approve/reject workflow with reasons and notifications | — |
+| C5 | Coupons | Partially Built | scope-v12 | Percentage only. Missing: fixed amount, usage limits, minimum order, once per customer | — |
+| C6 | Product pictures from the media library | Partially Built | — | Products store picture addresses as text; not connected to the media library | — |
 
-## Super Admin management audit (18 Dec 2026, owner's Master Backend Management command, Phase 1)
+## D. Communications
 
-What a Super Admin can change without a developer today. "No" means the change needs code or a locale-file edit.
+| # | Feature | Status | Evidence | Missing / notes | Depends on |
+|---|---|---|---|---|---|
+| D1 | Email Centre: service emails, template library, second-administrator approval for security emails | Production Live | service-emails, users-comms | — | — |
+| D2 | Communication Centre: individual and group email, statuses, delivery from the Resend webhook | Production Live | users-comms | — | — |
+| D3 | Marketing Centre: templates, consent-only campaigns, suppression, one-click unsubscribe | Production Live (code) | marketing | 0 campaigns; template wording awaits the owner | Owner |
+| D4 | Notification rules, automatic retry, delivery history, delivery analytics (no open tracking) | Production Live | delivery-analytics, monitoring | — | — |
+| D5 | Announcements with audiences, approval, scheduling, withdrawal | Production Live | announcements | — | — |
+| D6 | Browser push notifications | Verified, **off** | push-centre | No VAPID keys in production | **Blocked:** owner (keys on the server) |
+| D7 | Text messages (Twilio / MSG91) | Verified (stand-in), **off** | sms unit, stand-in e2e | — | **Blocked:** provider keys and DLT templates |
+| D8 | WhatsApp | Partially Built, **off** | — | Provider layer only; never tested against Meta | **Blocked:** WhatsApp Business account and templates |
+| D9 | AI writing assistant | Not Started (architecture note only) | — | — | **Blocked:** AI key and owner approval |
 
-| Area | Managed in admin? | Where it lives now | Gap to close |
+## E. Administration and control (the owner's priority areas)
+
+| # | Feature | Status | Evidence | Missing / notes | Depends on |
+|---|---|---|---|---|---|
+| E1 | Feature Control Centre: Active, Inactive, Coming Soon (with automatic start date), Maintenance, Unavailable, Archived; audience; enforced by the server | Production Live | feature-control | Covers the 31 modules defined in code only | — |
+| E2 | CMS control centre, central content search, side-by-side language status | Production Live | control-centre, managed-pages, language-status | — | — |
+| E3 | **Feature Registry** (SRS F1): records for any feature, including not-yet-built "Coming Soon" ones; separate development, publication and technical-readiness statuses; dependencies; launch checklist; owner; history | Not Started | — | Whole scope (SRS §3, §7) | D5 (recommended answer already applied in the SRS) |
+| E4 | **Module Management and Launch Centre** (SRS F2): one screen for all features, bulk actions, launch checklist, dashboard counts, Built / Tested / Verified / Live tracker | Not Started | — | Whole scope (SRS §9) | E3 |
+| E5 | **Menu management II** (SRS F6): member, mobile and sidebar menus, Coming Soon items, menu placement from the registry | Not Started | — | — | E3 |
+| E6 | **Publishing and Approval Centre** (SRS F7): one queue for every clinical and editorial approval, schedule view | Not Started | Approvals exist per module (A3–A8, A10) | One combined queue and calendar | — |
+| E7 | **Builder blocks II** (SRS F4): gallery, columns, cards, FAQ (with schema), divider, drag-and-drop | Not Started | — | Testimonials, video and free design wait for decisions | **Blocked in part:** D1, D2, D3 |
+| E8 | **Templates and Design** (SRS F5): page templates, reusable blocks, brand presets | Not Started | — | — | D3 for design controls |
+| E9 | Health News correction and removal workflow (SRS F8; news stays off) | Not Started | — | — | — |
+| E10 | Global search scope and admin navigation regrouping (SRS F9) | Partially Built | Central search exists (E2) | Search does not cover every content type; menu regrouping | E3 |
+| E11 | Version compare for pages and rollback of feature settings (SRS F10) | Not Started | Versions and restore exist (A3, A8) | Side-by-side compare; configuration rollback | E3 |
+| E12 | **Analytics and Audit Centre**: dashboard widgets with filters, report filters and exports (Platform plan P7) | Partially Built | Fixed reports page; audit log view and export; visit counts (A16) | Date filters, exports by permission, content and feature-usage reports | — |
+| E13 | Add-on Management Centre (Platform plan P7) | Not Started | — | — | — |
+| E14 | Integrations status page | Partially Built | Settings page shows read-only status | Health of each provider in one place (secrets stay in server environment) | — |
+| E15 | Patients CSV import and export | Partially Built | Bulk invitations exist (B3) | CSV import with validation; restricted, audited export | — |
+
+## F. Platform and operations
+
+| # | Feature | Status | Evidence | Missing / notes | Depends on |
+|---|---|---|---|---|---|
+| F1 | Security: headers, strict CSP, rate limits, session versioning, step-up, audit log, encryption of health data | Production Live | security, release-security, auth unit tests | Independent penetration test | **Blocked:** owner's choice of tester |
+| F2 | Backups: encrypted backup and restore test before every release, rollback image | Production Live | Deploy logs (latest 29 Dec, parmsukh-20261229-0058) | Off-server backup copy | Owner decision |
+| F3 | Monitoring: `/api/health` | Partially Built | monitoring | External uptime monitor and error alerts | Owner's choice of service |
+| F4 | Staging with mail and payment sandboxes | Verified, **paused by the owner** (29 Dec) | Staging runs 3dc3079 | No staging deploys until the owner allows | Owner |
+| F5 | Leftover Coolify container (20 Dec) | Blocked | Running, no public route | Removal needs the owner's approval | Owner |
+
+## Security and permission audit (29 Dec)
+
+- **Server actions:** every one of the 265 has a server-side check.
+  - The inventory marks 10 as public. All 10 are public by design: registration, both sign-ins, booking slots, order tracking by email code, unsubscribe and email confirmation by signed link.
+  - Two are false alarms of the inventory script: `requestEmailChange` checks for a signed-in patient inside its helper, and `privateStatusList` returns status names only.
+- **API routes:** all 25 checked.
+  - The public ones are public by design. Each is the health check, a signed or same-origin endpoint, a media file, or `/api/emergency` (answers "gone").
+  - Document and banner file routes check the session.
+- **Fixed during F3:**
+  - SEO managers could not open Managed pages.
+  - Saves to managed pages could silently overwrite another editor's save.
+  - Homepage saves were already protected (0ee01ae).
+  - Edit-conflict protection in the other editors (knowledge, library, anatomy, products) will be checked in each workstream.
+- **Untested routes (29):** listed in ops/FEATURE-INVENTORY.md ("none found"). They get browser tests in the workstream that owns them.
+
+## Decisions needed from the owner
+
+| ID | Decision | Recommendation | Blocks |
 |---|---|---|---|
-| Homepage sections, featured items | No | src/app/(public)/page.tsx (fixed card lists; featured chosen automatically) | Homepage manager: sections, order, featured picks, preview, approval |
-| English page text (about, terms, privacy, disclaimer, footer address) | No | Code and src/locales/en/*.json; /admin/translations edits Hindi and Punjabi only | Page manager for English with draft, review, publish and history |
-| Header menu, footer links | No | src/lib/navigation.ts, src/components/public-chrome.tsx | Menu manager |
-| Banners | Partly | /admin/banners; placements fixed to Lifestyle and Men's Health; live at once | Homepage and site-wide placements, preview, approval, history (P6) |
-| Knowledge articles, FAQs | Yes | Six-state workflow, revisions, preview | — |
-| Library, conditions, anatomy | Yes, without history | Review workflow; no revisions or preview | Revisions and preview |
-| SEO fields | Partly | Articles, conditions and stories only; the seo:manage permission is unused; structured data in code | SEO manager across products, library, anatomy and pages |
-| Media | **Yes (18 Dec)**: Admin › Media library | src/lib/media.ts, media-rules.ts, src/app/admin/media, /api/media/[id] | Done: upload (type from bytes, upright, max 2400 px, recompressed, metadata removed, 8 MB, 40-megapixel limit), title/alt/tags, search, replace keeping the address, usage tracking, delete only when unused, audit. Article picture bug fixed (picked from the library). Still to connect: product pictures and practitioner photos |
-| Store categories, coupons, shipping | Partly | Category create-only, not audited; coupons create and on/off only; **shipping fee 60 and free-shipping threshold 999 are constants** in src/lib/pricing.ts | Category edit and sort, coupon edit with usage rules, shipping settings |
-| Patients import/export | No | Bulk invite of registry records only | CSV import with validation; export restricted to permitted roles, audited |
-| Role permissions | **Yes (18 Dec)**: Admin › Roles & permissions | src/lib/rbac.ts, src/lib/roles.ts, src/app/admin/roles | Done: hybrid per owner decision; locked list in ops/ROLES-AND-PERMISSIONS.md |
-| Service email wording | English: No | src/lib/email-templates.ts + emails.json | Template library covering service emails (approved version overrides the built-in one) |
-| Integrations and switches | Env only; read-only status for email, SMS, payments | .env | Integrations page: status and health for every provider; secrets stay in server environment variables |
-| Reports | Partly | Fixed charts, no filters, no export | Date filters, exports by permission, campaign, content and delivery reports |
-| Audit log | View and export; no update or delete path in code | /admin/audit | Database-level protection not possible in SQLite (noted) |
-| Social media | **Not implemented** | — | Social Media Centre with official OAuth APIs; blocked on the owner's developer apps |
+| D1 | Testimonials block in the page builder (Ahpra s133 forbids testimonials in advertising regulated health services) | No testimonial block; a plain link card to Health Stories, shown only while Health Stories is on | Part of E7 |
+| D2 | Video and outside embeds | Self-hosted video via the media library; optionally click-to-load youtube-nocookie / Vimeo with a notice; no raw HTML | Part of E7 |
+| D3 | Design controls | Brand presets only (no free colours and fonts) | Part of E7, E8 |
+| D4 | Builder page addresses | `/pages/{address}` (done); top-level addresses only with a migration plan | — (built as recommended) |
+| D5 | Admin-created modules | Registry records only; new behaviour is always a development task | E3 (proceeding as recommended unless the owner says otherwise) |
+| D6 | Privacy "Website Usage Statistics" wording | Approve the two clarifications in ops/SRS-FEATURE-MANAGEMENT-2026-12-27.md §12, then legal review | A16 |
+| D7 | Per-page editors ("Admin: manage permitted pages") | Keep role-wide permissions for now; add `pages:manage` per-page assignment later if needed | — |
 
-## Open test issues
+## Proposed workstream order (owner's list, mapped to the SRS)
 
-- **Resolved: staff two-step sign-in timeout (18 Dec).** Cause, reproduced: the site accepts each authenticator step (30 s) once, which is correct replay protection, and the test helper did a full sign-in every time. After the second sign-in of the same account, each one waited about 30 s for a new step (measured 20 sign-ins: 3 s, 1 s, then 17 s and about 30 s each), which pushed the cms-phase0 test past 60 s. No server request took over 2 s. Fix in tests/e2e/staff.ts only: reuse the account's session while the server still accepts it (the server re-checks active, role and session version on every request). Checked: repeat sign-ins take 0.2 s; a session ended on the server falls back to a full two-step sign-in; a suspended account's saved session is refused. The server rule and the test timeouts are unchanged. Affected test alone: cms-phase0 8/8. **Full suite with the fix: 316 passed, 0 failed, 0 not run (16.1 min, 18 Dec)**; before the fix: 310 passed, 1 failed, 5 not run.
+| Order | Owner's workstream | Register rows | SRS IDs | Can start now? |
+|---|---|---|---|---|
+| 1 | Central Feature Registry, with Coming Soon records and the Built / Tested / Verified / Live tracker | E3 | F1 | Yes |
+| 2 | Module Management and Launch Centre | E4 | F2 | After 1 |
+| 3 | Content Management gaps: product pictures from the media library, banner approval and click counts | C6, A20 | P6 | Yes |
+| 4 | Publishing and Approval Centre | E6 | F7 | Yes |
+| 5 | Menu and Navigation Management | E5, E10 | F6, F9 | After 1 |
+| 6 | Templates and Design | E8, E7 (non-blocked blocks) | F5, F4 | Yes, except D1–D3 parts |
+| 7 | Analytics and Audit | E12, E11 | P7, F10 | Yes |
+| 8 | Remaining approved items: Health News corrections, shipping settings, returns workflow, coupon rules, integrations page, CSV import/export, Add-on Centre, untested routes | E9, C3–C5, E14, E15, E13 | F8, 18 Dec register | Yes |
 
-## Waiting on the owner or outside providers
-
-| Item | Needed from |
-|---|---|
-| Resend DNS records for parmsukh.com, and RESEND_WEBHOOK_SECRET | Owner (DNS and Resend dashboard) |
-| WhatsApp Business: token, phone number ID, approved templates | Owner and Meta |
-| SMS: Twilio or MSG91 keys, plus DLT templates (India) | Owner and provider |
-| Payments: live keys and webhook secrets for each provider; approval to switch on | Owner |
-| Health Stories: written legal approval | Owner's lawyer |
-| Clinical review of 238 articles and of the recommendation templates | Clinical reviewer (owner) |
-| Hindi and Punjabi native review | Native speakers |
-| Blog categories, editorial policy, marketing template wording, campaign approvals | Owner |
-| Approval of the new role scopes (Customer Support, Marketing Team) | Owner |
-| Production release of P2/P3 | Owner's explicit approval |
-| Penetration test, uptime monitoring service | Owner's choice of provider |
+**Verification while staging is paused:** each workstream is built and tested locally (unit, browser, permission and device tests, plus the full regression suite). It reaches production only with the owner's explicit approval, using the release script's backup, restore test and rollback image. Real role journeys (as done on staging for F3) cannot run until staging is allowed again; the report for each workstream will say so.
