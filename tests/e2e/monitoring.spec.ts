@@ -8,8 +8,9 @@ test("health check: 200 with ok status, no data or secrets, never cached or inde
   expect(res.headers()["cache-control"]).toBe("no-store");
   expect(res.headers()["x-robots-tag"]).toContain("noindex"); // "noindex, nofollow" since P1 (all of /api)
   const body = await res.json();
-  expect(body).toMatchObject({ status: "ok", database: "ok", storage: "ok" });
-  expect(Object.keys(body).sort()).toEqual(["database", "status", "storage", "time", "uptimeSeconds"]);
+  expect(body).toMatchObject({ status: "ok", database: "ok", storage: "ok", mail: "ok" });
+  // "mail" since 29 Dec 2026: whether email sending works (tests/e2e/email-health.spec.ts).
+  expect(Object.keys(body).sort()).toEqual(["database", "mail", "status", "storage", "time", "uptimeSeconds"]);
   const text = JSON.stringify(body).toLowerCase();
   for (const word of ["key", "secret", "password", "email", "@", "file:", "/data"]) expect(text).not.toContain(word);
   expect((await request.head("/api/health")).status()).toBe(200);

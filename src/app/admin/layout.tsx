@@ -6,6 +6,7 @@ import { can, roleName, type Permission } from "@/lib/rbac";
 import { getT } from "@/i18n/server";
 import { overdueReviewCount } from "@/lib/review-due";
 import { staffMfaEnabled } from "@/lib/staff-mfa";
+import { emailHealth } from "@/lib/email-health";
 
 export const dynamic = "force-dynamic";
 
@@ -90,6 +91,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // Email delivery monitoring (release readiness 13 Dec 2026): failed emails in the last 7 days, for those who manage delivery.
   const failedEmails = can(s.role, "notifications:manage") || can(s.role, "clinic:manage")
     ? await db.emailDelivery.count({ where: { status: { in: ["FAILED", "BOUNCED", "COMPLAINED"] }, createdAt: { gte: new Date(Date.now() - 7 * 864e5) } } }) : 0;
+  // Email health (owner, 29 Dec 2026): every staff member sees when email is down, because patients then cannot receive
+  // sign-in or registration codes. Never holds up the page: no answer within 1.5 s means no banner this time. The likely
+  // cause (key, sender, provider outage…) is shown only to those who manage email delivery; nobody sees error texts.
+  const OK = { health: "ok", reason: "" } as const;
+  const mail = await Promise.race([emailHealth().catch(() => OK), new Promise<typeof OK>((ok) => setTimeout(() => ok(OK), 1500))]);
+  const manageMail = can(s.role, "notifications:manage");
   // Growth Centre phase 3: clinical reviewers see how many published health pages are past their review date.
   const overdueReviews = can(s.role, "content:review") ? await overdueReviewCount() : 0;
   const nav = NAV.filter((n) => (n.perms ?? [n.perm]).some((p) => can(s.role, p))).map((n) => ({ ...n, label: t.label("admin.nav", n.key ?? n.href.split("/").pop()!, n.label) }));
@@ -97,6 +104,16 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <PanelShell portal={t("admin.portal")} nav={nav} groups={GROUPS.map((key) => ({ key, label: t(`admin.navGroup.${key}`) }))} user={{ name: s.name, sub: roleName(t, s.role) }}>
       {!staffMfaEnabled() && (
         <p role="alert" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950" data-testid="mfa-off">{t("auth.staff.mfaOff")}</p>
+      )}
+      {mail.health !== "ok" && (
+        <div role="alert" className="mb-4 rounded-lg border border-red-400 bg-red-100 px-3 py-2 text-sm text-red-950" data-testid="email-down">
+          <p className="font-medium">{t(mail.health === "not_configured" ? "admin.emailDownNotConfigured" : "admin.emailDown")}</p>
+          {manageMail && mail.reason && (
+            <p className="mt-1" data-testid="email-down-reason">
+              {t(`admin.emailDownReason.${mail.reason}`)} <Link href="/admin/email?failed=1" className="underline">{t("admin.emailFailuresLink")}</Link>
+            </p>
+          )}
+        </div>
       )}
       {failedEmails > 0 && (
         <p role="alert" className="mb-4 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-900" data-testid="email-failures">

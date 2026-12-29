@@ -1,11 +1,16 @@
 import { access, constants } from "node:fs/promises";
 import path from "node:path";
 import { db } from "@/lib/db";
+import { emailHealth } from "@/lib/email-health";
 
 /**
  * Health check for uptime monitoring (UptimeRobot) and the server's own monitor script.
  * Reports only whether the app, the database and the document storage respond: no data, no settings, no secrets.
  * 200 + "status":"ok" when healthy; 503 + "status":"error" otherwise. Never cached.
+ *
+ * "mail" (29 Dec 2026): ok | failing | not_configured | unknown, whether patients can receive sign-in codes and other
+ * emails (rules in lib/email-health-rules.ts). It does not change the HTTP status: a mail problem is alerted on by the
+ * server monitor and by a keyword check on "mail":"ok", but the site itself is up and must not be restarted for it.
  */
 export const dynamic = "force-dynamic";
 
@@ -20,15 +25,24 @@ async function check<T>(fn: () => Promise<T>, ms = 3000): Promise<boolean> {
   }
 }
 
+async function mail(ms = 4000): Promise<string> {
+  try {
+    return await Promise.race([emailHealth().then((h) => h.health), new Promise<string>((ok) => setTimeout(() => ok("unknown"), ms))]);
+  } catch {
+    return "unknown";
+  }
+}
+
 async function report() {
-  const [database, storage] = await Promise.all([
+  const [database, storage, mailStatus] = await Promise.all([
     check(() => db.$queryRaw`SELECT 1`),
     check(() => access(path.resolve(process.env.STORAGE_DIR ?? "./storage"), constants.R_OK | constants.W_OK)),
+    mail(),
   ]);
   const ok = database && storage;
   return {
     ok,
-    body: { status: ok ? "ok" : "error", database: database ? "ok" : "error", storage: storage ? "ok" : "error", uptimeSeconds: Math.round((Date.now() - started) / 1000), time: new Date().toISOString() },
+    body: { status: ok ? "ok" : "error", database: database ? "ok" : "error", storage: storage ? "ok" : "error", mail: mailStatus, uptimeSeconds: Math.round((Date.now() - started) / 1000), time: new Date().toISOString() },
   };
 }
 

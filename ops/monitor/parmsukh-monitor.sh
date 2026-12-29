@@ -4,12 +4,14 @@
 #
 # Checks: the site and its database answer /api/health; the app container is running and not restart-looping;
 # disk, memory and CPU load; the daily backup and the monthly restore test succeeded recently; a burst of server
-# errors in the app log.
+# errors in the app log; email sending works (the "mail" field of /api/health, 29 Dec 2026).
 #
 # Alerts: an email through the site's own Resend account (key and sender read from /opt/parmsukh/.env, never
 # printed) to ALERT_EMAIL in /root/parmsukh-ops/monitor.conf. One email when a check fails, a reminder every
 # REMIND_HOURS while it stays failed, and one when it recovers. Optional: HEARTBEAT_URL (e.g. healthchecks.io) is
 # pinged every run, so an outside service alerts if this server stops running the monitor at all.
+# When email itself is broken the alert email cannot arrive either: the failure is still logged, written to
+# last-monitor-status and sent to HEARTBEAT_URL/fail, and an uptime keyword check on "mail":"ok" alerts independently.
 #
 # Privacy: alerts and logs contain check names and numbers only. Never patient data, log lines, keys or passwords.
 set -u
@@ -40,6 +42,13 @@ if [ "$code" != "200" ]; then
   st=$(printf '%s' "$json" | grep -o '"storage":"[a-z]*"' | cut -d'"' -f4)
   fail site "Health check returned HTTP ${code:-none} (database: ${db:-unknown}, storage: ${st:-unknown})"
 fi
+
+# 1b. Email sending (patients need it for sign-in and registration codes)
+mail=$(printf '%s' "$json" | grep -o '"mail":"[a-z_]*"' | cut -d'"' -f4)
+case "$mail" in
+  failing) fail email "Email sending is failing: patients cannot receive sign-in or registration codes (check the Resend key and sender)";;
+  not_configured) fail email "Email sending is not configured: patients cannot receive sign-in or registration codes";;
+esac
 
 # 2. Container running and not restart-looping
 running=$(docker inspect -f '{{.State.Running}}' "$CONTAINER" 2>/dev/null || echo missing)
@@ -118,7 +127,7 @@ done
 
 n=$(printf '%s' "$FAILS" | grep -c '|' || true)
 status="OK"; [ "$n" -gt 0 ] && status="FAIL $n"
-echo "$status $(date -u +%FT%TZ) disk=${disk}% mem_free=${mem}% load=${load} errors5m=${errors} http=${code:-none}" > "$BACKUP_DIR/last-monitor-status"
+echo "$status $(date -u +%FT%TZ) disk=${disk}% mem_free=${mem}% load=${load} errors5m=${errors} http=${code:-none} mail=${mail:-none}" > "$BACKUP_DIR/last-monitor-status"
 [ "$n" -gt 0 ] && printf '%s' "$FAILS" | sed "s/^/$(date -u +%FT%TZ) FAIL /"
 
 # Outside heartbeat (only when everything passed; the service alerts if pings stop or a /fail ping arrives)
