@@ -52,8 +52,9 @@
  },
  "enquiryStatus": {
   "NEW": "ਨਵਾਂ",
-  "IN_PROGRESS": "ਕਾਰਵਾਈ ਜਾਰੀ",
-  "CLOSED": "ਬੰਦ"
+  "IN_PROGRESS": "ਖੁੱਲ੍ਹਾ",
+  "CLOSED": "ਬੰਦ",
+  "REPLIED": "ਜਵਾਬ ਦਿੱਤਾ"
  },
  "forWhom": {
   "SELF": "ਆਪਣੇ ਲਈ",
@@ -220,5 +221,24 @@
   "CONTACT_ACCOUNT": "ਖਾਤਾ ਅਤੇ ਰਜਿਸਟ੍ਰੇਸ਼ਨ",
   "CONTACT_BUSINESS": "ਕਾਰੋਬਾਰ ਅਤੇ ਭਾਈਵਾਲੀ",
   "CONTACT_OTHER": "ਹੋਰ ਪੁੱਛਗਿੱਛ"
+ },
+ "enquiryPriority": {
+  "NORMAL": "ਆਮ",
+  "HIGH": "ਉੱਚ",
+  "URGENT": "ਤੁਰੰਤ"
+ },
+ "deliveryStatus": {
+  "SENT": "ਈਮੇਲ ਭੇਜੀ ਗਈ",
+  "QUEUED": "ਈਮੇਲ ਭੇਜਣੀ ਬਾਕੀ",
+  "FAILED": "ਈਮੇਲ ਅਸਫਲ (ਮੁੜ ਕੋਸ਼ਿਸ਼)"
+ },
+ "enquiryAudit": {
+  "ENQUIRY_RECEIVED": "ਪੁੱਛਗਿੱਛ ਮਿਲੀ",
+  "ENQUIRY_VIEWED": "ਖੋਲ੍ਹੀ ਗਈ",
+  "ENQUIRY_UPDATED": "ਸਥਿਤੀ ਜਾਂ ਨੋਟ ਬਦਲਿਆ",
+  "ENQUIRY_ASSIGNED": "ਸੌਂਪਣਾ ਬਦਲਿਆ",
+  "ENQUIRY_PRIORITY": "ਤਰਜੀਹ ਬਦਲੀ",
+  "ENQUIRY_REPLIED": "ਜਵਾਬ ਈਮੇਲ ਕੀਤਾ",
+  "ENQUIRY_INBOUND_LOGGED": "ਵਿਅਕਤੀ ਦਾ ਜਵਾਬ ਦਰਜ"
  }
 }

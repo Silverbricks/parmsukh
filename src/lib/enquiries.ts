@@ -62,7 +62,41 @@ export const topicsFor = (source?: string) => (source === "knowledge" ? KNOWLEDG
 export const topicLabelNs = (source?: string) => (source === "knowledge" ? "labels.knowledgeTopic" : source === "lifestyle" ? "labels.lifestyleTopic" : source === "contact" ? "labels.contactTopic" : "labels.enquiryTopic");
 export const ENQUIRY_LANGUAGES = ["en", "hi", "pa"] as const;
 
-export const ENQUIRY_STATUSES = { NEW: "New", IN_PROGRESS: "In progress", CLOSED: "Closed" } as const;
+/** IN_PROGRESS keeps its stored key (existing records) and is shown as "Open" (owner wording, SRS-PAR-BOOK-001 §5). */
+export const ENQUIRY_STATUSES = { NEW: "New", IN_PROGRESS: "Open", REPLIED: "Replied", CLOSED: "Closed" } as const;
+export const ENQUIRY_PRIORITIES = { NORMAL: "Normal", HIGH: "High", URGENT: "Urgent" } as const;
+/** Open work: everything not closed. The inbox shows this unless a status is chosen. */
+export const OPEN_ENQUIRY_STATUSES = ["NEW", "IN_PROGRESS", "REPLIED"] as const;
+export const REPLY_MAX = 5000;
+export const TEMPLATE_NAME_MAX = 80;
+
+/** Fills a reply template's {name} (first name) and {ref}. Unknown placeholders are left as written. */
+export function fillTemplate(body: string, e: { name: string; ref: string }): string {
+  const first = e.name.trim().split(/\s+/)[0] ?? "";
+  return body.replace(/\{name\}/g, first).replace(/\{ref\}/g, e.ref);
+}
+
+/** Problems with a staff reply before it is emailed. */
+export function replyProblem(body: string): string | null {
+  if (body.trim().length < 2) return "Write the reply first.";
+  if (body.length > REPLY_MAX) return `Keep the reply under ${REPLY_MAX} characters.`;
+  return null;
+}
+
+/** Status after a conversation step: an emailed reply marks it Replied; the person writing back reopens it. */
+export function statusAfter(step: "REPLY_SENT" | "INBOUND" | "ASSIGNED", current: string): string {
+  if (current === "CLOSED" && step === "ASSIGNED") return current;
+  if (step === "REPLY_SENT") return "REPLIED";
+  if (step === "INBOUND") return "IN_PROGRESS";
+  return current === "NEW" ? "IN_PROGRESS" : current;
+}
+
+/** Middle value of a list of durations (ms), or null when there are none. */
+export function median(ms: number[]): number | null {
+  if (!ms.length) return null;
+  const v = [...ms].sort((x, y) => x - y), m = Math.floor(v.length / 2);
+  return v.length % 2 ? v[m] : Math.round((v[m - 1] + v[m]) / 2);
+}
 
 /** At most this many enquiries per email address per hour (spam and abuse protection). */
 export const ENQUIRY_LIMIT_PER_HOUR = 3;

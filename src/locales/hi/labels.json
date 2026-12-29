@@ -52,8 +52,9 @@
  },
  "enquiryStatus": {
   "NEW": "नया",
-  "IN_PROGRESS": "प्रगति में",
-  "CLOSED": "बंद"
+  "IN_PROGRESS": "खुला",
+  "CLOSED": "बंद",
+  "REPLIED": "उत्तर दिया"
  },
  "forWhom": {
   "SELF": "अपने लिए",
@@ -220,5 +221,24 @@
   "CONTACT_ACCOUNT": "खाता और पंजीकरण",
   "CONTACT_BUSINESS": "व्यवसाय और साझेदारी",
   "CONTACT_OTHER": "अन्य पूछताछ"
+ },
+ "enquiryPriority": {
+  "NORMAL": "सामान्य",
+  "HIGH": "उच्च",
+  "URGENT": "तत्काल"
+ },
+ "deliveryStatus": {
+  "SENT": "ईमेल भेजा गया",
+  "QUEUED": "ईमेल भेजा जाना बाकी",
+  "FAILED": "ईमेल विफल (फिर से प्रयास)"
+ },
+ "enquiryAudit": {
+  "ENQUIRY_RECEIVED": "पूछताछ प्राप्त",
+  "ENQUIRY_VIEWED": "खोला गया",
+  "ENQUIRY_UPDATED": "स्थिति या नोट बदला",
+  "ENQUIRY_ASSIGNED": "सौंपना बदला",
+  "ENQUIRY_PRIORITY": "प्राथमिकता बदली",
+  "ENQUIRY_REPLIED": "उत्तर ईमेल किया",
+  "ENQUIRY_INBOUND_LOGGED": "व्यक्ति का उत्तर दर्ज"
  }
 }

@@ -64,7 +64,7 @@ export async function notify(n: {
     if (n.mobile) await deliverSms({ ...base, channel: "SMS" }, template, vars);
     if (email) await deliverEmail({ ...base, mobile: undefined, email, channel: "EMAIL" }, locale);
   } else if (n.channel === "EMAIL" && email) {
-    await deliverEmail({ ...base, email, channel: "EMAIL" }, locale);
+    return { notificationId: await deliverEmail({ ...base, email, channel: "EMAIL" }, locale) };
   } else {
     await db.notification.create({ data: { ...base, email } });
     if (n.channel === "IN_APP" && n.userId) await pushToDevices({ userId: n.userId, locale });
@@ -92,14 +92,16 @@ async function deliverSms(row: Row, template?: SmsTemplate, vars?: Record<string
   await db.notification.update({ where: { id: rec.id }, data: r.ok ? { status: "SENT", providerMessageId: r.id ?? null } : { status: "FAILED", attempts: 1, failureReason: "SMS provider refused the message" } });
 }
 
-async function deliverEmail(row: Row, locale?: string | null) {
+/** Returns the notification row id, so a caller can show the delivery status later (sent, queued, failed and retried). */
+async function deliverEmail(row: Row, locale?: string | null): Promise<string> {
   const rec = await db.notification.create({ data: { ...row, locale: locale ?? null } });
   const r = await sendNotificationEmail(row.email!, row.subject, row.message, `notify-${rec.id}`, locale);
-  if (!r.ok && r.error === "Resend not configured") return; // leave QUEUED
+  if (!r.ok && r.error === "Resend not configured") return rec.id; // leave QUEUED
   await db.notification.update({
     where: { id: rec.id },
     data: r.ok
       ? { status: "SENT", providerMessageId: r.id, attempts: 1 }
       : { status: "FAILED", attempts: 1, failureReason: safeFailureReason(r.error), nextAttemptAt: nextRetryAt(row.priority ?? "NORMAL", 1) },
   });
+  return rec.id;
 }

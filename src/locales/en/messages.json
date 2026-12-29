@@ -59,7 +59,23 @@
     "notFound": "Enquiry not found.",
     "saved": "Saved.",
     "onlyClosed": "Only closed enquiries can be deleted.",
-    "deleted": "Deleted."
+    "deleted": "Deleted.",
+    "choosePriority": "Choose a priority.",
+    "notHandler": "That person cannot handle enquiries. Only staff with permission to manage appointments and enquiries can be assigned.",
+    "changed": "Someone else changed this enquiry. Reload and try again.",
+    "assignedSubject": "Enquiry {ref} assigned to you",
+    "assignedMessage": "Enquiry {ref} has been assigned to you in the Enquiries inbox.",
+    "replyLong": "Keep the reply under {max} characters.",
+    "replyEmpty": "Write the reply first.",
+    "reopenFirst": "This enquiry is closed. Change its status to Open first.",
+    "replySent": "Reply sent.",
+    "chooseChannel": "Choose how they replied.",
+    "inboundEmpty": "Write what they said.",
+    "inboundSaved": "Saved to the conversation.",
+    "templateName": "Give the template a name.",
+    "templateBody": "Write the template text.",
+    "templateMissing": "Template not found.",
+    "templateSaved": "Template saved."
   },
   "translationsAdmin": {
     "unknownLanguage": "Unknown language.",
@@ -125,7 +141,9 @@
     "paymentReceiptSubject": "Payment received",
     "paymentReceipt": "PARMSUKH: we have received {amount} for order {number} by {method}, and your order is confirmed. Reference: {reference}. Thank you.",
     "payInstructionsSubject": "How to pay for order {number}",
-    "payInstructions": "PARMSUKH: please pay {amount} for order {number} by {method} by {due}, quoting the reference {number}. Payment details, and a place to upload your receipt: {link}. Your order is confirmed when the payment reaches our account."
+    "payInstructions": "PARMSUKH: please pay {amount} for order {number} by {method} by {due}, quoting the reference {number}. Payment details, and a place to upload your receipt: {link}. Your order is confirmed when the payment reaches our account.",
+    "enquiryReplySubject": "Reply to your enquiry {ref}",
+    "enquiryReply": "{reply}\n\nReference: {ref}. Reply to this email if you need anything else. – PARMSUKH"
   },
   "notice": {
     "accountLink": "Account link email (link not stored).",

@@ -52,8 +52,9 @@
  },
  "enquiryStatus": {
   "NEW": "New",
-  "IN_PROGRESS": "In progress",
-  "CLOSED": "Closed"
+  "IN_PROGRESS": "Open",
+  "CLOSED": "Closed",
+  "REPLIED": "Replied"
  },
  "forWhom": {
   "SELF": "For myself",
@@ -220,5 +221,24 @@
   "CONTACT_ACCOUNT": "Account and registration",
   "CONTACT_BUSINESS": "Business and partnerships",
   "CONTACT_OTHER": "Other enquiry"
+ },
+ "enquiryPriority": {
+  "NORMAL": "Normal",
+  "HIGH": "High",
+  "URGENT": "Urgent"
+ },
+ "deliveryStatus": {
+  "SENT": "Email sent",
+  "QUEUED": "Email waiting to send",
+  "FAILED": "Email failed (retrying)"
+ },
+ "enquiryAudit": {
+  "ENQUIRY_RECEIVED": "Enquiry received",
+  "ENQUIRY_VIEWED": "Opened",
+  "ENQUIRY_UPDATED": "Status or note changed",
+  "ENQUIRY_ASSIGNED": "Assignment changed",
+  "ENQUIRY_PRIORITY": "Priority changed",
+  "ENQUIRY_REPLIED": "Reply emailed",
+  "ENQUIRY_INBOUND_LOGGED": "Reply from the person recorded"
  }
 }

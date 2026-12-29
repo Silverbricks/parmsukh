@@ -59,7 +59,23 @@
     "notFound": "पूछताछ नहीं मिली।",
     "saved": "सहेजा गया।",
     "onlyClosed": "केवल बंद पूछताछ ही हटाई जा सकती हैं।",
-    "deleted": "हटा दिया गया।"
+    "deleted": "हटा दिया गया।",
+    "choosePriority": "प्राथमिकता चुनें।",
+    "notHandler": "यह व्यक्ति पूछताछ नहीं संभाल सकता। केवल अपॉइंटमेंट और पूछताछ प्रबंधन की अनुमति वाले स्टाफ़ को सौंपा जा सकता है।",
+    "changed": "किसी और ने यह पूछताछ बदली है। पेज फिर से लोड करके प्रयास करें।",
+    "assignedSubject": "पूछताछ {ref} आपको सौंपी गई",
+    "assignedMessage": "पूछताछ इनबॉक्स में पूछताछ {ref} आपको सौंपी गई है।",
+    "replyLong": "उत्तर {max} अक्षरों से कम रखें।",
+    "replyEmpty": "पहले उत्तर लिखें।",
+    "reopenFirst": "यह पूछताछ बंद है। पहले स्थिति को खुला करें।",
+    "replySent": "उत्तर भेजा गया।",
+    "chooseChannel": "चुनें कि उन्होंने कैसे उत्तर दिया।",
+    "inboundEmpty": "लिखें कि उन्होंने क्या कहा।",
+    "inboundSaved": "बातचीत में सहेजा गया।",
+    "templateName": "टेम्पलेट को नाम दें।",
+    "templateBody": "टेम्पलेट का पाठ लिखें।",
+    "templateMissing": "टेम्पलेट नहीं मिला।",
+    "templateSaved": "टेम्पलेट सहेजा गया।"
   },
   "translationsAdmin": {
     "unknownLanguage": "अज्ञात भाषा।",
@@ -125,7 +141,9 @@
     "paymentReceiptSubject": "भुगतान प्राप्त",
     "paymentReceipt": "PARMSUKH: ऑर्डर {number} के लिए {method} से {amount} प्राप्त हुए, और आपका ऑर्डर पुष्ट हो गया है। संदर्भ: {reference}। धन्यवाद।",
     "payInstructionsSubject": "ऑर्डर {number} का भुगतान कैसे करें",
-    "payInstructions": "PARMSUKH: कृपया ऑर्डर {number} के लिए {amount} का भुगतान {method} से {due} तक करें, संदर्भ {number} लिखें। भुगतान विवरण और रसीद अपलोड करने की जगह: {link}। भुगतान हमारे खाते में पहुँचने पर ऑर्डर पुष्ट होता है।"
+    "payInstructions": "PARMSUKH: कृपया ऑर्डर {number} के लिए {amount} का भुगतान {method} से {due} तक करें, संदर्भ {number} लिखें। भुगतान विवरण और रसीद अपलोड करने की जगह: {link}। भुगतान हमारे खाते में पहुँचने पर ऑर्डर पुष्ट होता है।",
+    "enquiryReplySubject": "आपकी पूछताछ {ref} का उत्तर",
+    "enquiryReply": "{reply}\n\nसंदर्भ: {ref}। कुछ और चाहिए तो इस ईमेल का उत्तर दें। – PARMSUKH"
   },
   "notice": {
     "accountLink": "खाता लिंक ईमेल (लिंक सहेजा नहीं जाता)।",

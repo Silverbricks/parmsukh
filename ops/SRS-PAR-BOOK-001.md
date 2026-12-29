@@ -245,7 +245,7 @@ The owner's "Complete Patient Booking Form & Patient Information Form" specifica
 | Phase | Status | Notes |
 |---|---|---|
 | L1: address removed from public pages, the footer and the translation bundle; English Contact Us page and form; in-person disclosure rule with audit | Tested (local), committed cc66648 (29 Dec) | Unit 753/753. Full browser run 432 passed, 2 failed, 13 not run (same specs); both failing specs rerun alone 43/43; the blog spec in run order 21/21. tsc, lint and build clean. Not deployed (owner approval needed) |
-| L2: enquiry inbox upgrades (assign, reply, statuses, priority, templates, reports) | Not Started | — |
+| L2: enquiry inbox upgrades: priority, assignment (appointments:manage only, checked on the server), statuses New / Open / Replied / Closed, email replies with history and live delivery status, replies recorded from the person, templates (clinic:manage), filters and search, per-enquiry audit history, report, export columns | Tested (local, 29 Dec) | Unit 759/759; enquiry-desk e2e 5/5; enquiry and email specs 52/52; full run 451/452, the one failure (scope-v12, staff sign-in timed out at the authenticator step) passed when rerun alone (26/26). Replies sent back by email are not read automatically: that needs an inbound email service (not authorised); staff record them |
 | L3: Organisation & Locations in Super Admin | Not Started | Check production location rows before any schema change |
 | B1 request form and statuses | Not Started | B-D4, B-D5, B-D6 (recommendations used unless the owner decides otherwise) |
 | B2 matching, booking management, practitioner requests | Not Started | B1 |

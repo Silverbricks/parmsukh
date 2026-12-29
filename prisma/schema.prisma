@@ -1192,14 +1192,54 @@ model Enquiry {
   labelMime    String?
   source       String   @default("ask")
   patientId    String?
-  status       String   @default("NEW") // NEW | IN_PROGRESS | CLOSED
+  status       String   @default("NEW") // NEW | IN_PROGRESS (shown as "Open") | REPLIED | CLOSED
   staffNote    String   @default("")
   handledBy    String?
+  // L2 (SRS-PAR-BOOK-001 §5): priority, the staff member it is assigned to (must hold appointments:manage), and when the
+  // first email reply went out (for the report). The conversation is in EnquiryMessage.
+  priority       String    @default("NORMAL") // NORMAL | HIGH | URGENT
+  assignedToId   String?
+  firstRepliedAt DateTime?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
+  messages EnquiryMessage[]
+
   @@index([status, createdAt])
   @@index([email, createdAt])
+  @@index([assignedToId])
+}
+
+/// L2: one entry of an enquiry's conversation after the person's first message (which is Enquiry.message).
+/// OUT: an email reply sent by staff (notificationId points to the email's delivery record, which shows whether it
+/// was sent, is queued or failed and is being retried). IN: a reply the person sent back by
+/// phone or email, recorded by staff (replies are not read from a mailbox: that needs an inbound email service).
+model EnquiryMessage {
+  id          String   @id @default(cuid())
+  enquiryId   String
+  enquiry     Enquiry  @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  direction   String // IN | OUT
+  channel     String   @default("EMAIL") // EMAIL | PHONE
+  body        String
+  authorId    String
+  templateId  String?
+  notificationId String? // OUT only: the Notification row of the email
+  createdAt   DateTime @default(now())
+
+  @@index([enquiryId, createdAt])
+}
+
+/// L2: reply templates for the Enquiries inbox. Placeholders {name} and {ref}. Managed with clinic:manage; used by anyone
+/// with appointments:manage. Retired templates are kept so sent replies still point to them.
+model EnquiryTemplate {
+  id          String   @id @default(cuid())
+  name        String
+  body        String
+  active      Boolean  @default(true)
+  createdById String
+  updatedById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
 
 // ── Multilingual (SRS LANG) ─────────────────────────────────────────────────────────────────────────────
