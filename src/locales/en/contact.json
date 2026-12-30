@@ -6,15 +6,15 @@
  "hours": "Hours: {hours}",
  "ask": "Questions about appointments, practitioners or orders? <link>Send us a message through Ask Parmsukh</link>.",
  "emergency": "For medical emergencies call <b>your local emergency number</b>. PARMSUKH is not an emergency service.",
- "metaDescription": "Questions about appointments, practitioners, natural wellness services, orders or your account? Send PARMSUKH a message.",
- "sub": "We're here to help you.",
- "intro": "Have questions about appointments, practitioners, natural wellness services, orders or your account? Our team would be happy to hear from you.",
+ "metaDescription": "Contact PARMSUKH for appointment enquiries, practitioner assistance, natural wellness services, product support and general information.",
+ "sub": "We're here to listen, guide and help.",
+ "intro": "Whether you are exploring natural wellness, looking for a practitioner, enquiring about an appointment or need assistance with an order, we're here to help you find the right information.",
  "emailLabel": "Email:",
  "hoursLabel": "Office hours",
  "hoursDefault": "Monday–Friday: 10:00 AM–1:00 PM and 4:00 PM–7:00 PM\nSaturday: 10:00 AM–1:00 PM\nSunday: Closed",
  "formTitle": "Send us a message",
  "formIntro": "Please complete the form below. Our team will review your enquiry and respond using your preferred contact method.",
- "done": "Thank you. Your enquiry has been received. Your reference is <ref>{ref}</ref>. Our team will reply using your preferred contact method.",
+ "done": "Your enquiry has been submitted successfully. Your reference is <ref>{ref}</ref>. Our team will review your message and respond using your preferred contact method.",
  "f": {
   "name": "Full name",
   "email": "Email address",
@@ -24,7 +24,7 @@
   "subject": "Subject",
   "message": "Your message",
   "noMedical": "Please avoid including detailed medical records or highly sensitive health information in general enquiries.",
-  "reply": "Preferred response method",
+  "reply": "How would you prefer us to contact you?",
   "replyEmail": "Email",
   "replyPhone": "Phone call",
   "consent": "I agree that PARMSUKH may use my contact information to respond to this enquiry in accordance with its <link>Privacy Policy</link>.",
@@ -44,5 +44,118 @@
  },
  "emergencyNotice": "PARMSUKH is not an emergency medical service. For emergencies, contact your local emergency number or visit your nearest hospital emergency department.",
  "footerEmail": "Contact Us:",
- "footerHours": "Office Hours:"
+ "footerHours": "Office Hours:",
+ "metaTitle": "Contact PARMSUKH Natural Cure Centre | Enquiries & Support",
+ "doneTitle": "Thank you for contacting PARMSUKH.",
+ "ph": {
+  "name": "Enter your full name",
+  "email": "Enter your email address",
+  "mobile": "Enter your mobile number",
+  "subject": "Briefly describe your enquiry",
+  "message": "Please describe how we can help you."
+ },
+ "help": {
+  "name": "Please enter the name you would like our team to use when responding to your enquiry.",
+  "email": "Provide an active email address where we can send a response.",
+  "mobilePhone": "Required because you chose a phone call: we need a number to call you on. Include your country code if you are outside India.",
+  "topic": "Choose the category that best matches your question so our team can direct it appropriately.",
+  "subject": "A short title helps our team understand the purpose of your message, for example “Help finding a practitioner” or “Question about an order”.",
+  "message": "Tell us what you would like help with. Include a booking or order reference if you have one.",
+  "noMedical": "Please do not include detailed medical records, medical reports, prescriptions or highly sensitive health information in general enquiries.",
+  "reply": "Choose how you would like our team to respond. For a phone call, please add your mobile number.",
+  "consent": "We use these details only to answer this enquiry. It does not sign you up for newsletters or marketing. Learn more in our <centre>Privacy Centre</centre>."
+ },
+ "topicHelp": {
+  "CONTACT_APPOINTMENT": "Questions about appointments, booking status or scheduling.",
+  "CONTACT_PRACTITIONER": "Help finding a suitable practitioner, or questions about a practitioner's information.",
+  "CONTACT_TRADITIONAL": "General information about Ayurveda, Homoeopathy and Herbal Care services.",
+  "CONTACT_PHYSIO": "Questions about physiotherapy appointments and services.",
+  "CONTACT_ORDERS": "Questions about products, purchases and orders. Please do not include payment card details.",
+  "CONTACT_ACCOUNT": "Help with registration, signing in or your account.",
+  "CONTACT_BUSINESS": "Business and partnership enquiries, including joining PARMSUKH as a practitioner.",
+  "CONTACT_OTHER": "Anything else, including feedback and suggestions."
+ },
+ "panel": {
+  "title": "How Can We Help You?",
+  "intro": "Whether you are exploring our services, looking for a practitioner, enquiring about an appointment or need help with an order, we're here to assist.",
+  "servicesTitle": "Our support services",
+  "services": {
+   "appointments": {
+    "title": "Appointments and bookings",
+    "text": "Appointment enquiries and booking assistance."
+   },
+   "practitioners": {
+    "title": "Find a practitioner",
+    "text": "Help with practitioner information and search."
+   },
+   "wellness": {
+    "title": "Natural wellness services",
+    "text": "Information about Ayurveda, Herbal Care, Homoeopathy and Natural Wellness."
+   },
+   "orders": {
+    "title": "Products and orders",
+    "text": "Help with products, orders and the shop."
+   },
+   "account": {
+    "title": "Account assistance",
+    "text": "Help with registration, signing in and your account."
+   },
+   "joining": {
+    "title": "Practitioner enquiries",
+    "text": "Information about joining PARMSUKH as a practitioner."
+   }
+  },
+  "nextTitle": "What happens next?",
+  "step1": {
+   "title": "Send your enquiry.",
+   "text": "Complete the form with your contact details and question."
+  },
+  "step2": {
+   "title": "Our team reviews your message.",
+   "text": "Your enquiry reaches our team through our enquiry system."
+  },
+  "step3": {
+   "title": "We respond.",
+   "text": "Our team replies using your preferred contact method."
+  },
+  "infoTitle": "Contact information"
+ },
+ "trust": {
+  "title": "Why you can contact us with confidence",
+  "privacy": {
+   "title": "Your privacy matters",
+   "text": "Your enquiry is handled by the authorised team members who need it to respond, as described in our Privacy Policy."
+  },
+  "personal": {
+   "title": "Personal assistance",
+   "text": "A member of our team reads your message and replies to you personally."
+  },
+  "clear": {
+   "title": "Clear communication",
+   "text": "We reply using the contact method you choose and quote your enquiry reference."
+  }
+ },
+ "experience": {
+  "title": "Your Experience Matters",
+  "intro": "We value feedback from people who interact with PARMSUKH. Your comments help us understand how we can improve our services and customer experience.",
+  "support": "Would you like to share feedback about your experience with PARMSUKH? Send it to us with the form above and choose “{other}”.",
+  "all": "Read all stories"
+ },
+ "faq": {
+  "title": "Frequently asked questions",
+  "q1": "How can I enquire about an appointment?",
+  "a1": "Choose “{appointment}” in the enquiry form and tell us about your request. Our team will review your enquiry.",
+  "q2": "How can I find a practitioner?",
+  "a2": "Visit <find>Find a practitioner</find> to explore the available practitioner information, or choose “{practitioner}” in the form if you need help.",
+  "q3": "Can I enquire about natural wellness services?",
+  "a3": "Yes. Choose “{traditional}” or “{physio}” and describe the information you need.",
+  "q4": "How can I ask about an order?",
+  "a4": "Choose “{orders}” and include your order reference if you have one. Please do not include payment card details.",
+  "q5": "How will PARMSUKH respond?",
+  "a5": "You can choose email or a phone call as your preferred response method. For a phone call, please add your mobile number.",
+  "q6": "Is the contact form suitable for medical emergencies?",
+  "a6": "No. PARMSUKH is not an emergency medical service. For emergencies, contact your local emergency number or visit your nearest hospital emergency department.",
+  "q7": "Should I include medical reports?",
+  "a7": "No. General enquiries should not contain detailed medical records, prescriptions or sensitive health information."
+ }
 }

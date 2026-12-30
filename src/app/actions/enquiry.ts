@@ -12,6 +12,7 @@ import { ALL_ENQUIRY_TOPICS, CONTACT_SUBJECT_MAX, tooFast, ENQUIRY_LANGUAGES, EN
 import { COUNTRY_PACKS } from "@/lib/country-packs";
 import { removeUpload, storeImageUpload } from "@/lib/files";
 import { str } from "@/lib/format";
+import { contactDetails } from "@/lib/contact-details";
 import type { FormState } from "./auth";
 import { getLocale, getT, getTFor } from "@/i18n/server";
 
@@ -91,7 +92,16 @@ export async function submitEnquiry(_: EnquiryState, fd: FormData): Promise<Enqu
       source, country, language, medicineName: source === "knowledge" ? str(fd, "medicineName").slice(0, 120) : "", subject: source === "lifestyle" || source === "contact" ? e.subject : "",
       labelFile: label?.storedName ?? null, labelMime: label?.mime ?? null,
     },
+  }).catch((err: unknown) => {
+    // A save that fails (e.g. the database is briefly busy) is answered with a clear message; what was typed stays in
+    // the form. The error is logged without the visitor's details.
+    console.error("enquiry save failed:", err instanceof Error ? err.name : "unknown");
+    return null;
   });
+  if (!row) {
+    await removeUpload(label?.storedName).catch(() => {});
+    return { error: t("ask.err.failed", { email: (await contactDetails()).email }) };
+  }
   await audit(s, "ENQUIRY_RECEIVED", "Enquiry", row.id, { topic: e.topic, source });
   // In the language the visitor is using the site in. Reference only: never the message itself.
   await notify({ channel: "EMAIL", email: e.email!, subject: t("messages.email.enquirySubject", { ref }),

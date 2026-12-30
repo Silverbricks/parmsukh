@@ -59,7 +59,8 @@ test("Contact Us: details, privacy wording, validation, a too-fast send is dropp
   await expect(page.getByTestId("contact-email")).toContainText("care@parmsukh.com");
   await expect(page.getByTestId("contact-hours")).toContainText("Sunday: Closed");
   await expect(page.getByRole("heading", { name: "Your Privacy. Your Identity. Your Trust." })).toBeVisible();
-  await expect(page.getByText(/not an emergency medical service/).first()).toBeVisible();
+  await expect(page.getByTestId("contact-emergency")).toBeVisible();
+  await expect(page.getByTestId("contact-emergency")).toContainText(/not an emergency medical service/);
   const form = page.getByTestId("contact-form");
   for (const k of ["CONTACT_APPOINTMENT", "CONTACT_PRACTITIONER", "CONTACT_TRADITIONAL", "CONTACT_PHYSIO", "CONTACT_ORDERS", "CONTACT_ACCOUNT", "CONTACT_BUSINESS", "CONTACT_OTHER"])
     await expect(form.locator(`select[name=topic] option[value=${k}]`)).toHaveCount(1);
@@ -78,8 +79,15 @@ test("Contact Us: details, privacy wording, validation, a too-fast send is dropp
   };
   await page.waitForTimeout(3500);
   await fill({ subject: "Order status", reply: "phone" });
+  // The browser asks for the mobile number first (PBS-SRS-CONTACT-001: phone call → mobile required)…
+  await form.locator("button[type=submit]").click();
+  expect(await form.locator("input[name=mobile]").evaluate((e) => (e as HTMLInputElement).validity.valueMissing)).toBe(true);
+  expect(await db.enquiry.count({ where: { source: "contact" } })).toBe(before);
+  // …and the server refuses it too when the browser check is bypassed.
+  await form.evaluate((f) => { (f as HTMLFormElement).noValidate = true; });
   await form.locator("button[type=submit]").click();
   await expect(page.getByText("Add a mobile number so we can call you, or choose a reply by email.")).toBeVisible();
+  await form.evaluate((f) => { (f as HTMLFormElement).noValidate = false; });
   expect(await db.enquiry.count({ where: { source: "contact" } })).toBe(before);
   // A refused form keeps what the person typed.
   await expect(form.locator("input[name=subject]")).toHaveValue("Order status");

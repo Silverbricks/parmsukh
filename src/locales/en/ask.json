@@ -30,7 +30,8 @@
   "emergency": "Your message sounds like it may be an emergency. If so, call your local emergency number now. Tick the box below only if it is not an emergency.",
   "limit": "You have sent several enquiries in the last hour. We will reply to those first.",
   "intlPhone": "Enter a phone number with 7 to 15 digits, including the country code.",
-  "photo": "The label photo must be a JPG, PNG or WEBP image under 5 MB."
+  "photo": "The label photo must be a JPG, PNG or WEBP image under 5 MB.",
+  "failed": "We could not submit your enquiry at this time. Please try again shortly or contact us by email at {email}."
  },
  "k": {
   "country": "Country",
