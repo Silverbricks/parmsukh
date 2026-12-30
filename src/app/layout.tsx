@@ -7,6 +7,7 @@ import { getSession } from "@/lib/auth";
 import { can } from "@/lib/rbac";
 import { LOCALES, LOCALE_CODES, localePath } from "@/i18n/config";
 import { activeLocales, getLocale, getMessages, getPathname, getT } from "@/i18n/server";
+import { needsAllMessages, publicMessages } from "@/i18n/public-filter";
 import { I18nProvider } from "@/i18n/client";
 import { getSiteSettings, getVerification } from "@/lib/site-settings";
 import { pickLang } from "@/lib/site-settings-rules";
@@ -40,10 +41,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [locale, active, s] = await Promise.all([getLocale(), activeLocales(), getSession()]);
+  const [locale, active, s, path] = await Promise.all([getLocale(), activeLocales(), getSession(), getPathname()]);
   // Translation staff can preview languages that are not yet switched on for the public.
   const choices = s && can(s.role, "translations:edit") ? LOCALE_CODES : active;
-  const messages = await getMessages(locale);
+  // Public pages hand the browser only the messages they can use (about half); staff areas get everything.
+  const all = await getMessages(locale);
+  const messages = needsAllMessages(path) ? all : publicMessages(all);
   return (
     <html lang={LOCALES[locale].hreflang} dir={LOCALES[locale].dir} className={FONT_VARS}>
       <body>
