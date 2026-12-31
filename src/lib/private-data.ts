@@ -3,7 +3,7 @@ import type { PrivateEnquiry, PrivateEnquiryMessage } from "@prisma/client";
 import { db } from "./db";
 import { audit } from "./audit";
 import { notify } from "./notify";
-import { emailLookupHash, healthDataReady, openText } from "./secure-data";
+import { emailLookupHashes, healthDataReady, openText } from "./secure-data";
 import type { SessionPayload } from "./session";
 import { getTFor } from "@/i18n/server";
 
@@ -71,7 +71,7 @@ export async function claimGuestEnquiries(s: SessionPayload) {
   if (!healthDataReady()) return 0;
   const u = await db.user.findUnique({ where: { id: s.uid }, select: { email: true, emailVerifiedAt: true } });
   if (!u?.email || !u.emailVerifiedAt) return 0;
-  const rows = await db.privateEnquiry.findMany({ where: { userId: null, emailHash: emailLookupHash(u.email) }, select: { id: true, ref: true } });
+  const rows = await db.privateEnquiry.findMany({ where: { userId: null, emailHash: { in: emailLookupHashes(u.email) } }, select: { id: true, ref: true } });
   for (const r of rows) {
     await db.privateEnquiry.update({ where: { id: r.id }, data: { userId: s.uid, emailHash: "", emailEnc: "" } });
     await audit(s, "PRIVATE_ENQUIRY_CLAIMED", "PrivateEnquiry", r.id, { ref: r.ref });

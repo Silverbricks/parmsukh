@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "./db";
-import { healthDataReady, lookupHash, openText, sealText } from "./secure-data";
+import { healthDataReady, lookupHashes, openText, sealText } from "./secure-data";
 import { allowedEndpoint, b64u, deviceType, sendPush, urgencyOf, validVapidKeys, type VapidKeys } from "./web-push";
 import { makeT } from "@/i18n/format";
 import { FILE_MESSAGES } from "@/i18n/messages";
@@ -33,19 +33,22 @@ export async function savePushSubscription(userId: string, input: SubscriptionIn
   const p256dh = typeof input.keys?.p256dh === "string" ? input.keys.p256dh : "";
   const auth = typeof input.keys?.auth === "string" ? input.keys.auth : "";
   if (!allowedEndpoint(endpoint) || b64u.dec(p256dh).length !== 65 || b64u.dec(auth).length !== 16) return "invalid";
-  const endpointHash = lookupHash("push", endpoint);
+  // During a key rotation the browser may still be stored under the previous key's value: find it by either.
+  const hashes = lookupHashes("push", endpoint);
+  const endpointHash = hashes[0];
   const data = { userId, endpointEnc: sealText(endpoint), p256dhEnc: sealText(p256dh), authEnc: sealText(auth), deviceType: deviceType(userAgent), failures: 0 };
-  const existing = await db.pushSubscription.findUnique({ where: { endpointHash } });
+  const existing = await db.pushSubscription.findFirst({ where: { endpointHash: { in: hashes } } });
   if (!existing && (await db.pushSubscription.count({ where: { userId } })) >= MAX_DEVICES) return "tooMany";
   // The same browser signing in as someone else takes the subscription over: pushes follow the account now using it.
-  await db.pushSubscription.upsert({ where: { endpointHash }, update: data, create: { ...data, endpointHash } });
+  if (existing) await db.pushSubscription.update({ where: { id: existing.id }, data: { ...data, endpointHash } });
+  else await db.pushSubscription.create({ data: { ...data, endpointHash } });
   return "saved";
 }
 
 /** Removes this browser's subscription (by its endpoint) for the member. */
 export async function removePushSubscriptionByEndpoint(userId: string, endpoint: string) {
   if (!healthDataReady() || typeof endpoint !== "string" || !endpoint) return 0;
-  return (await db.pushSubscription.deleteMany({ where: { userId, endpointHash: lookupHash("push", endpoint) } })).count;
+  return (await db.pushSubscription.deleteMany({ where: { userId, endpointHash: { in: lookupHashes("push", endpoint) } } })).count;
 }
 
 /**

@@ -8,12 +8,17 @@ import { createCipheriv, createDecipheriv, createHmac, randomBytes } from "crypt
  */
 const PREFIX = "v1";
 
-function keyBytes(): Buffer | null {
-  const raw = process.env.HEALTH_DATA_KEY?.trim();
-  if (!raw) return null;
-  const buf = /^[0-9a-f]{64}$/i.test(raw) ? Buffer.from(raw, "hex") : Buffer.from(raw, "base64");
+/** A key as configured: 32 bytes written as 64 hex characters or base64. Anything else is no key. */
+export function parseKey(raw: string | undefined | null): Buffer | null {
+  const v = raw?.trim();
+  if (!v) return null;
+  const buf = /^[0-9a-f]{64}$/i.test(v) ? Buffer.from(v, "hex") : Buffer.from(v, "base64");
   return buf.length === 32 ? buf : null;
 }
+const keyBytes = () => parseKey(process.env.HEALTH_DATA_KEY);
+// Key rotation (PBS-SRS-REMEDIATION-001 WS3, ops/KEY-ROTATION.md): while HEALTH_DATA_KEY_PREVIOUS is set, values
+// still sealed with the old key are read with it. New values are always sealed with HEALTH_DATA_KEY.
+const previousKey = () => parseKey(process.env.HEALTH_DATA_KEY_PREVIOUS);
 
 export const healthDataReady = () => keyBytes() !== null;
 
@@ -21,6 +26,12 @@ export function sealText(plain: string): string {
   if (!plain) return "";
   const key = keyBytes();
   if (!key) throw new Error("HEALTH_DATA_KEY is not set");
+  return sealTextWith(key, plain);
+}
+
+/** sealText with an explicit key (the rotation script). */
+export function sealTextWith(key: Buffer, plain: string): string {
+  if (!plain) return "";
   const iv = randomBytes(12);
   const c = createCipheriv("aes-256-gcm", key, iv);
   const data = Buffer.concat([c.update(plain, "utf8"), c.final()]);
@@ -31,6 +42,14 @@ export function sealText(plain: string): string {
 export function openText(sealed: string): string | null {
   if (!sealed) return "";
   const key = keyBytes();
+  if (!key) return null;
+  const old = previousKey();
+  return openTextWith(key, sealed) ?? (old ? openTextWith(old, sealed) : null);
+}
+
+/** openText with an explicit key (the rotation script). */
+export function openTextWith(key: Buffer, sealed: string): string | null {
+  if (!sealed) return "";
   const [v, iv, tag, data] = sealed.split(":");
   if (!key || v !== PREFIX || !iv || !tag || data === undefined) return null;
   try {
@@ -52,14 +71,25 @@ export function openText(sealed: string): string | null {
 export function emailLookupHash(email: string) {
   const key = keyBytes();
   if (!key) throw new Error("HEALTH_DATA_KEY is not set");
-  return createHmac("sha256", key).update(`email:${email.trim().toLowerCase()}`).digest("hex");
+  return emailLookupHashWith(key, email);
+}
+export const emailLookupHashWith = (key: Buffer, email: string) => createHmac("sha256", key).update(`email:${email.trim().toLowerCase()}`).digest("hex");
+/** For searching: the current key's value, plus the previous key's while a rotation is under way. */
+export function emailLookupHashes(email: string): string[] {
+  const old = previousKey();
+  return old ? [emailLookupHash(email), emailLookupHashWith(old, email)] : [emailLookupHash(email)];
 }
 
 /** Keyed one-way lookup value for any secret identifier (Addendum AD P3: a push subscription's address). */
 export function lookupHash(kind: string, value: string) {
   const key = keyBytes();
   if (!key) throw new Error("HEALTH_DATA_KEY is not set");
-  return createHmac("sha256", key).update(`${kind}:${value}`).digest("hex");
+  return lookupHashWith(key, kind, value);
+}
+export const lookupHashWith = (key: Buffer, kind: string, value: string) => createHmac("sha256", key).update(`${kind}:${value}`).digest("hex");
+export function lookupHashes(kind: string, value: string): string[] {
+  const old = previousKey();
+  return old ? [lookupHash(kind, value), lookupHashWith(old, kind, value)] : [lookupHash(kind, value)];
 }
 
 const FILE_MAGIC = Buffer.from("PSF1");
@@ -67,6 +97,9 @@ const FILE_MAGIC = Buffer.from("PSF1");
 export function sealBytes(plain: Buffer): Buffer {
   const key = keyBytes();
   if (!key) throw new Error("HEALTH_DATA_KEY is not set");
+  return sealBytesWith(key, plain);
+}
+export function sealBytesWith(key: Buffer, plain: Buffer): Buffer {
   const iv = randomBytes(12);
   const c = createCipheriv("aes-256-gcm", key, iv);
   const data = Buffer.concat([c.update(plain), c.final()]);
@@ -75,7 +108,12 @@ export function sealBytes(plain: Buffer): Buffer {
 /** Decrypts sealBytes output; null when it cannot be opened (wrong key, tampered, not sealed). */
 export function openBytes(sealed: Buffer): Buffer | null {
   const key = keyBytes();
-  if (!key || sealed.length < 32 || !sealed.subarray(0, 4).equals(FILE_MAGIC)) return null;
+  if (!key) return null;
+  const old = previousKey();
+  return openBytesWith(key, sealed) ?? (old ? openBytesWith(old, sealed) : null);
+}
+export function openBytesWith(key: Buffer, sealed: Buffer): Buffer | null {
+  if (sealed.length < 32 || !sealed.subarray(0, 4).equals(FILE_MAGIC)) return null;
   try {
     const d = createDecipheriv("aes-256-gcm", key, sealed.subarray(4, 16), { authTagLength: 16 });
     d.setAuthTag(sealed.subarray(16, 32));

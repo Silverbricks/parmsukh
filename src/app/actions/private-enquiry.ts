@@ -9,7 +9,7 @@ import { notify } from "@/lib/notify";
 import { normaliseEmail } from "@/lib/otp";
 import { str } from "@/lib/format";
 import { COUNTRY_PACKS } from "@/lib/country-packs";
-import { emailLookupHash, healthDataReady, sealText } from "@/lib/secure-data";
+import { emailLookupHash, emailLookupHashes, healthDataReady, sealText } from "@/lib/secure-data";
 import {
   CONTACT_PREFS, DETAILS_MAX, MESSAGE_KINDS, PRACTITIONER_STATUSES, PRIVATE_LIMIT_PER_HOUR, PRIVATE_STATUSES,
   displayNameFor, isPrivateRef, isPrivateStatus, memberMayErase, privateEnquiryProblem, privateRef, triagePrivate,
@@ -50,7 +50,7 @@ export async function submitPrivateEnquiry(_: PrivateSubmitState, fd: FormData):
 
   const since = new Date(Date.now() - 3_600_000);
   const emailHash = guest ? emailLookupHash(e.email) : "";
-  const recent = await db.privateEnquiry.count({ where: { createdAt: { gte: since }, ...(guest ? { emailHash } : { userId: s!.uid }) } });
+  const recent = await db.privateEnquiry.count({ where: { createdAt: { gte: since }, ...(guest ? { emailHash: { in: emailLookupHashes(e.email) } } : { userId: s!.uid }) } });
   if (recent >= PRIVATE_LIMIT_PER_HOUR) return { error: t("mens.err.limit") };
 
   const realName = s ? s.name : "";
