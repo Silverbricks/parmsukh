@@ -3,6 +3,7 @@ import { LoginForm } from "@/components/account-forms";
 import { AuthForm, AuthLayout } from "@/components/auth/auth-layout";
 import { getT } from "@/i18n/server";
 import { Rich } from "@/i18n/rich";
+import { publicRegistrationOpen } from "@/lib/registration";
 
 export async function generateMetadata() {
   return { title: (await getT())("auth.login.title") };
@@ -20,13 +21,13 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
     <AuthLayout portal="patient">
       <AuthForm title={t("auth.ui.login.heading")} intro={t("auth.ui.login.intro")} notice={notice} testid="login-page">
         <LoginForm next={next ?? ""} method={method === "code" ? "code" : "password"} />
-        <div className="flex flex-col gap-3 rounded-xl border border-forest-100 bg-forest-50 p-5 sm:flex-row sm:items-center sm:justify-between" data-testid="create-account">
+        {publicRegistrationOpen() ? <div className="flex flex-col gap-3 rounded-xl border border-forest-100 bg-forest-50 p-5 sm:flex-row sm:items-center sm:justify-between" data-testid="create-account">
           <div>
             <p className="font-semibold text-forest-800">{t("auth.ui.login.newTitle")}</p>
             <p className="text-sm text-charcoal-600">{t("auth.ui.login.newText")}</p>
           </div>
           <Link href="/register" className="btn-outline min-h-11 shrink-0 justify-center">{t("auth.ui.login.create")}</Link>
-        </div>
+        </div> : <p className="text-sm text-charcoal-700" data-testid="create-account-closed">{t("auth.closed.invited")}</p>}
         <p className="text-xs text-charcoal-600"><Rich text={t("auth.login.waiting")} tags={{ link: (s) => <Link href="/verify-email" className="underline">{s}</Link> }} /></p>
         <div className="border-t border-ivory-200 pt-5" data-testid="guest-options">
           <p className="text-sm text-charcoal-700">{t("auth.ui.login.guest")}</p>

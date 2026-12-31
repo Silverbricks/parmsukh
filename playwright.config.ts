@@ -5,7 +5,7 @@ import { FAKE_PAY } from "./tests/helpers/fake-pay.mjs";
 
 // Browser tests run the production build against an isolated database and a local fake Resend API.
 // Prepare with `node tests/e2e/prepare.mjs` (the `test:e2e` script does this) after `next build`.
-const PORT = 3100, EMAIL_MODE_PORT = 3101, RESEND_PORT = 2632;
+const PORT = 3100, EMAIL_MODE_PORT = 3101, CLOSED_PORT = 3102, RESEND_PORT = 2632;
 const root = path.resolve("tmp-e2e");
 const dbUrl = `file:${path.join(root, "e2e.db").split(path.sep).join("/")}`;
 
@@ -43,7 +43,12 @@ const SERVER_ENV: Record<string, string> = {
   RATE_LIMIT_MULTIPLIER: "100",
   VAPID_PUBLIC_KEY: vapid.getPublicKey().toString("base64url"), VAPID_PRIVATE_KEY: vapid.getPrivateKey().toString("base64url"), VAPID_SUBJECT: "mailto:push-test@example.com",
   PUSH_TEST_ENDPOINT_PREFIX: `http://127.0.0.1:${RESEND_PORT}/push/`,
+  // Public self-registration is closed by default (owner decision R-D6, 31 Dec 2026). The main servers open it so the
+  // existing registration tests keep covering that code; the CLOSED_PORT server below runs the production default.
+  PUBLIC_REGISTRATION: "open",
 };
+// The production default: PUBLIC_REGISTRATION not set at all.
+const { PUBLIC_REGISTRATION: _open, ...CLOSED_ENV } = SERVER_ENV;
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -73,6 +78,17 @@ export default defineConfig({
       stdout: "pipe",
       stderr: "pipe",
       env: { ...SERVER_ENV, APP_URL: `http://localhost:${EMAIL_MODE_PORT}`, STAFF_2FA: "email" },
+    },
+    // The same site and database with public registration closed, as in production; used only by
+    // tests/e2e/registration-closed.spec.ts.
+    {
+      command: `node node_modules/next/dist/bin/next start -p ${CLOSED_PORT}`,
+      url: `http://localhost:${CLOSED_PORT}`,
+      reuseExistingServer: false,
+      timeout: 120_000,
+      stdout: "pipe",
+      stderr: "pipe",
+      env: { ...CLOSED_ENV, APP_URL: `http://localhost:${CLOSED_PORT}` },
     },
   ],
 });

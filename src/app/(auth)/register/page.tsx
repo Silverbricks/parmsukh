@@ -4,6 +4,7 @@ import { AuthForm, AuthLayout } from "@/components/auth/auth-layout";
 import { getT } from "@/i18n/server";
 import { addressCountries, regionsByCountry } from "@/lib/address-countries";
 import { PrivacyPromise } from "@/components/privacy-note";
+import { publicRegistrationOpen } from "@/lib/registration";
 
 export async function generateMetadata() {
   return { title: (await getT())("auth.register.title") };
@@ -12,6 +13,8 @@ export async function generateMetadata() {
 // Authentication redesign (24 Dec 2026): new layout and the three-step indicator. The form, its checks, the emailed
 // code, the Patient ID and the linking of earlier guest bookings are unchanged (RegisterForm / registerPatient).
 export default async function Register() {
+  // Owner decision R-D6 (31 Dec 2026): while registration is closed the page explains invitations and shows no form.
+  if (!publicRegistrationOpen()) return <RegistrationClosed />;
   const [t, countries, regions] = await Promise.all([getT(), addressCountries(), regionsByCountry()]);
   return (
     <AuthLayout wide>
@@ -37,6 +40,22 @@ export default async function Register() {
         </div>
         <p className="mt-2 text-xs text-charcoal-600">{t("auth.ui.reg.professional")} <Link href="/staff-login" className="underline">{t("auth.ui.reg.professionalLink")}</Link></p>
       </div>
+    </AuthLayout>
+  );
+}
+
+async function RegistrationClosed() {
+  const t = await getT();
+  return (
+    <AuthLayout>
+      <AuthForm title={t("auth.closed.title")} intro={t("auth.closed.text")} testid="registration-closed">
+        <p className="text-sm text-charcoal-700">{t("auth.closed.invited")}</p>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/login" className="btn-primary min-h-11 justify-center">{t("auth.closed.login")}</Link>
+          <Link href="/contact" className="btn-outline min-h-11 justify-center">{t("auth.closed.enquiry")}</Link>
+        </div>
+        <p className="text-xs text-charcoal-600">{t("auth.ui.reg.professional")} <Link href="/staff-login" className="underline">{t("auth.ui.reg.professionalLink")}</Link></p>
+      </AuthForm>
     </AuthLayout>
   );
 }

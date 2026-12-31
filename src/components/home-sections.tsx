@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { publicRegistrationOpen } from "@/lib/registration";
 import { listProducts } from "@/lib/store";
 import { contentSelect, localizeRows } from "@/lib/content-i18n";
 import { SYSTEM_LABELS } from "@/lib/constants";
@@ -63,8 +64,8 @@ export async function HomeSections({ layout }: { layout: HomeLayout }) {
     ),
     cards: (
 
-      <section className="container-p -mt-8 grid gap-4 md:grid-cols-3" data-testid="home-cards">
-        {CARDS.map(([k, h]) => (
+      <section className={`container-p -mt-8 grid gap-4 ${publicRegistrationOpen() ? "md:grid-cols-3" : "md:grid-cols-2"}`} data-testid="home-cards">
+        {CARDS.filter(([k]) => k !== "account" || publicRegistrationOpen()).map(([k, h]) => (
           <div key={k} className="card relative z-10">
             <h3 className="text-xl font-semibold">{t(`home.cards.${k}.title`)}</h3>
             <p className="mt-1 text-sm text-charcoal-500">{t(`home.cards.${k}.text`)}</p>

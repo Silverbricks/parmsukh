@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getSession, requirePatient, startSession } from "@/lib/auth";
 import { audit } from "@/lib/audit";
+import { publicRegistrationOpen } from "@/lib/registration";
 import { findOrCreatePatientByMobile, linkGuestRecords } from "@/lib/clinical";
 import { CONSENT_TYPES, MIN_PASSWORD, PATIENT_MIN_PASSWORD } from "@/lib/constants";
 import { passwordIssue } from "@/lib/password-rules";
@@ -121,6 +122,8 @@ export async function registerPatient(s: AuthState, fd: FormData): Promise<AuthS
 
 async function register(_: AuthState, fd: FormData): Promise<AuthState> {
   const t = await getT();
+  // Owner decision R-D6 (31 Dec 2026): closed registration. Checked on the server, before anything is read or stored.
+  if (!publicRegistrationOpen()) return { error: t("auth.closed.action") };
   const wait = await limited("register");
   if (wait) return slowDown(t, wait);
   const email = normaliseEmail(str(fd, "email"));
@@ -534,6 +537,8 @@ export async function registerPractitioner(s: AuthState, fd: FormData): Promise<
  */
 async function registerPractitionerInner(_: AuthState, fd: FormData): Promise<AuthState> {
   const t = await getT();
+  // Owner decision R-D6: no public practitioner sign-up (and so no public document uploads) while registration is closed.
+  if (!publicRegistrationOpen()) return { error: t("auth.closed.pracAction") };
   const wait = await limited("register");
   if (wait) return slowDown(t, wait);
   const practiceType = str(fd, "practiceType");

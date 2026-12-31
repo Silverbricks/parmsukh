@@ -240,6 +240,11 @@ test("Communication Centre: group message to one role, individual message to a p
   await page.getByTestId("send-draft").getByRole("button", { name: "Send now" }).click();
   const m2 = await mailTo("testa.invite01@example.com", /Your test/, since);
   expect(m2.text).toContain("your patient ID is PAR-E20001");
+  // The background sender records "Sent" just after the email leaves, so the fake inbox can have it a moment before the
+  // status is written. Wait for the record (failed 31 Dec under three test servers: one reload showed "Sending"), then
+  // check the page, which must still show "Sent".
+  const draftId = page.url().split("/").pop()!;
+  await expect.poll(async () => (await db.commMessage.findUnique({ where: { id: draftId }, select: { status: true } }))?.status, { timeout: 15_000 }).toBe("SENT");
   await page.reload();
   await expect(page.getByTestId("message-status")).toContainText("Sent");
   await expect(page.getByTestId("send-draft")).toHaveCount(0);

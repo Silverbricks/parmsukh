@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { listKnowledgeArticles } from "@/lib/knowledge-data";
 import { contactDetails } from "@/lib/contact-details";
+import { publicRegistrationOpen } from "@/lib/registration";
 import { PrivacyPromise } from "./privacy-note";
 import { storiesPublic } from "@/lib/stories";
 import { CalendarDays, Search, ShieldCheck, ShoppingCart, User } from "lucide-react";
@@ -74,7 +75,7 @@ export async function PublicFooter() {
   // The blog link appears once a post is published (no empty page is advertised).
   const [policies, storiesOn, blogPosts] = await Promise.all([publishedPolicies(), storiesPublic(), listKnowledgeArticles({ system: "BLOG" }).then((r) => r.length).catch(() => 0)]);
   const col1: [string, string][] = [["/health-guidance", "healthGuidance"], ["/knowledge/health-library", "healthLibrary"], ["/find-care/practitioners", "findPractitioner"], ["/treatments/physiotherapy", "physioAppointments"],
-    ["/appointments/book", "bookAppointment"], ["/shop/natural-products", "naturalProducts"], ["/shop/health-equipment", "equipmentStore"], ["/orders/track", "trackOrder"], ["/register", "createAccount"]];
+    ["/appointments/book", "bookAppointment"], ["/shop/natural-products", "naturalProducts"], ["/shop/health-equipment", "equipmentStore"], ["/orders/track", "trackOrder"], ...(publicRegistrationOpen() ? [["/register", "createAccount"] as [string, string]] : [])];
   const col2: [string, string][] = [["/practitioners/join", "joinPractitioner"], ["/staff-login", "staffLogin"], ["/about", "about"], ["/contact", "contact"],
     ["/health-library", "conditions"], ["/about/our-approach", "ourApproach"], ["/help/faqs", "faqs"]];
   return (
