@@ -177,3 +177,25 @@ if (Number.isFinite(supportMinutes) && supportMinutes > 0) {
   setTimeout(run, 100_000).unref?.();
   setInterval(run, supportMinutes * 60_000).unref?.();
 }
+
+// Stored-file removal (PBS-SRS-REMEDIATION-001 Workstream 4): failed removals are retried hourly, and a weekly report
+// lists stored files no record uses. The report never removes anything. FILE_REMOVAL_INTERVAL_MINUTES=0 and
+// ORPHAN_REPORT_INTERVAL_HOURS=0 turn them off (the browser tests do this and use Admin › Settings instead). Counts only.
+const fileRetryMinutes = Number(process.env.FILE_REMOVAL_INTERVAL_MINUTES?.trim() || 60);
+if (Number.isFinite(fileRetryMinutes) && fileRetryMinutes > 0) {
+  const run = () => import("./lib/file-removal").then((m) => m.retryQueuedRemovals()).then(
+    (r) => { if (r.removed || r.waiting) console.log(`[files] Removal retry: ${r.removed} removed, ${r.waiting} still waiting.`); },
+    (e) => console.error(`[files] Removal retry failed: ${(e as Error).name}`),
+  );
+  setTimeout(run, 150_000).unref?.();
+  setInterval(run, fileRetryMinutes * 60_000).unref?.();
+}
+const orphanHours = Number(process.env.ORPHAN_REPORT_INTERVAL_HOURS?.trim() || 168);
+if (Number.isFinite(orphanHours) && orphanHours > 0) {
+  const run = () => import("./lib/file-removal").then((m) => m.runOrphanReport()).then(
+    (r) => console.log(`[files] Orphan report: ${r.files} stored file(s), ${r.orphanCount} not used by any record (report only).`),
+    (e) => console.error(`[files] Orphan report failed: ${(e as Error).name}`),
+  );
+  setTimeout(run, 600_000).unref?.();
+  setInterval(run, orphanHours * 3_600_000).unref?.();
+}

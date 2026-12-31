@@ -568,6 +568,8 @@ async function registerPractitionerInner(_: AuthState, fd: FormData): Promise<Au
       return sameReply;
     }
     // An expired, never-confirmed practitioner registration holds no bookings: remove it.
+    const stale = await db.doctor.findUnique({ where: { userId: existing.id }, select: { id: true } });
+    if (stale) await (await import("@/lib/practitioner-documents")).deletePractitionerFiles(stale.id, null);
     await db.doctor.deleteMany({ where: { userId: existing.id } });
     await db.user.delete({ where: { id: existing.id } });
   }
@@ -587,6 +589,7 @@ async function registerPractitionerInner(_: AuthState, fd: FormData): Promise<Au
   });
   const r = await sendCode(user.id, "VERIFY_EMAIL", email, { firstName: name, practitioner: true }, { locale });
   if (!r.sent && !devMode()) {
+    await (await import("@/lib/practitioner-documents")).deletePractitionerFiles(doctor.id, null);
     await db.doctor.delete({ where: { id: doctor.id } });
     await db.user.delete({ where: { id: user.id } });
     return { error: t("auth.msg.sendFailed") };

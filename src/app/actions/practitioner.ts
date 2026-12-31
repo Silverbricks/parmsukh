@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireDoctor } from "@/lib/auth";
 import { audit } from "@/lib/audit";
-import { storeUpload } from "@/lib/files";
+import { storeSealedUpload } from "@/lib/files";
 import { notify } from "@/lib/notify";
 import { APPT_INCLUDE, sendAppointmentEmail } from "@/lib/appointments";
 import { credentialsChanged, freeUsername, homeAddressFromForm, locationFromForm, practiceTypeFor, profileFromForm, profileProblem, saveHours, verificationState } from "@/lib/practitioner-data";
@@ -55,8 +55,11 @@ export async function uploadMyDocument(_: FormState, fd: FormData): Promise<Form
   const kind = str(fd, "kind");
   if (!(kind in DOCUMENT_KINDS)) return { error: await M("chooseDocType") };
   if ((await db.practitionerDocument.count({ where: { doctorId: doctor.id } })) >= 20) return { error: await M("max20") };
-  const r = await storeUpload(fd.get("file") as File);
-  if ("error" in r) return { error: translateMessage(await getT(), r.error) };
+  // Workstream 3: identity and registration documents are encrypted (HEALTH_DATA_KEY) before they touch the disk.
+  if (!healthDataReady()) return { error: (await getT())("clinical.docs.err.unavailable") };
+  const file = fd.get("file");
+  const r = await storeSealedUpload(file instanceof File ? file : null);
+  if ("error" in r) return { error: (await getT())(`clinical.docs.err.${r.error}`) };
   const doc = await db.practitionerDocument.create({
     data: { doctorId: doctor.id, kind, title: str(fd, "title").slice(0, 120) || DOCUMENT_KINDS[kind as keyof typeof DOCUMENT_KINDS], fileName: r.fileName, storedName: r.storedName, mimeType: r.mime, sizeBytes: r.size },
   });
@@ -69,8 +72,9 @@ export async function deleteMyDocument(_: FormState, fd: FormData): Promise<Form
   const { session, doctor } = await requireDoctor();
   // Documents an administrator is reviewing, or has verified, stay on file.
   if (!["DRAFT", "REJECTED"].includes(doctor.status)) return { error: await M("docRemoveOnly") };
-  const r = await db.practitionerDocument.deleteMany({ where: { id: str(fd, "id"), doctorId: doctor.id } });
-  if (r.count) await audit(session, "PRACTITIONER_DOCUMENT_DELETED", "PractitionerDocument", str(fd, "id"));
+  // Workstream 4: the record and its file are removed together, through the one delete path (own documents only).
+  const { deletePractitionerDocument } = await import("@/lib/practitioner-documents");
+  await deletePractitionerDocument(str(fd, "id"), { doctorId: doctor.id, by: session });
   refresh();
   return { message: await M("docRemoved") };
 }

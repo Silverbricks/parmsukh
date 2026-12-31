@@ -401,7 +401,22 @@
     "alerts": "Security alerts",
     "alertsHelp": "Where PARMSUKH sends security alerts (locked sign-ins, authenticator changes, new staff accounts, password resets, emergency record access). Leave empty to send them to every Super Admin. Alerts never contain patient or clinical details.",
     "alertEmail": "Security alert email",
-    "alertsSuperOnly": "Only a Super Admin can change this address."
+    "alertsSuperOnly": "Only a Super Admin can change this address.",
+    "files": "Stored files",
+    "filesHelp": "Files are removed only through one checked path: never while any record still uses them. A removal that fails is listed here and retried every hour.",
+    "filesNone": "No file removals are waiting.",
+    "filesWaiting": "{count} file removal(s) failed and are waiting to be retried.",
+    "filesName": "Stored name",
+    "filesError": "Error",
+    "filesAttempts": "Attempts",
+    "filesSince": "First failed",
+    "filesRetry": "Retry now",
+    "filesRetried": "Retry finished: {removed} removed, {waiting} still waiting.",
+    "filesReport": "Run the orphan report now",
+    "filesReportNone": "No orphan report has run yet. It runs weekly.",
+    "filesReportResult": "Last orphan report {at}: {files} stored file(s), {orphans} older than 7 days not used by any record.",
+    "filesReportDone": "Orphan report finished: {files} stored file(s), {orphans} not used by any record.",
+    "filesReportOnly": "The orphan report only lists files. Removing them is switched on only after the owner has reviewed the first reports."
   },
   "staff": {
     "sub": "Doctors are added from the Doctors page.",
